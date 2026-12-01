@@ -1,0 +1,254 @@
+/* =====================================================================
+   Yggdrasil — SillyTavern's menus, cleaned up (every look)
+   Active while "Tidy SillyTavern's menus" is on (html.lrt-panels).
+   Settings read like a settings app: section cards, toggle rows with a
+   switch on the right, one style of field, select, slider and button.
+   Colours, corners and fonts all come from the --lrt-* tokens.
+   ===================================================================== */
+
+/* ---------- Sheets ---------- */
+html.lrt-panels .drawer-content {
+  color: var(--lrt-text);
+  background-color: var(--lrt-glass);
+  backdrop-filter: blur(var(--lrt-blur));
+  -webkit-backdrop-filter: blur(var(--lrt-blur));
+  border: 1px solid var(--lrt-line-strong);
+  border-radius: var(--lrt-radius-lg);
+  box-shadow: var(--lrt-shadow);
+}
+@media (max-width: 1000px) {
+  html.lrt-panels .drawer-content { border-radius: 0; border-left: 0; border-right: 0; }
+}
+html.lrt-panels .drawer-content h3 {
+  font-family: var(--lrt-font-head);
+  font-size: 16px;
+  font-weight: 600;
+}
+html.lrt-panels .drawer-content h4,
+html.lrt-panels .drawer-content h5 { font-family: var(--lrt-font-head); font-weight: 600; }
+html.lrt-panels .drawer-content :where(small):is(small, .notes-link, .text_muted),
+html.lrt-panels .drawer-content :where(.notes-link):is(small, .notes-link, .text_muted),
+html.lrt-panels .drawer-content :where(.text_muted):is(small, .notes-link, .text_muted) { color: var(--lrt-muted); }
+html.lrt-panels .drawer-content a { color: var(--lrt-accent); text-underline-offset: 2px; }
+html.lrt-panels .drawer-content hr,
+html.lrt-panels .drawer-content .sysHR { border: 0; border-top: 1px solid var(--lrt-line); background: none; margin: 12px 0; }
+
+/* ---------- Section cards ----------
+   Collapsible sections (.inline-drawer) and any block that opens with a
+   section heading become cards. Cards inside cards stay flat. */
+html.lrt-panels .drawer-content .inline-drawer,
+html.lrt-panels :is(#extensions_settings, #extensions_settings2) > .inline-drawer,
+html.lrt-panels :is(#extensions_settings, #extensions_settings2) > * > .inline-drawer {
+  margin-bottom: 8px;
+  background-color: color-mix(in srgb, var(--lrt-surface-2) 60%, transparent);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-lg);
+}
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2) .inline-drawer > .inline-drawer-header {
+  padding: 8px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--lrt-radius-lg);
+  transition: background-color var(--lrt-fast) var(--lrt-ease);
+}
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2) .inline-drawer > .inline-drawer-header:hover {
+  background-color: color-mix(in srgb, var(--lrt-surface-3) 45%, transparent);
+}
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2) .inline-drawer > .inline-drawer-content {
+  margin: 0;
+  padding: 6px 12px 12px;
+  border: 0;
+  border-top: 1px solid var(--lrt-line);
+}
+html.lrt-panels .drawer-content .inline-drawer .inline-drawer,
+html.lrt-panels :is(#extensions_settings, #extensions_settings2) .inline-drawer .inline-drawer {
+  background: transparent;
+  border-color: var(--lrt-line);
+}
+html.lrt-panels .drawer-content div:has(> :is(h4, .standoutHeader):first-child):not(.inline-drawer, .inline-drawer-content, .inline-drawer-header, .range-block) {
+  margin-bottom: 8px;
+  padding: 12px;
+  background-color: color-mix(in srgb, var(--lrt-surface-2) 60%, transparent);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-lg);
+}
+html.lrt-panels .drawer-content div:has(> :is(h4, .standoutHeader):first-child) > :where(h4):is(h4, .standoutHeader):first-child,
+html.lrt-panels .drawer-content div:has(> :is(h4, .standoutHeader):first-child) > :where(.standoutHeader):is(h4, .standoutHeader):first-child {
+  margin-top: 0;
+  padding-top: 0;
+  background: transparent;
+  border: 0;
+}
+html.lrt-panels .drawer-content :is(div:has(> :is(h4, .standoutHeader):first-child), .inline-drawer) div:has(> :is(h4, .standoutHeader):first-child):not(.inline-drawer, .inline-drawer-content, .inline-drawer-header) {
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+/* ---------- Toggle rows: label left, switch right ---------- */
+html.lrt-panels .drawer-content .checkbox_label {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  border-radius: var(--lrt-radius);
+  cursor: pointer;
+  transition: background-color var(--lrt-fast) var(--lrt-ease);
+}
+html.lrt-panels .drawer-content .checkbox_label:hover { background-color: color-mix(in srgb, var(--lrt-surface-3) 45%, transparent); }
+html.lrt-panels .drawer-content .checkbox_label > input[type="checkbox"] { order: 99; margin-left: auto; }
+
+/* ---------- Switches (checkboxes in labelled settings) ---------- */
+html.lrt-panels input[type="checkbox"] {
+  border: 1px solid var(--lrt-line-strong);
+  border-radius: var(--lrt-radius-sm);
+  background-color: var(--lrt-surface);
+  box-shadow: none;
+  filter: none;
+  transition: background-color var(--lrt-fast) var(--lrt-ease), border-color var(--lrt-fast) var(--lrt-ease);
+}
+html.lrt-panels input[type="checkbox"]::before { box-shadow: inset 1em 1em var(--lrt-accent-ink); }
+html.lrt-panels input[type="checkbox"]:checked { background-color: var(--lrt-accent); border-color: var(--lrt-accent); }
+html.lrt-panels :is(.checkbox_label, label.checkbox) input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 20px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--lrt-surface-3);
+  place-content: center start;
+  transform: none;
+}
+html.lrt-panels :is(.checkbox_label, label.checkbox) input[type="checkbox"]::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  clip-path: none;
+  transform: none;
+  box-shadow: none;
+  background-color: var(--lrt-text);
+  transition: translate var(--lrt-fast) var(--lrt-ease), background-color var(--lrt-fast) var(--lrt-ease);
+}
+html.lrt-panels :is(.checkbox_label, label.checkbox) input[type="checkbox"]:checked { background-color: var(--lrt-accent); }
+html.lrt-panels :is(.checkbox_label, label.checkbox) input[type="checkbox"]:checked::before { translate: 14px 0; background-color: var(--lrt-accent-ink); }
+html.lrt-panels input[type="checkbox"]:disabled { opacity: .45; }
+html.lrt-panels input[type="radio"] { accent-color: var(--lrt-accent); }
+
+/* ---------- Buttons ---------- */
+html.lrt-panels .menu_button {
+  min-height: var(--lrt-control-h);
+  padding: 0 12px;
+  gap: 8px;
+  color: var(--lrt-text);
+  background-color: var(--lrt-surface-2);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius);
+  filter: none;
+  transition: background-color var(--lrt-fast) var(--lrt-ease), border-color var(--lrt-fast) var(--lrt-ease), color var(--lrt-fast) var(--lrt-ease);
+}
+/* text buttons take the interface font; icon buttons (the icon is the element itself) keep Font Awesome */
+html.lrt-panels .menu_button:not(.fa-solid, .fa-regular, .fa-brands) { font-family: var(--lrt-font-ui); font-weight: 500; }
+html.lrt-panels .menu_button:is(.fa-solid, .fa-regular, .fa-brands) { min-width: var(--lrt-control-h); padding: 0; }
+html.lrt-panels .menu_button:not(.disabled, [disabled]):hover { background-color: var(--lrt-surface-3); border-color: var(--lrt-line-strong); }
+html.lrt-panels .menu_button:is(.active, .toggleEnabled) { color: var(--lrt-accent-ink); background-color: var(--lrt-accent); border-color: var(--lrt-accent); }
+html.lrt-panels .menu_button:is(.disabled, [disabled]) { opacity: .45; cursor: not-allowed; }
+html.lrt-panels .menu_button:is(.redWarningBG, .caution) {
+  color: #f87171;
+  background-color: color-mix(in srgb, #f87171 16%, var(--lrt-surface-2));
+  border-color: color-mix(in srgb, #f87171 45%, transparent);
+}
+html.lrt-panels .right_menu_button { color: var(--lrt-muted); border-radius: var(--lrt-radius); transition: color var(--lrt-fast) var(--lrt-ease), background-color var(--lrt-fast) var(--lrt-ease); }
+html.lrt-panels .right_menu_button:hover { color: var(--lrt-text); background-color: var(--lrt-surface-2); filter: none; }
+
+/* ---------- Fields and selects ---------- */
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(.text_pole):is(.text_pole, select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"]):not(#send_textarea, .select2-search__field),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(select):is(.text_pole, select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"]):not(#send_textarea, .select2-search__field),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(textarea):is(.text_pole, select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"]):not(#send_textarea, .select2-search__field),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="text"]):is(.text_pole, select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"]):not(#send_textarea, .select2-search__field),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="search"]):is(.text_pole, select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"]):not(#send_textarea, .select2-search__field),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="number"]):is(.text_pole, select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"]):not(#send_textarea, .select2-search__field),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="password"]):is(.text_pole, select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"]):not(#send_textarea, .select2-search__field),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="url"]):is(.text_pole, select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"]):not(#send_textarea, .select2-search__field) {
+  color: var(--lrt-text);
+  background-color: var(--lrt-surface);
+  border: 1px solid var(--lrt-line-strong);
+  border-radius: var(--lrt-radius);
+  font-family: var(--lrt-font-ui);
+  box-shadow: none;
+  transition: border-color var(--lrt-fast) var(--lrt-ease), box-shadow var(--lrt-fast) var(--lrt-ease);
+}
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input.text_pole):is(input.text_pole, select, input[type="text"], input[type="search"], input[type="password"], input[type="url"]),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(select):is(input.text_pole, select, input[type="text"], input[type="search"], input[type="password"], input[type="url"]),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="text"]):is(input.text_pole, select, input[type="text"], input[type="search"], input[type="password"], input[type="url"]),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="search"]):is(input.text_pole, select, input[type="text"], input[type="search"], input[type="password"], input[type="url"]),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="password"]):is(input.text_pole, select, input[type="text"], input[type="search"], input[type="password"], input[type="url"]),
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input[type="url"]):is(input.text_pole, select, input[type="text"], input[type="search"], input[type="password"], input[type="url"]) {
+  min-height: var(--lrt-control-h);
+  padding: 0 10px;
+}
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(.text_pole):is(.text_pole, select, textarea, input):not(#send_textarea, [type="checkbox"], [type="radio"], [type="range"], [type="color"]):focus,
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(select):is(.text_pole, select, textarea, input):not(#send_textarea, [type="checkbox"], [type="radio"], [type="range"], [type="color"]):focus,
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(textarea):is(.text_pole, select, textarea, input):not(#send_textarea, [type="checkbox"], [type="radio"], [type="range"], [type="color"]):focus,
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) :where(input):is(.text_pole, select, textarea, input):not(#send_textarea, [type="checkbox"], [type="radio"], [type="range"], [type="color"]):focus {
+  outline: none;
+  border-color: var(--lrt-accent);
+  box-shadow: 0 0 0 3px var(--lrt-accent-soft);
+}
+html.lrt-panels :where(.text_pole):is(.text_pole, textarea, input)::placeholder,
+html.lrt-panels :where(textarea):is(.text_pole, textarea, input)::placeholder,
+html.lrt-panels :where(input):is(.text_pole, textarea, input)::placeholder { color: var(--lrt-faint); }
+/* a drawn chevron instead of the browser's */
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, dialog.popup, #lrt-cz) select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+  cursor: pointer;
+}
+html.lrt-panels select option,
+html.lrt-panels select optgroup { color: var(--lrt-text); background-color: var(--lrt-surface); }
+html.lrt-panels .select2-container .select2-selection { min-height: var(--lrt-control-h); color: var(--lrt-text); background-color: var(--lrt-surface); border: 1px solid var(--lrt-line-strong); border-radius: var(--lrt-radius); }
+html.lrt-panels .select2-dropdown { background-color: var(--lrt-surface-2); border: 1px solid var(--lrt-line-strong); border-radius: var(--lrt-radius); box-shadow: var(--lrt-shadow); overflow: hidden; }
+html.lrt-panels .select2-results__option--highlighted { color: var(--lrt-text) !important; background-color: var(--lrt-accent-soft) !important; }
+
+/* ---------- Sliders ---------- */
+html.lrt-panels :is(.drawer-content, #extensions_settings, #extensions_settings2, #lrt-cz) input[type="range"] {
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--lrt-surface-3);
+  box-shadow: none;
+  filter: none;
+  cursor: pointer;
+}
+html.lrt-panels input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--lrt-text);
+  border: 3px solid var(--lrt-accent);
+  box-shadow: var(--lrt-shadow-sm);
+}
+html.lrt-panels input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: var(--lrt-text); border: 3px solid var(--lrt-accent); }
+
+/* ---------- Popups ---------- */
+html.lrt-panels dialog.popup {
+  color: var(--lrt-text);
+  background-color: var(--lrt-surface);
+  border: 1px solid var(--lrt-line-strong);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: var(--lrt-shadow);
+}
+
+/* ---------- Scrollbars ---------- */
+html.lrt-panels:not(.lrt-port-chrome) :is(.drawer-content, .drawer-content *, #lrt-cz *) { scrollbar-width: thin; scrollbar-color: var(--lrt-line-strong) transparent; }   /* 3.36.1: a brought-in style's own scrollbars stay */
+
+/* ---------- Keyboard focus: one ring everywhere ---------- */
+html.lrt-panels :is(.drawer-content, #extensions_settings2, dialog.popup) :focus-visible { outline: none; box-shadow: 0 0 0 2px var(--lrt-bg), 0 0 0 4px var(--lrt-accent); }

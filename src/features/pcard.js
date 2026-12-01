@@ -1,0 +1,476 @@
+// 3.63: the portrait card (Messages → Portrait card; values in p.pcard, src/settings/pcard.js).
+// css/pcard.css lays each message out as one card: the picture (.mesAvatarWrapper) on the left,
+// the message (.mes_block) in the middle, and the message's buttons and swipes (.lrt-pcd-acts, added
+// here) in a column on the right, a bar under the box, or a bar in the gap under the message.
+//
+// What this file adds to each message, and nothing else (SillyTavern's own parts are only hidden):
+// - .lrt-pcd-foot in the picture column: the name, and the place the details strip moves into
+//   (Characters → Details → "On the portrait card's picture"; src/features/meta.js puts it there)
+// - .lrt-pcd-acts: numbered swipes (paged past five) and the buttons. The buttons stand in for
+//   SillyTavern's own (Edit, Branch, Copy) and click them, so every other extension's handlers
+//   still run; "…" lists every other button the message has, extensions' ones too.
+// - --lrt-pcd-art: the full-size picture, so a big portrait isn't the blurry thumbnail
+// - .lrt-lore: Lore used chips (from Lorekeeper 2.4.0), with any layout, not only the card
+//
+// It repaints a message when SillyTavern draws, swipes or changes it, and watches only each
+// message's own class (SillyTavern marks the swipeable ones there), so streaming costs nothing.
+
+import { ctx } from '../st.js';
+import { assetUrl } from '../util/fresh.js';
+import { PHONE_MAX } from '../settings/device.js';
+import { paintMeta, paintAll as paintAllMeta } from './meta.js';
+import { PCARD_SHAPE_K } from '../settings/pcard.js';
+import { openLoreCard, closeLoreCard } from './lorecard.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const cssUrl = u => `url("${String(u).replace(/["\\\n\r]/g, encodeURIComponent)}")`;
+const fullSize = src => {
+    const m = String(src).match(/\/thumbnail\?type=(avatar|persona)&file=([^&]+)/);
+    return m ? (m[1] === 'avatar' ? '/characters/' : '/User Avatars/') + m[2] : src;
+};
+
+let cfg = null;          // { card, actions, swipes, art, lore, loreAlways } while anything is on
+let sig = '';
+let watcher = null;
+let phoneMq = null;
+const PAGE = 5;          // up to this many swipes are all shown; more are paged
+
+// SillyTavern's buttons the card shows directly, in order; the rest go in "…"
+const DIRECT = [
+    ['.mes_edit', 'Edit', 'fa-pencil'],
+    ['.mes_create_branch', 'Branch', 'fa-code-branch'],
+    ['.mes_copy', 'Copy', 'fa-copy'],
+];
+
+// ------------------------------------------------------------------ painting --
+
+function nameOf(mes) {
+    return (mes.querySelector('.mes_block .ch_name .name_text')?.textContent || mes.getAttribute('ch_name') || '').trim();
+}
+
+function footOf(mes) {
+    const wrap = mes.querySelector(':scope > .mesAvatarWrapper');
+    if (!wrap) return null;
+    // 3.64.2: inside the picture (.avatar), so the name and details travel with it
+    const host = wrap.querySelector(':scope > .avatar') || wrap;
+    let foot = wrap.querySelector('.lrt-pcd-foot');
+    if (foot && foot.parentElement !== host) host.append(foot);
+    if (!foot) {
+        foot = document.createElement('div');
+        foot.className = 'lrt-pcd-foot';
+        // 3.64.1: the name is built like SillyTavern's (.ch_name .name_text), so Fonts → Name, the name
+        // colours, the heading font and the style's own name rules all reach it
+        foot.innerHTML = '<div class="ch_name lrt-pcd-name"><span class="name_text"></span></div><span class="lrt-pcd-rule" aria-hidden="true"></span>';
+        host.append(foot);
+    }
+    const n = foot.querySelector('.lrt-pcd-name > .name_text'), name = nameOf(mes);
+    if (n.textContent !== name) n.textContent = name;
+    return foot;
+}
+
+/** The swipe numbers for one message: all of them up to five, else 1 … 6 [7] 8 … 12. */
+function swipeHtml(mes, m) {
+    if (cfg.swipes !== 'numbers' || !m || m.is_user || m.is_system) return '';
+    const shown = mes.classList.contains('swipes_visible') || mes.classList.contains('last_swipe');
+    if (!shown || document.body.classList.contains('hideAllSwipeButtons')) return '';
+    const n = Math.max(1, Array.isArray(m.swipes) ? m.swipes.length : 1);
+    const cur = Math.min(n, Math.max(1, Number(m.swipe_id ?? 0) + 1));
+    const canNew = mes.classList.contains('last_swipe') || mes.classList.contains('last_mes');
+    const pill = i => `<button type="button" class="lrt-pcd-sw${i === cur ? ' is-on' : ''}" data-pcd="swipe" data-n="${i}" aria-label="Swipe ${i}${i === cur ? ', shown' : ''}"${i === cur ? ' aria-current="true"' : ''}>${i}</button>`;
+    const gap = '<span class="lrt-pcd-gap" aria-hidden="true"></span>';
+    let seq = [];
+    if (n <= PAGE) for (let i = 1; i <= n; i++) seq.push(i);
+    else {
+        const lo = Math.max(2, Math.min(cur - 1, n - 3)), hi = Math.min(n - 1, Math.max(cur + 1, 4));
+        seq.push(1);
+        if (lo > 2) seq.push('gap');
+        for (let i = lo; i <= hi; i++) seq.push(i);
+        if (hi < n - 1) seq.push('gap');
+        seq.push(n);
+    }
+    const parts = [
+        `<button type="button" class="lrt-pcd-arrow" data-pcd="prev" aria-label="Previous swipe"${cur <= 1 ? ' disabled' : ''}><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>`,
+        ...seq.map(i => i === 'gap' ? gap : pill(i)),
+        `<button type="button" class="lrt-pcd-arrow" data-pcd="next" aria-label="Next swipe"${cur >= n && !canNew ? ' disabled' : ''}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>`,
+    ];
+    if (canNew) parts.push('<button type="button" class="lrt-pcd-sw lrt-pcd-new" data-pcd="new" aria-label="New swipe" title="Write another reply">+</button>');
+    // 3.65.0: on a phone (flat) the count stands in for the numbers, so it's there from two swipes up
+    if (n > PAGE || (n > 1 && flatNow())) parts.push(`<button type="button" class="lrt-pcd-count" data-pcd="all" aria-label="All ${n} swipes" aria-haspopup="true" title="All ${n} swipes"><b>${cur}</b>/${n}</button>`);
+    return `<div class="lrt-pcd-swipes" role="group" aria-label="Swipes">${parts.join('')}</div>`;
+}
+
+function buttonsHtml(mes) {
+    const out = [];
+    for (const [sel, label, icon] of DIRECT) {
+        const b = mes.querySelector(`.mes_buttons ${sel}`);
+        if (!b || b.style.display === 'none') continue;
+        out.push(`<button type="button" class="lrt-pcd-btn" data-pcd="proxy" data-sel="${sel}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i></button>`);
+    }
+    out.push('<button type="button" class="lrt-pcd-btn" data-pcd="more" aria-label="More actions" aria-haspopup="true" title="More"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>');
+    return `<div class="lrt-pcd-btns">${out.join('')}</div>`;
+}
+
+/** 3.63.2: while a message is being edited, SillyTavern shows its edit buttons (inline display) */
+function editing(mes) {
+    const eb = mes.querySelector('.mes_edit_buttons');
+    return !!eb && !!eb.style.display && eb.style.display !== 'none';
+}
+const iconsOf = b => [...b.classList].filter(c => /^fa-/.test(c) || ['fa', 'fa-solid', 'fa-regular'].includes(c)).join(' ');
+/** The edit buttons (Confirm, Copy, Add reasoning, Delete, Up, Down, Cancel) as stand-ins in the card's column or bar. */
+function editHtml(mes) {
+    const out = [];
+    for (const b of mes.querySelectorAll('.mes_edit_buttons > .menu_button')) {
+        if (b.style.display === 'none' || getComputedStyle(b).display === 'none') continue;
+        const sel = [...b.classList].find(c => c.startsWith('mes_edit_'));
+        if (!sel) continue;
+        const label = (b.getAttribute('title') || '').trim() || sel.replace('mes_edit_', '');
+        const off = b.classList.contains('disabled');
+        out.push(`<button type="button" class="lrt-pcd-btn${sel === 'mes_edit_done' ? ' is-primary' : ''}" data-pcd="edit" data-sel=".${sel}" aria-label="${esc(label)}" title="${esc(label)}"${off ? ' disabled' : ''}><i class="${esc(iconsOf(b))}" aria-hidden="true"></i></button>`);
+    }
+    return `<div class="lrt-pcd-btns lrt-pcd-editbtns" role="group" aria-label="Editing">${out.join('')}</div>`;
+}
+
+function actsOf(mes, m) {
+    let acts = mes.querySelector(':scope > .lrt-pcd-acts');
+    if (cfg.actions === 'st') { acts?.remove(); return; }
+    if (!acts) {
+        acts = document.createElement('div');
+        acts.className = 'lrt-pcd-acts';
+        acts.setAttribute('role', 'toolbar');
+        acts.setAttribute('aria-label', 'Message actions');
+        mes.append(acts);
+    }
+    const ed = editing(mes);
+    const html = ed ? editHtml(mes) : swipeHtml(mes, m) + buttonsHtml(mes);
+    acts.classList.toggle('is-editing', ed);
+    if (acts.dataset.html !== html) {
+        acts.dataset.html = html;
+        acts.innerHTML = html;
+    }
+    acts.classList.toggle('has-swipes', html.includes('lrt-pcd-swipes'));
+}
+
+function artOf(mes) {
+    const src = mes.querySelector('.mesAvatarWrapper .avatar img')?.src;
+    if (!cfg.art || !src) { mes.style.removeProperty('--lrt-pcd-art'); return; }
+    const url = cssUrl(fullSize(src));
+    if (mes.style.getPropertyValue('--lrt-pcd-art') !== url) mes.style.setProperty('--lrt-pcd-art', url);
+}
+
+/** Lore used chips under a reply (Lorekeeper 2.4.0 saves the list with it). */
+// 3.65.0: each chip can name the keyword that brought the entry in (Lorekeeper 2.5.0 records it), chips can be
+// grouped under their lorebook, and chosen lorebooks are left out.
+const whyText = x => x.constant ? 'always on' : x.why?.by ? `“${x.why.key}” in ${x.why.by}` : x.why?.key ? `“${x.why.key}”${x.why.also ? ` + “${x.why.also}”` : ''}` : '';
+function loreOf(mes, m) {
+    const block = mes.querySelector(':scope > .mes_block');
+    let row = block?.querySelector(':scope > .lrt-lore');
+    const raw = cfg.lore && m && !m.is_user && Array.isArray(m.extra?.lore_used) ? m.extra.lore_used : null;
+    const list = raw ? raw.filter(x => !cfg.loreHide.has(x.world)) : null;
+    const always = list ? list.filter(x => x.constant) : [];
+    const picked = list ? list.filter(x => !x.constant) : [];
+    const chip = x => {
+        const why = whyText(x), tip = `${x.world} · ${x.title}${why ? `\nBrought in by ${why}` : ''}`;
+        const small = cfg.loreWhy === 'chip' && x.why?.key ? `<small class="lrt-lore-why">${esc(x.why.by ? `via ${x.why.by}` : x.why.key)}</small>` : '';
+        return `<button type="button" class="lrt-lore-chip" data-pcd="lore"${cfg.loreClick === 'card' ? ' aria-haspopup="dialog" aria-expanded="false"' : ''} data-book="${esc(x.world)}" data-uid="${esc(x.uid)}" title="${esc(cfg.loreWhy === 'off' ? `${x.world} · ${x.title}` : tip)}">${esc(x.title)}${small}</button>`;
+    };
+    // 3.63.1: only the first few, the rest behind "+N more" (opened per message, until the chat changes)
+    let all = cfg.loreAlways === 'show' ? picked.concat(always) : picked;
+    if (cfg.loreGroup === 'book') {   // each lorebook's entries together, books in the order they first appear
+        const order = [...new Set(all.map(x => x.world))];
+        all = order.flatMap(w => all.filter(x => x.world === w));
+    }
+    const open = mes.dataset.lrtLoreOpen === '1';
+    const cut = cfg.loreMax > 0 && all.length > cfg.loreMax && !open ? cfg.loreMax : all.length;
+    let chips = [], book = null;
+    for (const x of all.slice(0, cut)) {
+        if (cfg.loreGroup === 'book' && x.world !== book) { if (book !== null) chips.push('<span class="lrt-lore-br" aria-hidden="true"></span>'); book = x.world; chips.push(`<span class="lrt-lore-book">${esc(book)}</span>`); }
+        chips.push(chip(x));
+    }
+    if (cut < all.length) chips.push(`<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="false" title="${esc(all.slice(cut).map(x => x.title).join(', '))}">+${all.length - cut} more</button>`);
+    else if (open && cfg.loreMax > 0 && all.length > cfg.loreMax) chips.push('<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="true">Show fewer</button>');
+    if (cfg.loreAlways === 'fold' && always.length) chips.push(`<span class="lrt-lore-chip lrt-lore-fold" tabindex="0" title="${esc(always.map(x => `${x.world} · ${x.title}`).join('\n'))}">+${always.length} always on</span>`);
+    if (!chips.length) { row?.remove(); return; }
+    if (!row) {
+        row = document.createElement('div');
+        row.className = 'lrt-lore';
+        row.setAttribute('aria-label', 'Lore used');
+        const after = block.querySelector(':scope > .mes_text');
+        after ? after.after(row) : block.append(row);
+    }
+    row.classList.toggle('is-grouped', cfg.loreGroup === 'book');
+    const html = `<span class="lrt-lore-h"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Lore used</span>${chips.join('')}`;
+    if (row.dataset.html !== html) { row.dataset.html = html; row.innerHTML = html; }
+}
+
+function paint(mes) {
+    if (!cfg || !mes?.classList?.contains('mes')) return;
+    const id = Number(mes.getAttribute('mesid'));
+    const m = Number.isFinite(id) ? ctx().chat?.[id] : null;
+    if (cfg.card) {
+        const had = !!mes.querySelector(':scope > .mesAvatarWrapper .lrt-pcd-foot');
+        footOf(mes);
+        if (!had) paintMeta(mes);   // the details move into the band that was just added
+        actsOf(mes, m);
+        artOf(mes);
+    }
+    loreOf(mes, m);
+    watch(mes);
+}
+/**
+ * 3.65.0: the Customize preview's sample messages. They are copies of your own messages, so their card parts
+ * came along as they were; here they're drawn again from the sample's own data (its swipes and lore), with
+ * whatever the settings are now.
+ */
+export function previewParts(el, m) {
+    if (!el) return;
+    if (!cfg) { el.querySelectorAll(':scope .lrt-pcd-foot, :scope > .lrt-pcd-acts, :scope .lrt-lore').forEach(x => x.remove()); return; }
+    if (cfg.card) { footOf(el); actsOf(el, m); artOf(el); }
+    else el.querySelectorAll(':scope .lrt-pcd-foot, :scope > .lrt-pcd-acts').forEach(x => x.remove());
+    if (cfg.lore) loreOf(el, m); else el.querySelector(':scope > .mes_block > .lrt-lore')?.remove();
+}
+
+export function paintAll() {
+    if (!cfg) return;
+    document.querySelectorAll('#chat > .mes').forEach(paint);
+}
+function clearAll() {
+    closePop();
+    document.querySelectorAll('#chat .lrt-pcd-foot, #chat .lrt-pcd-acts, #chat .lrt-lore').forEach(el => el.remove());
+    document.querySelectorAll('#chat > .mes').forEach(m => { m.style.removeProperty('--lrt-pcd-art'); delete m.dataset.lrtPcdWatched; });
+    watcher?.disconnect();
+    paintAllMeta();   // a strip that sat in a band goes back under the picture
+}
+/** SillyTavern marks which message can be swiped on the message's own class. */
+function watch(mes) {
+    if (!watcher) watcher = new MutationObserver(recs => {
+        const seen = new Set();
+        for (const r of recs) {
+            const m = r.target.closest?.('#chat > .mes');
+            if (m && !seen.has(m)) { seen.add(m); paint(m); }
+        }
+    });
+    if (mes.dataset.lrtPcdWatched) return;
+    mes.dataset.lrtPcdWatched = '1';
+    watcher.observe(mes, { attributes: true, attributeFilter: ['class'] });
+    // 3.63.2: editing starts and ends here (SillyTavern sets the row's display, and marks Up/Down disabled)
+    const eb = mes.querySelector('.mes_edit_buttons');
+    if (eb) watcher.observe(eb, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
+}
+
+// ------------------------------------------------------------------ actions --
+
+let pop = null;
+function closePop() {
+    if (!pop) return;
+    pop.el.remove();
+    pop.btn?.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', onOutside, true);
+    document.removeEventListener('keydown', onPopKey, true);
+    pop = null;
+}
+function onOutside(e) { if (pop && !pop.el.contains(e.target) && e.target !== pop.btn && !pop.btn?.contains(e.target)) closePop(); }
+function onPopKey(e) { if (e.key === 'Escape' && pop) { const b = pop.btn; closePop(); b?.focus(); e.stopPropagation(); } }
+function openPop(btn, html, cls) {
+    const same = pop?.btn === btn;
+    closePop();
+    if (same) return;
+    const el = document.createElement('div');
+    el.className = `lrt-pcd-pop ${cls}`;
+    el.setAttribute('role', 'menu');
+    el.innerHTML = html;
+    const acts = btn.closest('.lrt-pcd-acts');
+    acts.append(el);
+    // in the column: level with the button (kept inside the card)
+    el.style.setProperty('--lrt-pop-y', `${Math.max(6, Math.min(btn.offsetTop - 6, acts.clientHeight - el.offsetHeight - 6))}px`);
+    btn.setAttribute('aria-expanded', 'true');
+    pop = { el, btn };
+    document.addEventListener('pointerdown', onOutside, true);
+    document.addEventListener('keydown', onPopKey, true);
+    el.querySelector('button')?.focus();
+}
+
+/** Every other button the message has (SillyTavern's and extensions'), for the "…" list. */
+function moreButtons(mes) {
+    const direct = new Set(DIRECT.map(([s]) => s.slice(1)));
+    const out = [];
+    for (const b of mes.querySelectorAll('.mes_buttons .mes_button')) {
+        if (b.classList.contains('extraMesButtonsHint') || [...b.classList].some(c => direct.has(c))) continue;
+        // hidden by SillyTavern for this message (an element's own display, whatever its box does)
+        if (b.style.display === 'none' || getComputedStyle(b).display === 'none') continue;
+        const label = (b.getAttribute('title') || b.dataset.tooltip || b.getAttribute('aria-label') || b.textContent || '').split('\n')[0].trim();
+        if (!label) continue;
+        const icons = [...b.classList].filter(c => /^fa-/.test(c) || ['fa', 'fa-solid', 'fa-regular'].includes(c)).join(' ');
+        out.push({ b, label, icons });
+    }
+    return out;
+}
+
+/** Presses one of SillyTavern's buttons: some answer a click, Copy and Prompt answer pointerup. */
+function press(el) {
+    if (!el) return;
+    try { el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'mouse', isPrimary: true })); } catch { /* old browsers */ }
+    el.click();
+}
+
+async function toSwipe(mes, target) {
+    const c = ctx(), id = Number(mes.getAttribute('mesid')), m = c.chat?.[id];
+    if (!m || !c.swipe?.to) return;
+    const cur = Number(m.swipe_id ?? 0);
+    if (target === cur) return;
+    await c.swipe.to(null, target > cur ? 'right' : 'left', { forceMesId: id, forceSwipeId: target, message: m });
+}
+
+async function onClick(e) {
+    const btn = e.target.closest?.('[data-pcd]');
+    if (!btn || !cfg) return;
+    const mes = btn.closest('.mes');
+    if (!mes) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const kind = btn.dataset.pcd;
+    const m = ctx().chat?.[Number(mes.getAttribute('mesid'))];
+    try {
+        if (kind === 'proxy') { closePop(); press(mes.querySelector(`.mes_buttons ${btn.dataset.sel}`)); }
+        else if (kind === 'edit') { closePop(); press(mes.querySelector(`.mes_edit_buttons ${btn.dataset.sel}`)); }
+        else if (kind === 'more') {
+            const list = moreButtons(mes);
+            mes._lrtMore = list;
+            openPop(btn, list.length ? list.map((x, i) => `<button type="button" role="menuitem" data-pcd="item" data-i="${i}"><i class="${esc(x.icons)}" aria-hidden="true"></i><span>${esc(x.label)}</span></button>`).join('')
+                : '<p class="lrt-pcd-none">No other actions</p>', 'lrt-pcd-menu');
+        }
+        else if (kind === 'item') { const x = mes._lrtMore?.[Number(btn.dataset.i)]; closePop(); press(x?.b); }
+        else if (kind === 'swipe') { closePop(); await toSwipe(mes, Number(btn.dataset.n) - 1); }
+        else if (kind === 'prev') {
+            closePop();
+            const left = mes.querySelector('.swipe_left');
+            if (left) left.click(); else await toSwipe(mes, Number(m?.swipe_id ?? 0) - 1);
+        }
+        else if (kind === 'next') {
+            closePop();
+            // SillyTavern's own right arrow: past the last swipe it writes a new reply
+            const right = mes.querySelector('.swipeRightBlock > .swipe_right') || mes.querySelector('.swipe_right');
+            if (right) right.click(); else await toSwipe(mes, Number(m?.swipe_id ?? 0) + 1);
+        }
+        else if (kind === 'new' && m) {
+            closePop();
+            // one past the last swipe: SillyTavern writes another reply there
+            const c = ctx(), n = Array.isArray(m.swipes) ? m.swipes.length : 1;
+            await c.swipe?.to?.(null, 'right', { forceMesId: Number(mes.getAttribute('mesid')), forceSwipeId: n, message: m });
+        }
+        else if (kind === 'all') {
+            const n = Array.isArray(m?.swipes) ? m.swipes.length : 1, cur = Number(m?.swipe_id ?? 0) + 1;
+            let html = '';
+            for (let i = 1; i <= n; i++) html += `<button type="button" role="menuitem" class="lrt-pcd-sw${i === cur ? ' is-on' : ''}" data-pcd="swipe" data-n="${i}" aria-label="Swipe ${i}">${i}</button>`;
+            openPop(btn, html, 'lrt-pcd-grid');
+        }
+        else if (kind === 'lore-more') {
+            mes.dataset.lrtLoreOpen = mes.dataset.lrtLoreOpen === '1' ? '' : '1';
+            loreOf(mes, m);
+            mes.querySelector('.lrt-lore .lrt-lore-more')?.focus();
+        }
+        else if (kind === 'lore') {
+            const book = btn.dataset.book, uid = Number(btn.dataset.uid);
+            const lk = window.Lorekeeper;
+            // 3.68.0: a card about the entry first (Lorekeeper is one click from it)
+            if (cfg.loreClick === 'card') {
+                const m = ctx().chat?.[Number(mes.getAttribute('mesid'))];
+                const x = (m?.extra?.lore_used || []).find(i => i.world === book && Number(i.uid) === uid) || { world: book, uid, title: btn.firstChild?.textContent || '' };
+                await openLoreCard(btn, x);
+                return;
+            }
+            if (lk?.openEntry) await lk.openEntry(book, uid);
+            else if (lk?.openWorkspace) await lk.openWorkspace(book);
+            else toastr.info(`${book}: ${btn.textContent}`, 'Lore used');
+        }
+    } catch (err) { console.warn('[Yggdrasil] portrait card:', err); }
+}
+
+// ------------------------------------------------------------------ switching --
+
+const ROOT = () => [...document.documentElement.classList].filter(c => c === 'lrt-pcd' || c.startsWith('lrt-pcd-') || c === 'lrt-lore-on');
+function flatNow() { return !!cfg?.card && cfg.phone === 'flat' && !!phoneMq?.matches; }
+
+/** Called by apply() with the theme as shown (null when Yggdrasil is off), and whether a brought-in message design is in use. */
+export function updatePcard(p, famLayout = false, shared = null) {
+    // 3.74: the Lore used values come from ui().lore (every theme), the card's from the theme
+    const v = p ? { ...(p.pcard || {}), ...(shared || {}) } : null;
+    if (!v?.lore) closeLoreCard();   // 3.68.0 (3.74: only when the chips are off, not whenever the card is)
+    const card = !!v?.on && !famLayout;
+    const lore = !!v?.lore;
+    const root = document.documentElement;
+    const pick = (x, list, d) => list.includes(x) ? x : d;
+    const next = card || lore ? {
+        card, lore,
+        actions: pick(v.actions, ['side', 'bar', 'between', 'st'], 'side'),
+        swipes: pick(v.swipes, ['numbers', 'st'], 'numbers'),
+        art: v.art !== false, latest: v.latest !== false, travel: v.travel !== false,
+        phone: pick(v.phone, ['flat', 'card'], 'flat'),
+        loreAlways: pick(v.loreAlways, ['fold', 'show', 'hide'], 'fold'),
+        loreMax: Math.max(0, Math.min(30, Number.isFinite(Number(v.loreMax)) ? Number(v.loreMax) : 6)),
+        loreWhy: pick(v.loreWhy, ['chip', 'tip', 'off'], 'chip'),
+        loreGroup: pick(v.loreGroup, ['none', 'book'], 'none'),
+        loreHide: new Set(Array.isArray(v.loreHide) ? v.loreHide : []),
+        loreClick: pick(v.loreClick, ['card', 'open'], 'card'),
+        width: Math.max(120, Math.min(400, Number(v.width) || 230)),
+        fade: Math.max(10, Math.min(90, Number(v.fade) || 42)),
+        shapeK: PCARD_SHAPE_K[v.shape] || 1.5,
+    } : null;
+    cfg = next;
+    if (!phoneMq) {
+        phoneMq = matchMedia(`(max-width: ${PHONE_MAX}px)`);
+        phoneMq.addEventListener?.('change', () => { if (!cfg) return; setRoot(); paintAllMeta(); });
+    }
+    setRoot();
+    if (next) {
+        root.style.setProperty('--lrt-pcd-w-set', `${next.width}px`);
+        root.style.setProperty('--lrt-pcd-fade', `${next.fade}%`);
+        root.style.setProperty('--lrt-pcd-k', String(+next.shapeK.toFixed(4)));
+    } else { root.style.removeProperty('--lrt-pcd-w-set'); root.style.removeProperty('--lrt-pcd-fade'); root.style.removeProperty('--lrt-pcd-k'); }
+    const s = next ? JSON.stringify(next, (k, v) => v instanceof Set ? [...v].sort() : v) : '';   // 3.65.0: a Set would read as {}
+    if (s === sig) return;
+    sig = s;
+    clearAll();
+    if (next) { ensureCss(); paintAll(); }
+}
+function setRoot() {
+    const root = document.documentElement, c = cfg;
+    const want = c ? [
+        c.card ? 'lrt-pcd' : '',
+        c.card ? `lrt-pcd-act-${c.actions}` : '',
+        c.card ? `lrt-pcd-sw-${c.swipes}` : '',
+        c.card && c.latest ? 'lrt-pcd-latest' : '',
+        c.card && c.art ? 'lrt-pcd-art' : '',
+        c.card && c.travel ? 'lrt-pcd-travel' : '',
+        flatNow() ? 'lrt-pcd-flat' : '',
+        c.lore ? 'lrt-lore-on' : '',
+    ].filter(Boolean) : [];
+    for (const x of ROOT()) if (!want.includes(x)) root.classList.remove(x);
+    for (const x of want) root.classList.add(x);
+}
+
+let cssDone = false;
+function ensureCss() {
+    if (cssDone || document.getElementById('lrt-css-pcard')) { cssDone = true; return; }
+    const l = document.createElement('link');
+    l.id = 'lrt-css-pcard'; l.rel = 'stylesheet'; l.href = assetUrl('css/pcard.css');
+    document.head.append(l); cssDone = true;
+}
+
+export function initPcard() {
+    const c = ctx(), ev = c.eventTypes;
+    const one = id => { const mes = document.querySelector(`#chat > .mes[mesid="${id}"]`); if (mes) paint(mes); };
+    for (const name of ['CHARACTER_MESSAGE_RENDERED', 'USER_MESSAGE_RENDERED', 'MESSAGE_UPDATED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED']) {
+        if (ev[name]) c.eventSource.on(ev[name], id => queueMicrotask(() => (Number.isFinite(Number(id)) ? one(id) : paintAll())));
+    }
+    for (const name of ['CHAT_CHANGED', 'MORE_MESSAGES_LOADED', 'MESSAGE_DELETED', 'GENERATION_ENDED', 'GENERATION_STOPPED']) {
+        if (ev[name]) c.eventSource.on(ev[name], () => setTimeout(paintAll, 0));
+    }
+    document.addEventListener('lorekeeper:lore-used', e => one(e.detail?.id));
+    const chat = document.getElementById('chat');
+    if (!chat) return;
+    chat.addEventListener('click', onClick, true);
+    new MutationObserver(recs => {
+        if (!cfg) return;
+        for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains('mes')) paint(n);
+    }).observe(chat, { childList: true });
+}

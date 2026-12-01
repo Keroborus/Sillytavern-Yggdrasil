@@ -1,0 +1,50 @@
+/* =====================================================================
+   Yggdrasil — parchment look: extras for newer parts
+   (asgard.css is the original look, scoped; this adds the pieces that
+   came later so they match: the character library, the tidied menus.)
+   ===================================================================== */
+
+/* the rail's own mark comes from the horned crown in asgard.css */
+html.lrt-fin-chrome-asgard #top-settings-holder::before { content: ""; }
+
+/* Character library: gilded cards and regal titles */
+html.lrt-fin-chrome-asgard #another-character-library-root .acl-card {
+  position: relative;
+  border-color: color-mix(in srgb, var(--vr-gold) 40%, transparent);
+  background: linear-gradient(180deg, var(--vr-stripe-solid), var(--vr-stripe-deep));
+}
+html.lrt-fin-chrome-asgard.lrt-ornate #another-character-library-root .acl-card::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    var(--vr-gc-tl) top left     / 22px 22px no-repeat,
+    var(--vr-gc-tr) top right    / 22px 22px no-repeat,
+    var(--vr-gc-br) bottom right / 22px 22px no-repeat,
+    var(--vr-gc-bl) bottom left  / 22px 22px no-repeat;
+}
+html.lrt-fin-chrome-asgard #another-character-library-root .acl-card:hover { border-color: var(--vr-gold); box-shadow: 0 10px 28px rgb(0 0 0 / .55), 0 0 0 1px var(--vr-gold-lo); }
+html.lrt-fin-chrome-asgard #another-character-library-root .acl-card h2 {
+  font-family: var(--vr-name-font);
+  font-size: 14px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--vr-gold-hi);
+}
+html.lrt-fin-chrome-asgard #another-character-library-root .acl-topbar {
+  background: linear-gradient(180deg, var(--vr-stripe-solid), var(--vr-stripe-deep));
+  border-color: color-mix(in srgb, var(--vr-gold) 50%, transparent);
+}
+html.lrt-fin-chrome-asgard.lrt-ornate #another-character-library-root .acl-topbar {
+  outline: 1px solid color-mix(in srgb, var(--vr-gold) 22%, transparent);
+  outline-offset: -5px;
+}
+html.lrt-fin-chrome-asgard #another-character-library-root .acl-tab { font-family: var(--vr-name-font); letter-spacing: .08em; text-transform: uppercase; }
+
+/* tidied menus: switches and focus in gold, square corners from the tokens */
+html.lrt-fin-panels-asgard.lrt-panels .drawer-content h3 { letter-spacing: .08em; text-transform: uppercase; }
+
+/* portrait keeps its gilded frame (asgard.css); core's rounding is undone */
+html.lrt-fin-avatar-asgard #lrt-portrait .lrt-portrait-frame { border-radius: 0; overflow: visible; }

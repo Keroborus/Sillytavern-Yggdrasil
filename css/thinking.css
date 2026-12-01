@@ -1,0 +1,210 @@
+/* 3.11: the thinking block (SillyTavern's reasoning accordion), three ways.
+   html.lrt-think-quiet   one small faint line; opens to quiet text with a thin accent rule
+   html.lrt-think-box     a box matched to the style (Yggdrasil's own styles; brought-in ones keep theirs)
+   html.lrt-think-hidden  not shown until the lightbulb in the message's buttons is pressed (then Quiet; it comes with lrt-think-quiet)
+   "Theme default" is Quiet, except under a brought-in style, which keeps its own design (no class).
+   The doubled :not(#…) outranks the brought-in styles' rules, which carry one id plus #chat. */
+
+html.lrt-on {
+  --lrt-think-ink: var(--lrt-muted, var(--SmartThemeBodyColor));
+  --lrt-think-line: color-mix(in srgb, var(--lrt-accent, var(--SmartThemeQuoteColor)) 45%, transparent);
+  --lrt-think-hi: var(--lrt-accent, var(--SmartThemeQuoteColor));
+}
+/* on parchment the thinking sits on the paper, so it takes the ink */
+html.lrt-on.lrt-look-asgard { --lrt-think-ink: color-mix(in srgb, var(--vr-ink) 72%, transparent); --lrt-think-line: color-mix(in srgb, var(--vr-rule, var(--vr-ink)) 55%, transparent); --lrt-think-hi: var(--vr-ink); }
+
+/* ------------------------------------------------------------------ Quiet --- */
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_details {
+  margin: 0 0 .3em !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+}
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_details::before,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_details::after,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_summary::before,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_summary::after,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_header::before,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_header::after,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning::before,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning::after { content: none !important; display: none !important; }
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_summary {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_header {
+  display: inline-flex !important;
+  align-items: center;
+  gap: .45em;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 1px 0 !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  color: var(--lrt-think-ink) !important;
+  font-family: inherit !important;
+  font-size: calc(var(--mainFontSize, 15px) * .8) !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+  text-decoration: none !important;
+  opacity: .7;
+  transition: opacity .15s ease, color .15s ease;
+}
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_header :where(span):is(span, .mes_reasoning_header_title),
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_header :where(.mes_reasoning_header_title):is(span, .mes_reasoning_header_title) {
+  margin: 0 !important;
+  color: inherit !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-decoration: none !important;
+}
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_details[data-has-content="true"] .mes_reasoning_header:hover,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_details[open] .mes_reasoning_header { opacity: 1; color: var(--lrt-think-hi) !important; }
+/* the arrow comes first and points right, then down when open */
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_details .mes_reasoning_arrow {
+  position: static !important;
+  order: -1;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  font-size: .8em !important;
+  color: inherit !important;
+  background: none !important;
+  transform: rotate(90deg) !important;
+  transition: transform .15s ease;
+}
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_details[open] .mes_reasoning_arrow { transform: rotate(180deg) !important; }
+/* the buttons that appear when open (copy, edit…): small and faint too */
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_actions { margin: 0 !important; gap: 2px; opacity: .6; }
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_actions .mes_button { font-size: .8em; padding: 2px 4px; }
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_actions:hover { opacity: 1; }
+/* the thinking itself: quiet text under a thin accent rule */
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning {
+  margin: .15em 0 .7em !important;
+  padding: 2px 0 2px 12px !important;
+  background: none !important;
+  border: 0 !important;
+  border-left: 1px solid var(--lrt-think-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  color: var(--lrt-think-ink) !important;
+  font-size: .9em !important;
+  line-height: 1.55;
+  max-height: 22em;
+  overflow-y: auto;
+}
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning p,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning li,
+html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning span { text-shadow: none !important; }
+/* while the AI is thinking, the line breathes (still when motion is off) */
+html.lrt-on.lrt-think-quiet:not(.lrt-still):not(#lrtx):not(#lrty) #chat .mes_reasoning_details[data-state="thinking"] .mes_reasoning_header { animation: lrt-think-breathe 1.8s ease-in-out infinite alternate; }
+@keyframes lrt-think-breathe { from { opacity: .35; } to { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { html.lrt-on.lrt-think-quiet:not(#lrtx):not(#lrty) #chat .mes_reasoning_details[data-state="thinking"] .mes_reasoning_header { animation: none; } }
+
+/* -------------------------------------------------------------------- Box --- */
+html.lrt-on.lrt-think-box #chat .mes_reasoning_header {
+  margin: .35em 0 !important;
+  padding: 6px 12px !important;
+  padding-right: calc(.7em + 14px) !important;
+  background: color-mix(in srgb, var(--lrt-surface-2, var(--grey30)) 70%, transparent) !important;
+  border: 1px solid var(--lrt-line, transparent);
+  border-radius: var(--lrt-radius, 5px);
+  color: var(--lrt-think-ink);
+  font-size: calc(var(--mainFontSize, 15px) * .85);
+}
+html.lrt-on.lrt-think-box #chat .mes_reasoning_details[open] .mes_reasoning_header,
+html.lrt-on.lrt-think-box #chat .mes_reasoning_header:hover { border-color: var(--lrt-think-line); color: var(--lrt-accent); }
+html.lrt-on.lrt-think-box #chat .mes_reasoning {
+  border-left: 2px solid var(--lrt-think-line);
+  border-radius: 0;
+  padding: 4px 0 4px 14px;
+  color: var(--lrt-think-ink);
+  font-size: .92em;
+}
+html.lrt-on.lrt-think-box.lrt-fin-thinking-asgard #chat .mes_reasoning_header { background: color-mix(in srgb, var(--vr-ink) 8%, transparent) !important; border-color: color-mix(in srgb, var(--vr-ink) 18%, transparent); }
+
+/* ----------------------------------------------------------------- Hidden --- */
+/* out of sight until the lightbulb is pressed (or the thinking is being edited) */
+html.lrt-on.lrt-think-hidden #chat .mes:not(.lrt-think-shown) .mes_reasoning_details:not(:has(.reasoning_edit_textarea)) { display: none !important; }
+/* the lightbulb: only with Hidden, and only on messages that have thinking */
+#chat .mes .lrt-think-btn { display: none; }
+html.lrt-on.lrt-think-hidden #chat .mes:has(.mes_reasoning_details[data-has-content="true"]) .lrt-think-btn { display: inline-flex; }
+html.lrt-on.lrt-think-hidden #chat .mes.lrt-think-shown .lrt-think-btn { color: var(--lrt-think-hi); opacity: 1; }
+
+/* --------------------------------------------- 3.14: variants on Quiet --- */
+/* Carbon copy: faint blue type, a little soft, as if pressed through */
+html.lrt-on.lrt-think-carbon:not(#lrtx):not(#lrty):not(#lrtz) { --lrt-think-ink: color-mix(in srgb, #4a5aa8 70%, var(--lrt-text, #888)); --lrt-think-line: color-mix(in srgb, #4a5aa8 45%, transparent); --lrt-think-hi: color-mix(in srgb, #5d6fd0 80%, var(--lrt-text, #888)); }
+html.lrt-on.lrt-think-carbon:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header { font-family: var(--lrt-font-mono, "Courier Prime", "Courier New", monospace) !important; text-transform: uppercase !important; letter-spacing: .08em !important; font-size: calc(var(--mainFontSize, 15px) * .72) !important; }
+html.lrt-on.lrt-think-carbon:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { font-family: var(--lrt-font-mono, "Courier Prime", "Courier New", monospace) !important; border-left-style: dashed !important; text-shadow: 0 0 .8px currentColor, .4px .3px 0 color-mix(in srgb, currentColor 35%, transparent) !important; }
+html.lrt-on.lrt-think-carbon:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning * { color: inherit !important; text-shadow: inherit !important; }
+/* Orbit: a small ring with a moon, turning while it thinks */
+html.lrt-on.lrt-think-orbit:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header::before {
+  content: "" !important; display: inline-block !important; order: -2; width: 1em !important; height: 1em !important; border-radius: 50% !important; flex: none; -webkit-mask: none !important; mask: none !important; clip-path: none !important; box-sizing: border-box !important;
+  border: 1px solid currentColor !important; background: radial-gradient(circle at 50% 0, currentColor 0 .16em, transparent .18em) !important;
+}
+html.lrt-on.lrt-think-orbit:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details .mes_reasoning_arrow { display: none !important; }
+html.lrt-on.lrt-think-orbit:not(.lrt-still):not(.lrt-still-thinking):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details[data-state="thinking"] .mes_reasoning_header::before { animation: lrt-orbit 2.4s linear infinite; }
+html.lrt-on.lrt-think-orbit:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details[open] .mes_reasoning_header::before { background: radial-gradient(circle at 50% 100%, currentColor 0 .16em, transparent .18em) !important; }
+html.lrt-on.lrt-think-orbit:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { font-style: italic; border-left: 0 !important; border-image: linear-gradient(transparent, var(--lrt-think-line), transparent) 0 0 0 1 !important; border-left: 1px solid !important; }
+@keyframes lrt-orbit { to { transform: rotate(1turn); } }
+/* Terminal: [+] while closed, [-] when open; a monospace log with a gutter */
+html.lrt-on.lrt-think-terminal:not(#lrtx):not(#lrty):not(#lrtz) { --lrt-think-ink: color-mix(in srgb, var(--lrt-accent) 35%, var(--lrt-text, #888)); --lrt-think-hi: color-mix(in srgb, var(--lrt-accent) 60%, var(--lrt-text, #888)); }
+html.lrt-on.lrt-think-terminal:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header { font-family: var(--lrt-font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace) !important; text-transform: uppercase !important; letter-spacing: .1em !important; font-size: calc(var(--mainFontSize, 15px) * .72) !important; }
+html.lrt-on.lrt-think-terminal:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details .mes_reasoning_arrow { display: none !important; }
+html.lrt-on.lrt-think-terminal:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header::before { content: "[+]" !important; display: inline !important; order: -2; clip-path: none !important; width: auto !important; height: auto !important; background: none !important; -webkit-mask: none !important; mask: none !important; border: 0 !important; }
+html.lrt-on.lrt-think-terminal:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details[open] .mes_reasoning_header::before { content: "[-]" !important; }
+html.lrt-on.lrt-think-terminal:not(.lrt-still):not(.lrt-still-thinking):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details[data-state="thinking"] .mes_reasoning_header::after { content: "_" !important; display: inline !important; animation: lrt-blink 1s steps(1) infinite; }
+html.lrt-on.lrt-think-terminal:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { font-family: var(--lrt-font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace) !important; font-size: .82em !important; border-left: 2px solid var(--lrt-think-line) !important; background: color-mix(in srgb, var(--lrt-text, #888) 7%, transparent) !important; padding: 6px 10px 6px 12px !important; }
+@keyframes lrt-blink { 50% { opacity: 0; } }
+html.lrt-on:is(.lrt-think-carbon, .lrt-think-terminal):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header :where(span):is(span, .mes_reasoning_header_title),
+html.lrt-on:is(.lrt-think-carbon, .lrt-think-terminal):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header :where(.mes_reasoning_header_title):is(span, .mes_reasoning_header_title) { text-transform: uppercase !important; letter-spacing: inherit !important; font-family: inherit !important; }
+html.lrt-on.lrt-think-orbit:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header :where(span):is(span, .mes_reasoning_header_title)::before,
+html.lrt-on.lrt-think-orbit:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header :where(.mes_reasoning_header_title):is(span, .mes_reasoning_header_title)::before { content: none !important; }
+
+/* ------------------------------------- 3.48: the thinking as rows ---
+   Built on Quiet (lrt-think-quiet). Each row is a class; the colours and the size are variables
+   (src/theme/extras.js). The designs above (Carbon copy, Orbit, Terminal) are now sets of these. */
+html.lrt-on.lrt-thk-on:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { font-size: var(--lrt-think-size, .9em) !important; }
+html.lrt-on.lrt-thk-mono:not(#lrtx):not(#lrty):not(#lrtz) #chat :is(.mes_reasoning_header, .mes_reasoning) { font-family: var(--lrt-font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace) !important; }
+html.lrt-on.lrt-thk-caps:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header { text-transform: uppercase !important; letter-spacing: .08em !important; font-size: calc(var(--mainFontSize, 15px) * .72) !important; }
+html.lrt-on.lrt-thk-caps:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header :where(span, .mes_reasoning_header_title) { text-transform: uppercase !important; letter-spacing: inherit !important; font-family: inherit !important; }
+html.lrt-on.lrt-thk-italic:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { font-style: italic !important; }
+html.lrt-on.lrt-thk-soft:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { text-shadow: 0 0 .8px currentColor, .4px .3px 0 color-mix(in srgb, currentColor 35%, transparent) !important; }
+html.lrt-on.lrt-thk-soft:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning * { color: inherit !important; text-shadow: inherit !important; }
+html.lrt-on.lrt-thk-tint:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { background: color-mix(in srgb, var(--lrt-text, #888) 7%, transparent) !important; padding: 6px 10px 6px 12px !important; }
+/* the line beside the thoughts */
+html.lrt-on.lrt-thk-lw2:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { border-left-width: 2px !important; }
+html.lrt-on.lrt-thk-ln-dashed:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { border-left-style: dashed !important; }
+html.lrt-on.lrt-thk-ln-fade:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { border-image: linear-gradient(transparent, var(--lrt-think-line), transparent) 0 0 0 1 !important; }
+html.lrt-on.lrt-thk-ln-none:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { border-left: 0 !important; padding-left: 0 !important; }
+html.lrt-on.lrt-thk-ln-none.lrt-thk-tint:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning { padding-left: 10px !important; }
+/* the mark before "Thought for…": SillyTavern's arrow, a turning ring, [+] / [-], or nothing */
+html.lrt-on:is(.lrt-thk-mk-ring, .lrt-thk-mk-brackets, .lrt-thk-mk-none):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details .mes_reasoning_arrow { display: none !important; }
+html.lrt-on.lrt-thk-mk-ring:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header::before {
+  content: "" !important; display: inline-block !important; order: -2; width: 1em !important; height: 1em !important; border-radius: 50% !important; flex: none; -webkit-mask: none !important; mask: none !important; clip-path: none !important; box-sizing: border-box !important;
+  border: 1px solid currentColor !important; background: radial-gradient(circle at 50% 0, currentColor 0 .16em, transparent .18em) !important;
+}
+html.lrt-on.lrt-thk-mk-ring:not(.lrt-still):not(.lrt-still-thinking):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details[data-state="thinking"] .mes_reasoning_header::before { animation: lrt-orbit 2.4s linear infinite; }
+html.lrt-on.lrt-thk-mk-ring:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details[open] .mes_reasoning_header::before { background: radial-gradient(circle at 50% 100%, currentColor 0 .16em, transparent .18em) !important; }
+html.lrt-on.lrt-thk-mk-ring:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header :where(span, .mes_reasoning_header_title)::before { content: none !important; }
+html.lrt-on.lrt-thk-mk-brackets:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_header::before { content: "[+]" !important; display: inline !important; order: -2; clip-path: none !important; width: auto !important; height: auto !important; background: none !important; -webkit-mask: none !important; mask: none !important; border: 0 !important; }
+html.lrt-on.lrt-thk-mk-brackets:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details[open] .mes_reasoning_header::before { content: "[-]" !important; }
+html.lrt-on.lrt-thk-mk-brackets:not(.lrt-still):not(.lrt-still-thinking):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes_reasoning_details[data-state="thinking"] .mes_reasoning_header::after { content: "_" !important; display: inline !important; animation: lrt-blink 1s steps(1) infinite; }

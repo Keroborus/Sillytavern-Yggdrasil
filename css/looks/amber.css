@@ -1,0 +1,152 @@
+/* =====================================================================
+   Yggdrasil — "Amber Terminal" finish (3.10, the TVA amber monitors)
+   Old amber monitors in a dark room: each message is its own rounded CRT
+   screen with scanlines, names in a screen font, three 70s stripes under
+   the top bar and the rail, and a blinking block cursor while the AI writes.
+   Builds on modern.css and the --lrt-* tokens. Glow and the cursor are the
+   "Glow and motion" switch (html.lrt-fx).
+   ===================================================================== */
+
+html.lrt-fin-chrome-amber {
+  --lrt-mark: "\f120";   /* terminal */
+  --lrt-blur: 0px;
+  --amb-s1: color-mix(in srgb, var(--lrt-warm, #c4561c) 85%, #000);
+  --amb-s2: color-mix(in srgb, var(--lrt-accent) 55%, var(--lrt-warm, #c4561c));
+  --amb-s3: var(--lrt-accent);
+  --amb-bezel: color-mix(in srgb, var(--lrt-accent) 18%, var(--lrt-bg));
+  --amb-bezel-user: color-mix(in srgb, var(--lrt-bubble-user) 70%, #4d5a2a);
+  --amb-scan: repeating-linear-gradient(0deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px);
+  --amb-glow: none;
+  --amb-glow-box: none;
+}
+html.lrt-own-amber.lrt-fx {
+  --amb-glow: 0 0 8px color-mix(in srgb, var(--lrt-accent) 60%, transparent);
+  --amb-glow-box: 0 0 12px color-mix(in srgb, var(--lrt-accent) 35%, transparent);
+}
+
+/* ---------- Messages: one CRT screen each ---------- */
+html.lrt-fin-messages-amber #chat .mes .mes_block {
+  background-color: color-mix(in srgb, var(--lrt-bubble-char) var(--lrt-mes-alpha), transparent);
+  background-image: var(--amb-scan);
+  border: 2px solid var(--amb-bezel);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: inset 0 0 30px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .6);
+}
+html.lrt-fin-messages-amber #chat .mes[is_user="true"] .mes_block {
+  background-color: color-mix(in srgb, var(--lrt-bubble-user) var(--lrt-mes-alpha), transparent);
+  border-color: var(--amb-bezel-user);
+}
+html.lrt-fin-names-amber #chat .mes .name_text {
+  font-family: var(--lrt-font-head);
+  font-size: 1.55em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--lrt-accent);
+  text-shadow: var(--amb-glow);
+}
+html.lrt-fin-names-amber #chat .mes[is_user="true"] .name_text { color: var(--lrt-accent2, color-mix(in srgb, var(--lrt-text) 70%, #b6d97a)); }
+html.lrt-fin-names-amber #chat .mes .timestamp,
+html.lrt-fin-names-amber #chat .mes .mesIDDisplay,
+html.lrt-fin-names-amber #chat .mes .mes_timer,
+html.lrt-fin-names-amber #chat .mes .tokenCounterDisplay { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--lrt-muted); }
+html.lrt-fin-messages-amber #chat .mes_text { line-height: var(--lrt-line-h, 1.65); }
+html.lrt-fin-text-amber #chat .mes_text :where(q):is(q, .lrt-quote),
+html.lrt-fin-text-amber #chat .mes_text :where(.lrt-quote):is(q, .lrt-quote) { color: var(--lrt-quote); }
+html.lrt-fin-messages-amber #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-amber #chat .mes_text h1,
+html.lrt-fin-text-amber #chat .mes_text h2,
+html.lrt-fin-text-amber #chat .mes_text h3,
+html.lrt-fin-messages-amber #chat .mes_text h4 { font-family: var(--lrt-font-head); font-weight: 400; color: var(--lrt-accent); text-shadow: var(--amb-glow); }
+html.lrt-fin-messages-amber #chat .mes_text code { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+/* scene break: the three stripes */
+html.lrt-fin-hr-amber #chat .mes_text hr {
+  width: 100%;
+  height: 8px;
+  margin: 1.2em 0;
+  border: 0;
+  opacity: 1;
+  background:
+    linear-gradient(90deg, transparent, var(--amb-s1)) left center / calc(50% - 45px) 2px no-repeat,
+    linear-gradient(90deg, var(--amb-s3), transparent) right center / calc(50% - 45px) 2px no-repeat,
+    linear-gradient(90deg, var(--amb-s1) 0 26px, transparent 26px 32px, var(--amb-s2) 32px 58px, transparent 58px 64px, var(--amb-s3) 64px 90px) center / 90px 6px no-repeat;
+}
+html.lrt-fin-messages-amber #chat .mes :is(.mes_button, .extraMesButtons > div):hover { color: var(--lrt-accent); }
+/* the AI writing: a blinking block cursor at the end of the text */
+html.lrt-fin-messages-amber.lrt-fx body[data-generating] #chat .mes.last_mes[is_user="false"] .mes_text > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: .55em;
+  height: 1.05em;
+  margin-left: 4px;
+  vertical-align: -.15em;
+  background: var(--lrt-accent);
+  box-shadow: var(--amb-glow);
+  animation: amb-blink 1.1s steps(1) infinite;
+}
+@keyframes amb-blink { 50% { opacity: 0; } }
+
+/* ---------- Composer ---------- */
+html.lrt-fin-composer-amber #send_form {
+  background-color: color-mix(in srgb, var(--lrt-bg) 70%, #000);
+  border: 2px solid var(--amb-bezel);
+  border-radius: var(--lrt-radius-lg);
+  box-shadow: inset 0 0 18px rgb(0 0 0 / .5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lrt-fin-composer-amber #send_form:focus-within { border-color: color-mix(in srgb, var(--lrt-accent) 55%, var(--amb-bezel)); box-shadow: inset 0 0 18px rgb(0 0 0 / .5), var(--amb-glow-box); }
+html.lrt-fin-composer-amber #send_textarea { background: transparent; color: var(--lrt-text); }
+html.lrt-fin-composer-amber #send_textarea::placeholder { font-family: var(--lrt-font-head); font-size: 1.25em; color: var(--lrt-muted); }
+html.lrt-fin-composer-amber #send_but,
+html.lrt-fin-composer-amber #mes_continue,
+html.lrt-fin-composer-amber #mes_stop { color: var(--lrt-accent); }
+html.lrt-fin-composer-amber.lrt-fx #send_but { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lrt-accent) 60%, transparent)); }
+html.lrt-fin-composer-amber #extensionTopBar { background-image: var(--amb-scan); border: 2px solid var(--amb-bezel); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- Top bar and rail: the three stripes ---------- */
+html.lrt-fin-chrome-amber #top-bar { box-shadow: 0 4px 0 var(--amb-s1), 0 8px 0 var(--amb-s2), 0 12px 0 var(--amb-s3); }
+html.lrt-fin-chrome-amber.lrt-menu-rail #top-bar,
+html.lrt-fin-chrome-amber.lrt-menu-button #top-bar { box-shadow: none; }
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-amber:where(.lrt-menu-rail) #top-settings-holder {
+    --lrt-rail-backdrop: none;
+    background: var(--lrt-rail-fill, color-mix(in srgb, var(--lrt-bg) 70%, #000));
+    border-right: 0;
+    box-shadow: 4px 0 0 var(--amb-s1), 8px 0 0 var(--amb-s2), 12px 0 0 var(--amb-s3);
+  }
+  html.lrt-fin-chrome-amber.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { box-shadow: -4px 0 0 var(--amb-s1), -8px 0 0 var(--amb-s2), -12px 0 0 var(--amb-s3); }
+  html.lrt-fin-chrome-amber:where(.lrt-menu-rail) #top-settings-holder::before {
+    color: var(--lrt-accent);
+    background: var(--lrt-surface);
+    box-shadow: inset 0 0 0 2px var(--amb-bezel), inset 0 0 12px color-mix(in srgb, var(--lrt-accent) 25%, transparent);
+    text-shadow: var(--amb-glow);
+  }
+  html.lrt-fin-panels-amber:where(.lrt-menu-rail) #top-settings-holder .drawer-icon { color: var(--lrt-accent); text-shadow: var(--amb-glow); }
+  html.lrt-fin-panels-amber:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { background: var(--lrt-surface); box-shadow: inset 0 0 0 2px var(--amb-bezel); }
+}
+html.lrt-fin-panels-amber #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+
+/* ---------- Panels: monitors ---------- */
+html.lrt-fin-panels-amber.lrt-panels .drawer-content {
+  background-color: var(--lrt-surface);
+  background-image: var(--amb-scan);
+  border: 2px solid var(--amb-bezel);
+  box-shadow: var(--lrt-shadow), inset 0 0 40px rgb(0 0 0 / .35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lrt-fin-panels-amber.lrt-panels .drawer-content h3,
+html.lrt-fin-panels-amber.lrt-panels .drawer-content h4 { font-family: var(--lrt-font-head); font-weight: 400; font-size: 1.45em; letter-spacing: .04em; text-transform: uppercase; color: var(--lrt-accent); text-shadow: var(--amb-glow); }
+html.lrt-fin-panels-amber.lrt-panels .drawer-content :where(.text_pole):is(.text_pole, select, textarea),
+html.lrt-fin-panels-amber.lrt-panels .drawer-content :where(select):is(.text_pole, select, textarea),
+html.lrt-fin-panels-amber.lrt-panels .drawer-content :where(textarea):is(.text_pole, select, textarea) { background-color: color-mix(in srgb, var(--lrt-bg) 70%, #000); border-color: var(--amb-bezel); }
+
+/* ---------- Portrait ---------- */
+html.lrt-fin-avatar-amber #lrt-portrait .lrt-portrait-frame { border: 3px solid var(--amb-bezel); border-radius: var(--lrt-radius-xl); box-shadow: inset 0 0 20px rgb(0 0 0 / .5), var(--amb-glow-box); }
+html.lrt-fin-avatar-amber #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); font-size: 24px; font-weight: 400; text-transform: uppercase; color: var(--lrt-accent); text-shadow: var(--amb-glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.lrt-fin-messages-amber.lrt-fx body[data-generating] #chat .mes.last_mes .mes_text > :last-child::after { animation: none; }
+}

@@ -1,0 +1,648 @@
+/* Typewriter by CharredButter (ko-fi.com/charredbutter), adapted for Yggdrasil for personal use.
+   Generated from "Typewriter" by the Yggdrasil port script: scoped to html.lrt-look-typewriter,
+   colours read from the Yggdrasil palette, backgrounds moved to css/scenes/typewriterdesk.css. */
+html.lrt-own-typewriter:not(#lrtx) {
+    --SmartThemeBodyColor: var(--lrt-text) !important;
+    --SmartThemeEmColor: var(--lrt-em) !important;
+    --SmartThemeUnderlineColor: var(--lrt-text) !important;
+    --SmartThemeQuoteColor: var(--lrt-quote) !important;
+    --SmartThemeBlurTintColor: var(--lrt-surface) !important;
+    --SmartThemeChatTintColor: var(--lrt-bg) !important;
+    --SmartThemeUserMesBlurTintColor: transparent !important;
+    --SmartThemeBotMesBlurTintColor: transparent !important;
+    --SmartThemeBorderColor: color-mix(in srgb, var(--lrt-bg) 87%, var(--lrt-text)) !important;
+    --SmartThemeShadowColor: rgba(0, 0, 0, 0) !important;
+    --SmartThemeBlurStrength: 0px !important;
+}
+/* Typewriter by CharredButter, for SillyTavern 1.19.0. */
+html.lrt-own-typewriter:not(#lrtx) {
+    --typewriter-desk: color-mix(in srgb, var(--lrt-bg) 83.2%, var(--lrt-text));
+    --typewriter-surface: var(--lrt-surface);
+    --typewriter-raised: color-mix(in srgb, var(--lrt-bg) 93%, var(--lrt-text));
+    --typewriter-line-strong: color-mix(in srgb, var(--lrt-bg) 47.5%, var(--lrt-muted));
+    --typewriter-control-edge: color-mix(in srgb, var(--lrt-bg) 24.8%, var(--lrt-muted));
+    --typewriter-muted: var(--lrt-muted);
+    --typewriter-subtle: color-mix(in srgb, var(--lrt-text) 33.3%, var(--lrt-muted));
+    --typewriter-reply: var(--lrt-em);
+    --typewriter-primary-hover: color-mix(in srgb, var(--lrt-accent) 84%, black);
+    --typewriter-primary-press: color-mix(in srgb, var(--lrt-accent) 86%, black);
+    --typewriter-primary-foreground: var(--lrt-accent-on);
+    --typewriter-danger: var(--lrt-text);
+    --typewriter-selection: color-mix(in srgb, var(--lrt-bg) 81.6%, var(--lrt-text));
+    --typewriter-print: color-mix(in srgb, var(--lrt-bg) 30.4%, #fff);
+    --typewriter-vignette: color-mix(in srgb, color-mix(in srgb, var(--lrt-bg) 5.9%, var(--lrt-text)) 34%, transparent);
+    --typewriter-edge: color-mix(in srgb, color-mix(in srgb, var(--lrt-bg) 5.9%, var(--lrt-text)) 32%, transparent);
+    --typewriter-carbon: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 33.3%, var(--lrt-muted)) 75%, transparent);
+    --typewriter-bleed: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 77.8%, var(--lrt-em)) 45%, transparent);
+    --typewriter-well: rgba(255, 255, 255, 0.55);
+    --typewriter-scrim: color-mix(in srgb, color-mix(in srgb, var(--lrt-bg) 5.9%, var(--lrt-text)) 30%, transparent);
+    --typewriter-danger-tint: color-mix(in srgb, var(--lrt-text) 6%, transparent);
+    --typewriter-danger-tint-strong: color-mix(in srgb, var(--lrt-text) 12%, transparent);
+    --typewriter-icon-bleed: drop-shadow(0 0 0.6px var(--typewriter-bleed));
+    --typewriter-shadow: 0 10px 28px color-mix(in srgb, color-mix(in srgb, var(--lrt-bg) 5.9%, var(--lrt-text)) 18%, transparent);
+    --typewriter-sheet-shadow: 0 0 0 0.5px color-mix(in srgb, color-mix(in srgb, var(--lrt-bg) 5.9%, var(--lrt-text)) 14%, transparent), 0 2px 6px color-mix(in srgb, color-mix(in srgb, var(--lrt-bg) 5.9%, var(--lrt-text)) 10%, transparent), 0 12px 40px color-mix(in srgb, color-mix(in srgb, var(--lrt-bg) 5.9%, var(--lrt-text)) 12%, transparent);
+    --typewriter-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.24  0 0 0 0 0.21  0 0 0 0.3 -0.07'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E");
+    --typewriter-grain-desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.24  0 0 0 0 0.21  0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E");
+    --typewriter-wear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 0.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23w%29'/%3E%3C/svg%3E");
+    --typewriter-clip-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 30'%3E%3Cpath d='M10.2 12v11.7a4.1 4.1 0 0 1-8.2 0V5.6a3 3 0 0 1 6 0v16.9a1.4 1.4 0 0 1-2.8 0V8.5' fill='none' stroke='%2356554f' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M10.2 12v11.7a4.1 4.1 0 0 1-8.2 0V5.6a3 3 0 0 1 6 0v16.9a1.4 1.4 0 0 1-2.8 0V8.5' fill='none' stroke='%23d6d5cf' stroke-width='.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    --typewriter-clip-front: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 30'%3E%3Cpath d='M10.2 9v14.7a4.1 4.1 0 0 1-8.2 0V9' fill='none' stroke='%23000' stroke-opacity='.14' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M8 5.6v16.9a1.4 1.4 0 0 1-2.8 0V8.5' fill='none' stroke='%2356554f' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M8 5.6v16.9a1.4 1.4 0 0 1-2.8 0V8.5' fill='none' stroke='%23d6d5cf' stroke-width='.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    --typewriter-trim-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 60' preserveAspectRatio='none'%3E%3Cpolygon points='0.71 0.56 14.68 0.52 30.22 1.33 45.29 0.69 44.75 15.35 44.69 28.19 45.34 46.74 44.66 58.79 29.84 59.39 12.98 59.12 1.19 59.01 0.97 45.92 1.40 27.53 1.45 16.74'/%3E%3C/svg%3E");
+    --typewriter-trim-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 60' preserveAspectRatio='none'%3E%3Cpolygon points='0.95 1.07 18.12 1.01 30.50 1.01 45.14 1.32 44.78 12.70 45.21 31.29 45.51 47.47 45.13 58.62 33.21 58.52 17.20 58.48 0.96 58.93 1.02 42.67 1.18 29.95 1.55 17.33'/%3E%3C/svg%3E");
+    --typewriter-trim-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 60' preserveAspectRatio='none'%3E%3Cpolygon points='1.47 1.49 17.51 1.10 29.92 0.59 44.66 0.94 44.95 13.36 45.23 27.51 45.26 44.42 44.51 59.31 29.98 59.13 12.75 59.29 0.86 59.08 0.80 43.11 1.24 30.25 1.16 15.46'/%3E%3C/svg%3E");
+    --typewriter-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e5d58' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+
+@font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5.2.5/files/courier-prime-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5.2.5/files/courier-prime-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Courier Prime"; font-style: italic; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5.2.5/files/courier-prime-latin-400-italic.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Courier Prime"; font-style: italic; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5.2.5/files/courier-prime-latin-ext-400-italic.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5.2.5/files/courier-prime-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5.2.5/files/courier-prime-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Courier Prime"; font-style: italic; font-weight: 700; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5.2.5/files/courier-prime-latin-700-italic.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Courier Prime"; font-style: italic; font-weight: 700; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5.2.5/files/courier-prime-latin-ext-700-italic.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cutive Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/cutive-mono@5.2.5/files/cutive-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/special-elite@5.2.5/files/special-elite-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+html.lrt-fin-chrome-typewriter:not(#lrtx) {
+    /* The UI colour pickers drive background, fill, line, foreground and dialogue */
+    --typewriter-paper: var(--lrt-bg);
+    --typewriter-fill: var(--lrt-surface);
+    --typewriter-line: color-mix(in srgb, var(--lrt-bg) 87%, var(--lrt-text));
+    --typewriter-foreground: var(--lrt-text);
+    /* Resolved here, on :root, so the body rule below can't reach it */
+    --typewriter-dialogue: var(--lrt-quote);
+    --typewriter-primary: var(--typewriter-foreground);
+
+    --typewriter-type: var(--lrt-font-chat, "Courier Prime", "Courier New", Courier, monospace);
+    /* A worn slug for names and headings. Too rough to read in paragraphs. */
+    --typewriter-display: var(--lrt-font-head, "Special Elite", "Courier Prime", "Courier New", monospace);
+    --typewriter-text-size: calc(var(--mainFontSize) * 1.0667);
+    --typewriter-small: calc(var(--mainFontSize) * 0.9);
+    --typewriter-label: calc(var(--mainFontSize) * 0.8);
+    /* A much lighter typewriter face, for what shouldn't compete with the reply */
+    --typewriter-carbon-type: "Cutive Mono", "Courier Prime", "Courier New", monospace;
+    /* Courier Prime only has 400 and 700, and these keep core's tiers on the right side of that */
+    --typewriter-weight-medium: 400;
+    --typewriter-weight-semibold: 700;
+    /* Every character is 0.6em wide, so the line length is a real count: 66 to a line, like pica on letter paper */
+    --typewriter-pitch: calc(var(--typewriter-text-size) * 0.6);
+    --typewriter-gutter: 30px;
+    --typewriter-margin: 62px;
+    /* 20px is the chat's scrollbar and the padding that balances it */
+    --typewriter-measure: calc(var(--typewriter-pitch) * 66 + var(--typewriter-margin) + var(--typewriter-gutter) * 2 + 20px);
+    /* The sheet itself stays square. Controls and anything floating are softened. */
+    --typewriter-radius: 4px;
+    --typewriter-radius-floating: 6px;
+
+    --mainFontFamily: var(--typewriter-type);
+    --monoFontFamily: var(--typewriter-type);
+    --avatar-base-width: 36px;
+    --avatar-base-height: 36px;
+    /* Core also uses this one as a border width and margin, so rounding comes from the "rounded" avatar style in the theme JSON */
+    --avatar-base-border-radius: 0;
+    --avatar-base-border-radius-round: var(--typewriter-radius);
+    --avatar-base-border-radius-rounded: var(--typewriter-radius);
+    --mes-right-spacing: 0px;
+    --topBarIconSize: 17px;
+    --bottomFormIconSize: 17px;
+    --bottomFormBlockSize: 32px;
+
+    /* Core's reds, greens and translucent whites would break the palette */
+    --white20a: var(--typewriter-line);
+    --white30a: var(--typewriter-raised);
+    --white50a: var(--typewriter-line-strong);
+    --black30a: var(--typewriter-well);
+    --black50a: var(--typewriter-well);
+    --black70a: var(--typewriter-well);
+    --black90a: var(--typewriter-surface);
+    --grey30: var(--typewriter-surface);
+    --grey50: var(--typewriter-muted);
+    --grey70: var(--typewriter-muted);
+    --grey7070a: var(--typewriter-line-strong);
+    --crimson70a: var(--typewriter-danger-tint);
+    --crimson-hover: var(--typewriter-danger-tint-strong);
+    --okGreen70a: var(--typewriter-raised);
+    --cobalt30a: var(--typewriter-raised);
+    --active: var(--typewriter-foreground);
+    --golden: var(--typewriter-foreground);
+    --fullred: var(--typewriter-danger);
+    --warning: var(--typewriter-danger);
+    --warning-color: var(--typewriter-danger);
+    --reasoning-saturation: 0;
+    --reasoning-body-color: var(--typewriter-subtle);
+    --interactable-outline-color: var(--typewriter-muted);
+    --interactable-outline-color-faint: var(--typewriter-line);
+    --tool-cool-color-picker-popup-bg: var(--typewriter-surface);
+    --tool-cool-color-picker-popup-border-color: var(--typewriter-line);
+    --tool-cool-color-picker-btn-border-color: var(--typewriter-line);
+    --tool-cool-color-picker-btn-border-color-inner: transparent;
+    --tool-cool-color-picker-btn-border-radius: var(--typewriter-radius);
+    --tool-cool-color-picker-btn-border-radius-inner: 3px;
+    --tool-cool-color-picker-field-border-color: var(--typewriter-line);
+
+    /* Lucide icons (lucide.dev, ISC licence), redrawn at a lighter 1.5 stroke */
+    /* Shown on a pinned chat's pin button, so pinned reads by shape and not only by colour */
+}
+
+html.lrt-own-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) {
+    --topBarBlockSize: 44px;
+}
+
+/* About 40 core rules use the quote colour as a general accent. Neutralising it here and
+   restoring it in message text keeps it on dialogue without chasing each one. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) body { --SmartThemeQuoteColor: var(--typewriter-foreground); }
+
+/* Core's mix of radii is cleared first, extensions included, since their sheets load later. Everything
+   that should be softened is listed here; anything left out stays square, as the page itself does. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) *, html.lrt-fin-chrome-typewriter:not(#lrtx) *::before, html.lrt-fin-chrome-typewriter:not(#lrtx) *::after { border-radius: 0 !important; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) kbd, html.lrt-fin-chrome-typewriter:not(#lrtx) .file_attached, html.lrt-fin-chrome-typewriter:not(#lrtx) .model-card, html.lrt-fin-chrome-typewriter:not(#lrtx) .qr--button, html.lrt-fin-chrome-typewriter:not(#lrtx) .avatar, html.lrt-fin-chrome-typewriter:not(#lrtx) .avatar img, html.lrt-fin-chrome-typewriter:not(#lrtx) .userSettingsInnerExpandable {
+    border-radius: var(--typewriter-radius) !important;
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) .ctx-menu, html.lrt-fin-chrome-typewriter:not(#lrtx) #select_chat_popup {
+    border-radius: var(--typewriter-radius-floating) !important;
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) .online_status_indicator { border-radius: 50% !important; }
+
+/* The desk the sheet lies on. Core stretches body's background and stops it repeating, so both have to be explicit. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) body {
+    font-kerning: none;
+    font-synthesis: none;
+}
+/* A chosen wallpaper replaces the desk beside the sheet. Core's default is a transparent image, so the desk shows through that, and the vignette lies over either. */
+/* One blank sheet, running under the top bar. Nothing on it is opaque, so the grain can stay behind the ink. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #sheld {
+    background: var(--typewriter-grain) 0 0 / 240px 240px, var(--typewriter-paper) !important;
+    box-shadow: var(--typewriter-sheet-shadow);
+}
+/* MovingUI writes its own position and size, and a sheet you drag about shouldn't be capped */
+html.lrt-fin-chrome-typewriter:not(#lrtx) body:not(.movingUI) #sheld {
+    top: 0;
+    max-width: var(--typewriter-measure);
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-top: var(--topBarBlockSize);
+}
+/* Its grip would otherwise show beside the composer */
+html.lrt-fin-chrome-typewriter:not(#lrtx) ::selection { background-color: var(--typewriter-selection); color: var(--typewriter-foreground); }
+
+/* ===== Line icons. Font Awesome's solid glyphs are the loudest thing left on a quiet page,
+   so the common ones are swapped by class. Anything not listed keeps its Font Awesome glyph. ===== */
+
+/* ===== Top bar ===== */
+html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-bar, html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) body.no-blur #top-bar {
+    max-width: var(--typewriter-measure);
+    height: var(--topBarBlockSize);
+    border-bottom: 1px solid var(--typewriter-line);
+    background: var(--typewriter-grain) 0 0 / 240px 240px, var(--typewriter-paper) !important;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+/* Core sizes the icon row from --sheldWidth, which on a wide screen is broader than the sheet. Padding rather than a
+   narrower row, because the floating panels are absolute children that centre on this row's full width. */
+html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder { padding-inline: max(0px, calc((var(--sheldWidth) - var(--typewriter-measure)) / 2)); }
+html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder .drawer-toggle { display: flex; align-items: center; justify-content: center; height: 100%; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .drawer-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    padding: 7px;
+    filter: none;
+    transition: color var(--animation-duration-2x);
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) .drawer-icon.closedIcon { color: var(--typewriter-muted); opacity: 1; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .drawer-icon.closedIcon:hover { color: var(--typewriter-foreground); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .drawer-icon.openIcon { box-shadow: 0 7px 0 -6px var(--typewriter-foreground); color: var(--typewriter-foreground); opacity: 1; }
+/* The same ribbon as the message text: uneven ink and a little bleed. The wear joins the icon's own mask rather than going
+   on .drawer-icon, whose open underline is a box-shadow a mask would cut off. Each cycle reads a different patch of the noise. */
+html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder > :nth-child(3n+1) .drawer-icon { --typewriter-wear-at: -37px -91px; }
+html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder > :nth-child(3n+2) .drawer-icon { --typewriter-wear-at: -128px -14px; }
+html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder > :nth-child(4n) .drawer-icon { --typewriter-wear-at: -71px -163px; }
+
+/* ===== Messages: no bubbles. Typed straight down the sheet, with a clipped print in the left margin. ===== */
+/* The left padding balances the scrollbar, so messages and composer share a centre line */
+/* A print trimmed by hand and clipped on crooked. The drop shadows sit on the wrapper so they follow the trimmed edge. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat .avatar {
+    --typewriter-tilt: -1.3deg;
+    --typewriter-clip-tilt: 2.5deg;
+    --typewriter-clip-x: 8px;
+    position: relative;
+    flex: none;
+    overflow: visible;
+    isolation: isolate;
+    filter: drop-shadow(0 0 0.4px var(--typewriter-edge)) drop-shadow(0 1px 1.5px var(--typewriter-edge));
+    transform: rotate(var(--typewriter-tilt));
+    transform-origin: 50% 0;
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat:nth-child(3n+1) .avatar { --typewriter-tilt: 1deg; --typewriter-clip-tilt: -3deg; --typewriter-clip-x: 25px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat:nth-child(3n+2) .avatar { --typewriter-tilt: -0.5deg; --typewriter-clip-tilt: 5deg; --typewriter-clip-x: 12px; }
+/* Nothing else on the page has colour, so portraits wait in greyscale until the pointer asks for them. Blacks are lifted, as an old print's are. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat .avatar img {
+    position: relative;
+    box-sizing: border-box;
+    border: 3px solid var(--typewriter-print);
+    border-radius: 0 !important;
+    background-color: var(--typewriter-print);
+    filter: grayscale(1) contrast(0.86) brightness(1.08);
+    mask: var(--typewriter-trim-a) center / 100% 100% no-repeat;
+    transition: filter var(--animation-duration-2x) ease-out;
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat:nth-child(3n+1) .avatar img { mask-image: var(--typewriter-trim-b); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat:nth-child(3n+2) .avatar img { mask-image: var(--typewriter-trim-c); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat:hover .avatar img { filter: none; }
+/* The clip's two halves, with the print between them: the outer loop runs behind it and the inner tongue in front.
+   The origin is where the wire crosses the print's top edge, so the halves stay joined at any angle. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat .avatar::before, html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat .avatar::after {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: var(--typewriter-clip-x);
+    width: 12px;
+    height: 30px;
+    background: center / contain no-repeat;
+    pointer-events: none;
+    transform: rotate(var(--typewriter-clip-tilt));
+    transform-origin: 50% 8px;
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat .avatar::before { z-index: -1; background-image: var(--typewriter-clip-back); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChat .avatar::after { z-index: 1; background-image: var(--typewriter-clip-front); filter: drop-shadow(0.4px 0.6px 0.4px var(--typewriter-edge)); }
+/* The date gives way before the name does */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .mes_ghost { margin-left: 6px; color: var(--typewriter-muted); font-size: var(--typewriter-label); }
+
+/* ===== Message text: typed the way a manuscript was. One size, five-space indents, no ligatures. ===== */
+/* A ribbon strikes unevenly, so patches of letters land lighter, and what lands soaks a little into the paper */
+/* A mask covers everything inside, so it would break up the borders of edit boxes and buttons, and speckle pictures */
+/* Typed underscores run straight through descenders */
+/* Crossing out meant backspacing and typing a hyphen over each letter. One tile per character, since each is exactly 1ch. */
+/* A typewriter has one size, so headings are told apart by capitals, centring and underscoring */
+/* A scene break, marked as a typed manuscript marks one: a lone # centred on its own line */
+/* An extract: tabbed in from both margins */
+/* Reasoning stays muted, so its emphasis doesn't compete with the reply */
+
+html.lrt-fin-chrome-typewriter:not(#lrtx) code {
+    border: 1px solid var(--typewriter-line);
+    background-color: var(--typewriter-fill);
+    color: var(--typewriter-reply);
+    font-size: 0.94em;
+}
+/* Core's highlight theme is saturated primaries, so code stays in ink like the rest */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .code-copy { color: var(--typewriter-muted); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) kbd {
+    border-color: var(--typewriter-line-strong);
+    background-color: var(--typewriter-raised);
+    color: var(--typewriter-foreground);
+    box-shadow: none;
+}
+/* The carbon copy: same words, fainter and softer, because they came through a sheet of carbon paper.
+   Cutive Mono has one weight and no italic, so its emphasis is left to the browser. */
+
+/* ===== Message actions ===== */
+/* Borderless icon buttons. The ones from other panels live here so they can't drift apart. */
+
+/* Actions wait for the pointer. Touch screens have no hover, so they stay visible there. */
+
+/* ===== Swipes: a small "‹ 1/2 ›" row under the newest reply, so text keeps its full width ===== */
+/* A narrow slot keeps the arrows close; longer counts spill evenly into the arrows' empty padding */
+
+/* Document mode keeps the row, but core puts the left arrow back at the far edge */
+/* Core insets document text by different amounts on the newest message; here every message keeps the column's edges */
+
+/* ===== Composer: the line being typed, at the foot of the sheet ===== */
+/* Core's body.no-blur rule forces the panel tint here with !important */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .file_attached { background-color: var(--typewriter-surface); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .file_attached .file_size { color: var(--typewriter-muted); }
+
+/* ===== Quick Replies: extension sheets load after this, so each rule outranks core's with :root ===== */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #qr--popout > .qr--body > .qr--buttons .qr--button {
+    min-height: 28px;
+    margin: 0;
+    padding: 3px 10px;
+    border: 1px solid var(--typewriter-line-strong);
+    background-color: transparent;
+    color: var(--typewriter-foreground);
+    font-size: var(--typewriter-small);
+    transition: background-color var(--animation-duration-2x), border-color var(--animation-duration-2x);
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) #qr--popout > .qr--body > .qr--buttons .qr--button:hover {
+    border-color: var(--typewriter-muted);
+    background-color: var(--typewriter-raised);
+    color: var(--typewriter-foreground);
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) .ctx-item + .ctx-header { border-top-color: var(--typewriter-line); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .qr--button-expander { width: auto; margin-left: 8px; padding-left: 8px; border-left-color: var(--typewriter-line-strong); }
+
+/* ===== Menus ===== */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .ctx-menu {
+    padding: 0;
+    border: 1px solid var(--typewriter-line-strong);
+    background-color: var(--typewriter-surface);
+    box-shadow: var(--typewriter-shadow);
+    backdrop-filter: none;
+}
+/* Core frames the inner list as well, which drew a second border inside #options */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .extensionsMenuExtensionButton { color: var(--typewriter-subtle); font-size: 15px; }
+
+/* ===== Controls ===== */
+/* Core's <small> labels stay compact so their rows fit, but shouldn't look disabled */
+/* Core dims with brightness(), which on a pale button reads as darker and so as more active */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .selected-right-tab { filter: none; }
+
+/* Core makes OK red even when nothing is at stake. Primary is solid ink. */
+/* Focus too: core copies the plain button's hover rule to :focus-visible, which would empty a focused OK */
+
+html.lrt-fin-chrome-typewriter:not(#lrtx) .red_button, html.lrt-fin-chrome-typewriter:not(#lrtx) .redWarningBG {
+    border-color: var(--typewriter-danger);
+    color: var(--typewriter-danger);
+}
+/* Core's hover fills with --fullred, which is the same ink as this text */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .red_button:hover, html.lrt-fin-chrome-typewriter:not(#lrtx) .redWarningBG:hover { background-color: var(--typewriter-danger-tint-strong) !important; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .right_menu_button { color: var(--typewriter-subtle); filter: none; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .right_menu_button:hover, html.lrt-fin-chrome-typewriter:not(#lrtx) .right_menu_button.active { color: var(--typewriter-foreground); filter: none; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .fav_on { color: var(--typewriter-foreground) !important; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #lm_button_panel_pin_div, html.lrt-fin-chrome-typewriter:not(#lrtx) #WI_panel_pin_div { font-size: 15px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #lm_button_panel_pin_div, html.lrt-fin-chrome-typewriter:not(#lrtx) #WI_panel_pin_div { opacity: 1; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #lm_button_panel_pin_div .right_menu_button, html.lrt-fin-chrome-typewriter:not(#lrtx) #WI_panel_pin_div .fa-solid { color: var(--typewriter-muted); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #lm_button_panel_pin_div:hover .right_menu_button, html.lrt-fin-chrome-typewriter:not(#lrtx) #WI_panel_pin_div:hover .fa-solid { color: var(--typewriter-foreground); }
+/* Inline with a block ::before: any padding stops the empty lines around it collapsing, which made this lock 60px tall */
+/* Lock and list button side by side, so the hint or favourites get the rest of the line */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #CharListButtonAndHotSwaps { align-items: center; gap: 10px; min-height: 32px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #CharListButtonAndHotSwaps > :first-child { flex-flow: row nowrap; flex: none; align-items: center; gap: 10px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #HotSwapWrapper { flex: 1 1 0; width: auto; min-width: 0; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .hotswap { justify-content: flex-start; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .hotswap:has(> small) { flex-wrap: nowrap; margin: 0; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .hotswap > small { min-width: 0; overflow: hidden; font-size: var(--typewriter-label); text-overflow: ellipsis; white-space: nowrap; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .hotswap > small .fa-star { display: none; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #settingsSearch { align-self: center; height: 32px; min-height: 0; resize: none; }
+/* Core's flexFlowRow turns wrapping off, so on phones the title wraps and the language dropdown is squeezed */
+
+/* Core only gives selects a bottom margin, which leaves bordered ones touching whatever is above.
+   Plain "select" on purpose, so .margin0 and core's more specific rows still win. */
+/* These sit in rows with no gap above, so the space goes on the row to keep them level with their labels */
+html.lrt-fin-chrome-typewriter:not(#lrtx) div:has(> :is(#tag_import_setting, #send_on_enter, #movingUIPresets)) { margin-top: 5px; }
+/* Fits beside its label only when the panel has no scrollbar, and then squeezes into its own arrow */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #aux_field { flex: 1 1 100%; }
+/* Monospace labels are too wide for these three at full padding, which would leave Clean-Up alone on a line */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #reload_chat,
+html.lrt-fin-chrome-typewriter:not(#lrtx) #debug_menu,
+html.lrt-fin-chrome-typewriter:not(#lrtx) #data_maid_button { flex: 1 1 auto; padding-inline: 5px; justify-content: center; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #examples-behavior-block { margin-top: 8px; }
+/* Core's versions of these two are more specific than plain select */
+
+/* Native dropdown lists ignore CSS. Browsers with customizable selects get the menu styling. */
+@supports (appearance: base-select) {
+    /* Nothing centres the label by default, which a shorter font makes visible. Chromium lays this out as flex, Firefox with its customizable select flag on as block. */
+    /* base-select doesn't clip its label, so long values spill over whatever sits beside it */
+}
+
+/* Select2 builds its search box from a textarea. The :not(#id) above counts as an ID,
+   so undoing that styling takes the same :not() here. */
+
+/* Core dims these with brightness(), which turns a pale field grey. Sliders clear filters below, so they'd otherwise look active. */
+/* An x typed in the box, as on any form */
+/* A clipped background rather than an inset ring, so the gap shows whatever surface it sits on */
+
+/* The thumb's border-image paints both sides of the track, which is how the left side
+   fills without JS. Core marks most of .neo-range-slider !important. */
+/* Core top-aligns the slider against a taller number box, and stretches dropdown labels with their text at the top */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .oneline-dropdown { align-items: center; }
+
+/* Zen sliders are jQuery UI, so they get a block handle instead of a filled track */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .note-link-span { color: var(--typewriter-muted); opacity: 1; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) hr { height: 1px; background-image: none; background-color: var(--typewriter-line); opacity: 1; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) a { color: var(--typewriter-foreground); }
+/* Muted is already at its contrast floor, so core's extra dimming would take it under */
+html.lrt-fin-chrome-typewriter:not(#lrtx) small { color: var(--typewriter-muted); opacity: 1; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .ch_description { color: var(--typewriter-muted); opacity: 1; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #version_display { opacity: 1; }
+/* A tag's colour is usually picked for a dark page, and with no text colour of its own it would inherit dark text */
+/* Filter chips carry core's yellows and browns as inline styles */
+/* A plain block here sits the select on a text baseline, which lifts it at larger font scales */
+/* Core's hover also brightens, which washes the pale background out to white */
+
+/* ===== Panels ===== */
+/* Core stops open panels above its own shorter composer. Here they run past it instead of ending halfway across. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .fillLeft, html.lrt-fin-chrome-typewriter:not(#lrtx) .fillRight { top: 0; max-height: 100dvh; box-shadow: none; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .fillLeft { border-width: 0 1px 0 0; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .fillRight { border-width: 0 0 0 1px; }
+
+/* AI settings: lock, tip and help icon share one row. All three are out of flow,
+   so the panel reserves the row itself and it holds when Zen Sliders hides the tip. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #left-nav-panel { padding-top: 38px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #left-nav-panel #lm_button_panel_pin_div { position: absolute; top: 10px; left: 16px; height: auto; padding: 0; line-height: 1; }
+/* No display here: core shows one lock at a time by display, and forcing it shows both */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #left-nav-panel #lm_button_panel_pin_div .right_menu_button { width: 16px; height: 16px; padding: 0; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #left-nav-panel #clickSlidersTips { top: 10px; left: 44px; right: 44px; width: auto; margin: 0; font-size: var(--typewriter-label); line-height: 16px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #left-nav-panel > .topRightInset { top: 10px; right: 16px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #left-nav-panel > .topRightInset .note-link-span { margin: 0; font-size: 15px; line-height: 1; }
+
+/* Preset headers stay on one line: small borderless buttons, and the title gives way first */
+/* Template headers carry their toggles as icon buttons in labels. Kept on one line so all three columns' dropdowns start level. */
+/* Core's brightness() turns a pale column dark, so disabled would read as heavier rather than quieter */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #AdvancedFormatting .disabled { filter: none; opacity: 0.55; }
+
+/* Dropdown-and-buttons rows. Core gives the dropdown whatever the buttons leave, so it's given a
+   minimum instead: when that doesn't fit, the buttons drop to their own line and stay together. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .openai_logit_bias_preset_form {
+    flex-wrap: wrap;
+    gap: 6px 4px !important;
+    align-items: center;
+    justify-content: flex-start;
+    margin-block: 5px 6px;
+    padding: 0;
+}
+/* Standout h4 headers already leave the same gap below themselves */
+/* These two have loose buttons rather than a group, which would split across lines */
+
+/* Large headings pick up the worn slug, the one thread that ties panels to the page */
+html.lrt-fin-chrome-typewriter:not(#lrtx) h1, html.lrt-fin-chrome-typewriter:not(#lrtx) h2, html.lrt-fin-chrome-typewriter:not(#lrtx) h3 { color: var(--typewriter-foreground); font-family: var(--typewriter-display); font-weight: 400; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) h3 { font-size: calc(var(--mainFontSize) * 1.2); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) h4, html.lrt-fin-chrome-typewriter:not(#lrtx) h5 { color: var(--typewriter-foreground); font-weight: var(--typewriter-weight-medium); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) h4 { font-size: var(--mainFontSize); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) h5 { color: var(--typewriter-reply); font-size: var(--typewriter-small); font-weight: 400; }
+/* Core's own medium and semi-bold labels, extensions' included, since their sheets load later */
+html.lrt-fin-chrome-typewriter:not(#lrtx) :where(#show_more_messages):is(#show_more_messages, .splash-message, .suggested_reply),
+html.lrt-fin-chrome-typewriter:not(#lrtx) :where(.splash-message):is(#show_more_messages, .splash-message, .suggested_reply),
+html.lrt-fin-chrome-typewriter:not(#lrtx) :where(.suggested_reply):is(#show_more_messages, .splash-message, .suggested_reply) { font-weight: var(--typewriter-weight-medium); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) :is(#extension_floating_counter, .asset-name > b, .bg_current_folder_name, .bg_example .BGSampleTitle, .bg_new_folder_tile, .expression_list_title, .mes_img_swipe_counter, .streaming-display-label, .streaming-display-reasoning-label, .welcomePanel .recentChatsTitle, .welcomePanel .welcomeHeaderVersionDisplay, #completion_prompt_manager .completion_prompt_manager_important a) { font-weight: var(--typewriter-weight-semibold); }
+
+/* Headers lose core's gradient and become plain ruled rows, like entries in a contents page */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .userSettingsInnerExpandable { padding: 6px 10px !important; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .userSettingsInnerExpandable:hover { background-color: var(--typewriter-raised); }
+
+/* Lists: the character list reads as a contents page */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .avatar img { filter: grayscale(1); transition: filter var(--animation-duration-2x) ease-out; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .avatar.is_fav { outline: 0; }
+/* Core marks favourites with a gold ring and name. A small star says the same more quietly. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .avatar.selected, html.lrt-fin-chrome-typewriter:not(#lrtx) .avatar.is_active { outline-color: var(--typewriter-line-strong); }
+/* Name on its own line so its length can't push the actions around. In a very narrow panel the dropdown wraps as a whole, and the buttons stay together. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .persona_management_right_column { min-width: 0; max-width: 100%; }
+
+/* Character list pager: range and arrows, then page size and its buttons. Bulk edit's extras fall into a third row. */
+/* Both span the whole row, because arrows spanning only the button columns would stretch them */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #bulkSelectedCount:empty { display: none; }
+
+/* Character editor: the eight actions can't fit beside the avatar, so the avatar shares a row with
+   the dropdown and the actions get the full width below */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #avatar_div { flex: none; flex-wrap: wrap !important; align-items: center; justify-content: flex-start; gap: 6px 10px; margin-bottom: 6px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #avatar_div #avatar_div_div { flex: none; width: var(--avatar-base-width); height: var(--avatar-base-height); margin: 0; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #avatar_controls { display: contents; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #avatar_controls .form_create_bottom_buttons_block { order: 2; flex: 0 0 100%; flex-wrap: nowrap; gap: 4px; justify-content: flex-start; }
+/* Creator's Notes reads as a plain row like the Description label under it, not a boxed section */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #creators_notes_div { align-items: center; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #description_div { margin-top: 8px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .tag_controls #tagInput,
+html.lrt-fin-chrome-typewriter:not(#lrtx) .tag_controls #groupTagInput,
+html.lrt-fin-chrome-typewriter:not(#lrtx) .tag_controls #bulkTagInput { height: 32px; }
+
+/* Prompt manager, world info, background tabs */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #prompt-manager-reset-character { color: var(--typewriter-subtle); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .world_entry .killSwitch.fa-toggle-on { color: var(--typewriter-foreground); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #bg_tabs .bg_tabs_list .bg_tab_button.ui-tabs-active { background-color: var(--typewriter-raised); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #character_context_menu { background-color: var(--typewriter-surface); }
+
+/* Welcome screen. Recent chats are plain rows that fill on hover, the name typed in the chat's own face. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat { padding: 10px 12px; border: 0; border-radius: var(--typewriter-radius) !important; transition: background-color var(--animation-duration-2x); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat:hover { background-color: var(--typewriter-surface); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer { align-items: baseline; }
+/* Each portrait is a clipped print, as in the chat, at the phone's print size. The top margin is room for the clip. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat { --avatar-base-width: 34px; --avatar-base-height: 44px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .avatar { flex: none; align-self: center; width: var(--avatar-base-width); height: var(--avatar-base-height); margin: 6px 4px 0 0; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .avatar img { width: 100%; height: 100%; object-fit: cover; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .avatar::before, html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .avatar::after { top: -6px; width: 9px; height: 22.5px; transform-origin: 50% 6px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat:nth-child(3n+1) .avatar { --typewriter-clip-x: 18px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .characterName { font-family: var(--typewriter-display); font-weight: 400; letter-spacing: 0.04em; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:first-of-type { color: var(--typewriter-muted); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatDate { margin-left: 0.6em; color: var(--typewriter-muted); font-size: var(--typewriter-label); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomePanel .chatMessage, html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomePanel .chatStats, html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomePanel .counterBlock { color: var(--typewriter-muted); }
+/* Core's corner pin sat in the row's corner. A filled pin marks the chat instead, last in the row so it sits flush right while the other actions are hidden. */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .recentChatPinned { display: none; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatActions .pinChat { order: 1; }
+/* One line left room for only "Serap…", which made every chat with a character look the same */
+@media screen and (max-width: 1000px) {
+    /* The character shares a line with the actions, and the chat's own name and date go below. The ::after forces the break. */
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer { flex-wrap: wrap; row-gap: 0; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer::after { content: ""; order: 2; flex-basis: 100%; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName { display: contents; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat :is(.characterName, .chatName > span:last-of-type) { flex: 1 1 0; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:first-of-type { display: none; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatActions { order: 1; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:last-of-type { order: 3; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatDate { order: 4; }
+}
+/* Core aligns these on the text baseline, which the masked icon doesn't have */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats, html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .counterBlock { align-items: center; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .fa-comment { line-height: 1; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomePanel .welcomeHeaderLogo { filter: grayscale(1); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .welcomePanel .welcomeHeaderVersionDisplay { font-size: var(--mainFontSize); }
+
+/* ===== Group portraits. A group's portrait is a collage of up to four tiles inside one .avatar, and portrait
+   styling is written for a single image, so each tile took the whole frame, edge and shape for itself. Each tile
+   knows which of its corners face outward, its share of the portrait (w, h) and which side it sits on (x, y),
+   so shapes and edges are drawn on the outside only and the tiles read as one portrait. ===== */
+/* Core's own edge and shadow on every tile would draw seams across the portrait. :root outranks core's body.big-avatars rule. */
+/* Each tile shows its own part of the scissor-cut trim and paper border, so the collage is one trimmed print */
+
+/* API status */
+/* Hollow when offline, inked when connected */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .online_status_indicator { box-sizing: border-box; border: 1px solid var(--typewriter-muted); background-color: transparent; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .online_status_indicator.success { border-color: var(--typewriter-foreground); background-color: var(--typewriter-foreground); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .online_status_text { color: var(--typewriter-subtle); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .model-card { border-color: var(--typewriter-line); background-color: transparent; color: var(--typewriter-foreground); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .model-card:hover { background-color: var(--typewriter-raised); }
+
+/* ===== Popups, toasts, scrollbars ===== */
+html.lrt-fin-chrome-typewriter:not(#lrtx) #shadow_select_chat_popup, html.lrt-fin-chrome-typewriter:not(#lrtx) #shadow_character_popup { background-color: var(--typewriter-scrim); backdrop-filter: none; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) #select_chat_popup {
+    border: 1px solid var(--typewriter-line-strong);
+    background-color: var(--typewriter-fill);
+    box-shadow: var(--typewriter-shadow);
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) .select_chat_block { border: 0; border-bottom: 1px solid var(--typewriter-line); background-color: transparent; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .select_chat_block:hover { background-color: var(--typewriter-raised); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .select_chat_block[highlight] { border-color: var(--typewriter-line-strong); background-color: var(--typewriter-raised); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .select_chat_block_filename { color: var(--typewriter-foreground); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .select_chat_block_mes { color: var(--typewriter-subtle); font-family: var(--typewriter-type); line-height: 1.45; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .PastChat_cross:not(.disabled):hover { color: var(--typewriter-danger); filter: none; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .dragClose, html.lrt-fin-chrome-typewriter:not(#lrtx) .drag-grabber { filter: none; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .expression-holder { filter: none; }
+/* With no red to lean on, errors get the heavier ink */
+
+html.lrt-fin-chrome-typewriter:not(#lrtx) ::-webkit-scrollbar { width: 9px; height: 9px; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) ::-webkit-scrollbar-thumb:vertical, html.lrt-fin-chrome-typewriter:not(#lrtx) ::-webkit-scrollbar-thumb:horizontal {
+    border: 3px solid transparent;
+    border-radius: 9px;
+    background-color: var(--typewriter-line-strong);
+    background-clip: padding-box;
+    box-shadow: none;
+}
+html.lrt-fin-chrome-typewriter:not(#lrtx) ::-webkit-scrollbar-thumb:vertical:hover, html.lrt-fin-chrome-typewriter:not(#lrtx) ::-webkit-scrollbar-thumb:horizontal:hover { background-color: var(--typewriter-line-strong); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) ::-webkit-scrollbar-track:hover { background-color: transparent; }
+
+/* Firefox has none of the scrollbar pseudo-elements, and its number spinners ignore the palette */
+@supports not selector(::-webkit-scrollbar) {
+    html.lrt-fin-chrome-typewriter:not(#lrtx) * { scrollbar-width: thin; scrollbar-color: var(--typewriter-line-strong) transparent; }
+    /* The chat has no scrollbar here to balance the left padding */
+}
+
+/* ===== Core text that assumes a dark page ===== */
+/* These sit on core's dark gradients over images, whatever the theme */
+html.lrt-fin-chrome-typewriter:not(#lrtx) .bg_folder_tile_overlay, html.lrt-fin-chrome-typewriter:not(#lrtx) .expression_list_title { color: #fff; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .extensions_info .disabled, html.lrt-fin-chrome-typewriter:not(#lrtx) .optional { color: var(--typewriter-muted); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .failure { color: var(--typewriter-danger); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .extensions_info .toggle_enable { color: var(--typewriter-foreground); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .extensions_info .toggle_disable { color: var(--typewriter-danger); }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .scrollable-buttons-container { scrollbar-color: var(--typewriter-line-strong) transparent; }
+html.lrt-fin-chrome-typewriter:not(#lrtx) .scrollable-buttons-container::-webkit-scrollbar-thumb { background-color: var(--typewriter-line-strong); }
+
+/* ===== Autocomplete ===== */
+html.lrt-fin-chrome-typewriter:not(#lrtx) body[data-stscript-style="theme"] {
+    --ac-style-color-border: var(--typewriter-line);
+    --ac-style-color-background: var(--typewriter-surface);
+    --ac-style-color-text: var(--typewriter-reply);
+    --ac-style-color-matchedBackground: transparent;
+    --ac-style-color-matchedText: var(--typewriter-foreground);
+    --ac-style-color-selectedBackground: var(--typewriter-raised);
+    --ac-style-color-selectedText: var(--typewriter-foreground);
+    --ac-style-color-hoveredBackground: var(--typewriter-raised);
+    --ac-style-color-hoveredText: var(--typewriter-foreground);
+    --ac-style-color-notSelectableBackground: var(--typewriter-surface);
+    --ac-style-color-notSelectableText: var(--typewriter-muted);
+    --ac-style-color-argName: var(--typewriter-subtle);
+    --ac-style-color-type: var(--typewriter-muted);
+    --ac-style-color-cmd: var(--typewriter-foreground);
+    --ac-style-color-symbol: var(--typewriter-muted);
+    --ac-style-color-string: var(--typewriter-subtle);
+    --ac-style-color-number: var(--typewriter-subtle);
+    --ac-style-color-variable: var(--typewriter-reply);
+    --ac-style-color-variableLanguage: var(--typewriter-subtle);
+    --ac-style-color-punctuation: var(--typewriter-muted);
+    --ac-style-color-punctuationL1: var(--typewriter-muted);
+    --ac-style-color-punctuationL2: var(--typewriter-muted);
+    --ac-style-color-currentParenthesis: var(--typewriter-foreground);
+    --ac-style-color-comment: var(--typewriter-muted);
+    --ac-style-color-keyword: var(--typewriter-foreground);
+}
+
+/* ===== Phones: core makes the panels and chat full width ===== */
+@media screen and (max-width: 1000px) {
+    html.lrt-own-typewriter:not(#lrtx) { --typewriter-gutter: 16px; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) body:not(.movingUI) #sheld, html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-bar, html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) body.no-blur #top-bar { max-width: none; }
+    html.lrt-fin-chrome-typewriter:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder { padding-inline: 0; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) #sheld { box-shadow: none; }
+    /* The sheet is full width, so a wallpaper would only peek out around the bars */
+    /* A margin column would cost six characters a line out of 37, so the print sits beside the header and the text runs under it */
+    /* Thirty characters of placeholder don't fit a phone's line at 16px, which iOS needs on the box itself */
+    /* Touch scrollbars take no width, so the desktop balancing padding isn't needed */
+    /* iOS zooms the page when focusing anything smaller */
+    /* Core leaves the lorebook picker too narrow to read beside its buttons */
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .fillLeft, html.lrt-fin-chrome-typewriter:not(#lrtx) .fillRight { border-width: 0; }
+    html.lrt-fin-chrome-typewriter:not(#lrtx) .drawer-icon { padding: 6px; }
+}
+
+/* Core's name column has no basis, so opened actions or edit buttons squeeze it until the name and date give way. At its natural
+   width, capped at the row's, the row wraps instead, and the actions take a line of their own only when they don't fit. They can wrap too,
+   since extensions add buttons and core would clip the extras. */
+/* WebKit can still let the name column overrun the row by a few pixels, cutting off the date, so on phones the name and date
+   always keep the full row while actions are open, and the actions sit on the line below. */

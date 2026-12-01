@@ -1,0 +1,13 @@
+{
+    "display_name": "Yggdrasil",
+    "description": "A full UI and theme overhaul (formerly Asgard Rail): built-in styles to start your own themes from, with interchangeable palettes and font sets, an icon rail or one-button menu, centred panels, long menus split into sections, tidied menus, font picker, layout options, and full-screen editors for presets, lorebooks and characters (adapted from UI Bedazzler). Message actions are now the separate Message Actions extension. Comes with a matching Yggdrasil UI theme.",
+    "loading_order": 50,
+    "requires": [],
+    "optional": [],
+    "js": "dist/bundle/ygg.js",
+    "author": "Personal",
+    "version": "3.74.0",
+    "license": "MIT",
+    "homepage": "",
+    "auto_update": false
+}

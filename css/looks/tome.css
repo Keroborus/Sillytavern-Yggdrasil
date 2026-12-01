@@ -1,0 +1,47 @@
+/* =====================================================================
+   Yggdrasil — "Library" (3.64)
+   The look of Character Workspace's Library and of Lorekeeper, in the
+   chat: deep indigo surfaces, a gold accent, lilac dialogue, Cormorant
+   Garamond names over Inter, thin lilac-white lines and soft 16px
+   corners. The messages are portrait cards (Messages → Portrait card)
+   with the details on the picture; the box, names, avatar, typing box
+   and scene break are rows. This sheet adds the rail, panels, text
+   colours and the side portrait.
+   ===================================================================== */
+
+html.lrt-own-tome {
+  --lib-line: color-mix(in srgb, var(--lrt-text) 14%, transparent);
+  --lib-line-strong: color-mix(in srgb, var(--lrt-text) 26%, transparent);
+}
+html.lrt-fin-chrome-tome { --lrt-mark: "\f02d"; }   /* book */
+
+/* ---------- Names and text ---------- */
+html.lrt-fin-names-tome #chat .mes .name_text { font-family: var(--lrt-font-head); }
+html.lrt-fin-names-tome #chat .mes[is_user="true"] .name_text { color: var(--lrt-accent2); }
+html.lrt-fin-names-tome #chat .mes .timestamp { color: var(--lrt-muted); font-size: .78em; }
+html.lrt-fin-text-tome #chat .mes_text :where(q):is(q, .lrt-quote),
+html.lrt-fin-text-tome #chat .mes_text :where(.lrt-quote):is(q, .lrt-quote) { color: var(--lrt-quote); }
+html.lrt-fin-text-tome #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-tome #chat .mes_text :is(h1, h2, h3, h4) { font-family: var(--lrt-font-head); font-weight: 600; color: var(--lrt-text); }
+html.lrt-fin-text-tome #chat .mes_text a { color: var(--lrt-accent); }
+
+/* ---------- Rail and top bar ---------- */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-tome:where(.lrt-menu-rail) #top-settings-holder { border-right: 1px solid var(--lib-line); }
+  html.lrt-fin-chrome-tome.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-right: 0; border-left: 1px solid var(--lib-line); }
+  html.lrt-fin-chrome-tome:where(.lrt-menu-rail) #top-settings-holder::before {
+    color: var(--lrt-bg);
+    background: var(--lrt-accent);
+    border-radius: 10px;
+  }
+}
+html.lrt-fin-chrome-tome ::selection { background: color-mix(in srgb, var(--lrt-accent) 35%, transparent); }
+
+/* ---------- Panels ---------- */
+html.lrt-fin-panels-tome.lrt-panels .drawer-content { border: 1px solid var(--lib-line); border-radius: 16px; }
+html.lrt-fin-panels-tome.lrt-panels .drawer-content :is(h3, h4) { font-family: var(--lrt-font-head); font-weight: 600; letter-spacing: .01em; }
+html.lrt-fin-panels-tome #top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
+
+/* ---------- Side portrait ---------- */
+html.lrt-fin-avatar-tome #lrt-portrait .lrt-portrait-frame { border: 1px solid var(--lib-line); border-radius: 16px; box-shadow: var(--lrt-shadow); overflow: hidden; }
+html.lrt-fin-avatar-tome #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); font-weight: 600; }

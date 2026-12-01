@@ -1,0 +1,102 @@
+/* 3.30: the message details strip (src/features/meta.js), Chat Layout → Names and details.
+   Loaded only once the strip is switched on. Every rule ends in a class, so the browser files it. */
+
+/* SillyTavern's own details give way to the strip (its timestamp only when the strip shows the time) */
+html.lrt-on.lrt-md-on #chat .mes .mesIDDisplay,
+html.lrt-on.lrt-md-on #chat .mes .mes_timer,
+html.lrt-on.lrt-md-on #chat .mes .tokenCounterDisplay,
+html.lrt-on.lrt-md-on.lrt-md-has-time #chat .mes .ch_name .timestamp { display: none !important; }
+
+/* SillyTavern's switches (User Settings) still decide which details exist */
+body.no-mesIDDisplay .lrt-md-num,
+body.no-timestamps .lrt-md-time,
+body.no-timer .lrt-md-gen,
+body.no-tokenCount .lrt-md-tok { display: none !important; }
+
+.lrt-md {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  font-family: var(--lrt-md-font, inherit); font-size: var(--lrt-md-size, .8em); line-height: 1.3;
+  font-weight: 500; letter-spacing: .01em; text-transform: none; font-variant-numeric: tabular-nums;
+  color: var(--lrt-md-color, var(--lrt-muted, var(--SmartThemeEmColor)));
+  opacity: .95;
+}
+.lrt-md[hidden] { display: none !important; }
+.lrt-md-i { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lrt-md-i > i { display: none; font-size: .9em; opacity: .8; }
+.lrt-md-l { display: none; }   /* 3.63: the labels, shown only in the labelled list */
+
+
+/* where it sits */
+html.lrt-md-at-avatar #chat .mes .mesAvatarWrapper > .lrt-md { width: 100%; margin-top: 6px; text-align: center; justify-content: center; }
+/* a long time (a full date) wraps under the picture instead of running past the chat's edge */
+html.lrt-md-at-avatar #chat .mes .mesAvatarWrapper > .lrt-md { max-width: 100%; min-width: 0; box-sizing: border-box; }
+html.lrt-md-at-avatar #chat .mes .mesAvatarWrapper > .lrt-md .lrt-md-i { white-space: normal; justify-content: center; text-align: center; overflow-wrap: anywhere; max-width: 100%; }
+html.lrt-md-at-name #chat .mes .ch_name .lrt-md { display: inline-flex; margin-left: 10px; }
+html.lrt-md-at-under #chat .mes .mes_block > .lrt-md { width: fit-content; max-width: 100%; margin: 2px 0 6px; }
+/* along the bottom (or under the name): as wide as its contents, pushed to the chosen side */
+html.lrt-md-at-footer #chat .mes .mes_block > .lrt-md { width: fit-content; max-width: 100%; margin: 8px 0 0 auto; }
+html:is(.lrt-md-at-footer, .lrt-md-at-under).lrt-md-align-right #chat .mes .mes_block > .lrt-md { margin-left: auto; margin-right: 0; }
+html:is(.lrt-md-at-footer, .lrt-md-at-under):is(.lrt-md-align-left, .lrt-md-align-speaker) #chat .mes .mes_block > .lrt-md { margin-left: 0; margin-right: auto; }
+html:is(.lrt-md-at-footer, .lrt-md-at-under).lrt-md-align-speaker #chat .mes[is_user="true"] .mes_block > .lrt-md { margin-left: auto; margin-right: 0; }
+
+/* 3.63: on the portrait card's picture. Without the card (or before the band is drawn) it sits under
+   the picture, as "Under the picture" does; the card's own sheet (css/pcard.css) places it in the band. */
+html.lrt-md-at-fade #chat .mes .mesAvatarWrapper > .lrt-md { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; margin-top: 6px; justify-content: center; }
+/* on a flat phone card: on the name line, after the line */
+html.lrt-md-at-fade #chat .mes .ch_name .lrt-md { display: inline-flex; flex-wrap: nowrap; margin-left: 8px; }
+
+/* in a row or stacked */
+html.lrt-md-stack .lrt-md { flex-direction: column; gap: 2px; align-items: center; }
+html.lrt-md-stack:not(.lrt-md-at-avatar) .lrt-md { align-items: flex-start; }
+html.lrt-md-row .lrt-md { flex-direction: row; }
+
+/* 3.63: a labelled list: two columns, the label and the value */
+html.lrt-md-list .lrt-md { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px; align-items: baseline; justify-content: start; justify-items: start; }
+html.lrt-md-list .lrt-md[hidden] { display: none !important; }
+html.lrt-md-list .lrt-md-i { display: contents; }
+html.lrt-md-list .lrt-md-i > i { display: none !important; }
+html.lrt-md-list .lrt-md-l { display: block; opacity: .75; }
+html.lrt-md-list .lrt-md-v { color: var(--lrt-md-color, var(--lrt-text, inherit)); }
+html.lrt-md-list .lrt-md-num .lrt-md-v { color: var(--lrt-md-color, var(--lrt-accent, inherit)); font-weight: 600; }
+/* a list in a box or bar: the whole list gets the fill and the line */
+html.lrt-md-list:is(.lrt-md-sh-pill, .lrt-md-sh-box, .lrt-md-sh-bar, .lrt-md-sh-group) .lrt-md {
+  width: fit-content; max-width: 100%; box-sizing: border-box;
+  padding: calc(4px + var(--lrt-md-pad, 0px)) calc(9px + var(--lrt-md-pad, 0px));
+  background: var(--lrt-md-fill, transparent); border: var(--lrt-md-line, 1px solid transparent); border-radius: 8px;
+}
+html.lrt-md-list.lrt-md-sh-plain .lrt-md { padding: var(--lrt-md-pad, 0px); }
+
+/* separators, between items drawn as plain text */
+html:is(.lrt-md-sh-plain, .lrt-md-sh-group).lrt-md-row:not(.lrt-md-sep-none) .lrt-md-i + .lrt-md-i::before { margin-right: 6px; opacity: .6; }
+html:is(.lrt-md-sh-plain, .lrt-md-sh-group).lrt-md-row.lrt-md-sep-dot .lrt-md-i + .lrt-md-i::before { content: "·"; }
+html:is(.lrt-md-sh-plain, .lrt-md-sh-group).lrt-md-row.lrt-md-sep-bar .lrt-md-i + .lrt-md-i::before { content: "|"; }
+html:is(.lrt-md-sh-plain, .lrt-md-sh-group).lrt-md-row.lrt-md-sep-slash .lrt-md-i + .lrt-md-i::before { content: "/"; }
+
+/* shapes */
+html:is(.lrt-md-sh-pill, .lrt-md-sh-box) .lrt-md-i {
+  padding: calc(1px + var(--lrt-md-pad, 0px)) calc(7px + var(--lrt-md-pad, 0px));
+  background: var(--lrt-md-fill, transparent); border: var(--lrt-md-line, 1px solid transparent);
+}
+html.lrt-md-sh-pill .lrt-md-i { border-radius: 999px; }
+html.lrt-md-sh-box .lrt-md-i { border-radius: 3px; }
+html:is(.lrt-md-sh-bar, .lrt-md-sh-group) .lrt-md {
+  width: fit-content; max-width: 100%; gap: 0;
+  background: var(--lrt-md-fill, transparent); border: var(--lrt-md-line, 1px solid transparent);
+}
+html:is(.lrt-md-sh-bar, .lrt-md-sh-group).lrt-md-at-avatar #chat .mes .mesAvatarWrapper > .lrt-md { margin-inline: auto; }
+html.lrt-md-sh-bar .lrt-md { border-radius: 6px; overflow: hidden; }
+html.lrt-md-sh-bar .lrt-md-i { padding: calc(1px + var(--lrt-md-pad, 0px)) calc(7px + var(--lrt-md-pad, 0px)); }
+html.lrt-md-sh-bar.lrt-md-row .lrt-md-i + .lrt-md-i { border-left: var(--lrt-md-line, 1px solid color-mix(in srgb, var(--lrt-md-c) 35%, transparent)); }
+html.lrt-md-sh-bar.lrt-md-stack .lrt-md-i + .lrt-md-i { border-top: var(--lrt-md-line, 1px solid color-mix(in srgb, var(--lrt-md-c) 35%, transparent)); }
+html.lrt-md-sh-bar.lrt-md-stack .lrt-md-i { width: 100%; justify-content: center; box-sizing: border-box; }
+html.lrt-md-sh-group .lrt-md { border-radius: 999px; padding: calc(1px + var(--lrt-md-pad, 0px)) calc(9px + var(--lrt-md-pad, 0px)); gap: 0 6px; }
+html.lrt-md-sh-group.lrt-md-stack .lrt-md { border-radius: 12px; }
+html.lrt-md-sh-plain .lrt-md { padding: var(--lrt-md-pad, 0px); }
+
+/* icons */
+html.lrt-md-icons .lrt-md-i > i { display: inline-block; }
+
+/* Only on hover (Names and details → Only on hover) */
+html.lrt-on.lrt-hide-details #chat .mes .lrt-md { opacity: 0; transition: opacity var(--lrt-meta-dur, .4s) ease; }
+html.lrt-on.lrt-hide-details #chat .mes:hover .lrt-md,
+html.lrt-on.lrt-hide-details #chat .mes:focus-within .lrt-md { opacity: .95; }

@@ -1,0 +1,57 @@
+/* Scene "Pixel night sky" (Pixel, 3.59); any style can use it.
+   A night sky in hard bands, square pixel stars that twinkle ("Glow and
+   motion") and blocky hills along the bottom. Original pixel art. */
+
+html.lrt-sc-pixelsky {
+  --px-hills: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 12' preserveAspectRatio='none' shape-rendering='crispEdges'><path fill='black' d='M0 12V7h3V6h3V5h4V4h3V5h3V6h2V7h3V6h2V5h3V3h4V4h2V5h3V6h3V7h2V6h4V5h3V6h3V7h4V8h10V12Z'/></svg>");
+  --px-star: var(--lrt-text);
+}
+html.lrt-sc-pixelsky #bg1,
+html.lrt-sc-pixelsky #bg_custom { display: none !important; }
+html.lrt-sc-pixelsky body {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--lrt-bg) 82%, #000) 0 30%,
+    var(--lrt-bg) 30% 56%,
+    color-mix(in srgb, var(--lrt-bg) 90%, var(--lrt-accent2)) 56% 72%,
+    color-mix(in srgb, var(--lrt-bg) 82%, var(--lrt-accent2)) 72% 86%,
+    color-mix(in srgb, var(--lrt-bg) 74%, var(--lrt-warm)) 86% 100%) fixed !important;
+}
+/* stars: small squares */
+html.lrt-sc-pixelsky body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 18vh 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--px-star), var(--px-star)) 6% 10% / 4px 4px no-repeat,
+    linear-gradient(var(--px-star), var(--px-star)) 18% 38% / 4px 4px no-repeat,
+    linear-gradient(var(--lrt-accent), var(--lrt-accent)) 31% 7% / 6px 6px no-repeat,
+    linear-gradient(var(--px-star), var(--px-star)) 44% 52% / 4px 4px no-repeat,
+    linear-gradient(var(--lrt-quote), var(--lrt-quote)) 57% 18% / 4px 4px no-repeat,
+    linear-gradient(var(--px-star), var(--px-star)) 69% 44% / 4px 4px no-repeat,
+    linear-gradient(var(--lrt-accent), var(--lrt-accent)) 82% 9% / 6px 6px no-repeat,
+    linear-gradient(var(--px-star), var(--px-star)) 94% 34% / 4px 4px no-repeat,
+    linear-gradient(var(--px-star), var(--px-star)) 11% 70% / 4px 4px no-repeat,
+    linear-gradient(var(--lrt-quote), var(--lrt-quote)) 88% 66% / 4px 4px no-repeat;
+  opacity: 1;
+}
+/* the hills along the bottom */
+html.lrt-sc-pixelsky body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16vh;
+  z-index: 1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--lrt-bg) 55%, #000);
+  -webkit-mask: var(--px-hills) bottom / 100% 100% no-repeat;
+  mask: var(--px-hills) bottom / 100% 100% no-repeat;
+  opacity: .9;
+}
+html.lrt-sc-pixelsky.lrt-fx body::before { animation: sc-pixelsky-twinkle 2.4s steps(2) infinite; }
+@keyframes sc-pixelsky-twinkle { 50% { opacity: .45; } }
+html.lrt-sc-pixelsky.lrt-still body::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html.lrt-sc-pixelsky body::before { animation: none !important; } }

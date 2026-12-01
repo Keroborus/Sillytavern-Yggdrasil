@@ -1,0 +1,173 @@
+/* =====================================================================
+   Yggdrasil — other extensions, matched to the active look
+   ===================================================================== */
+
+/* ---------- Another Character Library: the landing page ----------
+   The library reads its colours from --acl-* variables, so those are
+   pointed at our tokens, then the layout gets a cleaner finish. */
+#another-character-library-root {
+  --acl-surface: var(--lrt-glass);
+  --acl-surface-strong: var(--lrt-surface-2);
+  --acl-surface-soft: var(--lrt-surface-3);
+  --acl-control-surface: var(--lrt-surface);
+  --acl-border: var(--lrt-line);
+  --acl-border-strong: var(--lrt-line-strong);
+  --acl-accent: var(--lrt-accent);
+  --acl-accent-soft: var(--lrt-accent-soft);
+  --acl-text: var(--lrt-text);
+  --acl-muted: var(--lrt-muted);
+  --acl-shadow: var(--lrt-shadow);
+  font-family: var(--lrt-font-ui);
+}
+#another-character-library-root .acl-backdrop { background: color-mix(in srgb, var(--lrt-bg) 55%, transparent); backdrop-filter: blur(var(--lrt-blur)); }
+#another-character-library-root .acl-page { gap: 14px; padding-left: 20px; padding-right: 20px; }
+
+/* top bar: one clean bar */
+#another-character-library-root .acl-topbar {
+  padding: 10px 12px;
+  background: var(--lrt-glass);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: var(--lrt-shadow-sm);
+  backdrop-filter: blur(var(--lrt-blur));
+}
+#another-character-library-root :is(.acl-search-shell, .acl-compact-field select, .acl-topbar input[type="search"]) {
+  color: var(--lrt-text);
+  background: var(--lrt-surface);
+  border: 1px solid var(--lrt-line-strong);
+  border-radius: var(--lrt-radius);
+  box-shadow: none;
+}
+#another-character-library-root .acl-search-shell input { background: transparent; border: 0; box-shadow: none; outline: none; }
+#another-character-library-root .acl-search-shell:focus-within { border-color: var(--lrt-accent); box-shadow: 0 0 0 3px var(--lrt-accent-soft); }
+#another-character-library-root .acl-topbar-label { color: var(--lrt-muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+
+/* tabs: a segmented control */
+#another-character-library-root .acl-tabs {
+  gap: 4px;
+  height: auto;
+  min-height: 0;
+  padding: 4px;
+  background: var(--lrt-surface);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-lg);
+  align-self: flex-start;
+  flex-wrap: nowrap;
+}
+#another-character-library-root .acl-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  min-height: 34px;
+  padding: 0 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--lrt-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--lrt-radius);
+  font-weight: 600;
+  transition: color var(--lrt-fast) var(--lrt-ease), background-color var(--lrt-fast) var(--lrt-ease);
+}
+#another-character-library-root .acl-tab:hover { color: var(--lrt-text); background: var(--lrt-surface-2); }
+#another-character-library-root .acl-tab.is-active { color: var(--lrt-accent-ink); background: var(--lrt-accent); }
+
+/* buttons */
+#another-character-library-root :is(.acl-primary, .acl-secondary, .acl-pagination button) {
+  color: var(--lrt-text);
+  background: var(--lrt-surface-2);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius);
+}
+#another-character-library-root .acl-primary { color: var(--lrt-accent-ink); background: var(--lrt-accent); border-color: var(--lrt-accent); }
+#another-character-library-root .acl-danger { color: #f87171; border-color: color-mix(in srgb, #f87171 45%, transparent); }
+
+/* cards: portrait-first, lift on hover */
+#another-character-library-root .acl-grid { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+#another-character-library-root .acl-card {
+  background: var(--lrt-surface-2);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-lg);
+  box-shadow: var(--lrt-shadow-sm);
+  transition: transform var(--lrt-fast) var(--lrt-ease), box-shadow var(--lrt-fast) var(--lrt-ease), border-color var(--lrt-fast) var(--lrt-ease);
+}
+#another-character-library-root .acl-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--lrt-accent-line);
+  box-shadow: var(--lrt-shadow);
+}
+#another-character-library-root .acl-card-image-wrap { background: var(--lrt-surface-3); }
+#another-character-library-root .acl-card-image-wrap img { transition: transform .35s var(--lrt-ease); }
+#another-character-library-root .acl-card:hover .acl-card-image-wrap img { transform: scale(1.03); }
+#another-character-library-root .acl-card-body { gap: 6px; padding: 10px 12px 12px; }
+#another-character-library-root .acl-card h2 { font-family: var(--lrt-font-head); font-size: 15px; font-weight: 600; color: var(--lrt-text); }
+#another-character-library-root :is(.acl-card-description, .acl-card-heading p, .acl-card-token-count) { color: var(--lrt-muted); }
+#another-character-library-root .acl-card-favorite { color: var(--lrt-accent); }
+#another-character-library-root .acl-tag {
+  padding: 2px 8px;
+  color: var(--lrt-text);
+  background: color-mix(in srgb, var(--tag-accent, var(--lrt-accent)) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-accent, var(--lrt-accent)) 38%, transparent);
+}
+
+/* detail view */
+#another-character-library-root .acl-modal {
+  color: var(--lrt-text);
+  background: var(--lrt-surface);
+  border: 1px solid var(--lrt-line-strong);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: var(--lrt-shadow);
+}
+#another-character-library-root .acl-modal-tabs .is-active { color: var(--lrt-accent-ink); background: var(--lrt-accent); border-color: var(--lrt-accent); }
+#another-character-library-root .acl-modal-image { border-radius: var(--lrt-radius-lg); }
+#another-character-library-root .acl-modal button.acl-modal-chat { color: var(--lrt-accent-ink); background: var(--lrt-accent); border-color: var(--lrt-accent); }
+#another-character-library-root .acl-collapsible { background: var(--lrt-surface-2); border: 1px solid var(--lrt-line); border-radius: var(--lrt-radius-lg); }
+#another-character-library-root .acl-quote { color: var(--lrt-quote, var(--lrt-accent)); }
+
+/* ---------- Personas (SillyTavern's panel and Persona Management Extended) ----------
+   Both switch to one column only when the whole window is narrow, so in a
+   narrower panel the description box was squeezed into half the width.
+   Stack them by the panel's own width instead. */
+html.lrt-on #PersonaManagement { container: lrt-persona / inline-size; }
+@container lrt-persona (max-width: 900px) {
+  #PersonaManagement .pme-layout { flex-direction: column !important; align-items: stretch !important; }
+  #PersonaManagement .pme-left,
+#PersonaManagement .pme-right { width: 100% !important; max-width: 100% !important; }
+  #PersonaManagement .pme-settings-row { flex-direction: column; }
+  #PersonaManagement #persona-management-block { flex-direction: column !important; }
+  #PersonaManagement #persona-management-block > * { width: 100% !important; max-width: 100% !important; flex: 1 1 auto !important; }
+}
+html.lrt-on #PersonaManagement :is(#persona_description, .pme-current-textarea, .pme-item-body textarea) {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* ---------- Persona Library: the persona window ----------
+   It takes its text colour from the theme but paints its window a fixed
+   near-black, so on a light look (Typewriter, Journal, Ink, Comic) the text
+   came out dark on dark. Its colours are pointed at the look's tokens and the
+   fixed backgrounds at the look's surface. (The photo column and the image
+   lightbox stay dark on purpose.) */
+html.lrt-on .pl-root {
+  --pl-text: var(--lrt-text);
+  --pl-accent: var(--lrt-accent);
+  --pl-border: var(--lrt-line-strong);
+  --pl-surface: color-mix(in srgb, var(--lrt-text) 5%, var(--lrt-bg));
+  --pl-surface-2: color-mix(in srgb, var(--lrt-text) 7%, transparent);
+}
+html.lrt-on .pl-detail-modal,
+html.lrt-on .pl-text-focus-area { background: var(--lrt-surface); color: var(--lrt-text); }
+html.lrt-on .pl-detail-modal { box-shadow: var(--lrt-shadow, 0 24px 64px rgb(0 0 0 / .55)); }
+html.lrt-on .pl-active-pill { color: var(--lrt-accent-on, #000); }
+
+/* ---------- Chat Completion prompt list: switched-off prompts ----------
+   SillyTavern greys them with --white30a (white at 30%), which is meant for
+   dark themes and nearly vanishes on a light look. They use Muted text. */
+html.lrt-on #completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name,
+html.lrt-on #completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name .prompt-manager-inspect-action {
+  color: var(--lrt-muted, var(--SmartThemeEmColor));
+}
+html.lrt-on #completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt.completion_prompt_manager_prompt_disabled {
+  border-color: color-mix(in srgb, var(--lrt-muted, var(--SmartThemeBodyColor)) 30%, transparent);
+}

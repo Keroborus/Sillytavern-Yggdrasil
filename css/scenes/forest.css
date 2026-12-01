@@ -1,0 +1,53 @@
+/* Scene "Night forest and fireflies (Fantasy Quest)", one of Yggdrasil's own backgrounds; any style can use it (3.11). */
+
+html.lrt-sc-forest {
+  --q-fly: color-mix(in srgb, var(--lrt-accent) 70%, transparent);
+  --q-fly2: rgb(170 230 150 / .55);
+}
+/* the night forest (only when no background picture is showing it) */
+html.lrt-sc-forest body {
+  background:
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--lrt-bubble-user) 60%, #0e3a22) 0%, transparent 45%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--lrt-bubble-user) 60%, #0e3a22) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--lrt-bubble-char) 70%, transparent) 0%, transparent 60%),
+    var(--lrt-bg) fixed !important;
+}
+html.lrt-sc-forest #bg1,
+html.lrt-sc-forest #bg_custom { display: none !important; }
+/* fireflies */
+html.lrt-sc-forest body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 8% 22%, var(--q-fly) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 15% 64%, var(--q-fly2) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 6% 86%, var(--q-fly) 0 2px, transparent 3.2px),
+    radial-gradient(circle at 23% 40%, var(--q-fly) 0 1.3px, transparent 2.4px),
+    radial-gradient(circle at 88% 28%, var(--q-fly) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 93% 74%, var(--q-fly) 0 2px, transparent 3.2px),
+    radial-gradient(circle at 80% 9%, var(--q-fly2) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 76% 55%, var(--q-fly2) 0 1.3px, transparent 2.4px);
+  opacity: .9;
+}
+html.lrt-sc-forest body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 12% 12%, var(--q-fly2) 0 1.4px, transparent 2.6px),
+    radial-gradient(circle at 19% 80%, var(--q-fly) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 84% 44%, var(--q-fly) 0 1.4px, transparent 2.6px),
+    radial-gradient(circle at 90% 92%, var(--q-fly2) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 70% 20%, var(--q-fly) 0 1.2px, transparent 2.2px);
+  opacity: .4;
+}
+html.lrt-sc-forest body::before { animation: sc-forest-twinkle 5.5s ease-in-out infinite alternate; }
+html.lrt-sc-forest body::after { animation: sc-forest-twinkle 4s ease-in-out infinite alternate-reverse; }
+@keyframes sc-forest-twinkle { from { opacity: .25; } to { opacity: .95; } }
+html.lrt-sc-forest.lrt-still body::before, html.lrt-sc-forest.lrt-still body::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html.lrt-sc-forest body::before, html.lrt-sc-forest body::after { animation: none !important; } }

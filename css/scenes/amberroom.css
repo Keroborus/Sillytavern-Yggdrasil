@@ -1,0 +1,5 @@
+/* Scene "Dim amber room (TVA Amber Terminal)", one of Yggdrasil's own backgrounds; any style can use it (3.11). */
+
+html.lrt-sc-amberroom #bg1,
+html.lrt-sc-amberroom #bg_custom { display: none !important; }
+html.lrt-sc-amberroom body { background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--lrt-accent) 9%, var(--lrt-bg)) 0%, var(--lrt-bg) 70%) fixed !important; }

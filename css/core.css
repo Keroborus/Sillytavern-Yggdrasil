@@ -1,0 +1,1139 @@
+/* =====================================================================
+   Yggdrasil — core layout (every look)
+   Loaded only while the extension is switched on. Structure lives here;
+   colour, type and texture come from the look files in css/looks/ and
+   from the --lrt-* tokens that index.js writes for the active profile.
+   ===================================================================== */
+
+/* ---------- Token defaults (index.js overrides these per profile) ---------- */
+:root {
+  --lrt-bg: #0e0f11;
+  --lrt-surface: #1a1b1e;
+  --lrt-surface-2: #222327;
+  --lrt-surface-3: #2c2d32;
+  --lrt-glass: rgb(26 27 30 / .78);
+  --lrt-line: rgb(255 255 255 / .08);
+  --lrt-line-strong: rgb(255 255 255 / .16);
+  --lrt-text: #e8e8e8;
+  --lrt-muted: #a3a3a3;
+  --lrt-faint: #6d6f74;
+  --lrt-accent: #e09a2b;
+  --lrt-accent-ink: #111;
+  --lrt-accent-soft: color-mix(in srgb, var(--lrt-accent) 14%, transparent);
+  --lrt-accent-line: color-mix(in srgb, var(--lrt-accent) 38%, transparent);
+  --lrt-radius-sm: 4px;
+  --lrt-radius: 8px;
+  --lrt-radius-lg: 12px;
+  --lrt-radius-xl: 16px;
+  --lrt-shadow-sm: 0 2px 8px rgb(0 0 0 / .28);
+  --lrt-shadow: 0 14px 36px rgb(0 0 0 / .45);
+  --lrt-blur: 0px;
+  --lrt-font-ui: var(--mainFontFamily);
+  --lrt-font-head: var(--mainFontFamily);
+  --lrt-font-chat: var(--mainFontFamily);
+  --lrt-rail-w: 60px;
+  --lrt-rail-space: var(--lrt-rail-w);
+  --lrt-avatar: 48px;
+  --lrt-mes-alpha: 100%;
+  --lrt-control-h: 34px;
+  --lrt-ease: cubic-bezier(.2, 0, 0, 1);
+  --lrt-fast: 150ms;
+}
+
+/* Nothing of our own behind the chat: a dark fallback on <html> only,
+   so SillyTavern's background (or the one set in the panel) shows through. */
+html { background-color: var(--lrt-bg); }
+/* 3.11: with a scene the page colour comes from the body, so SillyTavern's background layer (#bg1, which scenes draw on) sits above it */
+html.lrt-scene { background-color: transparent !important; }
+body, #sheld, #chat { background: transparent !important; }
+html.lrt-has-bg body { background: var(--lrt-bg-image) center / cover fixed no-repeat !important; }
+html.lrt-hide-stbg #bg1,
+html.lrt-hide-stbg #bg_custom { display: none !important; }
+
+/* ---------- Icon map (Font Awesome 6 solid; only the glyph changes) ---------- */
+#ai-config-button .drawer-icon::before            { content: "\f1de"; } /* sliders */
+#sys-settings-button .drawer-icon::before         { content: "\f1e6"; } /* plug */
+#advanced-formatting-button .drawer-icon::before  { content: "\f036"; } /* align-left */
+#WI-SP-button .drawer-icon::before                { content: "\f518"; } /* book-open */
+#user-settings-button .drawer-icon::before        { content: "\f013"; } /* gear */
+#backgrounds-button .drawer-icon::before          { content: "\f03e"; } /* image */
+#extensions-settings-button .drawer-icon::before  { content: "\f12e"; } /* puzzle-piece */
+#persona-management-button .drawer-icon::before   { content: "\f630"; } /* masks-theater */
+#rightNavHolder .drawer-icon::before              { content: "\f0c0"; } /* users */
+
+/* ---------- Rail buttons (all sizes) ----------
+   The icon fills its whole box: SillyTavern closes open drawers on any
+   mouse-down that isn't on a .drawer-icon, so a click on the box around a
+   smaller icon used to close the drawer and reopen it. */
+#top-settings-holder .drawer-toggle > .drawer-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+#top-settings-holder .drawer-icon { opacity: .65; transition: opacity var(--lrt-fast) ease, color var(--lrt-fast) ease; }
+#top-settings-holder .drawer-toggle:hover .drawer-icon,
+#top-settings-holder .drawer-icon.openIcon { opacity: 1; }
+#top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
+
+/* ---------- Messages: things every look needs ---------- */
+/* SillyTavern draws a 2px black drop-shadow round every message button; it blurs. */
+#chat .mes :is(.mes_button, .extraMesButtons > div, .mes_edit_buttons > div, .swipe_left, .swipe_right),
+#chat .mes :is(.mes_button, .extraMesButtons > div) :where(i):is(i, .fa-solid, .fa-regular),
+#chat .mes :is(.mes_button, .extraMesButtons > div) :where(.fa-solid):is(i, .fa-solid, .fa-regular),
+#chat .mes :is(.mes_button, .extraMesButtons > div) :where(.fa-regular):is(i, .fa-solid, .fa-regular) {
+  filter: none !important;
+  text-shadow: none !important;
+}
+/* The edit row (confirm, copy, delete, move, cancel) gets the same black halo
+   on the row itself, and its buttons are .menu_button, so the panel button
+   style turned them into dark tiles. Make them match the message buttons. */
+#chat .mes .mes_edit_buttons,
+#chat .mes .mes_reasoning_actions { filter: none !important; }
+html.lrt-on #chat .mes .mes_edit_buttons .menu_button,
+html.lrt-on #chat .mes .mes_reasoning_actions .edit_button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--lrt-text);
+  background: var(--lrt-surface-2);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius);
+  opacity: .85;
+  filter: none !important;
+  text-shadow: none !important;
+  box-shadow: none;
+  transition: opacity var(--lrt-fast) ease, color var(--lrt-fast) ease, border-color var(--lrt-fast) ease;
+}
+html.lrt-on #chat .mes .mes_edit_buttons .menu_button:hover,
+html.lrt-on #chat .mes .mes_reasoning_actions .edit_button:hover { opacity: 1; color: var(--lrt-accent); border-color: var(--lrt-accent); }
+html.lrt-on #chat .mes .mes_edit_buttons .mes_edit_done { color: var(--lrt-accent); border-color: var(--lrt-accent); opacity: 1; }
+html.lrt-on #chat .mes .mes_edit_buttons .mes_edit_delete:hover { color: #d9534f; border-color: #d9534f; }
+html.lrt-on #chat .mes .mes_edit_buttons { gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Swipes: both arrows together in the bubble's bottom-right corner, count below.
+     <  >
+     2/3                                                                       */
+html.lrt-on #chat .mes {
+  --lrt-sw: 26px;        /* arrow tile */
+  --lrt-sw-gap: 4px;
+  --lrt-sw-r: 10px;      /* from the bubble's right edge */
+  --lrt-sw-b: 6px;       /* from the bubble's bottom edge */
+  --lrt-sw-count: 15px;
+}
+@media (max-width: 1000px) {
+  html.lrt-on #chat .mes { --lrt-sw: 32px; --lrt-sw-r: 8px; }
+  html.lrt-on #chat .mes .swipe_left,
+html.lrt-on #chat .mes .swipe_right { font-size: 14px; }
+}
+html.lrt-on #chat .mes .mes_block { position: relative; }   /* the swipes are moved in here (src/features/swipes.js) */
+html.lrt-on #chat .mes .swipeRightBlock {
+  right: var(--lrt-sw-r);
+  bottom: var(--lrt-sw-b);
+  width: calc(var(--lrt-sw) * 2 + var(--lrt-sw-gap));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+html.lrt-on #chat .mes .swipe_left,
+html.lrt-on #chat .mes .swipe_right {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lrt-sw);
+  height: var(--lrt-sw);
+  margin: 0;
+  font-size: 12px;
+  color: var(--lrt-text);
+  background: var(--lrt-surface-2);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-sm, 6px);
+  opacity: .8;
+  transition: opacity var(--lrt-fast) ease, color var(--lrt-fast) ease, border-color var(--lrt-fast) ease;
+}
+html.lrt-on #chat .mes .swipe_right { align-self: flex-end; }
+html.lrt-on #chat .mes .swipe_left {
+  left: auto !important;
+  right: calc(var(--lrt-sw-r) + var(--lrt-sw) + var(--lrt-sw-gap));
+  bottom: calc(var(--lrt-sw-b) + var(--lrt-sw-count) + 2px);
+}
+html.lrt-on #chat .mes .swipe_left:hover,
+html.lrt-on #chat .mes .swipe_right:hover { opacity: 1; color: var(--lrt-accent); border-color: var(--lrt-accent); }
+html.lrt-on #chat .mes .swipes-counter {
+  box-sizing: border-box;
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+  height: var(--lrt-sw-count);
+  margin: 2px 0 0;   /* SillyTavern's flexNoGap cancels gap, so space with a margin */
+  padding: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  line-height: var(--lrt-sw-count);
+  color: var(--lrt-muted, var(--lrt-text));
+  opacity: .9;
+}
+/* keep the text of a message that shows swipes clear of the cluster */
+html.lrt-on #chat .mes[is_user="false"]:is(.last_mes, body.swipeAllMessages .mes) .mes_block {
+  padding-bottom: calc(var(--lrt-sw) + var(--lrt-sw-count) + var(--lrt-sw-b) + 10px) !important;
+}
+
+/* never clip the action row: let it wrap */
+#chat .mes .mes_buttons,
+#chat .mes .extraMesButtons { overflow: visible; flex-wrap: wrap; }
+#chat .mes_text { font-size: var(--lrt-text-size, 100%); line-height: var(--lrt-line-h, 1.6); }
+
+/* Chat Top Bar extension: room above, and above any sticky avatars */
+#extensionTopBar { margin-top: 8px; z-index: 50; }
+
+/* ---------- Bottom bar structure ---------- */
+#form_sheld { padding-bottom: env(safe-area-inset-bottom, 0px); }
+#send_form { align-items: flex-end; gap: 8px; }
+#leftSendForm, #rightSendForm { align-self: flex-end; gap: 4px; }
+#options_button,
+#extensionsMenuButton,
+#addEmojiButton,
+#mes_impersonate,
+#mes_continue,
+#mes_stop,
+#send_but {
+  box-sizing: border-box;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: center;
+  width: var(--lrt-cell, 38px);
+  height: var(--lrt-cell, 38px);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: var(--lrt-cell, 38px);
+  text-align: center;
+}
+#options_button::before { content: "\f550"; } /* bars-staggered */
+#send_but::before { content: "\f062"; }       /* arrow-up */
+#addEmojiButton > * { font-size: inherit; line-height: inherit; }
+
+/* With the Menu setting on "Top bar" there is no rail, so no room is kept for it. */
+html:not(.lrt-menu-rail) { --lrt-rail-space: 0px; --vr-rail-space: 0px; }
+
+/* ---------- Wider than 1000px: the rail ----------
+   Every rule here carries :where(.lrt-menu-rail): the Menu setting (saved per
+   device) adds that class on Automatic and drops it on "Top bar". */
+@media (min-width: 1001px) {
+  :root:where(.lrt-menu-rail) { --topBarBlockSize: 0px; }
+  html.lrt-rail-hover:where(.lrt-menu-rail),
+  html.lrt-rail-toggle:where(.lrt-menu-rail),
+  html.lrt-rail-always.lrt-rail-flip:where(.lrt-menu-rail) { --lrt-rail-space: 0px; }
+
+  :where(html.lrt-menu-rail) #top-bar {
+    position: unset;
+    width: unset;
+    height: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  /* SillyTavern sets html { transform: translateZ(0) } and, up to 1000px wide,
+     pins <body>, which collapses <html> to 0px. Fixed elements measure against
+     that box, so the rail takes its height from the screen and anything
+     anchored low is positioned from the top. */
+  :where(html.lrt-menu-rail) #top-settings-holder {
+    position: fixed;
+    top: 0;
+    bottom: auto;
+    left: 0;
+    z-index: 3010;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 2px;
+    box-sizing: border-box;
+    width: var(--lrt-rail-w);
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 10px 0;
+    background: var(--lrt-rail-fill, var(--lrt-surface));
+    border-right: 1px solid var(--lrt-line);
+    backdrop-filter: none;
+    filter: none;
+    transform: none;
+    transition: left .22s var(--lrt-ease), right .22s var(--lrt-ease);
+  }
+  :where(html.lrt-menu-rail) #top-settings-holder .drawer { display: flex; justify-content: center; width: 100%; }
+  :where(html.lrt-menu-rail) #top-settings-holder .drawer-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 46px;
+    margin: 0;
+    padding: 0;
+  }
+  :where(html.lrt-menu-rail) #top-settings-holder .drawer-icon { position: static; margin: 0; padding: 0; font-size: 17px; line-height: 1; }
+
+  /* name that slides out beside the rail on hover */
+  :where(html.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after {
+    content: attr(title);
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 50%;
+    z-index: 3020;
+    padding: 5px 10px;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    pointer-events: none;
+    font-family: var(--lrt-font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--lrt-text);
+    background: var(--lrt-surface-2);
+    border: 1px solid var(--lrt-line-strong);
+    border-radius: var(--lrt-radius);
+    box-shadow: var(--lrt-shadow-sm);
+    opacity: 0;
+    transition: opacity .12s ease;
+  }
+  :where(html.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover .drawer-icon[title]::after { opacity: 1; }
+
+  :where(html.lrt-menu-rail) #sheld {
+    top: 0 !important;
+    height: 100svh !important;
+    left: var(--lrt-rail-space) !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: min(var(--sheldWidth, 100vw), calc(100vw - var(--lrt-rail-space))) !important;
+  }
+  :where(html.lrt-menu-rail) .drawer-content:not(#right-nav-panel) { top: 0 !important; left: var(--lrt-rail-space) !important; max-height: 100svh !important; }
+  :where(html.lrt-menu-rail) .drawer-content { max-width: calc(100vw - var(--lrt-rail-space)) !important; }
+  :where(html.lrt-menu-rail) #toast-container.toast-top-left { left: calc(var(--lrt-rail-space) + 12px); }
+  :where(html.lrt-menu-rail) #another-character-library-root { left: var(--lrt-rail-space) !important; --acl-top-offset: 0px !important; }
+
+  /* the theme switcher sits at the foot of the rail */
+  :where(html.lrt-menu-rail) #lrt-quick { margin-top: auto; }
+  /* 3.61: your extension buttons sit just above it, as one group at the foot (3.70: the Yggdrasil button is one of them now, if you add it) */
+  :where(html.lrt-menu-rail.lrt-has-sc) .lrt-shortcut-first { margin-top: auto; }
+  :where(html.lrt-menu-rail.lrt-has-sc) #lrt-quick { margin-top: 0; }
+  :where(html.lrt-menu-rail) .lrt-shortcut .drawer-toggle { cursor: pointer; }
+  .lrt-shortcut .lrt-sc-set { display: inline-block; width: 1em; height: 1em; background: currentColor; }
+  /* 3.68.1: on the rail the drawer icon is stretched to 100% of a toggle that has no size of its own, so a set's
+     picture (which has no glyph to give it a size) shrank to its padding. It is drawn 1em square, like the set's icons. */
+  #top-settings-holder .lrt-shortcut .drawer-toggle > .lrt-sc-set { width: 1em; height: 1em; padding: 0; flex: none; box-sizing: content-box; align-self: center; margin: auto; }   /* 3.70: centred (stretch left it at the top of the cell) */
+  /* 3.68.1: a Font Awesome icon the page's icon set has no picture for stays a Font Awesome glyph, which fills its whole
+     square; the sets' pictures leave a margin. Drawn a little smaller so it matches them. (One the set does swap gets
+     the set's own rule, which sets font: inherit with far more weight, so this doesn't touch it.) */
+  html.lrt-ic-on:not(.lrt-ic-no-top) #top-settings-holder .lrt-shortcut .lrt-sc-fa::before { font-size: 0.8em; }
+  :where(html.lrt-menu-rail) #lrt-quick .drawer-toggle { cursor: pointer; }
+
+  /* ---------- Rail on the right ---------- */
+  html.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--lrt-line); }
+  html.lrt-rail-right:where(.lrt-menu-rail) #sheld { left: 0 !important; right: var(--lrt-rail-space) !important; }
+  html.lrt-rail-right:where(.lrt-menu-rail) .drawer-content:not(#right-nav-panel) { left: 0 !important; right: var(--lrt-rail-space) !important; }
+  html.lrt-rail-right:where(.lrt-menu-rail) #right-nav-panel { left: auto !important; right: var(--lrt-rail-space) !important; }
+  html.lrt-rail-right:where(.lrt-menu-rail) #another-character-library-root { left: 0 !important; right: var(--lrt-rail-space) !important; }
+  html.lrt-rail-right:where(.lrt-menu-rail) #toast-container.toast-top-left { left: 12px; }
+  html.lrt-rail-right:where(.lrt-menu-rail) #toast-container.toast-top-right { right: calc(var(--lrt-rail-space) + 12px); }
+  html.lrt-rail-right:where(.lrt-menu-rail) #lrt-menu { left: auto; right: calc(var(--lrt-rail-w) + 10px); }
+  html.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after { left: auto; right: calc(100% + 8px); }
+
+  /* ---------- Rail hiding (moved with left/right, never transform: a transform
+     on the rail would become the frame for the drawers that open from it) ---------- */
+  html.lrt-rail-hover:not(.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:hover):not(:focus-within):not(:has(.openDrawer)) { left: calc(8px - var(--lrt-rail-w)); }
+  html.lrt-rail-hover.lrt-rail-right:not(.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:hover):not(:focus-within):not(:has(.openDrawer)) { left: auto; right: calc(8px - var(--lrt-rail-w)); }
+  html:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:has(.openDrawer)) { left: calc(-20px - var(--lrt-rail-w)); }
+  html.lrt-rail-right:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:has(.openDrawer)) { left: auto; right: calc(-20px - var(--lrt-rail-w)); }
+  html:is(.lrt-rail-hover, .lrt-rail-toggle):where(.lrt-menu-rail) #top-settings-holder { box-shadow: 6px 0 24px rgb(0 0 0 / .5); }
+
+  html:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #lrt-rail-tab {
+    position: fixed;
+    top: calc(50dvh - 30px);
+    left: 0;
+    z-index: 3011;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 60px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--lrt-accent);
+    background: var(--lrt-surface);
+    border: 1px solid var(--lrt-accent-line);
+    border-left: 0;
+    border-radius: 0 var(--lrt-radius) var(--lrt-radius) 0;
+    box-shadow: 3px 0 10px rgb(0 0 0 / .45);
+    opacity: .85;
+    transition: opacity .15s ease, width .15s ease;
+  }
+  html.lrt-rail-right:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #lrt-rail-tab {
+    left: auto;
+    right: 0;
+    border-left: 1px solid var(--lrt-accent-line);
+    border-right: 0;
+    border-radius: var(--lrt-radius) 0 0 var(--lrt-radius);
+  }
+  :where(html.lrt-menu-rail) #lrt-rail-tab:hover,:where(html.lrt-menu-rail)  #lrt-rail-tab:focus-visible { opacity: 1; width: 22px; outline: none; }
+
+  /* ---------- Chat position ---------- */
+  html.lrt-chat-left:where(.lrt-menu-rail) #sheld { margin-left: 0 !important; margin-right: auto !important; }
+  html.lrt-chat-right:where(.lrt-menu-rail) #sheld { margin-left: auto !important; margin-right: 0 !important; }
+}
+@media (min-width: 1001px) and (max-height: 560px) {
+  :where(html.lrt-menu-rail) #top-settings-holder { padding: 4px 0; }
+  :where(html.lrt-menu-rail) #top-settings-holder .drawer-toggle { height: 38px; }
+}
+#lrt-rail-tab { display: none; }
+
+/* ---------- 1000px and below: phones and tablets (SillyTavern's own split) ---------- */
+@media (max-width: 1000px) {
+  :root {
+    --lrt-cell: 42px;
+    --topBarBlockSize: calc(48px + env(safe-area-inset-top, 0px));
+  }
+  #lrt-quick, .lrt-shortcut { display: none !important; }
+
+  /* the top bar: even, full-width tabs */
+  #top-bar { background: var(--lrt-surface); border-bottom: 1px solid var(--lrt-line); }
+  #top-settings-holder { padding: env(safe-area-inset-top, 0px) 0 0; gap: 0; justify-content: stretch; align-items: stretch; }
+  #top-settings-holder .drawer { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+  #top-settings-holder .drawer-toggle { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; padding: 0; }
+  #top-settings-holder .drawer-icon { position: static; margin: 0; padding: 0; font-size: 18px; line-height: 1; }
+  #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 -3px 0 var(--lrt-accent); }
+
+  /* the composer: text on one row, every button on the next */
+  #nonQRFormItems,
+  #send_form:has(> #send_textarea) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "text text text" "left gap right";
+    align-items: center;
+    row-gap: 6px;
+  }
+  #send_textarea { grid-area: text; box-sizing: border-box; width: 100%; min-width: 0; min-height: 76px; max-height: 40svh; font-size: 16px; }
+  #leftSendForm { grid-area: left; display: flex; flex-wrap: nowrap; width: auto; }
+  #rightSendForm { grid-area: right; display: flex; flex-wrap: nowrap; justify-content: flex-end; width: auto; }
+
+  /* Chat Top Bar extension: one line that scrolls sideways */
+  #extensionTopBar {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    margin: 4px 0 0;
+    padding: 4px 8px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  #extensionTopBar::-webkit-scrollbar { display: none; }
+  #extensionTopBar > * { flex: 0 0 auto; }
+  #extensionTopBar input { min-width: 0; max-width: 40vw; }
+
+  /* edge to edge */
+  #sheld { left: 0 !important; right: 0 !important; width: 100vw !important; max-width: 100vw !important; margin: 0 !important; }
+  #chat { padding-left: 0 !important; padding-right: 0 !important; }
+  #form_sheld { margin: 0; padding-left: 0; padding-right: 0; }
+  .drawer-content { left: 0 !important; right: 0 !important; width: 100vw !important; max-width: 100vw !important; margin: 0 !important; }
+  #chat .mes_text img,
+#chat .mes_text video,
+#chat .mes .mes_img { max-width: 100%; height: auto; }
+  #chat .mes_text table,
+#chat .mes_text pre { display: block; max-width: 100%; overflow-x: auto; }
+  #chat .mes .mes_buttons { flex: 1 0 100%; justify-content: flex-start; }
+  #chat .mes .mes_button { min-width: 40px; padding: 12px 0; font-size: 16px; }
+}
+
+/* ---------- Phones: menus as full pages with a Back bar (Phones → Full-screen panels) ---------- */
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-ph-full { --lrt-mback-h: calc(52px + env(safe-area-inset-top, 0px)); }
+  html.lrt-on.lrt-ph-full #top-settings-holder .drawer-content.openDrawer {
+    position: fixed !important;
+    top: var(--lrt-mback-h) !important;
+    bottom: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: calc(100dvh - var(--lrt-mback-h)) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    z-index: 3020 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    /* solid, so the chat can't show through */
+    background-color: var(--lrt-bg, #111) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #lrt-mback {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3030;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--lrt-mback-h);
+    padding: env(safe-area-inset-top, 0px) 10px 0 4px;
+    color: var(--lrt-text, var(--SmartThemeBodyColor));
+    background: var(--lrt-surface, var(--SmartThemeBlurTintColor));
+    border-bottom: 1px solid var(--lrt-line-strong, var(--SmartThemeBorderColor));
+    box-shadow: 0 4px 14px rgb(0 0 0 / .35);
+  }
+  #lrt-mback[hidden] { display: none; }
+  #lrt-mback .lrt-mback-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 14px 0 10px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--lrt-accent, var(--SmartThemeQuoteColor));
+    background: color-mix(in srgb, var(--lrt-accent, #888) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--lrt-accent, #888) 40%, transparent);
+    border-radius: var(--lrt-radius, 8px);
+    cursor: pointer;
+  }
+  #lrt-mback .lrt-mback-btn:active { background: color-mix(in srgb, var(--lrt-accent, #888) 25%, transparent); }
+  #lrt-mback .lrt-mback-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--lrt-font-head, inherit);
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+@media (min-width: 1001px) { #lrt-mback { display: none !important; } }
+
+/* ---------- Character portrait in the free space beside the chat ---------- */
+#lrt-portrait {
+  position: fixed;
+  z-index: 29;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+#lrt-portrait[hidden] { display: none; }
+#lrt-portrait .lrt-portrait-frame {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: var(--lrt-shadow);
+}
+#lrt-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+#lrt-portrait .lrt-portrait-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--lrt-font-head);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lrt-text);
+  text-shadow: 0 2px 6px rgb(0 0 0 / .8);
+}
+@media (max-width: 1000px) { #lrt-portrait { display: none !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #top-settings-holder, #top-settings-holder .drawer-icon, #lrt-rail-tab { transition: none; }
+}
+
+/* =====================================================================
+   Editing a message
+   ===================================================================== */
+/* the name row with the edit buttons stays in view while you scroll a long edit */
+html.lrt-on #chat .mes:has(.edit_textarea) .mes_block .ch_name {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: inherit;   /* the bubble's own colour and texture */
+}
+html.lrt-on #chat .mes:has(.edit_textarea) .mes_block {
+  box-shadow: 0 0 0 2px var(--lrt-accent-line, var(--lrt-accent)), var(--lrt-shadow-sm, none);
+}
+html.lrt-on #chat .mes .mes_block :where(textarea.edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea),
+html.lrt-on #chat .mes .mes_block :where(.reasoning_edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 6em;
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  font-family: var(--lrt-font-chat, inherit);
+  font-size: var(--lrt-text-size, 100%);
+  line-height: var(--lrt-line-h, 1.6);
+  color: var(--lrt-text);
+  background: var(--lrt-surface);
+  border: 1px solid var(--lrt-line-strong, var(--lrt-line));
+  border-radius: var(--lrt-radius);
+  outline: none;
+  caret-color: var(--lrt-accent);
+  resize: vertical;
+  transition: border-color var(--lrt-fast) ease, box-shadow var(--lrt-fast) ease;
+}
+html.lrt-on #chat .mes .mes_block :where(textarea.edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea):focus,
+html.lrt-on #chat .mes .mes_block :where(.reasoning_edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea):focus {
+  border-color: var(--lrt-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lrt-accent) 22%, transparent);
+}
+
+/* =====================================================================
+   Swipe picker (SillyTavern's own: click the 2/3 counter)
+   ===================================================================== */
+html.lrt-on #chat .mes .swipes-counter.swipe-picker-enabled {
+  cursor: pointer;
+  border-radius: 999px;
+  transition: background-color var(--lrt-fast) ease, color var(--lrt-fast) ease;
+}
+html.lrt-on #chat .mes .swipes-counter.swipe-picker-enabled:is(:hover, :focus-visible) {
+  opacity: 1;
+  color: var(--lrt-accent);
+  background: color-mix(in srgb, var(--lrt-accent) 14%, transparent);
+}
+html.lrt-on .swipe_picker_popup .swipe_picker_header h3 { font-family: var(--lrt-font-head, inherit); letter-spacing: .02em; }
+html.lrt-on .swipe_picker_popup .swipe_picker_div { padding: 2px 4px 4px 0; }
+html.lrt-on .swipe_picker_popup .swipe_picker_div hr { display: none; }
+html.lrt-on .swipe_picker_popup .swipe_picker_block {
+  margin-top: 8px;
+  padding: 10px 12px;
+  color: var(--lrt-text);
+  background: var(--lrt-surface-2);
+  border: 1px solid var(--lrt-line);
+  border-left: 3px solid transparent;
+  border-radius: var(--lrt-radius);
+  transition: border-color var(--lrt-fast) ease, background-color var(--lrt-fast) ease;
+}
+html.lrt-on .swipe_picker_popup .swipe_picker_block:hover {
+  background: var(--lrt-surface-3, var(--lrt-surface-2));
+  border-color: var(--lrt-line-strong, var(--lrt-line));
+}
+html.lrt-on .swipe_picker_popup .swipe_picker_block[highlight] {
+  background: color-mix(in srgb, var(--lrt-accent) 12%, var(--lrt-surface-2));
+  border-color: var(--lrt-accent-line, var(--lrt-accent));
+  border-left-color: var(--lrt-accent);
+}
+html.lrt-on .swipe_picker_popup .swipe_picker_block .select_chat_block_filename { color: var(--lrt-accent); font-weight: 600; }
+html.lrt-on .swipe_picker_popup .swipe_picker_block .select_chat_info,
+html.lrt-on .swipe_picker_popup .swipe_picker_block .select_chat_block_date { color: var(--lrt-muted); font-size: .85em; }
+html.lrt-on .swipe_picker_popup .swipe_picker_block .select_chat_block_mes { color: var(--lrt-text); opacity: .9; line-height: 1.45; }
+html.lrt-on .swipe_picker_popup .swipe_picker_block .swipe_picker_branch,
+html.lrt-on .swipe_picker_popup .swipe_picker_block .swipe_picker_delete,
+html.lrt-on .swipe_picker_popup .swipe_picker_block .swipe_picker_copy,
+html.lrt-on .swipe_picker_popup .swipe_picker_block .swipe_picker_expand_label {
+  color: var(--lrt-muted);
+  filter: none;
+  opacity: .85;
+}
+html.lrt-on .swipe_picker_popup .swipe_picker_block .swipe_picker_branch:hover,
+html.lrt-on .swipe_picker_popup .swipe_picker_block .swipe_picker_copy:hover,
+html.lrt-on .swipe_picker_popup .swipe_picker_block .swipe_picker_expand_label:hover { color: var(--lrt-accent); opacity: 1; }
+html.lrt-on .swipe_picker_popup .swipe_picker_block .swipe_picker_delete.hoverglow:hover { color: #d9534f; opacity: 1; }
+
+/* =====================================================================
+   Scene breaks: the colour a custom style uses when none is chosen
+   (the styles themselves are generated, see src/theme/text.js)
+   ===================================================================== */
+html.lrt-on { --lrt-break-look: var(--lrt-accent-line, var(--lrt-line)); }
+
+/* =====================================================================
+   Speaker colours (src/features/speakers.js sets --lrt-speaker-h, or
+   --lrt-speaker when you chose one)
+   ===================================================================== */
+html.lrt-on { --lrt-spk-s: 62%; --lrt-spk-l: 68%; }
+html.lrt-on #chat .mes[data-lrt-spk] { --lrt-speaker: hsl(var(--lrt-speaker-h, 0) var(--lrt-spk-s) var(--lrt-spk-l)); }
+html.lrt-on.lrt-spk-name #chat .mes[data-lrt-spk] .ch_name .name_text { color: var(--lrt-speaker) !important; }
+html.lrt-on.lrt-spk-edge #chat .mes[data-lrt-spk] .mes_block::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--lrt-speaker);
+  border-radius: var(--lrt-radius) 0 0 var(--lrt-radius);
+  pointer-events: none;
+}
+/* with your messages on the right, the stripe goes on that side */
+html.lrt-on.lrt-spk-edge.lrt-cl-right:not(.lrt-fin-messages-halcyon) #chat .mes[data-lrt-spk][is_user="true"] .mes_block::before {
+  left: auto;
+  right: 0;
+  border-radius: 0 var(--lrt-radius) var(--lrt-radius) 0;
+}
+/* Moonlit's own echo line steps aside for the speaker's */
+html.lrt-on.lrt-spk-edge.lrt-fin-messages-moonlit #chat .mes[data-lrt-spk][is_user="false"] .mes_block { box-shadow: var(--lrt-shadow-sm); }
+
+/* =====================================================================
+   Pin tab beside an open panel (src/features/pins.js)
+   ===================================================================== */
+#lrt-pin {
+  position: fixed;
+  z-index: 4011;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+  color: var(--lrt-muted, #aaa);
+  background: var(--lrt-surface, #222);
+  border: 1px solid var(--lrt-line, #555);
+  border-radius: 50%;
+  box-shadow: var(--lrt-shadow-sm, 0 1px 4px rgb(0 0 0 / .4));
+  cursor: pointer;
+  transform: rotate(35deg);
+  transition: color var(--lrt-fast, .15s) ease, transform var(--lrt-fast, .15s) ease, border-color var(--lrt-fast, .15s) ease;
+}
+html.lrt-on #lrt-pin.is-on { display: flex; }
+#lrt-pin:hover { color: var(--lrt-text, #fff); border-color: var(--lrt-accent, #888); }
+#lrt-pin.is-pinned { color: var(--lrt-accent-ink, #000); background: var(--lrt-accent, #d9a441); border-color: var(--lrt-accent, #d9a441); transform: none; }
+
+/* ---------- Long menus in sections (sections.js) ---------- */
+html.lrt-on .lrt-sectioned:not(.lrt-sec-search) .lrt-sec-off,
+html.lrt-on .lrt-sectioned:not(.lrt-sec-search) .lrt-sec-empty { display: none !important; }
+html.lrt-on .lrt-secnav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 12px;
+  padding: 8px 0;
+  background: var(--lrt-surface, var(--SmartThemeBlurTintColor));
+  border-bottom: 1px solid var(--lrt-line, var(--SmartThemeBorderColor));
+}
+html.lrt-on.lrt-pcenter .lrt-secnav { background: color-mix(in srgb, var(--lrt-surface, #1b1b1f) var(--lrt-panel-alpha, 92%), transparent); }
+html.lrt-on .lrt-secnav-btn {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: .92em;
+  color: var(--lrt-muted, var(--SmartThemeBodyColor));
+  background: color-mix(in srgb, var(--lrt-text, #fff) 6%, transparent);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+html.lrt-on .lrt-secnav-btn:hover { color: var(--lrt-text, var(--SmartThemeBodyColor)); background: color-mix(in srgb, var(--lrt-text, #fff) 11%, transparent); }
+html.lrt-on .lrt-secnav-btn.is-on { color: var(--lrt-accent-on, var(--lrt-accent-ink, #111)); background: var(--lrt-accent, var(--SmartThemeQuoteColor)); }
+html.lrt-on .lrt-secnav-btn:focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
+/* with one section showing, its column takes the width */
+html.lrt-on .lrt-sectioned:not(.lrt-sec-search) :where(#user-settings-block-content):is(#user-settings-block-content, #ContextSettings:not(.lrt-sec-off)),
+html.lrt-on .lrt-sectioned:not(.lrt-sec-search) :where(#ContextSettings:not(.lrt-sec-off)):is(#user-settings-block-content, #ContextSettings:not(.lrt-sec-off)) { flex-wrap: wrap; }
+html.lrt-on .lrt-sectioned:not(.lrt-sec-search) #user-settings-block-content > :not(.lrt-sec-empty),
+html.lrt-on .lrt-sectioned:not(.lrt-sec-search) #AdvancedFormatting .spaceEvenly > :not(.lrt-sec-empty) { flex: 1 1 100% !important; width: 100% !important; max-width: none !important; }
+@media (max-width: 1000px) {
+  html.lrt-on .lrt-secnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -4px; margin-right: -4px; padding-left: 4px; padding-right: 4px; }
+  html.lrt-on .lrt-secnav::-webkit-scrollbar { display: none; }
+}
+
+/* ---------- Roomy lists (centred panels and the Glass look) ----------
+   Personas and characters as padded cards, each on its own background, with
+   the list running down to the foot of the panel. */
+html.lrt-on.lrt-roomy #user_avatar_block,
+html.lrt-on.lrt-roomy #rm_print_characters_block { display: flex; flex-direction: column; gap: 8px; padding: 2px 4px 12px 0; }
+html.lrt-on.lrt-roomy #user_avatar_block.gridView,
+html.lrt-on.lrt-roomy #rm_print_characters_block.group_overlay_mode_select { gap: 8px; }
+html.lrt-on.lrt-roomy #user_avatar_block .avatar-container,
+html.lrt-on.lrt-roomy #rm_print_characters_block .character_select,
+html.lrt-on.lrt-roomy #rm_print_characters_block .group_select,
+html.lrt-on.lrt-roomy #rm_print_characters_block .bogus_folder_select {
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  gap: 12px;
+  background: color-mix(in srgb, var(--lrt-text, #fff) 4%, transparent) !important;
+  border: 1px solid var(--lrt-line, rgba(255,255,255,.08)) !important;
+  border-radius: var(--lrt-radius-lg, 10px) !important;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+html.lrt-on.lrt-roomy #user_avatar_block .avatar-container:hover,
+html.lrt-on.lrt-roomy #rm_print_characters_block .character_select:hover,
+html.lrt-on.lrt-roomy #rm_print_characters_block .group_select:hover,
+html.lrt-on.lrt-roomy #rm_print_characters_block .bogus_folder_select:hover {
+  background: color-mix(in srgb, var(--lrt-text, #fff) 8%, transparent) !important;
+  border-color: var(--lrt-line-strong, rgba(255,255,255,.16)) !important;
+}
+html.lrt-on.lrt-roomy #user_avatar_block .avatar-container.selected {
+  background: color-mix(in srgb, var(--lrt-accent, #888) 12%, transparent) !important;
+  border-color: color-mix(in srgb, var(--lrt-accent, #888) 55%, transparent) !important;
+}
+html.lrt-on.lrt-roomy #user_avatar_block .avatar-container .ch_description { margin-top: 2px; line-height: 1.4; }
+html.lrt-on.lrt-roomy #user_avatar_block.gridView { flex-direction: row; flex-wrap: wrap; }
+html.lrt-on.lrt-roomy #user_avatar_block.gridView .avatar-container { padding: 8px !important; }
+/* the persona list runs to the foot of the panel */
+@media (min-width: 1001px) {
+  html.lrt-on.lrt-roomy.lrt-pcenter #top-settings-holder #PersonaManagement.openDrawer:not(.pinnedOpen):not(#lrt-none) { height: calc(100dvh - var(--lrt-c-top) - var(--lrt-c-bottom)) !important; }
+}
+html.lrt-on.lrt-roomy #PersonaManagement .persona_management_left_column { display: flex; flex-direction: column; min-height: 0; }
+html.lrt-on.lrt-roomy #PersonaManagement #user_avatar_block { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; justify-content: flex-start; align-content: flex-start; }
+html.lrt-on.lrt-roomy #PersonaManagement .persona_management_left_column { justify-content: flex-start; }
+
+/* ---------- One-button menu (Layout → Menu → One button) ----------
+   SillyTavern's bar of icons is put away; a round button in the top-right
+   corner opens a list of the menus. The panels themselves are untouched. */
+html.lrt-on.lrt-menu-button { --topBarBlockSize: 0px; }
+html.lrt-on.lrt-menu-button #top-bar { display: none !important; }
+html.lrt-on.lrt-menu-button #top-settings-holder {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html.lrt-on.lrt-menu-button #top-settings-holder::before,
+html.lrt-on.lrt-menu-button #top-settings-holder::after { display: none !important; }
+html.lrt-on.lrt-menu-button #top-settings-holder > .drawer > .drawer-toggle { display: none !important; }
+/* room for the button above the first message (when it sits at the top) */
+html.lrt-on.lrt-menu-button:is(.lrt-mbtn-tr, .lrt-mbtn-tl, .lrt-mbtn-tc) #chat { padding-top: 58px !important; }
+
+/* 3.7: where the button sits (Interface → Menu → Button position). Each spot sets
+   the button's and the list's edges; "auto" leaves an edge free. */
+html.lrt-on.lrt-menu-button {
+  --lrt-mb-gap-x: var(--lrt-mbtn-right, 30px);
+  --lrt-mb-low: calc(var(--bottomFormBlockSize, 50px) + 18px);
+  --lrt-mb-t: calc(10px + env(safe-area-inset-top, 0px)); --lrt-mb-b: auto; --lrt-mb-l: auto; --lrt-mb-r: var(--lrt-mb-gap-x); --lrt-mb-tr: none;
+  --lrt-ml-t: calc(62px + env(safe-area-inset-top, 0px)); --lrt-ml-b: auto; --lrt-ml-l: auto; --lrt-ml-r: var(--lrt-mb-gap-x); --lrt-ml-tr: none;
+}
+html.lrt-on.lrt-menu-button.lrt-mbtn-tl { --lrt-mb-l: 16px; --lrt-mb-r: auto; --lrt-ml-l: 16px; --lrt-ml-r: auto; }
+html.lrt-on.lrt-menu-button.lrt-mbtn-tc { --lrt-mb-l: 50%; --lrt-mb-r: auto; --lrt-mb-tr: -50% 0; --lrt-ml-l: 50%; --lrt-ml-r: auto; --lrt-ml-tr: -50% 0; }
+html.lrt-on.lrt-menu-button:is(.lrt-mbtn-br, .lrt-mbtn-bl, .lrt-mbtn-bc) {
+  --lrt-mb-t: auto; --lrt-mb-b: var(--lrt-mb-low);
+  --lrt-ml-t: auto; --lrt-ml-b: calc(var(--lrt-mb-low) + 52px);
+}
+html.lrt-on.lrt-menu-button.lrt-mbtn-bl { --lrt-mb-l: 16px; --lrt-mb-r: auto; --lrt-ml-l: 16px; --lrt-ml-r: auto; }
+html.lrt-on.lrt-menu-button.lrt-mbtn-bc { --lrt-mb-l: 50%; --lrt-mb-r: auto; --lrt-mb-tr: -50% 0; --lrt-ml-l: 50%; --lrt-ml-r: auto; --lrt-ml-tr: -50% 0; }
+html.lrt-on.lrt-menu-button:is(.lrt-mbtn-mr, .lrt-mbtn-ml) {
+  --lrt-mb-t: 50%; --lrt-mb-tr: 0 -50%;
+  --lrt-ml-t: 50%; --lrt-ml-tr: 0 -50%;
+}
+html.lrt-on.lrt-menu-button.lrt-mbtn-mr { --lrt-ml-r: calc(var(--lrt-mb-gap-x) + 54px); }
+html.lrt-on.lrt-menu-button.lrt-mbtn-ml { --lrt-mb-l: 16px; --lrt-mb-r: auto; --lrt-ml-l: 70px; --lrt-ml-r: auto; }
+
+#lrt-mbtn {
+  position: fixed;
+  top: var(--lrt-mb-t, calc(10px + env(safe-area-inset-top, 0px)));
+  bottom: var(--lrt-mb-b, auto);
+  left: var(--lrt-mb-l, auto);
+  /* clear of the chat's scrollbar */
+  right: var(--lrt-mb-r, var(--lrt-mbtn-right, 30px));
+  translate: var(--lrt-mb-tr, none);
+  /* above floating windows (settings pop-outs at 10050) so nothing can cover it */
+  z-index: 10080;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 18px;
+  color: var(--lrt-text, var(--SmartThemeBodyColor));
+  background: color-mix(in srgb, var(--lrt-surface, #16141f) 82%, transparent);
+  border: 1px solid var(--lrt-line-strong, rgb(255 255 255 / .15));
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgb(0 0 0 / .35);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, transform .15s;
+}
+#lrt-mbtn::before {
+  /* the frosting sits on its own layer, so nothing inside becomes a containing block */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  backdrop-filter: blur(var(--lrt-blur, 12px));
+  -webkit-backdrop-filter: blur(var(--lrt-blur, 12px));
+}
+#lrt-mbtn:hover, #lrt-mbtn[aria-expanded="true"] { color: var(--lrt-accent); border-color: color-mix(in srgb, var(--lrt-accent) 55%, transparent); }
+#lrt-mbtn:active { transform: scale(.95); }
+#lrt-mbtn[hidden], #lrt-mlist[hidden] { display: none !important; }
+/* a panel or the phone Back bar is showing: the button steps aside */
+html.lrt-panel-open #lrt-mbtn, html.lrt-mpanel-open #lrt-mbtn { display: none; }
+/* 3.25.1: the rule that hid this while a full-screen editor was open (body:has(...)) is gone with
+   the editors. A :has() on body made every page change restyle the whole page. */
+
+#lrt-mlist {
+  position: fixed;
+  top: var(--lrt-ml-t, calc(62px + env(safe-area-inset-top, 0px)));
+  bottom: var(--lrt-ml-b, auto);
+  left: var(--lrt-ml-l, auto);
+  right: var(--lrt-ml-r, var(--lrt-mbtn-right, 30px));
+  translate: var(--lrt-ml-tr, none);
+  z-index: 10085;
+  width: 280px;
+  max-height: calc(100dvh - 80px);
+  display: flex;
+  flex-direction: column;
+  color: var(--lrt-text, var(--SmartThemeBodyColor));
+  background: color-mix(in srgb, var(--lrt-surface, #16141f) 94%, transparent);
+  border: 1px solid var(--lrt-line-strong, rgb(255 255 255 / .15));
+  border-radius: var(--lrt-radius-lg, 12px);
+  box-shadow: 0 22px 60px rgb(0 0 0 / .5);
+  font-family: var(--lrt-font-ui, var(--mainFontFamily, inherit));
+  overflow: hidden;
+}
+#lrt-mlist .lrt-mlist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 6px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--lrt-muted, inherit);
+}
+#lrt-mlist .lrt-mlist-close { display: none; }
+#lrt-mlist .lrt-mlist-rows { overflow-y: auto; padding: 4px 6px 8px; }
+#lrt-mlist .lrt-mlist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--lrt-radius, 8px);
+  cursor: pointer;
+}
+#lrt-mlist .lrt-mlist-item i { width: 20px; text-align: center; color: var(--lrt-muted, inherit); }
+#lrt-mlist .lrt-mlist-item:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--lrt-accent) 12%, transparent); outline: none; }
+#lrt-mlist .lrt-mlist-item:is(:hover, :focus-visible) i { color: var(--lrt-accent); }
+#lrt-mlist .lrt-mlist-item.is-open { color: var(--lrt-accent); }
+#lrt-mlist .lrt-mlist-item.is-open i { color: var(--lrt-accent); }
+
+/* the themes list opens under the button */
+html.lrt-on.lrt-menu-button #lrt-menu { top: var(--lrt-ml-t); bottom: var(--lrt-ml-b); left: var(--lrt-ml-l); right: var(--lrt-ml-r); translate: var(--lrt-ml-tr); }
+
+/* phones: the list is a full page of large rows */
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-menu-button { --lrt-mb-gap-x: 10px; --lrt-mb-low: calc(var(--bottomFormBlockSize, 50px) + 12px); }
+  html.lrt-on.lrt-menu-button:is(.lrt-mbtn-tr, .lrt-mbtn-tl, .lrt-mbtn-tc) { --lrt-mb-t: calc(8px + env(safe-area-inset-top, 0px)); }
+  html.lrt-on.lrt-menu-button:is(.lrt-mbtn-tl, .lrt-mbtn-bl, .lrt-mbtn-ml) { --lrt-mb-l: 10px; }
+  #lrt-mlist {
+    /* sized from the screen, not the page (SillyTavern's page box is 0 tall on phones) */
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: auto;
+    translate: none;
+    width: 100vw;
+    height: 100dvh;
+    box-sizing: border-box;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    background: var(--lrt-bg, #111);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #lrt-mlist .lrt-mlist-head { padding: 8px 8px 8px 18px; font-size: 13px; min-height: 44px; }
+  #lrt-mlist .lrt-mlist-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  #lrt-mlist .lrt-mlist-rows { padding: 4px 10px 16px; }
+  #lrt-mlist .lrt-mlist-item {
+    padding: 15px 14px;
+    font-size: 16px;
+    margin-bottom: 6px;
+    background: var(--lrt-surface, rgb(255 255 255 / .04));
+    border: 1px solid var(--lrt-line, rgb(255 255 255 / .08));
+    border-radius: var(--lrt-radius-lg, 12px);
+  }
+  #lrt-mlist .lrt-mlist-item i { width: 24px; font-size: 18px; }
+  /* the chat starts under the button instead of running beneath it */
+  html.lrt-on.lrt-menu-button:is(.lrt-mbtn-tr, .lrt-mbtn-tl, .lrt-mbtn-tc) { --topBarBlockSize: calc(60px + env(safe-area-inset-top, 0px)); }
+  html.lrt-on.lrt-menu-button:not(.lrt-mbtn-tr, .lrt-mbtn-tl, .lrt-mbtn-tc) { --topBarBlockSize: env(safe-area-inset-top, 0px); }
+  html.lrt-on.lrt-menu-button #chat { padding-top: 0 !important; }
+}
+
+/* ---------- Pop-up menus without a backdrop blur ----------
+   SillyTavern gives its small menus (the ☰ options and the wand, dropdown and
+   autocomplete lists, its older popups) a backdrop blur at the theme's blur
+   strength. Yggdrasil sets that strength to 0, which still leaves a blur layer
+   the browser must build the first time each menu opens: the short delay
+   before they appeared. The menus are nearly solid anyway. */
+html.lrt-on :where(#options):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(#extensionsMenu):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(.list-group):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(.ui-autocomplete):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(#shadow_popup):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(#character_popup):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(#export_format_popup):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(#extensionConnectionProfiles):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(#bg_tabs):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(#bg_global_tab):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab),
+html.lrt-on :where(#bg_chat_tab):is(#options, #extensionsMenu, .list-group, .ui-autocomplete, #shadow_popup, #character_popup, #export_format_popup, #extensionConnectionProfiles, #bg_tabs, #bg_global_tab, #bg_chat_tab) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 3.33.2: Side Thread (BTW) blurs what is behind its floating window. With that window open, Chrome on
+   the GPU sometimes skips drawing the rail's fill, which then flickers between its colour and the page
+   behind. Its window is 92% solid already, so the blur goes while Yggdrasil is on. */
+html.lrt-on .btw-panel { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* 3.36.2: dialogue keeps its colour inside messages. A brought-in style's page, rail and menus turn
+   SillyTavern's quote colour into plain text everywhere (it's used as an accent in ~40 places) and
+   only that style's own message design turned it back on; any other design lost its dialogue colour. */
+html.lrt-on :is(#chat .mes_text, #chat .mes_reasoning) { --SmartThemeQuoteColor: var(--lrt-quote); }
+
+/* ---------- 3.62: more room for the chat on phones (Phone → Layout) ---------- */
+#lrt-bars-tab { display: none; }
+@media (max-width: 1000px) {
+  /* Slimmer bars: a thinner top menu, a one-line chat bar and tracker banner, a one-line message box until tapped */
+  html.lrt-on.lrt-ph-slim:not(.lrt-menu-button) { --topBarBlockSize: calc(38px + env(safe-area-inset-top, 0px)); --lrt-cell: 36px; }
+  html.lrt-on.lrt-ph-slim:not(.lrt-menu-button) #top-settings-holder .drawer-icon { font-size: 17px !important; }
+  html.lrt-on.lrt-ph-slim #extensionTopBar { height: 36px !important; min-height: 36px !important; padding-block: 0 !important; font-size: 13px; gap: 6px; flex-wrap: nowrap !important; align-items: center !important; overflow: hidden; }
+  html.lrt-on.lrt-ph-slim #extensionTopBar > * { flex-shrink: 0; }
+  html.lrt-on.lrt-ph-slim #extensionTopBar #extensionTopBarChatName { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; }
+  html.lrt-on.lrt-ph-slim #extensionTopBar #extensionTopBarSearchInput { flex: 0 1 72px !important; min-width: 44px !important; max-width: 90px !important; }
+  html.lrt-on.lrt-ph-slim #extensionTopBar #extensionTopBarSearchInput:focus { flex-basis: 150px !important; max-width: 150px !important; }
+  html.lrt-on.lrt-ph-slim #extensionTopBar #extensionTopBarChatName { font-size: 13px; }
+  html.lrt-on.lrt-ph-slim #extensionTopBar #extensionTopBarSearchInput { height: 26px !important; min-height: 26px !important; padding: 2px 8px !important; font-size: 13px; }
+  html.lrt-on.lrt-ph-slim #tks-banner :is(.tks-bn-chips, .tks-bn-plain, .tks-bn-trk-line, .trk-pills) { flex-wrap: nowrap !important; white-space: nowrap !important; }
+  html.lrt-on.lrt-ph-slim #tks-banner .tks-bn-chips { max-height: 32px; overflow: hidden; padding-block: 4px !important; -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent); }
+  html.lrt-on.lrt-ph-slim #send_textarea:not(:focus) { height: 38px !important; min-height: 38px !important; max-height: 38px !important; overflow: hidden !important; }
+  html.lrt-on.lrt-ph-slim #form_sheld :is(#leftSendForm, #rightSendForm) > :is(div, i, button) { min-width: 32px; min-height: 32px; font-size: 17px; }
+
+  /* 3.71: the bars float over the chat (html.lrt-bars-float, on with either hide switch; phonebars.js).
+     The chat runs the whole height of the screen behind the top menu, chat bar and tracker banner, with
+     room at its top for them (--lrt-fb-h, measured). Hiding them only slides them up, so the chat never
+     changes size and what you're reading doesn't jump. --lrt-fb-top: the top menu's strip under the safe area. */
+  html.lrt-on.lrt-bars-float { --lrt-fb-top: max(0px, calc(var(--topBarBlockSize) - env(safe-area-inset-top, 0px))); }
+  html.lrt-on.lrt-bars-float:not(#lrt-fb) #sheld {
+    top: env(safe-area-inset-top, 0px) !important;
+    height: calc(100dvh - env(safe-area-inset-top, 0px) - 1px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 1px) !important;
+  }
+  html.lrt-on.lrt-bars-float:not(#lrt-fb) #sheld > :is(#extensionTopBar, #extensionConnectionProfiles, #tks-banner) {
+    position: absolute !important; left: 0 !important; right: 0 !important; margin: 0 !important;
+    top: calc((var(--lrt-fb-top) + var(--lrt-fb-o, 0px)) / var(--lrt-fb-z, 1)) !important; z-index: 32;
+    transition: transform .2s ease;
+  }
+  html.lrt-on.lrt-bars-float:not(#lrt-fb) #chat {
+    padding-top: calc(var(--lrt-fb-top) + var(--lrt-fb-h, 0px)) !important;
+    scroll-padding-top: calc(var(--lrt-fb-top) + var(--lrt-fb-h, 0px));
+  }
+
+  /* the bars tucked away: while typing, or scrolled back (html.lrt-bars-hide, set by phonebars.js) */
+  #top-bar { transition: transform .2s ease; }
+  html.lrt-on.lrt-bars-hide #top-bar { transform: translateY(calc(-100% - 70px)) !important; }
+  html.lrt-on.lrt-bars-hide #top-settings-holder { translate: 0 calc(-100% - 70px) !important; visibility: hidden; pointer-events: none; transition: translate .2s ease, visibility 0s .2s; }
+  html.lrt-on.lrt-bars-hide:not(#lrt-fb) #sheld > :is(#extensionTopBar, #extensionConnectionProfiles, #tks-banner) {
+    transform: translateY(calc((-1 * (var(--lrt-fb-top) + var(--lrt-fb-h, 0px)) - 70px) / var(--lrt-fb-z, 1))) !important; pointer-events: none;
+  }
+  html.lrt-on.lrt-bars-hide:not(.lrt-mbtn-docked) #lrt-mbtn { display: none !important; }
+  /* editing a message: the message box goes too, so the edit has the screen */
+  html.lrt-on.lrt-kb-edit #form_sheld { display: none !important; }
+  html.lrt-on.lrt-kb-edit #sheld { padding-bottom: 0 !important; }
+  /* the message being edited: no picture beside it, the full width, and a tall box */
+  html.lrt-on.lrt-ph-kbhide.lrt-kb-edit:not(#lrte1):not(#lrte2) #chat .mes.lrt-editing :is(.mesAvatarWrapper, .lrt-avcol) { display: none !important; }
+  html.lrt-on.lrt-ph-kbhide.lrt-kb-edit:not(#lrte1):not(#lrte2) #chat .mes.lrt-editing :is(.mes_block, .mes_text) { width: 100% !important; max-width: none !important; margin-inline: 0 !important; }
+  html.lrt-on.lrt-ph-kbhide.lrt-kb-edit:not(#lrte1):not(#lrte2) #chat .mes.lrt-editing { padding-inline: 6px !important; }
+  html.lrt-on.lrt-ph-kbhide.lrt-kb-edit:not(#lrte1):not(#lrte2) #chat .mes.lrt-editing .mes_block { padding-inline: 10px !important; }
+  html.lrt-on.lrt-ph-kbhide.lrt-kb-edit:not(#lrte1):not(#lrte2) #chat .mes.lrt-editing .edit_textarea { width: 100% !important; min-height: 45dvh !important; font-size: 16px; }
+  html.lrt-on.lrt-kb-edit #chat { flex: 1 1 auto !important; max-height: none !important; margin-bottom: 0 !important; }
+  /* scrolled back: a small tab at the top brings them back */
+  html.lrt-on.lrt-bars-away #lrt-bars-tab {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; top: calc(env(safe-area-inset-top, 0px) + 2px); left: 50%; translate: -50% 0; z-index: 3000;
+    width: 56px; height: 22px; padding: 0; border: 1px solid var(--lrt-line, rgb(255 255 255 / .15)); border-radius: 0 0 12px 12px; border-top: 0;
+    background: color-mix(in srgb, var(--lrt-surface, #222) 92%, transparent); color: var(--lrt-muted, #aaa); font-size: 12px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / .3);
+  }
+
+  /* the one-button menu docked at the end of the chat bar: no strip kept for it */
+  html.lrt-on.lrt-menu-button.lrt-mbtn-docked { --topBarBlockSize: env(safe-area-inset-top, 0px) !important; }
+  html.lrt-on.lrt-menu-button.lrt-mbtn-docked #chat { padding-top: 0 !important; }
+  html.lrt-on.lrt-mbtn-docked #extensionTopBar #lrt-mbtn {
+    position: static !important; inset: auto !important; translate: none !important; margin: 0 4px 0 0 !important;
+    flex: none; width: 34px !important; height: 34px !important; min-height: 0 !important; box-shadow: none !important; font-size: 16px;
+  }
+  html.lrt-on.lrt-ph-slim.lrt-mbtn-docked #extensionTopBar #lrt-mbtn { width: 30px !important; height: 30px !important; }
+}
+
+/* 3.62: your extension buttons in the one-button menu */
+#lrt-mlist .lrt-mlist-item .lrt-mlist-ic { width: 24px; font-size: 18px; text-align: center; flex: none; }
+#lrt-mlist .lrt-mlist-item .lrt-mlist-ic.lrt-sc-set { display: inline-block; width: 18px; height: 18px; margin-inline: 3px; background: currentColor; }
+
+/* 3.62.3: an extension's settings in a window of their own (extension buttons) */
+#lrt-scpop { display: none; }
+#lrt-scpop.is-open {
+  display: flex; flex-direction: column;
+  position: fixed; z-index: 3050;
+  top: var(--lrt-sheet-top, calc(var(--topBarBlockSize, 0px) + 12px)); left: calc(var(--lrt-rail-space, 0px) + var(--lrt-sheet-gap, 12px));
+  width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - var(--topBarBlockSize, 0px) - 32px);
+  background: color-mix(in srgb, var(--lrt-surface, #1b1b22) 97%, var(--lrt-bg, #000)); color: var(--lrt-text, inherit);
+  border: 1px solid var(--lrt-line, rgb(255 255 255 / .14)); border-radius: var(--lrt-r-lg, 12px);
+  box-shadow: var(--lrt-shadow, 0 18px 50px rgb(0 0 0 / .5));
+  -webkit-backdrop-filter: blur(var(--lrt-blur, 12px)); backdrop-filter: blur(var(--lrt-blur, 12px));
+}
+html.lrt-rail-right #lrt-scpop.is-open { left: auto; right: calc(var(--lrt-rail-space, 0px) + var(--lrt-sheet-gap, 12px)); }
+html.lrt-rail-h #lrt-scpop.is-open { left: 50%; translate: -50% 0; }
+#lrt-scpop .lrt-scpop-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--lrt-line, rgb(255 255 255 / .12)); }
+#lrt-scpop .lrt-scpop-ic { display: inline-flex; width: 20px; justify-content: center; color: var(--lrt-accent, currentColor); }
+#lrt-scpop .lrt-scpop-ic .drawer-icon { position: static !important; font-size: 16px !important; }
+#lrt-scpop .lrt-scpop-ic .lrt-sc-set { display: inline-block; width: 16px; height: 16px; background: currentColor; }
+#lrt-scpop .lrt-scpop-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05em; }
+#lrt-scpop .lrt-scpop-head .menu_button { margin: 0; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+#lrt-scpop .lrt-scpop-body { overflow: auto; padding: 12px 16px 16px; overscroll-behavior: contain; }
+@media (max-width: 1000px) {
+  #lrt-scpop.is-open { top: 0; left: 0; right: auto; bottom: auto; translate: none; width: 100vw; height: 100dvh; max-height: none; padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box; border-radius: 0; border: 0; }
+}

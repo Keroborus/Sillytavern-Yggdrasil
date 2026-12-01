@@ -1,0 +1,107 @@
+/* =====================================================================
+   Yggdrasil — "Mystic" finish (3.10)
+   Sorcerer's night: a faint rune circle turns slowly behind the chat, gold
+   rings round the avatars, Cinzel names, rune-circle scene breaks and soft
+   gold light on the newest message. The circles are original line art.
+   Motion and glow are the "Glow and motion" switch (html.lrt-fx), and stop
+   for the system's reduced-motion setting.
+   ===================================================================== */
+
+html.lrt-fin-chrome-mystic {
+  --lrt-mark: "\f6e8";   /* hat-wizard */
+  --lrt-blur: 0px;
+  --my-line: color-mix(in srgb, var(--lrt-accent) 24%, transparent);
+  --my-line-strong: color-mix(in srgb, var(--lrt-accent) 48%, transparent);
+  --my-glow: none;
+  --my-sigil: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='black'><circle cx='17' cy='17' r='15' stroke-width='1.2' stroke-dasharray='1.5 3'/><rect x='8' y='8' width='18' height='18' stroke-width='1.2'/><rect x='8' y='8' width='18' height='18' stroke-width='1.2' transform='rotate(45 17 17)'/><circle cx='17' cy='17' r='3' fill='black'/></svg>");
+}
+html.lrt-own-mystic.lrt-fx { --my-glow: 0 0 24px color-mix(in srgb, var(--lrt-accent) 12%, transparent); }
+
+
+/* ---------- Messages ---------- */
+html.lrt-fin-messages-mystic #chat .mes .mes_block {
+  border: 1px solid var(--my-line);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: var(--lrt-shadow-sm), var(--my-glow);
+}
+html.lrt-fin-messages-mystic #chat .mes[is_user="true"] .mes_block { border-color: color-mix(in srgb, var(--lrt-accent2, #a9c1ff) 22%, transparent); }
+html.lrt-fin-messages-mystic #chat .mes.last_mes .mes_block {
+  border-color: var(--my-line-strong);
+  box-shadow: var(--lrt-shadow-sm), 0 0 30px color-mix(in srgb, var(--lrt-accent) 14%, transparent);
+}
+html.lrt-fin-names-mystic #chat .mes .name_text {
+  font-family: var(--lrt-font-head);
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--lrt-accent);
+}
+html.lrt-fin-names-mystic #chat .mes[is_user="true"] .name_text { color: var(--lrt-accent2, #a9c1ff); }
+html.lrt-fin-names-mystic #chat .mes .timestamp { font-style: italic; color: var(--lrt-muted); }
+/* avatars: the dashed outer ring is the avatar's Second ring now (3.39, Characters → Avatar) */
+html.lrt-fin-messages-mystic #chat .mes_text { font-size: 1.06em; line-height: var(--lrt-line-h, 1.6); }
+html.lrt-fin-text-mystic #chat .mes_text :where(q):is(q, .lrt-quote),
+html.lrt-fin-text-mystic #chat .mes_text :where(.lrt-quote):is(q, .lrt-quote) { color: var(--lrt-quote); }
+html.lrt-fin-messages-mystic #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-mystic #chat .mes_text h1,
+html.lrt-fin-text-mystic #chat .mes_text h2,
+html.lrt-fin-text-mystic #chat .mes_text h3,
+html.lrt-fin-messages-mystic #chat .mes_text h4 { font-family: var(--lrt-font-head); letter-spacing: .1em; color: var(--lrt-accent); }
+/* scene break: a small rune circle between two fading lines */
+html.lrt-fin-hr-mystic #chat .mes_text hr {
+  width: 100%;
+  height: 34px;
+  margin: 1em 0;
+  border: 0;
+  opacity: .9;
+  background: var(--lrt-accent);
+  -webkit-mask: var(--my-sigil) center / 34px 34px no-repeat, linear-gradient(90deg, transparent 8%, #000 40%, transparent calc(50% - 22px), transparent calc(50% + 22px), #000 60%, transparent 92%) center / 100% 1px no-repeat;
+  mask: var(--my-sigil) center / 34px 34px no-repeat, linear-gradient(90deg, transparent 8%, #000 40%, transparent calc(50% - 22px), transparent calc(50% + 22px), #000 60%, transparent 92%) center / 100% 1px no-repeat;
+}
+html.lrt-fin-messages-mystic body[data-generating] #chat .mes.last_mes[is_user="false"] .mes_block { border-color: var(--lrt-accent); }
+
+/* ---------- Composer ---------- */
+html.lrt-fin-composer-mystic #send_form {
+  background: color-mix(in srgb, var(--lrt-bg) 85%, transparent);
+  border: 1px solid var(--my-line-strong);
+  border-radius: 999px;
+  padding-inline: 10px;
+  box-shadow: var(--my-glow);
+}
+html.lrt-fin-composer-mystic #send_textarea { background: transparent; }
+html.lrt-fin-composer-mystic #send_but,
+html.lrt-fin-composer-mystic #mes_continue,
+html.lrt-fin-composer-mystic #mes_stop { color: var(--lrt-accent); }
+html.lrt-fin-composer-mystic.lrt-fx #send_but { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lrt-accent) 55%, transparent)); }
+html.lrt-fin-composer-mystic #extensionTopBar { border-color: var(--my-line); }
+
+/* ---------- Rail and top bar ---------- */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-mystic:where(.lrt-menu-rail) #top-settings-holder { border-right: 1px solid var(--my-line); }
+  html.lrt-fin-chrome-mystic.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-right: 0; border-left: 1px solid var(--my-line); }
+  html.lrt-fin-chrome-mystic:where(.lrt-menu-rail) #top-settings-holder::before {
+    color: var(--lrt-accent);
+    background: transparent;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1px var(--my-line-strong), 0 0 0 5px color-mix(in srgb, var(--lrt-accent) 8%, transparent), 0 0 18px color-mix(in srgb, var(--lrt-accent) 25%, transparent);
+  }
+  html.lrt-fin-panels-mystic:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle { border-radius: 999px; }
+  html.lrt-fin-panels-mystic:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { background: transparent; box-shadow: inset 0 0 0 1px var(--lrt-accent), 0 0 14px color-mix(in srgb, var(--lrt-accent) 30%, transparent); }
+}
+html.lrt-fin-panels-mystic #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+@media (max-width: 1000px) {
+  html.lrt-fin-chrome-mystic #top-bar { border-bottom: 1px solid var(--my-line); }
+}
+
+/* ---------- Panels ---------- */
+html.lrt-fin-panels-mystic.lrt-panels .drawer-content { border: 1px solid var(--my-line); box-shadow: var(--lrt-shadow), var(--my-glow); }
+html.lrt-fin-panels-mystic.lrt-panels .drawer-content h3,
+html.lrt-fin-panels-mystic.lrt-panels .drawer-content h4 { font-family: var(--lrt-font-head); font-weight: 700; letter-spacing: .12em; color: var(--lrt-accent); }
+html.lrt-fin-panels-mystic.lrt-panels .drawer-content .menu_button { border-color: var(--my-line); }
+
+/* ---------- Portrait: inside a turning circle ---------- */
+html.lrt-fin-avatar-mystic #lrt-portrait .lrt-portrait-frame { border: 1px solid var(--my-line-strong); box-shadow: 0 0 0 6px color-mix(in srgb, var(--lrt-accent) 6%, transparent), 0 0 30px color-mix(in srgb, var(--lrt-accent) 16%, transparent); }
+html.lrt-fin-avatar-mystic #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); font-size: 15px; font-weight: 700; letter-spacing: .16em; color: var(--lrt-accent); }
+
+
+/* 3.29.1: tall portraits sit flush with the chat column (which clips outside it): keep the dashed ring inside */

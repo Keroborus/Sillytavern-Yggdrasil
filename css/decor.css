@@ -1,0 +1,264 @@
+/* =====================================================================
+   3.40.1: Decorations on any style. Parchment draws its own (css/looks/asgard.css);
+   these are the same ornaments for every other style's message box, in the theme's
+   accent: filigree corners and fleurons on the names (Ornate details) and wax seals.
+   Ornate chat bars use Parchment's own rules, which now work everywhere.
+   ===================================================================== */
+
+/* filigree in the four corners of the box */
+html.lrt-on.lrt-dec-corners #chat .mes > .mes_block { position: relative; }
+html.lrt-on.lrt-dec-corners #chat .mes > .mes_block::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    var(--vr-gc-tl) left top / var(--lrt-dec-c, 28px) var(--lrt-dec-c, 28px) no-repeat,
+    var(--vr-gc-tr) right top / var(--lrt-dec-c, 28px) var(--lrt-dec-c, 28px) no-repeat,
+    var(--vr-gc-br) right bottom / var(--lrt-dec-c, 28px) var(--lrt-dec-c, 28px) no-repeat,
+    var(--vr-gc-bl) left bottom / var(--lrt-dec-c, 28px) var(--lrt-dec-c, 28px) no-repeat;
+}
+html.lrt-on.lrt-dec-corners #chat .mes > .mes_block > * { position: relative; z-index: 1; }
+
+/* fleurons either side of the name */
+html.lrt-on.lrt-dec-names #chat .mes .ch_name .name_text::before,
+html.lrt-on.lrt-dec-names #chat .mes .ch_name .name_text::after {
+  content: "";
+  display: inline-block;
+  width: .62em;
+  height: .62em;
+  vertical-align: .08em;
+  letter-spacing: 0;
+  background: var(--vr-fleuron-gold) center / contain no-repeat;
+}
+html.lrt-on.lrt-dec-names #chat .mes .ch_name .name_text::before { margin-right: .45em; }
+html.lrt-on.lrt-dec-names #chat .mes .ch_name .name_text::after { margin-left: .45em; }
+
+/* wax seals at the foot of each box */
+html.lrt-on.lrt-dec-seals #chat .mes > .mes_block { position: relative; padding-bottom: calc(var(--vr-seal-size, 48px) + 14px) !important; }
+html.lrt-on.lrt-dec-seals #chat .mes > .mes_block::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  bottom: 8px;
+  width: var(--vr-seal-size, 48px);
+  height: var(--vr-seal-size, 48px);
+  background: var(--vr-seal-char) center / contain no-repeat;
+  transform: rotate(-11deg);
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .5));
+  pointer-events: none;
+}
+html.lrt-on.lrt-dec-seals #chat .mes[is_user="true"] > .mes_block::after { background-image: var(--vr-seal-user); transform: rotate(9deg); }
+html.lrt-on.lrt-dec-seals:is(.lrt-seal-right) #chat .mes > .mes_block::after,
+html.lrt-on.lrt-dec-seals.lrt-seal-split #chat .mes[is_user="true"] > .mes_block::after,
+html.lrt-on.lrt-dec-seals.lrt-seal-splitR #chat .mes[is_user="false"] > .mes_block::after { left: auto; right: 14px; }
+html.lrt-on.lrt-dec-seals.lrt-seal-center #chat .mes > .mes_block::after { left: calc(50% - var(--vr-seal-size, 48px) / 2); }
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-dec-seals #chat .mes > .mes_block { padding-bottom: calc(var(--vr-seal-size, 48px) * .8 + 12px) !important; }
+  html.lrt-on.lrt-dec-seals #chat .mes > .mes_block::after { width: calc(var(--vr-seal-size, 48px) * .8); height: calc(var(--vr-seal-size, 48px) * .8); }
+}
+
+/* ---------- Ornate chat bars (Parchment's, for every style) ----------
+   The variables Parchment's own sheet gives them, for the styles that don't load it. */
+html.lrt-on.lrt-ornate.lrt-bars:not(.lrt-fin-chrome-asgard) {
+  --vr-gold: var(--vr-accent, var(--lrt-accent));
+  --vr-chat-font: var(--lrt-font-chat, Georgia, serif);
+  --vr-name-font: var(--lrt-font-head, Georgia, serif);
+  --vr-topbar-gap: 8px;
+  --vr-paper-size: 300px;
+  --vr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .26 0 0 0 0 .1 0 0 0 .52 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --vr-fibers: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .34 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --vr-gild: linear-gradient(160deg, var(--vr-gold-hi) 0%, var(--vr-gold) 42%, var(--vr-gold-lo) 100%);
+  --vr-bar: 4px;
+  --vr-bar-v: linear-gradient(90deg, var(--vr-gold-lo), var(--vr-gold-hi) 35%, var(--vr-gold) 65%, var(--vr-gold-lo));
+  --vr-bar-h: linear-gradient(180deg, var(--vr-gold-lo), var(--vr-gold-hi) 35%, var(--vr-gold) 65%, var(--vr-gold-lo));
+}
+
+/* =====================================================================
+   CHAT BARS (v1.4): gilded plaque for the Chat Top Bar extension and a
+   parchment writing field on a green bottom bar. Only while "Ornate
+   details" and "Ornate chat bars" are both ticked (html.lrt-bars).
+   ===================================================================== */
+
+/* ---------- Top bar: dark green plaque in a gold double frame ---------- */
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBar{
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 52px;
+  margin: var(--vr-topbar-gap) 0 4px;
+  padding: 8px 22px;
+  gap: 6px;
+  align-items: center;
+  color: var(--vr-gold-hi);
+  border: 1px solid color-mix(in srgb, var(--vr-gold) 60%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--vr-gold) 25%, transparent);
+  outline-offset: -6px;
+  background:
+    var(--vr-gc-tl) top 2px left 2px     / 26px 26px no-repeat,
+    var(--vr-gc-tr) top 2px right 2px    / 26px 26px no-repeat,
+    var(--vr-gc-br) bottom 2px right 2px / 26px 26px no-repeat,
+    var(--vr-gc-bl) bottom 2px left 2px  / 26px 26px no-repeat,
+    linear-gradient(180deg, var(--vr-stripe-solid), var(--vr-stripe-deep));
+  backdrop-filter: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5), inset 0 1px 0 color-mix(in srgb, var(--vr-gold-hi) 25%, transparent);
+}
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBar .right_menu_button{
+  padding: 6px;
+  font-size: 15px;
+  color: var(--vr-gold);
+  opacity: .85;
+  transition: opacity .15s ease, color .15s ease;
+}
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBar .right_menu_button:hover,
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBar .right_menu_button.active{
+  color: var(--vr-gold-hi);
+  opacity: 1;
+  filter: none;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--vr-gold) 60%, transparent);
+}
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBar .right_menu_button.not-in-chat{ opacity: .35; }
+
+/* chat name: gold capitals between two fleurons */
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBarChatName{
+  padding: 0 34px;
+  font-family: var(--vr-name-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-align: center;
+  text-align-last: center;
+  color: var(--vr-gold-hi);
+  opacity: 1;
+  background:
+    var(--vr-fleuron-gold) left 10px center  / 11px 11px no-repeat,
+    var(--vr-fleuron-gold) right 26px center / 11px 11px no-repeat,
+    url('/img/down-arrow.svg') right 6px center / 8px 5px no-repeat;
+}
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBarChatName option{
+  font-family: var(--mainFontFamily);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--SmartThemeBodyColor);
+  background: var(--vr-stripe-solid);
+}
+
+/* search: an underline only, in the chat font */
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBarSearchInput{
+  max-width: 160px;
+  color: var(--vr-gold-hi);
+  font-family: var(--vr-chat-font);
+  font-style: italic;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--vr-gold) 45%, transparent);
+  box-shadow: none;
+}
+html.lrt-on.lrt-ornate.lrt-bars #extensionTopBarSearchInput:focus{ outline: none; border-bottom-color: var(--vr-gold); }
+
+/* the connection-profiles strip that drops below the top bar */
+html.lrt-on.lrt-ornate.lrt-bars #extensionConnectionProfiles{
+  box-sizing: border-box;
+  width: 100%;
+  margin: -4px 0 4px;
+  color: var(--vr-gold-hi);
+  background: var(--vr-stripe-deep);
+  border: 1px solid color-mix(in srgb, var(--vr-gold) 45%, transparent);
+  border-top: 0;
+}
+
+/* ---------- Bottom bar: dark green plaque, same gold frame as the top bar ---------- */
+html.lrt-on.lrt-ornate.lrt-bars #send_form{
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--vr-gold) 60%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--vr-gold) 25%, transparent);
+  outline-offset: -6px;
+  background:
+    var(--vr-gc-tl) top 2px left 2px     / 26px 26px no-repeat,
+    var(--vr-gc-tr) top 2px right 2px    / 26px 26px no-repeat,
+    var(--vr-gc-br) bottom 2px right 2px / 26px 26px no-repeat,
+    var(--vr-gc-bl) bottom 2px left 2px  / 26px 26px no-repeat,
+    linear-gradient(180deg, var(--vr-stripe-solid), var(--vr-stripe-deep));
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, .45), inset 0 1px 0 color-mix(in srgb, var(--vr-gold-hi) 25%, transparent);
+}
+
+/* every bottom-bar button alike, Send included: gold glyph, no fill */
+html.lrt-on.lrt-ornate.lrt-bars #options_button,
+html.lrt-on.lrt-ornate.lrt-bars #extensionsMenuButton,
+html.lrt-on.lrt-ornate.lrt-bars #addEmojiButton,
+html.lrt-on.lrt-ornate.lrt-bars #mes_impersonate,
+html.lrt-on.lrt-ornate.lrt-bars #mes_continue,
+html.lrt-on.lrt-ornate.lrt-bars #mes_stop,
+html.lrt-on.lrt-ornate.lrt-bars #send_but {
+  color: var(--vr-gold);
+  opacity: .9;
+  background: none;
+  clip-path: none;
+  box-shadow: none;
+  text-shadow: none;
+  filter: none;
+}
+html.lrt-on.lrt-ornate.lrt-bars #options_button:hover,
+html.lrt-on.lrt-ornate.lrt-bars #extensionsMenuButton:hover,
+html.lrt-on.lrt-ornate.lrt-bars #addEmojiButton:hover,
+html.lrt-on.lrt-ornate.lrt-bars #mes_impersonate:hover,
+html.lrt-on.lrt-ornate.lrt-bars #mes_continue:hover,
+html.lrt-on.lrt-ornate.lrt-bars #mes_stop:hover,
+html.lrt-on.lrt-ornate.lrt-bars #send_but:hover {
+  color: var(--vr-gold-hi);
+  opacity: 1;
+  background: color-mix(in srgb, var(--vr-gold) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vr-gold) 50%, transparent);
+}
+
+/* ---------- Writing field: parchment with a straight gilded rule, ink text ---------- */
+html.lrt-on.lrt-ornate.lrt-bars #send_textarea{
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 12px 18px;
+  font-family: var(--vr-chat-font);
+  font-size: 16px;
+  color: var(--vr-ink);
+  caret-color: var(--vr-ink-quote);
+  /* SillyTavern keeps a hidden progress bar in the top border (shown while scripts
+     run) and clips the top few pixels away. So the sides and bottom are real borders,
+     and the top rule is painted just below the clipped strip; the progress bar still works. */
+  --lrt-ta-rule: var(--vr-rule);
+  border: 1px solid var(--lrt-ta-rule);
+  border-top: var(--progWidth, 3px) solid var(--progColor, transparent);
+  background-color: var(--vr-parch);
+  background-image:
+    linear-gradient(var(--lrt-ta-rule), var(--lrt-ta-rule)),
+    var(--vr-grain),
+    var(--vr-fibers),
+    radial-gradient(ellipse 300px 90px at 0 0, color-mix(in srgb, var(--vr-age, #965c1c) 28%, transparent), transparent),
+    radial-gradient(ellipse 300px 90px at 100% 100%, color-mix(in srgb, var(--vr-age-deep, #693c10) 30%, transparent), transparent);
+  background-position: left 0 top calc(var(--progWidthClip, 5px) - var(--progWidth, 3px)), 0 0, 0 0, 0 0, 0 0;
+  background-size: 100% 1px, var(--vr-paper-size) var(--vr-paper-size), var(--vr-paper-size) var(--vr-paper-size), auto, auto;
+  background-repeat: no-repeat, repeat, repeat, no-repeat, no-repeat;
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--vr-age-deep, #5f370e) 45%, transparent);
+}
+html.lrt-on.lrt-ornate.lrt-bars #send_textarea::placeholder{ color: var(--vr-ink); opacity: .5; }
+html.lrt-on.lrt-ornate.lrt-bars #send_textarea::selection{ background: color-mix(in srgb, var(--vr-rule) 40%, transparent); }
+html.lrt-on.lrt-ornate.lrt-bars #send_textarea:focus{
+  outline: none;
+  --lrt-ta-rule: var(--vr-gold);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--vr-age-deep, #5f370e) 45%, transparent), inset 0 0 14px color-mix(in srgb, var(--vr-gold) 30%, transparent);
+}
+
+/* ---------- Phones: plaque runs edge to edge ---------- */
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-ornate.lrt-bars #extensionTopBar{ margin: 4px 0 0; padding: 6px 16px; min-height: 44px; }
+  html.lrt-on.lrt-ornate.lrt-bars #extensionTopBarChatName{ font-size: 13px; letter-spacing: .1em; }
+  html.lrt-on.lrt-ornate.lrt-bars #extensionConnectionProfiles{ margin: 0; }
+  html.lrt-on.lrt-ornate.lrt-bars #send_form{ padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
+
+
+

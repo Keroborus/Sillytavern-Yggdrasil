@@ -1,0 +1,1400 @@
+/* Yggdrasil theme layer (loaded by the extension only while it is switched on).
+   Rail: left icon rail + Asgardian parchment.
+   Wider than 1000px (and the Menu setting on Automatic): the top bar becomes
+   an icon rail. Desktop rail rules carry :where(.lrt-menu-rail), so choosing
+   "Top bar" turns them off without changing any specificity.
+   1000px and below: SillyTavern's own top bar, restyled. 1000px is
+   SillyTavern's own phone breakpoint, so the two never disagree. */
+
+html.lrt-fin-chrome-asgard{
+  --vr-bg: #050a07;
+  --vr-rail-w: 56px;
+  --vr-avatar-ratio: 1.4;
+  --vr-stripe: rgba(3, 36, 21, .72);
+  --vr-sticky-top: 0px;
+  --vr-bottom-cell: 38px;
+  --vr-bottom-glyph: 16px;
+  --vr-topbar-gap: 8px;
+  --vr-name-font: inherit;
+  --vr-fg-rgb: 255, 255, 255;
+  --vr-on-accent: var(--vr-bg);
+  --vr-scheme: dark;
+  --vr-hover: color-mix(in srgb, var(--vr-accent) 10%, transparent);
+  --vr-accent: #e09a2b;
+  --vr-accent-2: #35c98f;
+  --mainFontFamily: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --bottomFormIconSize: var(--vr-bottom-cell);
+  color-scheme: var(--vr-scheme);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--vr-accent) 40%, transparent) transparent;
+}
+
+/* No rounded corners anywhere. Delete this rule to bring rounding back. */
+html.lrt-fin-chrome-asgard *, html.lrt-fin-chrome-asgard *::before, html.lrt-fin-chrome-asgard *::after{ border-radius: 0 !important; }
+
+/* No fill of our own behind the chat: only a dark fallback on <html>,
+   so a background you add (Yggdrasil panel or ST backgrounds) shows through. */
+html.lrt-fin-chrome-asgard{ background-color: var(--vr-bg); }
+html.lrt-fin-chrome-asgard body, html.lrt-fin-chrome-asgard #sheld, html.lrt-fin-messages-asgard #chat{ background: transparent !important; }
+html.lrt-fin-chrome-asgard ::selection{ background: color-mix(in srgb, var(--vr-accent) 35%, transparent); }
+
+/* ---------- Icon map (Font Awesome 6 Free, solid) ----------
+   SillyTavern already uses Font Awesome, so these only swap the glyph.
+   To change one, replace its code with another icon's Unicode value
+   from fontawesome.com. A selector that doesn't match is simply ignored. */
+
+html.lrt-fin-panels-asgard #ai-config-button .drawer-icon::before{ content: "\f1de"; } /* sliders */
+html.lrt-fin-panels-asgard #sys-settings-button .drawer-icon::before{ content: "\f1e6"; } /* plug */
+html.lrt-fin-panels-asgard #advanced-formatting-button .drawer-icon::before{ content: "\f036"; } /* align-left */
+html.lrt-fin-panels-asgard #WI-SP-button .drawer-icon::before{ content: "\f518"; } /* book-open */
+html.lrt-fin-panels-asgard #user-settings-button .drawer-icon::before{ content: "\f013"; } /* gear */
+html.lrt-fin-panels-asgard #backgrounds-button .drawer-icon::before{ content: "\f03e"; } /* image */
+html.lrt-fin-panels-asgard #extensions-settings-button .drawer-icon::before{ content: "\f12e"; } /* puzzle-piece */
+html.lrt-fin-panels-asgard #persona-management-button .drawer-icon::before{ content: "\f630"; } /* masks-theater */
+html.lrt-fin-panels-asgard #rightNavHolder .drawer-icon::before{ content: "\f0c0"; } /* users */
+
+html.lrt-fin-composer-asgard #options_button::before{ content: "\f550"; } /* bars-staggered */
+html.lrt-fin-composer-asgard #send_but::before{ content: "\f062"; } /* arrow-up */
+
+/* ---------- Nav order: SillyTavern's original order is kept ----------
+   Optional grouping (chat tools first, setup tools last). Remove the
+   comment marks around this block to turn it on.
+
+#top-settings-holder .drawer                      { order: 6; }
+#top-settings-holder #rightNavHolder              { order: 1; }
+#top-settings-holder #persona-management-button   { order: 2; }
+#top-settings-holder #WI-SP-button                { order: 3; }
+#top-settings-holder #advanced-formatting-button  { order: 4; }
+#top-settings-holder #ai-config-button            { order: 5; }
+#top-settings-holder #backgrounds-button          { order: 8; }
+#top-settings-holder #extensions-settings-button  { order: 9; }
+#top-settings-holder #sys-settings-button         { order: 10; }
+#top-settings-holder #user-settings-button        { order: 11; }
+*/
+
+/* ---------- Top bar icons (all screen sizes) ---------- */
+
+/* The icon fills its whole box. SillyTavern closes open drawers on any
+   mouse-down that isn't on a .drawer-icon, so a click on the box around a
+   smaller icon used to close the drawer and then reopen it (a "double click"). */
+html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle > .drawer-icon{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+
+html.lrt-fin-panels-asgard #top-settings-holder .drawer-icon{
+  opacity: .6;
+  transition: opacity .15s ease, color .15s ease;
+}
+html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle:hover .drawer-icon{ opacity: 1; }
+html.lrt-fin-panels-asgard #top-settings-holder .drawer-icon.openIcon{
+  opacity: 1;
+  color: var(--vr-accent);
+}
+
+/* ---------- Chat: the portrait column ----------
+   Its structure moved to css/chatlayouts.css (Chat Layout → Portrait) in 3.1,
+   so it works with every finish; the parchment keeps its own colours below. */
+html.lrt-fin-avatar-asgard #chat .mes .mesAvatarWrapper > :not(.avatar){ background: rgba(var(--vr-fg-rgb), .07); }
+
+/* ---------- Chat: text block and names ---------- */
+
+html.lrt-fin-messages-asgard #chat .mes .mes_block{
+  min-width: 0;
+  padding: 14px 18px;
+}
+html.lrt-fin-names-asgard #chat .mes .ch_name{
+  align-items: center;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--vr-accent) 30%, transparent);
+}
+html.lrt-fin-names-asgard #chat .mes .name_text{
+  font-family: var(--vr-name-font);
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+html.lrt-fin-names-asgard #chat .mes[is_user="false"] .name_text{ color: var(--vr-accent); }
+html.lrt-fin-names-asgard #chat .mes[is_user="true"] .name_text{ color: var(--vr-accent-2); }
+html.lrt-fin-names-asgard #chat .mes .ch_name .timestamp{
+  margin-left: 10px;
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  opacity: .6;
+}
+
+html.lrt-fin-messages-asgard #chat .mes_text{ font-size: var(--vr-text-size, 100%); line-height: var(--vr-line-h, 1.6); }
+html.lrt-fin-messages-asgard #chat .mes_text p{ margin: 0 0 .7em; }
+html.lrt-fin-messages-asgard #chat .mes_text p:last-child{ margin-bottom: 0; }
+
+/* ---------- Chat: message action buttons ---------- */
+
+html.lrt-fin-messages-asgard #chat .mes .mes_buttons{
+  flex-wrap: wrap;
+  gap: 4px;
+}
+html.lrt-fin-messages-asgard #chat .mes .extraMesButtons{
+  flex-wrap: wrap;
+  gap: 4px;
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_button{
+  box-sizing: border-box;
+  min-width: 34px;
+  padding: 9px 0;
+  line-height: 1;
+  text-align: center;
+  background: rgba(var(--vr-fg-rgb), .05);
+  border: 1px solid var(--SmartThemeBorderColor);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_button:hover{
+  background: color-mix(in srgb, var(--vr-accent) 14%, transparent);
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_button:active{
+  background: color-mix(in srgb, var(--vr-accent) 22%, transparent);
+}
+
+/* ---------- Chat Top Bar extension: breathing room ---------- */
+
+/* Only a top margin (no sideways margin, which shifts a positioned bar),
+   and a z-index above the sticky avatars so nothing slides over it. */
+html.lrt-fin-composer-asgard #extensionTopBar{
+  margin-top: var(--vr-topbar-gap);
+  z-index: 50;
+}
+
+/* ---------- Bottom bar: menu, message area, send ---------- */
+
+html.lrt-fin-composer-asgard #form_sheld{ padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+html.lrt-fin-composer-asgard #send_form{
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--SmartThemeBlurTintColor);
+  border: 0;
+  border-top: 1px solid var(--SmartThemeBorderColor);
+}
+html.lrt-fin-composer-asgard #leftSendForm,
+html.lrt-fin-composer-asgard #rightSendForm{
+  align-self: flex-end;
+  gap: 4px;
+}
+
+html.lrt-fin-composer-asgard #options_button,
+html.lrt-fin-panels-asgard #extensionsMenuButton,
+html.lrt-fin-chrome-asgard #addEmojiButton,
+html.lrt-fin-composer-asgard #mes_impersonate,
+html.lrt-fin-composer-asgard #mes_continue,
+html.lrt-fin-composer-asgard #mes_stop,
+html.lrt-fin-composer-asgard #send_but{
+  box-sizing: border-box;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: center;
+  width: var(--vr-bottom-cell);
+  height: var(--vr-bottom-cell);
+  margin: 0;
+  padding: 0;
+  font-size: var(--vr-bottom-glyph);
+  line-height: var(--vr-bottom-cell);
+  text-align: center;
+  opacity: .7;
+  transition: opacity .15s ease, background .15s ease, filter .15s ease;
+}
+html.lrt-fin-chrome-asgard #addEmojiButton > *{ font-size: inherit; line-height: inherit; }
+html.lrt-fin-composer-asgard #options_button:hover,
+html.lrt-fin-panels-asgard #extensionsMenuButton:hover,
+html.lrt-fin-chrome-asgard #addEmojiButton:hover,
+html.lrt-fin-composer-asgard #mes_impersonate:hover,
+html.lrt-fin-composer-asgard #mes_continue:hover,
+html.lrt-fin-composer-asgard #mes_stop:hover{
+  opacity: 1;
+  background: var(--vr-hover);
+}
+/* Optional: tint the stop button red so it reads as "abort"
+#mes_stop { color: #ff6b6b; opacity: 1; } */
+
+/* Send: solid accent square with a dark arrow */
+html.lrt-fin-composer-asgard #send_but{
+  opacity: 1;
+  color: var(--vr-on-accent);
+  background: var(--vr-accent);
+}
+html.lrt-fin-composer-asgard #send_but:hover{ filter: brightness(1.12); }
+
+html.lrt-fin-composer-asgard #send_textarea{
+  min-height: var(--vr-bottom-cell);
+  padding: 9px 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  background: rgba(var(--vr-fg-rgb), .04);
+  border: 1px solid var(--SmartThemeBorderColor);
+  transition: border-color .15s ease, background .15s ease;
+}
+html.lrt-fin-composer-asgard #send_textarea:focus{
+  outline: none;
+  border-color: var(--vr-accent);
+  background: rgba(var(--vr-fg-rgb), .06);
+}
+html.lrt-fin-composer-asgard #send_textarea::placeholder{ opacity: .45; letter-spacing: .02em; }
+
+/* ---------- Wider than 1000px: left icon rail ---------- */
+
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail){
+    --topBarBlockSize: 0px;
+    --vr-rail-space: var(--vr-rail-w);
+  }
+  html.lrt-fin-chrome-asgard.lrt-rail-hover:where(.lrt-menu-rail),
+  html.lrt-fin-chrome-asgard.lrt-rail-toggle:where(.lrt-menu-rail),
+  html.lrt-fin-chrome-asgard.lrt-rail-always.lrt-rail-flip:where(.lrt-menu-rail){ --vr-rail-space: 0px; }
+
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-bar{
+    position: unset;
+    width: unset;
+    height: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  /* SillyTavern sets html { transform: translateZ(0) } and, up to 1000px wide,
+     pins <body>, which collapses <html> to 0px. Fixed elements then measure
+     against that 0px box, so the rail gets an explicit screen height. */
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder{
+    position: fixed;
+    top: 0;
+    bottom: auto;
+    left: 0;
+    width: var(--vr-rail-w);
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    background: var(--lrt-rail-fill, var(--SmartThemeBlurTintColor));
+    border-right: 1px solid var(--SmartThemeBorderColor);
+    backdrop-filter: none;
+    filter: none;
+    transform: none;
+    z-index: 3010;
+  }
+
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 46px;
+    margin: 0;
+    padding: 0;
+    transition: background .15s ease;
+  }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-icon{
+    position: static;
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    line-height: 1;
+  }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover{ background: var(--vr-hover); }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
+    background: color-mix(in srgb, var(--vr-accent) 12%, transparent);
+    box-shadow: inset 3px 0 0 var(--vr-accent);
+  }
+
+  /* Label that slides out beside the rail on hover */
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{
+    content: attr(title);
+    position: absolute;
+    left: calc(100% + 6px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 5px 10px;
+    white-space: nowrap;
+    pointer-events: none;
+    font-family: var(--mainFontFamily);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--SmartThemeBodyColor);
+    background: var(--SmartThemeBlurTintColor);
+    border: 1px solid var(--SmartThemeBorderColor);
+    opacity: 0;
+    transition: opacity .12s ease;
+    z-index: 3020;
+  }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover .drawer-icon[title]::after{ opacity: 1; }
+
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #sheld{
+    top: 0 !important;
+    height: 100svh !important;
+    left: var(--vr-rail-space) !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: min(var(--sheldWidth, 100vw), calc(100vw - var(--vr-rail-space))) !important;
+  }
+
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) .drawer-content:not(#right-nav-panel){
+    top: 0 !important;
+    left: var(--vr-rail-space) !important;
+    max-height: 100svh !important;
+  }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) .drawer-content{
+    max-width: calc(100vw - var(--vr-rail-space)) !important;
+    border: 1px solid var(--SmartThemeBorderColor);
+  }
+
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #toast-container.toast-top-left{ left: calc(var(--vr-rail-space) + 12px); }
+
+  /* Another Character Library's full-page view: start beside the rail, no top-bar gap */
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #another-character-library-root{
+    left: var(--vr-rail-space) !important;
+    --acl-top-offset: 0px !important;
+  }
+}
+
+@media (min-width: 1001px) and (max-height: 560px) {
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder{ padding: 4px 0; }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ height: 38px; }
+}
+
+/* ---------- 1000px and below: phones and tablets ---------- */
+
+@media (max-width: 1000px) {
+  html.lrt-own-asgard{
+    --vr-bottom-cell: 42px;
+    --vr-bottom-glyph: 17px;
+    --vr-phone-bar: 48px;
+    --topBarBlockSize: calc(var(--vr-phone-bar) + env(safe-area-inset-top, 0px));
+  }
+
+  /* Phone menu: even, full-width tabs with an accent underline on the open one */
+  html.lrt-fin-chrome-asgard #top-bar{
+    background: var(--SmartThemeBlurTintColor);
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+  }
+  html.lrt-fin-chrome-asgard #top-settings-holder{
+    padding: env(safe-area-inset-top, 0px) 0 0;
+    gap: 0;
+    justify-content: stretch;
+    align-items: stretch;
+  }
+  html.lrt-fin-panels-asgard #top-settings-holder .drawer{
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+  html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle{
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  html.lrt-fin-panels-asgard #top-settings-holder .drawer-icon{
+    position: static;
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+  }
+  html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle:has(.openIcon){
+    background: color-mix(in srgb, var(--vr-accent) 12%, transparent);
+    box-shadow: inset 0 -3px 0 var(--vr-accent);
+  }
+
+  /* Phone composer: a two-row grid.
+     Row 1: the text area, full width.
+     Row 2: every button in one line, left group on the left,
+     right group (impersonate, continue, send) on the right. */
+  html.lrt-fin-composer-asgard #nonQRFormItems,
+  html.lrt-fin-composer-asgard #send_form:has(> #send_textarea){
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "text text text"
+      "left gap right";
+    align-items: center;
+    row-gap: 6px;
+  }
+  html.lrt-fin-composer-asgard #send_textarea{
+    grid-area: text;
+    width: 100%;
+    min-height: 76px;
+    max-height: 40svh;
+    font-size: 16px;
+  }
+  html.lrt-fin-composer-asgard #leftSendForm{
+    grid-area: left;
+    display: flex;
+    flex-wrap: nowrap;
+    width: auto;
+  }
+  html.lrt-fin-composer-asgard #rightSendForm{
+    grid-area: right;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    width: auto;
+  }
+
+  /* Chat Top Bar extension: smaller, one line, scrolls sideways if needed */
+  html.lrt-fin-composer-asgard #extensionTopBar{
+    padding: 4px 8px;
+    gap: 4px;
+    min-height: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    zoom: .8;
+  }
+  html.lrt-fin-composer-asgard #extensionTopBar::-webkit-scrollbar{ display: none; }
+  html.lrt-fin-composer-asgard #extensionTopBar > *{ flex: 0 0 auto; }
+  html.lrt-fin-composer-asgard #extensionTopBar input{ min-width: 0; max-width: 40vw; }
+
+  /* Full width: everything runs edge to edge on phones */
+  html.lrt-fin-chrome-asgard #sheld{
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+  }
+  html.lrt-fin-messages-asgard #chat{
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  html.lrt-fin-messages-asgard #chat .mes{
+    margin: 0 0 calc(var(--vr-mes-gap, 10px) * .6);
+    border-left: 0;
+    border-right: 0;
+  }
+  html.lrt-fin-composer-asgard #extensionTopBar{
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 4px 0 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  html.lrt-fin-composer-asgard #form_sheld{
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  html.lrt-fin-composer-asgard #send_form{
+    border-left: 0;
+    border-right: 0;
+  }
+  html.lrt-fin-panels-asgard .drawer-content{
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    border-left: 0;
+    border-right: 0;
+  }
+  html.lrt-fin-messages-asgard #chat .mes_text img,
+  html.lrt-fin-messages-asgard #chat .mes_text video,
+  html.lrt-fin-messages-asgard #chat .mes .mes_img{
+    max-width: 100%;
+    height: auto;
+  }
+  html.lrt-fin-text-asgard #chat .mes_text table,
+  html.lrt-fin-text-asgard #chat .mes_text pre{
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  html.lrt-fin-messages-asgard #chat .mes .mes_block{ padding: 10px 12px; }
+  html.lrt-fin-names-asgard #chat .mes .name_text{ font-size: 1.2em; letter-spacing: .08em; }
+  html.lrt-fin-names-asgard #chat .mes .ch_name{ flex-wrap: wrap; row-gap: 6px; }
+
+  html.lrt-fin-messages-asgard #chat .mes .mes_buttons{
+    flex: 1 0 100%;
+    justify-content: flex-start;
+  }
+  html.lrt-fin-messages-asgard #chat .mes .mes_button{
+    min-width: 40px;
+    padding: 12px 0;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.lrt-fin-panels-asgard #top-settings-holder .drawer-icon,
+  html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle,
+  html.lrt-fin-composer-asgard #send_textarea,
+  html.lrt-fin-composer-asgard #send_but{ transition: none; }
+}
+
+
+/* =====================================================================
+   ASGARDIAN LAYER: rough parchment, wax seals, gilded rules, regal type.
+   Every colour below comes from the active profile (Yggdrasil panel).
+   ===================================================================== */
+
+html.lrt-fin-chrome-asgard{
+  --vr-gold: var(--vr-accent);
+  --vr-chat-font: "Lora", Georgia, "Times New Roman", serif;
+  --vr-name-font: "Cinzel", "Trajan Pro", Georgia, serif;
+
+  --vr-parch: #ecdfc3;
+  --vr-ink: #2a2016;
+  --vr-ink-quote: #074a2f;
+  --vr-ink-em: #5e3d08;
+  --vr-rule: #a86f1c;
+  --vr-paper-size: 300px;
+
+  /* coarse paper grain + long fibres (inline SVG, replaceable by a URL) */
+  --vr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .26 0 0 0 0 .1 0 0 0 .52 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --vr-fibers: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .34 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --vr-crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e3a93c' d='M9 22C9 14 12 10 16 10s7 4 7 12z'/%3E%3C/svg%3E");
+  --vr-seal-char: none;
+  --vr-seal-user: none;
+  --vr-seal-size: 48px;
+  --vr-seal-inset: 20px;
+}
+
+/* ---- The paper: the reply side of every message (same for both speakers) ---- */
+html.lrt-fin-messages-asgard #chat .mes,
+html.lrt-fin-messages-asgard #chat .mes[is_user="true"]{
+  border: 0;
+  background: transparent;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .45));
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_block{
+  position: relative;
+  /* inside the parchment, ST's colours are re-pointed to ink */
+  --SmartThemeBodyColor: var(--vr-ink);
+  --SmartThemeQuoteColor: var(--vr-ink-quote);
+  --SmartThemeEmColor: var(--vr-ink-em);
+  --SmartThemeUnderlineColor: var(--vr-ink);
+  --SmartThemeBorderColor: color-mix(in srgb, var(--vr-rule) 55%, transparent);
+  --vr-fg-rgb: 42, 32, 22;
+  color: var(--vr-ink);
+  padding-bottom: calc(var(--vr-seal-size) + 16px);
+  background:
+    var(--vr-paper-corners, linear-gradient(transparent, transparent)),
+    var(--vr-grain) 0 0 / var(--vr-paper-size) var(--vr-paper-size) repeat,
+    var(--vr-fibers) 0 0 / var(--vr-paper-size) var(--vr-paper-size) repeat,
+    radial-gradient(ellipse 340px 190px at 0 0, color-mix(in srgb, var(--vr-age, #965c1c) 30%, transparent), transparent) no-repeat,
+    radial-gradient(ellipse 420px 220px at 100% 100%, color-mix(in srgb, var(--vr-age-deep, #693c10) 32%, transparent), transparent) no-repeat,
+    radial-gradient(ellipse 70% 260px at 50% 50%, rgba(255, 246, 218, .20), transparent) no-repeat,
+    color-mix(in srgb, var(--vr-parch) var(--vr-parch-a, 100%), transparent);
+  box-shadow:
+    inset 0 0 46px color-mix(in srgb, var(--vr-age-deep, #5f370e) 46%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--vr-age-deep, #6e4816) 40%, transparent);
+  clip-path: polygon(0 0, 2.0% 0.2px, 5.0% 0.5px, 7.4% 2.3px, 9.2% 0.0px, 11.5% 5.6px, 14.4% 0.4px, 17.7% 2.8px, 20.9% 1.0px, 23.3% 0.0px, 25.7% 1.5px, 27.7% 0.4px, 29.8% 0.0px, 32.4% 2.2px, 35.8% 3.5px, 38.0% 2.7px, 41.3% 1.1px, 44.1% 0.7px, 47.3% 3.4px, 50.0% 0.0px, 53.0% 1.1px, 55.6% 2.6px, 57.9% 1.2px, 60.9% 1.6px, 63.3% 3.1px, 66.7% 2.0px, 68.6% 1.5px, 71.6% 1.7px, 73.6% 1.6px, 76.3% 1.3px, 78.8% 7.4px, 81.9% 3.7px, 85.0% 1.6px, 87.3% 0.0px, 90.0% 0.3px, 92.4% 0.9px, 95.0% 2.1px, 97.4% 0.0px, 99.4% 1.9px, 100% 3.1px, calc(100% - 0.5px) 6.0%, calc(100% - 2.1px) 14.4%, calc(100% - 3.4px) 23.1%, calc(100% - 0.1px) 29.9%, calc(100% - 0.3px) 37.5%, calc(100% - 1.3px) 46.1%, calc(100% - 0.0px) 53.4%, calc(100% - 3.7px) 60.5%, calc(100% - 0.4px) 68.1%, calc(100% - 2.2px) 77.2%, calc(100% - 0.2px) 85.8%, calc(100% - 1.7px) 94.2%, calc(100% - 3.1px) 100%, 98.0% calc(100% - 0.4px), 95.7% calc(100% - 1.9px), 93.0% calc(100% - 0.0px), 89.6% calc(100% - 3.6px), 86.5% calc(100% - 0.7px), 83.5% calc(100% - 1.1px), 81.9% calc(100% - 6.9px), 78.6% calc(100% - 1.8px), 75.4% calc(100% - 4.3px), 72.9% calc(100% - 0.9px), 70.9% calc(100% - 2.4px), 69.0% calc(100% - 0.1px), 66.8% calc(100% - 1.5px), 63.7% calc(100% - 6.1px), 61.5% calc(100% - 4.4px), 59.3% calc(100% - 0.4px), 56.2% calc(100% - 4.0px), 53.0% calc(100% - 2.5px), 49.6% calc(100% - 0.4px), 47.9% calc(100% - 0.3px), 45.9% calc(100% - 2.9px), 42.8% calc(100% - 0.9px), 40.6% calc(100% - 3.6px), 37.3% calc(100% - 3.7px), 34.7% calc(100% - 2.2px), 31.6% calc(100% - 3.1px), 29.4% calc(100% - 2.1px), 27.1% calc(100% - 1.8px), 25.3% calc(100% - 0.5px), 22.7% calc(100% - 4.0px), 20.6% calc(100% - 3.1px), 19.0% calc(100% - 4.5px), 15.8% calc(100% - 0.0px), 12.4% calc(100% - 3.4px), 10.4% calc(100% - 6.2px), 8.1% calc(100% - 4.3px), 6.0% calc(100% - 0.5px), 4.2% calc(100% - 4.3px), 0.8% calc(100% - 0.6px), 0 100%);
+}
+html.lrt-fin-messages-asgard #chat .mes:nth-child(3n+2) .mes_block{ clip-path: polygon(0 0, 2.0% 4.2px, 3.7% 0.1px, 6.6% 2.4px, 9.3% 2.0px, 11.2% 1.2px, 14.1% 4.5px, 16.7% 1.2px, 18.3% 0.0px, 20.5% 1.0px, 23.1% 1.8px, 24.7% 0.7px, 27.2% 4.5px, 29.2% 3.8px, 32.1% 3.8px, 35.1% 0.9px, 38.4% 0.2px, 41.3% 1.3px, 43.8% 4.0px, 46.9% 0.9px, 50.1% 1.3px, 53.4% 2.7px, 55.4% 0.7px, 57.3% 3.9px, 60.5% 0.7px, 63.4% 1.5px, 66.2% 1.9px, 68.1% 1.5px, 70.9% 0.1px, 73.8% 3.9px, 76.7% 0.0px, 78.8% 0.4px, 80.6% 1.6px, 82.6% 0.4px, 85.0% 5.2px, 86.9% 5.8px, 88.5% 5.1px, 91.6% 0.2px, 94.4% 4.5px, 96.3% 0.0px, 99.0% 5.3px, 100% 1.2px, calc(100% - 2.8px) 6.0%, calc(100% - 3.6px) 14.8%, calc(100% - 0.4px) 22.1%, calc(100% - 0.1px) 28.7%, calc(100% - 0.2px) 38.1%, calc(100% - 1.6px) 45.1%, calc(100% - 0.5px) 54.9%, calc(100% - 0.0px) 62.0%, calc(100% - 2.3px) 67.7%, calc(100% - 2.2px) 73.1%, calc(100% - 4.0px) 83.1%, calc(100% - 1.2px) 89.2%, calc(100% - 2.1px) 100%, 98.0% calc(100% - 2.6px), 95.6% calc(100% - 3.7px), 93.3% calc(100% - 0.1px), 91.3% calc(100% - 0.1px), 89.3% calc(100% - 0.4px), 86.8% calc(100% - 0.7px), 84.8% calc(100% - 3.8px), 81.9% calc(100% - 1.2px), 79.3% calc(100% - 0.0px), 76.7% calc(100% - 3.5px), 74.5% calc(100% - 1.6px), 71.8% calc(100% - 0.6px), 69.5% calc(100% - 0.0px), 67.7% calc(100% - 0.7px), 64.9% calc(100% - 0.0px), 62.6% calc(100% - 1.4px), 59.9% calc(100% - 0.1px), 57.6% calc(100% - 7.2px), 55.7% calc(100% - 1.8px), 53.3% calc(100% - 2.9px), 51.4% calc(100% - 3.4px), 48.7% calc(100% - 4.2px), 47.0% calc(100% - 2.3px), 44.1% calc(100% - 1.5px), 41.7% calc(100% - 3.1px), 39.2% calc(100% - 1.4px), 36.1% calc(100% - 4.0px), 34.0% calc(100% - 0.4px), 31.9% calc(100% - 1.2px), 28.7% calc(100% - 1.9px), 26.9% calc(100% - 0.9px), 25.0% calc(100% - 3.2px), 21.8% calc(100% - 4.4px), 20.0% calc(100% - 0.6px), 17.2% calc(100% - 2.4px), 14.6% calc(100% - 0.1px), 11.3% calc(100% - 5.6px), 8.4% calc(100% - 0.5px), 6.0% calc(100% - 2.6px), 2.6% calc(100% - 3.0px), 0.8% calc(100% - 4.1px), 0 100%); }
+html.lrt-fin-messages-asgard #chat .mes:nth-child(3n) .mes_block{ clip-path: polygon(0 0, 2.0% 0.5px, 4.3% 2.0px, 6.0% 0.0px, 8.1% 0.4px, 10.5% 3.4px, 13.2% 0.2px, 16.4% 1.6px, 19.2% 0.1px, 21.9% 4.0px, 24.3% 2.7px, 27.2% 3.9px, 30.3% 1.2px, 33.4% 0.1px, 35.4% 4.3px, 38.2% 0.7px, 40.5% 0.8px, 43.1% 3.8px, 46.4% 3.5px, 49.2% 0.2px, 52.5% 3.8px, 55.4% 0.4px, 58.0% 3.9px, 61.4% 0.1px, 63.8% 0.2px, 66.7% 6.5px, 68.4% 2.7px, 71.6% 4.4px, 75.0% 3.6px, 76.7% 0.3px, 79.4% 3.5px, 81.5% 4.2px, 83.8% 1.3px, 86.6% 2.0px, 89.3% 4.1px, 91.7% 2.7px, 93.8% 4.3px, 96.4% 0.0px, 99.0% 0.0px, 100% 0.1px, calc(100% - 1.3px) 6.0%, calc(100% - 2.6px) 12.8%, calc(100% - 0.1px) 17.9%, calc(100% - 0.5px) 27.7%, calc(100% - 0.7px) 35.7%, calc(100% - 0.9px) 42.2%, calc(100% - 0.9px) 48.7%, calc(100% - 1.8px) 53.9%, calc(100% - 0.4px) 60.4%, calc(100% - 0.3px) 66.6%, calc(100% - 0.1px) 75.1%, calc(100% - 3.4px) 81.8%, calc(100% - 0.3px) 91.0%, calc(100% - 3.7px) 100%, 98.0% calc(100% - 0.4px), 95.4% calc(100% - 0.3px), 92.3% calc(100% - 0.3px), 89.3% calc(100% - 2.2px), 87.1% calc(100% - 0.2px), 84.0% calc(100% - 0.6px), 81.7% calc(100% - 1.1px), 78.4% calc(100% - 3.6px), 75.2% calc(100% - 4.4px), 71.9% calc(100% - 4.0px), 69.0% calc(100% - 3.4px), 66.5% calc(100% - 0.6px), 64.4% calc(100% - 0.1px), 62.3% calc(100% - 6.6px), 59.5% calc(100% - 4.0px), 56.3% calc(100% - 5.0px), 54.4% calc(100% - 0.7px), 51.8% calc(100% - 1.1px), 49.1% calc(100% - 0.8px), 46.0% calc(100% - 1.4px), 43.7% calc(100% - 0.3px), 40.7% calc(100% - 0.3px), 37.4% calc(100% - 3.2px), 35.8% calc(100% - 2.1px), 34.1% calc(100% - 0.6px), 31.5% calc(100% - 1.1px), 28.5% calc(100% - 2.2px), 26.7% calc(100% - 0.1px), 23.6% calc(100% - 0.1px), 21.4% calc(100% - 0.7px), 18.6% calc(100% - 1.9px), 16.7% calc(100% - 0.8px), 14.1% calc(100% - 2.6px), 12.4% calc(100% - 0.3px), 9.7% calc(100% - 3.0px), 6.6% calc(100% - 2.1px), 4.4% calc(100% - 1.5px), 2.0% calc(100% - 2.5px), 0 100%); }
+
+/* "Torn paper edges" off: straight edges with softly rounded corners */
+html.lrt-fin-messages-asgard.lrt-no-torn #chat .mes .mes_block{ clip-path: none !important; border-radius: var(--lrt-radius, 4px); }
+
+/* ---- Wax seals: one for the character, a different one for you ---- */
+html.lrt-fin-messages-asgard #chat .mes .mes_block::after{
+  content: "";
+  position: absolute;
+  left: var(--vr-seal-inset);
+  bottom: 10px;
+  width: var(--vr-seal-size);
+  height: var(--vr-seal-size);
+  background: var(--vr-seal-char) center / contain no-repeat;
+  transform: rotate(-11deg);
+  filter: drop-shadow(0 2px 2px rgba(45, 22, 0, .5));
+  pointer-events: none;
+}
+html.lrt-fin-messages-asgard #chat .mes[is_user="true"] .mes_block::after{
+  background-image: var(--vr-seal-user);
+  transform: rotate(9deg);
+}
+html.lrt-fin-messages-asgard.lrt-seal-right #chat .mes .mes_block::after,
+html.lrt-fin-messages-asgard.lrt-seal-split #chat .mes[is_user="true"] .mes_block::after,
+html.lrt-fin-messages-asgard.lrt-seal-splitR #chat .mes[is_user="false"] .mes_block::after{
+  left: auto;
+  right: var(--vr-seal-inset);
+}
+html.lrt-fin-messages-asgard.lrt-seal-center #chat .mes .mes_block::after{
+  left: calc(50% - var(--vr-seal-size) / 2);
+}
+html.lrt-fin-messages-asgard.lrt-no-seals #chat .mes .mes_block::after{ display: none; }
+html.lrt-fin-messages-asgard.lrt-no-seals #chat .mes .mes_block{ padding-bottom: 22px !important; }
+
+html.lrt-fin-messages-asgard #chat .mes_text{ font-family: var(--vr-chat-font); }
+html.lrt-fin-names-asgard #chat .mes .name_text{
+  font-family: var(--vr-name-font);
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+html.lrt-fin-names-asgard #chat .mes[is_user="false"] .name_text,
+html.lrt-fin-names-asgard #chat .mes[is_user="true"] .name_text{ color: var(--vr-ink-quote); }
+html.lrt-fin-names-asgard #chat .mes .ch_name .timestamp{ color: var(--vr-ink); opacity: .75; }
+
+/* ---- Icons on the paper: ink, not white ----
+   SillyTavern puts filter: drop-shadow(0 0 2px black) on every message button,
+   which smears into a blur on light paper. Strip it. */
+html.lrt-fin-messages-asgard #chat .mes :is(.mes_button, .extraMesButtons > div, .mes_edit_buttons > div, .swipe_left, .swipe_right),
+html.lrt-fin-messages-asgard #chat .mes :is(.mes_button, .extraMesButtons > div) :where(i):is(i, .fa-solid, .fa-regular),
+html.lrt-fin-messages-asgard #chat .mes :is(.mes_button, .extraMesButtons > div) :where(.fa-solid):is(i, .fa-solid, .fa-regular),
+html.lrt-fin-messages-asgard #chat .mes :is(.mes_button, .extraMesButtons > div) :where(.fa-regular):is(i, .fa-solid, .fa-regular) {
+  filter: none !important;
+  text-shadow: none !important;
+  -webkit-font-smoothing: antialiased;
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_buttons,
+html.lrt-fin-messages-asgard #chat .mes .mes_block .extraMesButtons,
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_edit_buttons,
+html.lrt-fin-messages-asgard #chat .mes .swipeRightBlock,
+html.lrt-fin-messages-asgard #chat .mes .swipe_left,
+html.lrt-fin-messages-asgard #chat .mes .swipe_right,
+html.lrt-fin-messages-asgard #chat .mes .swipes-counter {
+  color: var(--vr-ink);
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_button,
+html.lrt-fin-messages-asgard #chat .mes .mes_block :is(.mes_buttons, .extraMesButtons, .mes_edit_buttons) :where(i):is(i, .fa-solid, .fa-regular),
+html.lrt-fin-messages-asgard #chat .mes .mes_block :is(.mes_buttons, .extraMesButtons, .mes_edit_buttons) :where(.fa-solid):is(i, .fa-solid, .fa-regular),
+html.lrt-fin-messages-asgard #chat .mes .mes_block :is(.mes_buttons, .extraMesButtons, .mes_edit_buttons) :where(.fa-regular):is(i, .fa-solid, .fa-regular) {
+  color: var(--vr-ink) !important;
+  opacity: 1 !important;
+  text-shadow: none;
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_button{
+  background: color-mix(in srgb, var(--vr-rule) 14%, transparent);
+  border-color: color-mix(in srgb, var(--vr-rule) 60%, transparent);
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_button:hover{
+  background: color-mix(in srgb, var(--vr-rule) 30%, transparent);
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_button:hover :where(i):is(i, .fa-solid),
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_button:hover :where(.fa-solid):is(i, .fa-solid),
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_button:hover { color: var(--vr-ink-quote) !important; }
+html.lrt-fin-thinking-asgard #chat .mes .mes_block .mes_reasoning_details,
+html.lrt-fin-thinking-asgard #chat .mes .mes_block .mes_reasoning_summary{ color: var(--vr-ink); }
+
+/* Buttons from other extensions (e.g. MemoryBooks' scene markers) that don't use
+   SillyTavern's .mes_button class: same ink-on-paper tiles, no greyscale or shadow. */
+html.lrt-fin-messages-asgard #chat .mes .mes_block :is(.extraMesButtons > div, .mes_stmb_start, .mes_stmb_end):not(.mes_button){
+  box-sizing: border-box;
+  min-width: 34px;
+  margin: 0;
+  padding: 9px 6px;
+  line-height: 1;
+  text-align: center;
+  color: var(--vr-ink);
+  background-color: color-mix(in srgb, var(--vr-rule) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vr-rule) 60%, transparent);
+  filter: none !important;
+  text-shadow: none !important;
+  opacity: 1;
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_block :is(.extraMesButtons > div, .mes_stmb_start, .mes_stmb_end):not(.mes_button):hover{
+  color: var(--vr-ink-quote);
+  background-color: color-mix(in srgb, var(--vr-rule) 30%, transparent);
+}
+/* MemoryBooks' "on" and "in scene" states: solid ink-green tile, parchment-coloured arrow */
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_stmb_start:is(.on, .in-scene),
+html.lrt-fin-messages-asgard #chat .mes .mes_block .mes_stmb_end:is(.on, .in-scene) {
+  color: var(--vr-parch) !important;
+  background-color: var(--vr-ink-quote) !important;
+  border-color: var(--vr-ink-quote) !important;
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_block :is(.mes_stmb_start, .mes_stmb_end).in-scene:not(.on){ opacity: .8; }
+
+/* Never clip the action row: let it wrap instead */
+html.lrt-fin-messages-asgard #chat .mes .mes_buttons,
+html.lrt-fin-messages-asgard #chat .mes .extraMesButtons { overflow: visible; flex-wrap: wrap; }
+
+/* Editing, code and quotes stay readable on paper */
+html.lrt-fin-messages-asgard #chat .mes .mes_block textarea,
+html.lrt-fin-messages-asgard #chat .mes .mes_block .edit_textarea{
+  color: var(--vr-ink);
+  background: rgba(255, 252, 240, .6);
+  border: 1px solid color-mix(in srgb, var(--vr-rule) 60%, transparent);
+}
+html.lrt-fin-text-asgard #chat .mes_text pre,
+html.lrt-fin-text-asgard #chat .mes_text code{ color: var(--vr-ink); background: rgba(60, 40, 15, .12); }
+html.lrt-fin-text-asgard #chat .mes_text blockquote{ border-left: 3px solid var(--vr-rule); }
+
+/* ---- Gilded double rule: a thick line with a thin one beneath ---- */
+html.lrt-fin-names-asgard #chat .mes .ch_name{
+  position: relative;
+  border-bottom: 3px solid var(--vr-rule);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  background: none;
+}
+html.lrt-fin-names-asgard #chat .mes .ch_name::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 1px;
+  background: var(--vr-rule);
+}
+
+/* the gold frame inset into the portrait is Avatar → Frame (css/chatlayouts.css), the parchment's own */
+/* the thin gold line round small avatars is Avatar → Outline → Thin accent line */
+
+/* Metadata tags (ID, timer, tokens): always gold on the dark stripe, so they
+   stay readable whatever "Second accent" is set to. */
+html.lrt-fin-avatar-asgard #chat .mes .mesAvatarWrapper > :not(.avatar):not(.mesIDDisplay){
+  color: var(--vr-gold-hi);
+  background: color-mix(in srgb, var(--vr-gold) 8%, transparent);
+  border-color: color-mix(in srgb, var(--vr-gold) 30%, transparent);
+}
+html.lrt-fin-avatar-asgard #chat .mes .mesAvatarWrapper > .mesIDDisplay{
+  color: var(--vr-gold);
+  background: color-mix(in srgb, var(--vr-gold) 16%, transparent);
+  border-color: color-mix(in srgb, var(--vr-gold) 50%, transparent);
+}
+
+/* Metadata tags in a monospace face */
+html.lrt-fin-avatar-asgard #chat .mes .mesAvatarWrapper > :not(.avatar){
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Gilded corner brackets on the paper (3.1: drawn on the page itself, so they
+   follow it in every chat layout; see the paper's background above) */
+html.lrt-fin-messages-asgard #chat .mes{
+  --vr-paper-corners:
+    linear-gradient(var(--vr-rule), var(--vr-rule)) right 9px top 9px / 14px 2px no-repeat,
+    linear-gradient(var(--vr-rule), var(--vr-rule)) right 9px top 9px / 2px 14px no-repeat,
+    linear-gradient(var(--vr-rule), var(--vr-rule)) right 9px bottom 9px / 14px 2px no-repeat,
+    linear-gradient(var(--vr-rule), var(--vr-rule)) right 9px bottom 9px / 2px 14px no-repeat;
+}
+
+html.lrt-fin-panels-asgard .drawer-content h3{
+  font-family: var(--vr-name-font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Optional full-page background from the panel (adds nothing when empty) */
+html.lrt-fin-chrome-asgard.lrt-has-bg body{
+  background: var(--lrt-bg-image) center / cover fixed no-repeat !important;
+}
+html.lrt-fin-chrome-asgard.lrt-hide-stbg #bg1,
+html.lrt-fin-chrome-asgard.lrt-hide-stbg #bg_custom{ display: none !important; }
+
+/* Horned crown crowning the rail (desktop only) */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder::before{
+    content: "";
+    display: block;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    margin: 6px auto 12px;
+    background: var(--vr-crest) center / contain no-repeat;
+  }
+  /* quick theme switcher: bottom of the rail */
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #lrt-quick{ margin-top: auto; }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #lrt-quick .drawer-toggle{ cursor: pointer; }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #lrt-quick .drawer-icon{ opacity: .6; }
+  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #lrt-quick:hover .drawer-icon{ opacity: 1; color: var(--vr-accent); }
+}
+
+@media (max-width: 1000px) {
+  html.lrt-fin-chrome-asgard #lrt-quick{ display: none !important; }
+  html.lrt-fin-names-asgard #chat .mes .name_text{ font-size: 1.1em; letter-spacing: .1em; }
+  html.lrt-own-asgard{ --vr-seal-inset: 14px; }
+  html.lrt-fin-messages-asgard #chat .mes .mes_block{ padding-bottom: calc(var(--vr-seal-size) * .8 + 12px); }
+  html.lrt-fin-messages-asgard #chat .mes .mes_block::after{ width: calc(var(--vr-seal-size) * .8); height: calc(var(--vr-seal-size) * .8); }
+}
+
+/* =====================================================================
+   ORNATE LAYER (v1.2): filigree corners, thick gold lines, gilded
+   buttons and framed panels.
+   Only active while "Ornate details" is ticked for the profile
+   (html.lrt-ornate). Ornament images are generated in the profile's
+   colours by index.js; the fallbacks below keep things sane without them.
+   ===================================================================== */
+
+html.lrt-fin-chrome-asgard{
+  --vr-gold-hi: #f0c46a;
+  --vr-gold-lo: #7a4614;
+  --vr-rule-hi: #c99a55;
+  --vr-wax-char: #0f6b45;
+  --vr-wax-user: #8c1c28;
+  --vr-gild: linear-gradient(160deg, var(--vr-gold-hi) 0%, var(--vr-gold) 42%, var(--vr-gold-lo) 100%);
+  --vr-stripe-solid: #032415;
+  --vr-stripe-deep: #021710;
+  /* the thick gold line that frames the rail, avatar column and input bar */
+  --vr-bar: 4px;
+  --vr-bar-v: linear-gradient(90deg, var(--vr-gold-lo), var(--vr-gold-hi) 35%, var(--vr-gold) 65%, var(--vr-gold-lo));
+  --vr-bar-h: linear-gradient(180deg, var(--vr-gold-lo), var(--vr-gold-hi) 35%, var(--vr-gold) 65%, var(--vr-gold-lo));
+  --vr-corner-size: 34px;
+}
+
+/* ---------- Chat: filigree in all four corners of the paper ---------- */
+
+html.lrt-fin-messages-asgard.lrt-ornate #chat .mes{
+  --vr-paper-corners:
+    var(--vr-c-tl) left 7px top 7px     / var(--vr-corner-size) var(--vr-corner-size) no-repeat,
+    var(--vr-c-tr) right 7px top 7px    / var(--vr-corner-size) var(--vr-corner-size) no-repeat,
+    var(--vr-c-br) right 7px bottom 7px / var(--vr-corner-size) var(--vr-corner-size) no-repeat,
+    var(--vr-c-bl) left 7px bottom 7px  / var(--vr-corner-size) var(--vr-corner-size) no-repeat;
+}
+/* the seal sits bottom-left, so nudge the paper's padding to clear the corner */
+html.lrt-own-asgard.lrt-ornate{ --vr-seal-inset: 32px; }
+html.lrt-fin-messages-asgard.lrt-ornate #chat .mes .mes_block{ padding-left: 26px; padding-right: 26px; padding-top: 18px; }
+html.lrt-fin-messages-asgard.lrt-ornate #chat .mes .mes_block::after{ bottom: 14px; }
+
+/* the avatar stripe's thick gold edge is Avatar → Stripe → Edge → "A thick gold bar" (css/chatlayouts.css) */
+
+/* the double gold frame with filigree corners is Avatar → Frame → Ornate (css/chatlayouts.css) */
+
+/* ---------- Chat: names with fleurons, ornamental divider ---------- */
+
+html.lrt-fin-names-asgard.lrt-ornate #chat .mes .ch_name{
+  border-bottom: 2px solid var(--vr-rule);
+  margin-bottom: 20px;
+}
+html.lrt-fin-names-asgard.lrt-ornate #chat .mes .ch_name::after{
+  bottom: -11px;
+  height: 16px;
+  background:
+    var(--vr-divider) center / 140px 16px no-repeat,
+    linear-gradient(var(--vr-rule), var(--vr-rule)) center 3px / 100% 1px no-repeat;
+}
+html.lrt-fin-names-asgard.lrt-ornate #chat .mes .ch_name .name_text::before,
+html.lrt-fin-names-asgard.lrt-ornate #chat .mes .ch_name .name_text::after{
+  content: "";
+  display: inline-block;
+  width: .62em;
+  height: .62em;
+  vertical-align: .08em;
+  background: var(--vr-fleuron) center / contain no-repeat;
+}
+html.lrt-fin-names-asgard.lrt-ornate #chat .mes .ch_name .name_text::before{ margin-right: .45em; }
+html.lrt-fin-names-asgard.lrt-ornate #chat .mes .ch_name .name_text::after{ margin-left: .45em; }
+html.lrt-fin-names-asgard.lrt-ornate #chat .mes .name_text{
+  text-shadow: 0 1px 0 rgba(255, 248, 225, .55);
+}
+
+/* Rich blocks inside the paper */
+html.lrt-fin-text-asgard.lrt-ornate #chat .mes_text blockquote{
+  margin: .8em 0;
+  padding: .5em 1em .5em 1.2em;
+  border-left: 4px double var(--vr-rule);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--vr-rule) 12%, transparent), transparent 80%);
+  font-style: italic;
+}
+html.lrt-fin-hr-asgard.lrt-ornate #chat .mes_text hr{
+  height: 16px;
+  margin: 1em 0;
+  border: 0;
+  background:
+    var(--vr-divider) center / 140px 16px no-repeat,
+    linear-gradient(var(--vr-rule), var(--vr-rule)) left center / calc(50% - 76px) 1px no-repeat,
+    linear-gradient(var(--vr-rule), var(--vr-rule)) right center / calc(50% - 76px) 1px no-repeat;
+}
+
+/* Message action buttons: little gilt-edged tiles */
+html.lrt-fin-messages-asgard.lrt-ornate #chat .mes .mes_block .mes_button{
+  border-color: var(--vr-rule);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--vr-parch) 70%, transparent), inset 0 0 0 3px color-mix(in srgb, var(--vr-rule) 40%, transparent);
+}
+
+/* ---------- Rail (desktop): dark green, thick gold edge, jewelled active marker ---------- */
+
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail){ --vr-rail-w: 60px; }
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #lrt-menu{ left: 70px; }
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder{
+    border-right: 0;
+    background:
+      var(--vr-bar-v) right top / var(--vr-bar) 100% no-repeat,
+      var(--lrt-rail-fill, linear-gradient(90deg, var(--vr-stripe-deep), var(--vr-stripe-solid)));
+    box-shadow: 4px 0 18px rgba(0, 0, 0, .45);
+  }
+  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ width: calc(100% - var(--vr-bar)); margin-right: var(--vr-bar); }
+
+  /* crown with a gilded flourish beneath it */
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder::before{
+    width: auto;
+    height: 50px;
+    margin: 6px var(--vr-bar) 8px 0;
+    background:
+      var(--vr-crest) center top / 34px 34px no-repeat,
+      var(--vr-divider-gold) center bottom / 44px 6px no-repeat;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--vr-gold) 45%, transparent));
+  }
+
+  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover .drawer-icon{ color: var(--vr-gold-hi); }
+  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
+    background: linear-gradient(90deg, color-mix(in srgb, var(--vr-gold) 22%, transparent), color-mix(in srgb, var(--vr-gold) 6%, transparent));
+    box-shadow: inset 3px 0 0 var(--vr-gold), inset 4px 0 0 var(--vr-gold-lo);
+  }
+  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-icon.openIcon{
+    color: var(--vr-gold-hi);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--vr-gold) 70%, transparent);
+  }
+  /* small gold lozenge pointing into the page from the open item */
+  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after{
+    content: "";
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    transform: translateY(-50%) rotate(45deg);
+    background: var(--vr-gild);
+    box-shadow: 0 0 0 1px var(--vr-gold-lo), 0 0 8px color-mix(in srgb, var(--vr-gold) 60%, transparent);
+    z-index: 2;
+  }
+
+  /* hover labels: framed plaques */
+  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{
+    left: calc(100% + 14px);
+    background: var(--vr-stripe-solid);
+    padding: 6px 14px;
+    font-family: var(--vr-name-font);
+    letter-spacing: .14em;
+    color: var(--vr-gold-hi);
+    border: 1px solid color-mix(in srgb, var(--vr-gold) 70%, transparent);
+    box-shadow: inset 0 0 0 2px var(--vr-stripe-solid), inset 0 0 0 3px color-mix(in srgb, var(--vr-gold) 30%, transparent), 0 6px 18px rgba(0, 0, 0, .5);
+  }
+}
+
+/* ---------- Phone top bar: dark green, a plain hairline underneath (v2.7: no gold bar) ---------- */
+
+@media (max-width: 1000px) {
+  html.lrt-fin-chrome-asgard.lrt-ornate #top-bar{
+    background: var(--vr-stripe-solid);
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+  }
+  html.lrt-fin-panels-asgard.lrt-ornate #top-settings-holder .drawer-toggle:has(.openIcon){
+    background: linear-gradient(0deg, color-mix(in srgb, var(--vr-gold) 22%, transparent), transparent);
+    box-shadow: inset 0 -2px 0 var(--vr-gold);
+  }
+  html.lrt-fin-panels-asgard.lrt-ornate #top-settings-holder .drawer-icon.openIcon{
+    color: var(--vr-gold-hi);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--vr-gold) 70%, transparent);
+  }
+  html.lrt-fin-messages-asgard.lrt-ornate #chat .mes{ --vr-corner-size: 24px; }
+  html.lrt-fin-messages-asgard.lrt-ornate #chat .mes .mes_block{ padding-left: 16px; padding-right: 16px; }
+  html.lrt-own-asgard.lrt-ornate{ --vr-seal-inset: 20px; }
+}
+
+/* ---------- Input bar: thick gold line, framed text box, gilded send ---------- */
+
+html.lrt-fin-composer-asgard.lrt-ornate #send_form{
+  padding-top: calc(var(--vr-bar) + 8px);
+  border-top: 0;
+  background:
+    var(--vr-bar-h) left top / 100% var(--vr-bar) no-repeat,
+    var(--SmartThemeBlurTintColor);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, .4);
+}
+html.lrt-fin-composer-asgard.lrt-ornate #send_textarea{
+  border-color: color-mix(in srgb, var(--vr-gold) 45%, transparent);
+  box-shadow:
+    inset 0 0 0 3px var(--SmartThemeBlurTintColor),
+    inset 0 0 0 4px color-mix(in srgb, var(--vr-gold) 20%, transparent);
+  font-family: var(--vr-chat-font);
+}
+html.lrt-fin-composer-asgard.lrt-ornate #send_textarea:focus{
+  border-color: var(--vr-gold);
+  box-shadow:
+    inset 0 0 0 3px var(--SmartThemeBlurTintColor),
+    inset 0 0 0 4px color-mix(in srgb, var(--vr-gold) 45%, transparent),
+    0 0 12px color-mix(in srgb, var(--vr-gold) 30%, transparent);
+}
+html.lrt-fin-composer-asgard.lrt-ornate #send_but{
+  background: var(--vr-gild);
+  color: var(--vr-on-accent);
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .3), inset 0 0 0 1px var(--vr-gold-lo);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
+html.lrt-fin-composer-asgard.lrt-ornate #options_button:hover,
+html.lrt-fin-panels-asgard.lrt-ornate #extensionsMenuButton:hover,
+html.lrt-fin-chrome-asgard.lrt-ornate #addEmojiButton:hover,
+html.lrt-fin-composer-asgard.lrt-ornate #mes_impersonate:hover,
+html.lrt-fin-composer-asgard.lrt-ornate #mes_continue:hover,
+html.lrt-fin-composer-asgard.lrt-ornate #mes_stop:hover{
+  color: var(--vr-gold-hi);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vr-gold) 50%, transparent);
+}
+
+/* ---------- Panels, drawers and popups: gilded frames ---------- */
+
+html.lrt-fin-panels-asgard.lrt-ornate .drawer-content,
+html.lrt-fin-panels-asgard.lrt-ornate dialog.popup,
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu,
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu{
+  border: 1px solid color-mix(in srgb, var(--vr-gold) 55%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--vr-gold) 22%, transparent);
+  outline-offset: -5px;
+  background-image: var(--vr-gc-tl), var(--vr-gc-tr), var(--vr-gc-br), var(--vr-gc-bl);
+  background-position: top 2px left 2px, top 2px right 2px, bottom 2px right 2px, bottom 2px left 2px;
+  background-size: 30px 30px;
+  background-repeat: no-repeat;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+}
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu{ padding: 12px 0; background-color: var(--vr-stripe-solid); }
+/* the Message Actions extension's menu gets the same gilded frame */
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu{ background-color: var(--vr-stripe-solid); }
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu.is-pop{ padding: 12px 0; }
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu .mact-title{ color: var(--vr-gold-hi); font-family: var(--vr-name-font); letter-spacing: .14em; opacity: 1; text-align: center; }
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu .mact-item > i{ color: var(--vr-gold); }
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu .mact-item:hover,
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu .mact-item:focus-visible{ background: color-mix(in srgb, var(--vr-gold) 14%, transparent); color: var(--vr-gold-hi); }
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu.is-sheet{ border-top: 0; background-image: var(--vr-bar-h); background-size: 100% var(--vr-bar); background-position: top; padding-top: calc(var(--vr-bar) + 10px); }
+html.lrt-fin-chrome-asgard.lrt-ornate #mact-menu.is-sheet .mact-item{ border-color: color-mix(in srgb, var(--vr-gold) 30%, transparent); }
+
+html.lrt-fin-panels-asgard.lrt-ornate .drawer-content h3,
+html.lrt-fin-panels-asgard.lrt-ornate dialog.popup h3,
+html.lrt-fin-chrome-asgard.lrt-ornate .lrt-ui h4,
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu .lrt-menu-title{
+  color: var(--vr-gold-hi);
+  font-family: var(--vr-name-font);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+html.lrt-fin-panels-asgard.lrt-ornate .drawer-content h3::before,
+html.lrt-fin-panels-asgard.lrt-ornate .drawer-content h3::after,
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu .lrt-menu-title::before,
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu .lrt-menu-title::after{
+  content: "";
+  display: inline-block;
+  width: .7em;
+  height: .7em;
+  vertical-align: .02em;
+  background: var(--vr-fleuron-gold) center / contain no-repeat;
+}
+html.lrt-fin-panels-asgard.lrt-ornate .drawer-content h3::before,
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu .lrt-menu-title::before{ margin-right: .5em; }
+html.lrt-fin-panels-asgard.lrt-ornate .drawer-content h3::after,
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu .lrt-menu-title::after{ margin-left: .5em; }
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu .lrt-menu-title{ opacity: 1; text-align: center; }
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu .lrt-menu-item.is-current{ color: var(--vr-gold-hi); background: color-mix(in srgb, var(--vr-gold) 12%, transparent); }
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-menu .lrt-menu-item.is-current::before{ color: var(--vr-gold); }
+
+/* extension headers get a hairline of gold, settings blocks an ornamental divider */
+html.lrt-fin-panels-asgard.lrt-ornate .inline-drawer-header{
+  border-bottom: 1px solid color-mix(in srgb, var(--vr-gold) 18%, transparent);
+}
+html.lrt-fin-chrome-asgard.lrt-ornate .lrt-ui .lrt-block{
+  border-top: 0;
+  padding-top: 18px;
+  background: var(--vr-divider-gold) center top / 140px 12px no-repeat;
+}
+
+/* buttons in panels: gilt edge on hover, gilded when pressed/active */
+html.lrt-fin-chrome-asgard.lrt-ornate .menu_button:hover{
+  border-color: color-mix(in srgb, var(--vr-gold) 70%, transparent);
+  color: var(--vr-gold-hi);
+}
+html.lrt-fin-chrome-asgard.lrt-ornate .menu_button.active,
+html.lrt-fin-chrome-asgard.lrt-ornate .menu_button.toggleEnabled{
+  background: color-mix(in srgb, var(--vr-gold) 22%, transparent);
+  border-color: var(--vr-gold);
+}
+html.lrt-fin-chrome-asgard.lrt-ornate input[type="checkbox"]:checked{ accent-color: var(--vr-gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.lrt-fin-chrome-asgard.lrt-ornate #top-settings-holder::before{ filter: none; }
+}
+
+
+/* 3.40.1: the ornate chat bars moved to css/decor.css, so they work with every style */
+
+/* =====================================================================
+   LAYOUT OPTIONS (v1.7): rail side and hiding, chat position, portrait.
+   ===================================================================== */
+
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder{ transition: left .22s ease, right .22s ease; }
+
+  /* ---------- Rail on the right ---------- */
+  html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder{
+    left: auto;
+    right: 0;
+    border-right: 0;
+    border-left: 1px solid var(--SmartThemeBorderColor);
+  }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #sheld{ left: 0 !important; right: var(--vr-rail-space) !important; }
+  html.lrt-fin-panels-asgard.lrt-rail-right:where(.lrt-menu-rail) .drawer-content:not(#right-nav-panel){ left: 0 !important; right: var(--vr-rail-space) !important; }
+  html.lrt-fin-panels-asgard.lrt-rail-right:where(.lrt-menu-rail) #right-nav-panel{ left: auto !important; right: var(--vr-rail-space) !important; }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #another-character-library-root{ left: 0 !important; right: var(--vr-rail-space) !important; }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #toast-container.toast-top-left{ left: 12px; }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #toast-container.toast-top-right{ right: calc(var(--vr-rail-space) + 12px); }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #lrt-menu{ left: auto; right: calc(var(--vr-rail-w) + 10px); }
+  html.lrt-fin-panels-asgard.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{ left: auto; right: calc(100% + 6px); }
+  html.lrt-fin-panels-asgard.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){ box-shadow: inset -3px 0 0 var(--vr-accent); }
+
+  html.lrt-fin-chrome-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder{
+    border-left: 0;
+    background:
+      var(--vr-bar-v) left top / var(--vr-bar) 100% no-repeat,
+      var(--lrt-rail-fill, linear-gradient(270deg, var(--vr-stripe-deep), var(--vr-stripe-solid)));
+    box-shadow: -4px 0 18px rgba(0, 0, 0, .45);
+  }
+  html.lrt-fin-panels-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ margin-right: 0; margin-left: var(--vr-bar); }
+  html.lrt-fin-chrome-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder::before{ margin: 6px 0 8px var(--vr-bar); }
+  html.lrt-fin-panels-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
+    background: linear-gradient(270deg, color-mix(in srgb, var(--vr-gold) 22%, transparent), color-mix(in srgb, var(--vr-gold) 6%, transparent));
+    box-shadow: inset -3px 0 0 var(--vr-gold), inset -4px 0 0 var(--vr-gold-lo);
+  }
+  html.lrt-fin-panels-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after{ right: auto; left: -10px; }
+  html.lrt-fin-panels-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{ left: auto; right: calc(100% + 14px); }
+
+  /* ---------- Rail hiding ----------
+     Moved with left/right, never transform: a transform on the rail would
+     become the frame for the drawers that open from it. */
+  /* peeks 8px from its edge, slides out on hover, stays out while a drawer is open */
+  html.lrt-fin-chrome-asgard.lrt-rail-hover:not(.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:hover):not(:focus-within):not(:has(.openDrawer)){
+    left: calc(8px - var(--vr-rail-w));
+  }
+  html.lrt-fin-chrome-asgard.lrt-rail-hover.lrt-rail-right:not(.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:hover):not(:focus-within):not(:has(.openDrawer)){
+    left: auto;
+    right: calc(8px - var(--vr-rail-w));
+  }
+  /* fully hidden until opened with the tab or the shortcut */
+  html.lrt-fin-chrome-asgard:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:has(.openDrawer)){
+    left: calc(-20px - var(--vr-rail-w));
+  }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:has(.openDrawer)){
+    left: auto;
+    right: calc(-20px - var(--vr-rail-w));
+  }
+  /* overlaid (hover or opened) rail floats above the chat with a shadow */
+  html.lrt-fin-chrome-asgard:is(.lrt-rail-hover, .lrt-rail-toggle):where(.lrt-menu-rail) #top-settings-holder{ box-shadow: 6px 0 24px rgba(0, 0, 0, .55); }
+
+  /* the small tab that brings a hidden rail back */
+  html.lrt-fin-chrome-asgard:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #lrt-rail-tab{
+    position: fixed;
+    top: calc(50dvh - 30px);
+    left: 0;
+    z-index: 3011;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 60px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--vr-gold, #e09a2b);
+    background: var(--vr-stripe-solid, #032415);
+    border: 1px solid color-mix(in srgb, var(--vr-gold, #e09a2b) 60%, transparent);
+    border-left: 0;
+    box-shadow: 3px 0 10px rgba(0, 0, 0, .5);
+    opacity: .8;
+    transition: opacity .15s ease, width .15s ease;
+  }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #lrt-rail-tab{
+    left: auto;
+    right: 0;
+    border-left: 1px solid color-mix(in srgb, var(--vr-gold, #e09a2b) 60%, transparent);
+    border-right: 0;
+    box-shadow: -3px 0 10px rgba(0, 0, 0, .5);
+  }
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #lrt-rail-tab:hover, html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #lrt-rail-tab:focus-visible{ opacity: 1; width: 22px; outline: none; }
+
+  /* ---------- Chat position ---------- */
+  html.lrt-fin-chrome-asgard.lrt-chat-left:where(.lrt-menu-rail) #sheld{ margin-left: 0 !important; margin-right: auto !important; }
+  html.lrt-fin-chrome-asgard.lrt-chat-right:where(.lrt-menu-rail) #sheld{ margin-left: auto !important; margin-right: 0 !important; }
+}
+html.lrt-fin-chrome-asgard #lrt-rail-tab{ display: none; }
+
+/* ---------- Character portrait in the free space ---------- */
+html.lrt-fin-avatar-asgard #lrt-portrait{
+  position: fixed;
+  z-index: 29;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+html.lrt-fin-avatar-asgard #lrt-portrait[hidden]{ display: none; }
+html.lrt-fin-avatar-asgard #lrt-portrait .lrt-portrait-frame{
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(180deg, var(--vr-stripe-solid, #032415), var(--vr-stripe-deep, #021710));
+  border: 1px solid color-mix(in srgb, var(--vr-gold, #e09a2b) 60%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--vr-gold, #e09a2b) 25%, transparent);
+  outline-offset: -5px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .6);
+}
+html.lrt-fin-avatar-asgard #lrt-portrait .lrt-portrait-frame::after{
+  content: "";
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  background:
+    var(--vr-gc-tl) top left     / 30px 30px no-repeat,
+    var(--vr-gc-tr) top right    / 30px 30px no-repeat,
+    var(--vr-gc-br) bottom right / 30px 30px no-repeat,
+    var(--vr-gc-bl) bottom left  / 30px 30px no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6));
+}
+html.lrt-fin-avatar-asgard #lrt-portrait img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  outline: 1px solid color-mix(in srgb, var(--vr-gold, #e09a2b) 45%, transparent);
+}
+html.lrt-fin-avatar-asgard #lrt-portrait .lrt-portrait-name{
+  max-width: 100%;
+  padding: 4px 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--vr-name-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--vr-gold-hi, #f0c46a);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .8);
+  background:
+    var(--vr-fleuron-gold) left center  / 11px 11px no-repeat,
+    var(--vr-fleuron-gold) right center / 11px 11px no-repeat;
+}
+@media (max-width: 1000px) { html.lrt-fin-avatar-asgard #lrt-portrait{ display: none !important; } }
+
+/* ---------- Floating settings window: gilded ---------- */
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-float{
+  background-color: var(--vr-stripe-solid);
+  border: 1px solid color-mix(in srgb, var(--vr-gold) 55%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--vr-gold) 22%, transparent);
+  outline-offset: -5px;
+}
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-float .lrt-float-head{
+  color: var(--vr-gold-hi);
+  font-family: var(--vr-name-font);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  border-bottom-color: color-mix(in srgb, var(--vr-gold) 35%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--vr-gold) 10%, transparent), transparent);
+}
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-float .lrt-float-head i,
+html.lrt-fin-chrome-asgard.lrt-ornate #lrt-float .lrt-float-close{ color: var(--vr-gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.lrt-fin-chrome-asgard #top-settings-holder, html.lrt-fin-chrome-asgard #lrt-rail-tab{ transition: none; }
+}
+
+/* ---------- Edit row and swipes on the paper: ink tiles like the action buttons ---------- */
+html.lrt-fin-messages-asgard #chat .mes .mes_edit_buttons .menu_button,
+html.lrt-fin-thinking-asgard #chat .mes .mes_reasoning_actions .edit_button,
+html.lrt-fin-messages-asgard #chat .mes .swipe_left,
+html.lrt-fin-messages-asgard #chat .mes .swipe_right {
+  color: var(--vr-ink);
+  background: color-mix(in srgb, var(--vr-rule) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vr-rule) 60%, transparent);
+  border-radius: 2px;
+  -webkit-font-smoothing: antialiased;
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_edit_buttons .menu_button:hover,
+html.lrt-fin-thinking-asgard #chat .mes .mes_reasoning_actions .edit_button:hover,
+html.lrt-fin-messages-asgard #chat .mes .swipe_left:hover,
+html.lrt-fin-messages-asgard #chat .mes .swipe_right:hover {
+  color: var(--vr-ink-quote);
+  background: color-mix(in srgb, var(--vr-rule) 30%, transparent);
+  border-color: var(--vr-rule);
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_edit_buttons .mes_edit_done{
+  color: var(--vr-ink-quote);
+  background: color-mix(in srgb, var(--vr-rule) 30%, transparent);
+  border-color: var(--vr-rule);
+}
+html.lrt-fin-messages-asgard #chat .mes .mes_edit_buttons .mes_edit_delete:hover{ color: #8b1e1e; border-color: #8b1e1e; }
+html.lrt-fin-messages-asgard.lrt-ornate #chat .mes :is(.mes_edit_buttons .menu_button, .swipe_left, .swipe_right){
+  border-color: var(--vr-rule);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--vr-parch) 70%, transparent), inset 0 0 0 3px color-mix(in srgb, var(--vr-rule) 40%, transparent);
+}
+html.lrt-fin-messages-asgard #chat .mes .swipes-counter{
+  color: var(--vr-ink);
+  font-family: var(--vr-chat-font);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  opacity: .85;
+}
+/* clear of the torn edge and the ornate frame */
+html.lrt-on.lrt-fin-messages-asgard #chat .mes{ --lrt-sw-r: 16px; --lrt-sw-b: 14px; }
+/* room for the seal as well as the swipes */
+html.lrt-fin-messages-asgard:not(.lrt-no-seals) #chat .mes[is_user="false"]:is(.last_mes, body.swipeAllMessages .mes) .mes_block{
+  padding-bottom: max(calc(var(--vr-seal-size) + 16px), calc(var(--lrt-sw) + var(--lrt-sw-count) + var(--lrt-sw-b) + 10px)) !important;
+}
+/* a seal in the bottom-right corner: sit the swipes just left of it */
+html.lrt-fin-messages-asgard:is(.lrt-seal-right, .lrt-seal-splitR):not(.lrt-no-seals) #chat .mes[is_user="false"]{
+  --lrt-sw-r: calc(var(--vr-seal-inset) + var(--vr-seal-size) + 10px);
+}
+
+/* ---------- Editing on the paper ---------- */
+html.lrt-on.lrt-fin-names-asgard #chat .mes:has(.edit_textarea) .mes_block .ch_name{ padding-top: 6px; }
+html.lrt-on.lrt-fin-messages-asgard #chat .mes:has(.edit_textarea) .mes_block{
+  box-shadow: 0 0 0 2px var(--vr-rule), 0 0 18px color-mix(in srgb, var(--vr-rule) 45%, transparent);
+}
+html.lrt-on.lrt-fin-thinking-asgard #chat .mes .mes_block :where(textarea.edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea),
+html.lrt-on.lrt-fin-thinking-asgard #chat .mes .mes_block :where(.reasoning_edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea) {
+  font-family: var(--vr-chat-font);
+  color: var(--vr-ink);
+  background:
+    linear-gradient(color-mix(in srgb, #fffdf4 62%, transparent), color-mix(in srgb, #fffdf4 62%, transparent)),
+    var(--vr-paper-tex, none);
+  border: 1px solid color-mix(in srgb, var(--vr-rule) 70%, transparent);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--vr-parch) 80%, transparent), inset 0 0 0 4px color-mix(in srgb, var(--vr-rule) 35%, transparent);
+  caret-color: var(--vr-ink-quote);
+}
+html.lrt-on.lrt-fin-thinking-asgard #chat .mes .mes_block :where(textarea.edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea):focus,
+html.lrt-on.lrt-fin-thinking-asgard #chat .mes .mes_block :where(.reasoning_edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea):focus {
+  border-color: var(--vr-rule);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--vr-parch) 80%, transparent), inset 0 0 0 4px color-mix(in srgb, var(--vr-rule) 55%, transparent), 0 0 0 3px color-mix(in srgb, var(--vr-rule) 30%, transparent);
+}
+html.lrt-on.lrt-fin-thinking-asgard #chat .mes .mes_block :where(textarea.edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea)::selection,
+html.lrt-on.lrt-fin-thinking-asgard #chat .mes .mes_block :where(.reasoning_edit_textarea):is(textarea.edit_textarea, .reasoning_edit_textarea)::selection {
+  background: color-mix(in srgb, var(--vr-rule) 35%, transparent);
+}
+
+/* ---------- Scene breaks and speaker colours on the paper ---------- */
+html.lrt-on.lrt-look-asgard{ --lrt-break-look: var(--vr-rule); --lrt-spk-s: 55%; --lrt-spk-l: 30%; }
+html.lrt-on.lrt-fin-messages-asgard.lrt-spk-edge #chat .mes[data-lrt-spk] .mes_block::before{ width: 5px; border-radius: 0; }

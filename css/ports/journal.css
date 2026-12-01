@@ -1,0 +1,675 @@
+/* Journal by CharredButter (ko-fi.com/charredbutter), adapted for Yggdrasil for personal use.
+   Generated from "Journal Indigo" by the Yggdrasil port script: scoped to html.lrt-look-journal,
+   colours read from the Yggdrasil palette, backgrounds moved to css/scenes/journaldesk.css. */
+html.lrt-own-journal:not(#lrtx) {
+    --SmartThemeBodyColor: var(--lrt-text) !important;
+    --SmartThemeEmColor: var(--lrt-em) !important;
+    --SmartThemeUnderlineColor: var(--lrt-text) !important;
+    --SmartThemeQuoteColor: var(--lrt-quote) !important;
+    --SmartThemeBlurTintColor: var(--lrt-surface) !important;
+    --SmartThemeChatTintColor: var(--lrt-bg) !important;
+    --SmartThemeUserMesBlurTintColor: var(--lrt-bubble-user) !important;
+    --SmartThemeBotMesBlurTintColor: var(--lrt-bubble-char) !important;
+    --SmartThemeBorderColor: color-mix(in srgb, var(--lrt-bg) 87.8%, var(--lrt-surface)) !important;
+    --SmartThemeShadowColor: rgba(0, 0, 0, 0) !important;
+    --SmartThemeBlurStrength: 0px !important;
+}
+/* Journal by CharredButter, for SillyTavern 1.19.0. */
+html.lrt-own-journal:not(#lrtx) {
+    --journal-curtain: color-mix(in srgb, var(--lrt-bg) 14.3%, var(--lrt-bubble-char));
+    --journal-surface: var(--lrt-surface);
+    --journal-raised: color-mix(in srgb, var(--lrt-bg) 47.7%, var(--lrt-surface));
+    --journal-hover: color-mix(in srgb, var(--lrt-bg) 66.4%, var(--lrt-surface));
+    --journal-line-strong: color-mix(in srgb, var(--lrt-bg) 65.2%, var(--lrt-muted));
+    --journal-control-edge: color-mix(in srgb, var(--lrt-bubble-user) 15.2%, var(--lrt-muted));
+    --journal-muted: var(--lrt-muted);
+    --journal-subtle: color-mix(in srgb, var(--lrt-muted) 76%, #000);
+    --journal-reply: color-mix(in srgb, var(--lrt-bg) 6.7%, var(--lrt-text));
+    --journal-primary-foreground: var(--lrt-accent-on);
+    --journal-print: #ffffff;
+    --journal-rule: #ced6da;
+    --journal-dot: color-mix(in srgb, color-mix(in srgb, var(--lrt-bubble-user) 25.4%, #000) 13%, transparent);
+    --journal-edge: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 88.5%, var(--lrt-accent2)) 26%, transparent);
+    --journal-vignette: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 88.5%, var(--lrt-accent2)) 30%, transparent);
+    --journal-red: #ad2c20;
+    --journal-star: var(--lrt-warm);
+    --journal-selection: color-mix(in srgb, var(--lrt-bubble-char) 47.1%, var(--lrt-accent2));
+    --journal-well: color-mix(in srgb, var(--lrt-surface) 70%, transparent);
+    --journal-scrim: rgba(50, 46, 38, 0.34);
+    --journal-page-under: color-mix(in srgb, var(--lrt-bg) 30.9%, var(--lrt-bubble-char));
+    --journal-margin-rule: var(--lrt-accent2);
+    --journal-red-tint: rgba(173, 44, 32, 0.1);
+    --journal-red-tint-strong: rgba(173, 44, 32, 0.2);
+    --journal-red-paper: #f2e4de;
+    --journal-shadow: 0 10px 28px color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 88.5%, var(--lrt-accent2)) 22%, transparent);
+    --journal-shadow-soft: 0 1px 2px color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 88.5%, var(--lrt-accent2)) 20%, transparent), 0 6px 16px color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 88.5%, var(--lrt-accent2)) 16%, transparent);
+    --journal-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.26  0 0 0 0 0.24  0 0 0 0 0.2  0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E");
+    --journal-grain-heavy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.26  0 0 0 0 0.24  0 0 0 0 0.2  0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E");
+    --journal-tape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='14' height='14' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='3.500' cy='3.500' r='2' fill='%23f5cf84'/%3E%3Ccircle cx='10.500' cy='10.500' r='2' fill='%23f5cf84'/%3E%3C/pattern%3E%3C/defs%3E%3Cg opacity='0.76'%3E%3Cpath d='M0 0 3 4 0 8 3 12 0 16 3 20 0 24 3 28L117 28 120 24 117 20 120 16 117 12 120 8 117 4 120 0Z' fill='%23efb238'/%3E%3Cpath d='M0 0 3 4 0 8 3 12 0 16 3 20 0 24 3 28L117 28 120 24 117 20 120 16 117 12 120 8 117 4 120 0Z' fill='url%28%23p%29'/%3E%3C/g%3E%3C/svg%3E");
+    --journal-tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 8'%3E%3Cpath d='M0 0H640V3.0L640 3.0 633 1.9 621 3.9 608 2.4 598 2.3 590 4.1 586 1.5 582 1.3 569 6.4 559 2.1 547 1.8 540 2.4 527 6.6 519 4.8 513 6.3 507 6.1 496 6.9 490 4.8 481 4.6 477 4.9 464 1.4 459 3.3 451 2.9 438 0.9 430 2.2 424 1.1 419 4.9 406 7.2 396 2.1 392 2.7 379 2.5 375 7.1 365 1.5 355 3.5 349 7.1 342 3.7 335 5.2 329 5.9 318 0.9 313 1.7 308 5.7 298 2.9 290 3.0 282 4.8 269 3.5 259 3.8 255 2.2 251 6.2 247 3.3 239 3.4 234 4.4 229 2.6 217 5.7 208 5.3 203 7.2 191 3.4 183 3.7 178 4.0 170 2.3 158 6.2 145 2.9 134 4.6 127 2.0 123 1.2 111 0.9 98 5.0 85 7.0 75 4.6 71 1.4 65 3.7 60 5.9 47 3.8 35 2.0 22 3.7 11 6.3 0 3.0Z'/%3E%3C/svg%3E");
+    --journal-squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 14'%3E%3Cpath d='M2 7Q8 12.5 14 7Q20 1.4 26 7Q32 11.7 38 7Q44 2.8 50 7Q56 10.5 62 7Q68 1.8 74 7Q80 11.7 86 7Q92 1.6 98 7Q104 11.4 110 7Q116 1.6 122 7Q128 11.2 134 7Q140 1.5 146 7' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    --journal-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.500 13.500c1.800 1.500 3.100 3.300 4.200 5.700C11.400 13 15 7.800 21 3.500' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --journal-thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9.300 2.200c3 0 6.500 2 6.500 6.300 0 4-2.800 7.300-6.700 7.300-3.700 0-6.800-2.700-6.800-6.600 0-4 3.500-7 7-7z' fill='%232c3f9e'/%3E%3C/svg%3E");
+    --journal-thumb-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9.300 2.200c3 0 6.500 2 6.500 6.300 0 4-2.800 7.300-6.700 7.300-3.700 0-6.800-2.700-6.800-6.600 0-4 3.500-7 7-7z' fill='%23253585'/%3E%3C/svg%3E");
+    --journal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23625f56' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+
+@font-face { font-family: "Kalam"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.3.0/files/kalam-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Kalam"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.3.0/files/kalam-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Kalam"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.3.0/files/kalam-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Kalam"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.3.0/files/kalam-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/caveat@5.3.0/files/caveat-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/caveat@5.3.0/files/caveat-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5.3.0/files/figtree-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5.3.0/files/figtree-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Figtree"; font-style: italic; font-weight: 300 900; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5.3.0/files/figtree-latin-wght-italic.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Figtree"; font-style: italic; font-weight: 300 900; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5.3.0/files/figtree-latin-ext-wght-italic.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+html.lrt-fin-chrome-journal:not(#lrtx) {
+    /* The UI colour pickers drive desk, panel, page, note, line, ink and dialogue */
+    --journal-background: var(--lrt-bg);
+    --journal-fill: var(--lrt-surface);
+    --journal-line: color-mix(in srgb, var(--lrt-bg) 87.8%, var(--lrt-surface));
+    --journal-foreground: var(--lrt-text);
+    /* Resolved here, on :root, so the body rule below can't reach it */
+    --journal-dialogue: var(--lrt-quote);
+    --journal-primary: var(--journal-dialogue);
+    --journal-primary-hover: color-mix(in srgb, var(--journal-dialogue) 86%, #000);
+    --journal-primary-press: color-mix(in srgb, var(--journal-dialogue) 72%, #000);
+    --journal-primary-ink: var(--journal-dialogue);
+    --journal-wash: color-mix(in srgb, var(--journal-dialogue) 7%, transparent);
+    --journal-wash-strong: color-mix(in srgb, var(--journal-dialogue) 28%, transparent);
+
+    --journal-hand: var(--lrt-font-chat, "Kalam", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive);
+    --journal-display: var(--lrt-font-head, "Caveat", "Kalam", "Segoe Script", "Bradley Hand", cursive);
+    --journal-text-size: calc(var(--mainFontSize) * 1.2);
+    --journal-small: calc(var(--mainFontSize) * 0.9);
+    --journal-label: calc(var(--mainFontSize) * 0.75);
+    --journal-weight-medium: 500;
+    --journal-weight-semibold: 600;
+
+    /* One ruled row, and how far down it the rule falls: just under Kalam's baseline, which sits
+       0.265em below the middle of its line box. Whole pixels, or the rules blur and slowly drift. */
+    --journal-row: round(calc(var(--mainFontSize) * 2), 1px);
+    --journal-rule-y: round(calc(var(--journal-row) / 2 + var(--journal-text-size) * 0.265 + 1px), 1px);
+    /* Everything left of the margin line: the photo */
+    --journal-margin: 92px;
+    --journal-gutter: 20px;
+    --journal-block-pad: 14px;
+    /* How far a user note reaches up into the blank row above it. The writing stays on the grid; only the paper grows. */
+    --journal-note-lift: round(calc(var(--journal-row) / 2), 1px);
+    --journal-scrollbar: 9px;
+    --journal-rules: linear-gradient(var(--journal-rule) 1px, transparent 1px) 0 var(--journal-rule-y) / 100% var(--journal-row);
+    --journal-margin-line: linear-gradient(var(--journal-margin-rule), var(--journal-margin-rule)) var(--journal-margin) 0 / 1px 100% no-repeat;
+    --journal-sheet: var(--lrt-bubble-char);
+
+    /* A pen-drawn box: huge radii on opposite corners let each side bow a little */
+    --journal-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+    --journal-radius-alt: 18px 225px 18px 255px / 255px 18px 225px 18px;
+    --journal-radius-field: 10px 3px 12px 4px / 3px 12px 4px 10px;
+    --journal-radius-small: 6px 3px 7px 3px / 3px 7px 3px 6px;
+    --journal-radius-floating: 3px;
+    --journal-radius-card: 3px;
+
+    --mainFontFamily: "Figtree", "Helvetica Neue", "Segoe UI", sans-serif;
+    --avatar-base-width: 42px;
+    --avatar-base-height: 52px;
+    /* Core also uses this one as a border width and margin, so rounding comes from the "rounded" avatar style in the theme JSON */
+    --avatar-base-border-radius: 0;
+    --avatar-base-border-radius-round: 1px;
+    --avatar-base-border-radius-rounded: 1px;
+    --mes-right-spacing: 0px;
+    --topBarIconSize: 18px;
+    --bottomFormIconSize: 18px;
+    --bottomFormBlockSize: 34px;
+    /* How far the chat runs on underneath the composer, so entries scroll beneath it */
+    --journal-chat-overhang: 60dvh;
+
+    /* Core's reds, greens and translucent whites would break the palette */
+    --white20a: var(--journal-line);
+    --white30a: var(--journal-raised);
+    --white50a: var(--journal-line-strong);
+    --black30a: var(--journal-well);
+    --black50a: var(--journal-well);
+    --black70a: var(--journal-well);
+    --black90a: var(--journal-surface);
+    --grey30: var(--journal-surface);
+    --grey50: var(--journal-muted);
+    --grey70: var(--journal-muted);
+    --grey7070a: var(--journal-line-strong);
+    --crimson70a: var(--journal-red-tint);
+    --crimson-hover: var(--journal-red-tint-strong);
+    --okGreen70a: var(--journal-wash-strong);
+    --cobalt30a: var(--journal-raised);
+    --active: var(--journal-primary);
+    --golden: var(--journal-star);
+    --fullred: var(--journal-red);
+    --warning: var(--journal-red);
+    --warning-color: var(--journal-red);
+    --reasoning-saturation: 0;
+    --reasoning-body-color: var(--journal-subtle);
+    --interactable-outline-color: var(--journal-primary);
+    --interactable-outline-color-faint: var(--journal-line);
+    --tool-cool-color-picker-popup-bg: var(--journal-surface);
+    --tool-cool-color-picker-popup-border-color: var(--journal-line);
+    --tool-cool-color-picker-btn-border-color: var(--journal-line);
+    --tool-cool-color-picker-btn-border-color-inner: transparent;
+    --tool-cool-color-picker-btn-border-radius: var(--journal-radius-small);
+    --tool-cool-color-picker-btn-border-radius-inner: 3px;
+    --tool-cool-color-picker-field-border-color: var(--journal-line);
+
+    /* Lucide icons (lucide.dev, ISC licence), at a 1.75 stroke */
+    /* Shown on a pinned chat's pin button, so pinned reads by shape and not only by colour */
+}
+
+html.lrt-own-journal:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) {
+    --topBarBlockSize: 46px;
+}
+
+/* About 40 core rules use the quote colour as a general accent. Neutralising it here and
+   restoring it in message text keeps it on dialogue without chasing each one. */
+html.lrt-fin-chrome-journal:not(#lrtx) body { --SmartThemeQuoteColor: var(--journal-foreground); }
+
+/* Core's mix of radii is levelled to pen-drawn boxes. Extension sheets load later, hence !important. */
+html.lrt-fin-chrome-journal:not(#lrtx) kbd, html.lrt-fin-chrome-journal:not(#lrtx) .file_attached, html.lrt-fin-chrome-journal:not(#lrtx) .model-card, html.lrt-fin-chrome-journal:not(#lrtx) .qr--button, html.lrt-fin-chrome-journal:not(#lrtx) .drawer-icon, html.lrt-fin-chrome-journal:not(#lrtx) .recentChat, html.lrt-fin-chrome-journal:not(#lrtx) .select_chat_block, html.lrt-fin-chrome-journal:not(#lrtx) .userSettingsInnerExpandable {
+    border-radius: var(--journal-radius) !important;
+}
+/* Every other one bows the other way, so a row of buttons doesn't look stamped out */
+html.lrt-fin-chrome-journal:not(#lrtx) .qr--button:nth-child(even) { border-radius: var(--journal-radius-alt) !important; }
+/* On anything tall the long bow cuts into the corners and clips the text, so these get a smaller wobble */
+html.lrt-fin-chrome-journal:not(#lrtx) .ctx-menu, html.lrt-fin-chrome-journal:not(#lrtx) #select_chat_popup {
+    border-radius: var(--journal-radius-floating) !important;
+}
+html.lrt-fin-chrome-journal:not(#lrtx) .fillLeft, html.lrt-fin-chrome-journal:not(#lrtx) .fillRight { border-radius: 0 !important; }
+/* Core rounds these, which bends the rule under them up at both ends */
+html.lrt-fin-chrome-journal:not(#lrtx) .title_restorable { border-radius: 0 !important; }
+html.lrt-fin-chrome-journal:not(#lrtx) .avatar, html.lrt-fin-chrome-journal:not(#lrtx) .avatar img { border-radius: 1px !important; }
+html.lrt-fin-chrome-journal:not(#lrtx) .online_status_indicator { border-radius: 50% 46% 52% 48% / 48% 52% 46% 50% !important; }
+
+/* The desk the notebook lies on. Core stretches body's background and stops it repeating, so both have to be explicit. */
+html.lrt-fin-chrome-journal:not(#lrtx) body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-kerning: normal;
+}
+/* A chosen wallpaper replaces the desk beside the page. Core's default is a transparent image, so the desk shows through that, and the vignette lies over either. */
+/* Its grip would otherwise show beside the composer */
+html.lrt-fin-chrome-journal:not(#lrtx) ::selection { background-color: var(--journal-selection); color: var(--journal-foreground); }
+
+/* ===== Line icons. Font Awesome's solid glyphs are the loudest thing left on a quiet page,
+   so the common ones are swapped by class. Anything not listed keeps its Font Awesome glyph. ===== */
+
+/* ===== Top bar: a strip of paper torn off along its lower edge ===== */
+html.lrt-fin-chrome-journal:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-bar, html.lrt-fin-chrome-journal:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) body.no-blur #top-bar {
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: var(--topBarBlockSize);
+    margin: 0;
+    background-color: var(--journal-curtain) !important;
+    box-shadow: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 1px 2px var(--journal-edge));
+}
+html.lrt-fin-chrome-journal:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-bar::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 8px;
+    margin-top: -1px;
+    background-color: var(--journal-curtain);
+    mask: var(--journal-tear) 0 0 / 640px 8px repeat-x;
+    pointer-events: none;
+}
+html.lrt-fin-chrome-journal:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder .drawer-toggle { display: flex; align-items: center; justify-content: center; height: 100%; }
+html.lrt-fin-chrome-journal:not(#lrtx) .drawer-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    padding: 7px;
+    filter: none;
+    transition: color var(--animation-duration-2x), background-color var(--animation-duration-2x);
+}
+html.lrt-fin-chrome-journal:not(#lrtx) .drawer-icon.closedIcon { color: var(--journal-muted); opacity: 1; }
+html.lrt-fin-chrome-journal:not(#lrtx) .drawer-icon.closedIcon:hover { background-color: var(--journal-raised); color: var(--journal-foreground); }
+html.lrt-fin-chrome-journal:not(#lrtx) .drawer-icon.openIcon { background-color: var(--journal-raised); color: var(--journal-primary-ink); opacity: 1; }
+
+/* ===== The page: a ruled sheet with a stack of others under its right edge ===== */
+html.lrt-fin-chrome-journal:not(#lrtx) #sheld {
+    background-color: var(--lrt-bubble-char) !important;
+    box-shadow: 0 0 0 1px var(--journal-edge), 3px 1px 0 0 var(--journal-page-under), 4px 1px 0 0 var(--journal-edge), 6px 2px 0 0 var(--journal-page-under), 7px 2px 0 0 var(--journal-edge), 0 10px 34px var(--journal-edge);
+}
+/* Paper grain sits on top of the ink as well, so it can't patch where a later sheet of paper covers an earlier one */
+html.lrt-fin-chrome-journal:not(#lrtx) #sheld::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 31;
+    background: var(--journal-grain) 0 0 / 240px 240px;
+    pointer-events: none;
+}
+/* The rules painted here fill whatever the messages don't reach.
+   No overscroll: on a bounce the rules here and the margin line would slide against the messages' own. */
+/* The composer floats, so entries carry on underneath it.
+   Clip, not hidden: core's overflow-x makes the overhang scrollable, which adds a second scrollbar. MovingUI's grip doesn't work on a clipped element. */
+html.lrt-fin-chrome-journal:not(#lrtx) body:not(.waifuMode) #sheld { overflow-y: hidden; }
+html.lrt-fin-chrome-journal:not(#lrtx) body:not(.waifuMode):not(.movingUI) #sheld { overflow: clip; }
+
+/* ===== Messages. Each paints its own rules on opaque paper, as does each block of text inside it, so anything off the grid (an image, a table, a code slip) can't push the writing off the lines below it. ===== */
+/* A print stuck in the margin. Each gets a slightly different tilt, as if stuck on by hand. */
+/* The print lifts away from the page, held only by its tape */
+
+/* Your entries are a note pasted over the page, with a strip of tape at the top */
+/* A short note runs down to the foot of its entry, which the photo holds open, rather than leaving a blank row under it */
+/* Above the next entry, whose paper would otherwise cover this note's shadow */
+/* When space runs out the date gives way first, so an ordinary name stays whole on a phone */
+/* It shares the name's baseline, measured before the name was lifted, which falls below the rule. This puts it just above, clear of the line. */
+html.lrt-fin-chrome-journal:not(#lrtx) .mes_ghost { margin-left: 6px; color: var(--journal-muted); font-size: var(--journal-label); }
+
+/* ===== Message text: every line sits on a rule, so spacing comes in whole rows ===== */
+/* Kalam has no italic of its own. The browser's slant reads as a hurried hand, and pencil keeps it apart from the pen. */
+/* A pen stroke under the word, not a printed underline */
+/* Whole rows again, with Caveat dropped onto the same rule as Kalam: its baseline sits lower in the line box */
+/* A scene break: one row with a pen squiggle through it */
+/* In the message itself: the squiggle's row plus a blank one under it, matching the blank line every block leaves above.
+   Its own rules and paper like any other block, with the squiggle on a pseudo-element, since masking the hr would mask those too. */
+/* A pencil line down the side. Left padding keeps it clear of the writing, and the block keeps its place on the grid. */
+/* Tables and code are pasted in, typed on a slip of plain paper. They can't stay on the rules, so the block after them starts its own. */
+/* Core breaks words anywhere, which a wide table would use to squeeze its cells instead of scrolling */
+/* Reasoning stays muted, so its emphasis doesn't compete with the reply */
+
+html.lrt-fin-chrome-journal:not(#lrtx) code {
+    border: 1px solid var(--journal-line);
+    background-color: var(--journal-surface);
+    color: var(--journal-reply);
+    font-size: 0.74em;
+}
+/* Core's highlight theme is saturated primaries, so code stays in the page's own colours */
+html.lrt-fin-chrome-journal:not(#lrtx) .code-copy { color: var(--journal-muted); }
+html.lrt-fin-chrome-journal:not(#lrtx) kbd {
+    border-color: var(--journal-line-strong);
+    background-color: var(--journal-raised);
+    color: var(--journal-foreground);
+    box-shadow: none;
+}
+/* Pictures in a message are prints too */
+
+/* Thinking is pencilled on a loose note: the quicker hand, off the rules */
+/* One ruled row, so a collapsed thought leaves the reply on the grid. Caveat's baseline is 0.33em below its line box middle, which is lifted to clear the rule, descenders included. */
+/* An underline in the label's own pencil says it opens the thought; an arrow beside it never looked hand-drawn enough */
+
+/* ===== Message actions ===== */
+/* Borderless icon buttons. The ones from other panels live here so they can't drift apart. */
+
+/* Actions wait for the pointer. Touch screens have no hover, so they stay visible there. */
+
+/* ===== Swipes: a small "‹ 1/2 ›" row on the rule under the newest reply ===== */
+/* Caveat's digits sit low and right in their line box, so they are lifted level with the arrows and clear of the rule, and centred between them */
+
+/* Document mode has no portraits, so the margin stays empty but the page keeps its rules. Core insets all of this by its own amounts. */
+/* No blank row to reach into here, because core's name row is what separates entries */
+/* Document mode keeps the row, but core puts the left arrow back at the far edge */
+
+/* ===== Composer: an index card laid over the page, with its own ruled lines ===== */
+/* Core gives the chat and composer the same layer, so the composer has to step above the grain */
+/* Core's body.no-blur rule forces the panel tint here with !important */
+html.lrt-fin-chrome-journal:not(#lrtx) .file_attached { background-color: var(--journal-surface); }
+html.lrt-fin-chrome-journal:not(#lrtx) .file_attached .file_size { color: var(--journal-muted); }
+
+/* ===== Quick Replies: extension sheets load after this, so each rule outranks core's with :root ===== */
+html.lrt-fin-chrome-journal:not(#lrtx) #qr--popout > .qr--body > .qr--buttons .qr--button {
+    min-height: 28px;
+    margin: 0;
+    padding: 3px 10px;
+    border: 1px solid var(--journal-line-strong);
+    background-color: transparent;
+    color: var(--journal-foreground);
+    font-size: var(--journal-small);
+    transition: background-color var(--animation-duration-2x), border-color var(--animation-duration-2x);
+}
+html.lrt-fin-chrome-journal:not(#lrtx) #qr--popout > .qr--body > .qr--buttons .qr--button:hover {
+    border-color: var(--journal-muted);
+    background-color: var(--journal-raised);
+    color: var(--journal-foreground);
+}
+html.lrt-fin-chrome-journal:not(#lrtx) .ctx-item + .ctx-header { border-top-color: var(--journal-line); }
+html.lrt-fin-chrome-journal:not(#lrtx) .qr--button-expander { width: auto; margin-left: 8px; padding-left: 8px; border-left-color: var(--journal-line-strong); }
+
+/* ===== Menus ===== */
+html.lrt-fin-chrome-journal:not(#lrtx) .ctx-menu {
+    padding: 0;
+    border: 1px solid var(--journal-line-strong);
+    background-color: var(--journal-surface);
+    box-shadow: var(--journal-shadow);
+    backdrop-filter: none;
+}
+/* Core frames the inner list as well, which drew a second border inside #options */
+html.lrt-fin-chrome-journal:not(#lrtx) .extensionsMenuExtensionButton { color: var(--journal-subtle); font-size: 15px; }
+
+/* ===== Controls ===== */
+/* Core's <small> labels stay compact so their rows fit, but shouldn't look disabled */
+/* Core dims with brightness(), which on a pale button reads as darker and so as more active */
+html.lrt-fin-chrome-journal:not(#lrtx) .selected-right-tab { filter: none; }
+
+/* Core makes OK red even when nothing is at stake. Primary is the accent; red is kept for destruction. */
+/* Focus too: core copies the plain button's hover rule to :focus-visible, which would empty a focused OK */
+
+html.lrt-fin-chrome-journal:not(#lrtx) .red_button, html.lrt-fin-chrome-journal:not(#lrtx) .redWarningBG {
+    border-color: var(--journal-red);
+    background-color: transparent;
+    color: var(--journal-red);
+}
+/* Core's hover fills with --fullred, which is the same colour as this text */
+html.lrt-fin-chrome-journal:not(#lrtx) .red_button:hover, html.lrt-fin-chrome-journal:not(#lrtx) .redWarningBG:hover { background-color: var(--journal-red-tint-strong) !important; }
+html.lrt-fin-chrome-journal:not(#lrtx) .right_menu_button { color: var(--journal-subtle); filter: none; }
+html.lrt-fin-chrome-journal:not(#lrtx) .right_menu_button:hover, html.lrt-fin-chrome-journal:not(#lrtx) .right_menu_button.active { color: var(--journal-foreground); filter: none; }
+html.lrt-fin-chrome-journal:not(#lrtx) .fav_on { color: var(--journal-star) !important; }
+html.lrt-fin-chrome-journal:not(#lrtx) #lm_button_panel_pin_div, html.lrt-fin-chrome-journal:not(#lrtx) #WI_panel_pin_div { font-size: 15px; }
+html.lrt-fin-chrome-journal:not(#lrtx) #lm_button_panel_pin_div, html.lrt-fin-chrome-journal:not(#lrtx) #WI_panel_pin_div { opacity: 1; }
+html.lrt-fin-chrome-journal:not(#lrtx) #lm_button_panel_pin_div .right_menu_button, html.lrt-fin-chrome-journal:not(#lrtx) #WI_panel_pin_div .fa-solid { color: var(--journal-muted); }
+html.lrt-fin-chrome-journal:not(#lrtx) #lm_button_panel_pin_div:hover .right_menu_button, html.lrt-fin-chrome-journal:not(#lrtx) #WI_panel_pin_div:hover .fa-solid { color: var(--journal-foreground); }
+/* Inline with a block ::before: any padding stops the empty lines around it collapsing, which made this lock 60px tall */
+/* Lock and list button side by side, so the hint or favourites get the rest of the line */
+html.lrt-fin-chrome-journal:not(#lrtx) #CharListButtonAndHotSwaps { align-items: center; gap: 10px; min-height: 32px; }
+html.lrt-fin-chrome-journal:not(#lrtx) #CharListButtonAndHotSwaps > :first-child { flex-flow: row nowrap; flex: none; align-items: center; gap: 10px; }
+html.lrt-fin-chrome-journal:not(#lrtx) #HotSwapWrapper { flex: 1 1 0; width: auto; min-width: 0; }
+html.lrt-fin-chrome-journal:not(#lrtx) .hotswap { --avatar-base-width: 34px; --avatar-base-height: 44px; justify-content: flex-start; }
+html.lrt-fin-chrome-journal:not(#lrtx) .hotswap:has(> small) { flex-wrap: nowrap; margin: 0; }
+html.lrt-fin-chrome-journal:not(#lrtx) .hotswap > small { min-width: 0; overflow: hidden; font-size: var(--journal-label); text-overflow: ellipsis; white-space: nowrap; }
+html.lrt-fin-chrome-journal:not(#lrtx) .hotswap > small .fa-star { display: none; }
+html.lrt-fin-chrome-journal:not(#lrtx) #settingsSearch { align-self: center; height: 32px; min-height: 0; resize: none; }
+
+/* Editing a message happens where it was written: on rules, in the same hand. The box paints its own rules on its own paper,
+   scrolling with its text, because core caps its height and scrolls long messages inside it, and a thought above can start it off the grid. */
+
+/* Core only gives selects a bottom margin, which leaves bordered ones touching whatever is above.
+   Plain "select" on purpose, so .margin0 and core's more specific rows still win. */
+/* These sit in rows with no gap above, so the space goes on the row to keep them level with their labels */
+html.lrt-fin-chrome-journal:not(#lrtx) div:has(> :is(#tag_import_setting, #send_on_enter, #movingUIPresets)) { margin-top: 5px; }
+/* Fits beside its label only when the panel has no scrollbar, and then squeezes into its own arrow */
+html.lrt-fin-chrome-journal:not(#lrtx) #aux_field { flex: 1 1 100%; }
+/* The panel column is about 24px short of these three at full padding, which leaves Clean-Up alone on a line */
+html.lrt-fin-chrome-journal:not(#lrtx) :is(#reload_chat, #debug_menu, #data_maid_button) { flex: 1 1 auto; padding-inline: 5px; justify-content: center; }
+html.lrt-fin-chrome-journal:not(#lrtx) #examples-behavior-block { margin-top: 8px; }
+/* Core's versions of these two are more specific than plain select */
+
+/* Native dropdown lists ignore CSS. Browsers with customizable selects get the menu styling. */
+@supports (appearance: base-select) {
+    /* Nothing centres the label by default, which a shorter font makes visible. Chromium lays this out as flex, Firefox with its customizable select flag on as block. */
+    /* base-select doesn't clip its label, so long values spill over whatever sits beside it */
+}
+
+/* Select2 builds its search box from a textarea. The :not(#id) above counts as an ID,
+   so undoing that styling takes the same :not() here. */
+
+/* Core dims these with brightness(), which turns a pale field grey. Sliders clear filters below, so they'd otherwise look active. */
+/* A pen tick that runs out of the box. Core clips the box, so it has to stop clipping too. */
+/* A clipped background rather than an inset ring, so the gap shows whatever surface it sits on */
+
+/* The thumb's border-image paints both sides of the track, which is how the left side
+   fills without JS. Core marks most of .neo-range-slider !important. */
+/* A blot of ink on a pencil line. Drawn per palette in build.py. */
+/* Core top-aligns the slider against a taller number box, and stretches dropdown labels with their text at the top */
+html.lrt-fin-chrome-journal:not(#lrtx) .oneline-dropdown { align-items: center; }
+
+/* Zen sliders are jQuery UI, so they get a plain handle instead of a filled track */
+html.lrt-fin-chrome-journal:not(#lrtx) .note-link-span { color: var(--journal-muted); opacity: 1; }
+html.lrt-fin-chrome-journal:not(#lrtx) hr { height: 1px; background-image: none; background-color: var(--journal-line); opacity: 1; }
+html.lrt-fin-chrome-journal:not(#lrtx) a { color: var(--journal-primary-ink); }
+/* Muted is already at its contrast floor, so core's extra dimming would take it under */
+html.lrt-fin-chrome-journal:not(#lrtx) small { color: var(--journal-muted); opacity: 1; }
+html.lrt-fin-chrome-journal:not(#lrtx) .ch_description { color: var(--journal-muted); opacity: 1; }
+html.lrt-fin-chrome-journal:not(#lrtx) #version_display { opacity: 1; }
+/* Core's 0.6 leaves white text on a dark chip barely readable in the editor */
+/* A tag's colour is usually picked for a dark page, and with no text colour of its own it would inherit dark text */
+/* Filter chips carry core's yellows and browns as inline styles */
+/* A plain block here sits the select on a text baseline, which lifts it at larger font scales */
+/* Core's hover also brightens, which washes the pale background out to white */
+
+/* ===== Panels ===== */
+/* Core stops open panels above its own shorter composer. Here they run past it instead of ending halfway across. */
+html.lrt-fin-chrome-journal:not(#lrtx) .fillLeft, html.lrt-fin-chrome-journal:not(#lrtx) .fillRight { top: 0; max-height: 100dvh; box-shadow: none; }
+html.lrt-fin-chrome-journal:not(#lrtx) .fillLeft { border-width: 0 1px 0 0; }
+html.lrt-fin-chrome-journal:not(#lrtx) .fillRight { border-width: 0 0 0 1px; }
+
+/* AI settings: lock, tip and help icon share one row. All three are out of flow,
+   so the panel reserves the row itself and it holds when Zen Sliders hides the tip. */
+html.lrt-fin-chrome-journal:not(#lrtx) #left-nav-panel { padding-top: 38px; }
+html.lrt-fin-chrome-journal:not(#lrtx) #left-nav-panel #lm_button_panel_pin_div { position: absolute; top: 10px; left: 16px; height: auto; padding: 0; line-height: 1; }
+/* No display here: core shows one lock at a time by display, and forcing it shows both */
+html.lrt-fin-chrome-journal:not(#lrtx) #left-nav-panel #lm_button_panel_pin_div .right_menu_button { width: 16px; height: 16px; padding: 0; }
+html.lrt-fin-chrome-journal:not(#lrtx) #left-nav-panel #clickSlidersTips { top: 10px; left: 44px; right: 44px; width: auto; margin: 0; font-size: var(--journal-label); line-height: 16px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+html.lrt-fin-chrome-journal:not(#lrtx) #left-nav-panel > .topRightInset { top: 10px; right: 16px; }
+html.lrt-fin-chrome-journal:not(#lrtx) #left-nav-panel > .topRightInset .note-link-span { margin: 0; font-size: 15px; line-height: 1; }
+
+/* Preset headers stay on one line: small borderless buttons, and the title gives way first */
+/* Template headers carry their toggles as icon buttons in labels. Kept on one line so all three columns' dropdowns start level. */
+/* Core's brightness() turns a pale column dark, so disabled would read as heavier rather than quieter */
+html.lrt-fin-chrome-journal:not(#lrtx) #AdvancedFormatting .disabled { filter: none; opacity: 0.55; }
+
+/* Dropdown-and-buttons rows. Core gives the dropdown whatever the buttons leave, so it's given a
+   minimum instead: when that doesn't fit, the buttons drop to their own line and stay together. */
+html.lrt-fin-chrome-journal:not(#lrtx) .openai_logit_bias_preset_form {
+    flex-wrap: wrap;
+    gap: 6px 4px !important;
+    align-items: center;
+    justify-content: flex-start;
+    margin-block: 5px 6px;
+    padding: 0;
+}
+/* Standout h4 headers already leave the same gap below themselves */
+/* These two have loose buttons rather than a group, which would split across lines */
+
+/* Large headings pick up the soft display face, which ties panels to the names in chat */
+html.lrt-fin-chrome-journal:not(#lrtx) h1, html.lrt-fin-chrome-journal:not(#lrtx) h2, html.lrt-fin-chrome-journal:not(#lrtx) h3 { color: var(--journal-foreground); font-family: var(--journal-display); font-weight: 700; }
+html.lrt-fin-chrome-journal:not(#lrtx) h3 { font-size: calc(var(--mainFontSize) * 1.6); }
+html.lrt-fin-chrome-journal:not(#lrtx) h4, html.lrt-fin-chrome-journal:not(#lrtx) h5 { color: var(--journal-foreground); font-weight: var(--journal-weight-medium); }
+html.lrt-fin-chrome-journal:not(#lrtx) h4 { font-size: var(--mainFontSize); }
+html.lrt-fin-chrome-journal:not(#lrtx) h5 { color: var(--journal-reply); font-size: var(--journal-small); font-weight: 400; }
+/* Core's own medium and semi-bold labels, extensions' included, since their sheets load later */
+html.lrt-fin-chrome-journal:not(#lrtx) :is(#show_more_messages, .splash-message, .suggested_reply) { font-weight: var(--journal-weight-medium); }
+html.lrt-fin-chrome-journal:not(#lrtx) :is(#extension_floating_counter, .asset-name > b, .bg_current_folder_name, .bg_example .BGSampleTitle, .bg_new_folder_tile, .expression_list_title, .mes_img_swipe_counter, .streaming-display-label, .streaming-display-reasoning-label, .welcomePanel .recentChatsTitle, .welcomePanel .welcomeHeaderVersionDisplay, #completion_prompt_manager .completion_prompt_manager_important a) { font-weight: var(--journal-weight-semibold); }
+
+/* Headers lose core's gradient and become plain ruled rows */
+html.lrt-fin-chrome-journal:not(#lrtx) .userSettingsInnerExpandable { padding: 6px 10px !important; }
+html.lrt-fin-chrome-journal:not(#lrtx) .userSettingsInnerExpandable:hover { background-color: var(--journal-raised); }
+
+/* Lists: small prints, names in the hand */
+html.lrt-fin-chrome-journal:not(#lrtx) .avatar img { border: 2px solid var(--journal-print); box-shadow: 0 0 0 0.5px var(--journal-edge), 0 1px 3px var(--journal-edge); }
+html.lrt-fin-chrome-journal:not(#lrtx) .avatar.is_fav { outline: 0; }
+/* Core marks favourites with a gold ring and name. A gold star says the same, as it would in an exercise book. */
+html.lrt-fin-chrome-journal:not(#lrtx) .avatar.selected, html.lrt-fin-chrome-journal:not(#lrtx) .avatar.is_active { outline-color: var(--journal-line-strong); }
+/* Name on its own line so its length can't push the actions around. In a very narrow panel the dropdown wraps as a whole, and the buttons stay together. */
+html.lrt-fin-chrome-journal:not(#lrtx) .persona_management_right_column { min-width: 0; max-width: 100%; }
+
+/* Character list pager: range and arrows, then page size and its buttons. Bulk edit's extras fall into a third row. */
+/* Both span the whole row, because arrows spanning only the button columns would stretch them */
+html.lrt-fin-chrome-journal:not(#lrtx) #bulkSelectedCount:empty { display: none; }
+
+/* Character editor: the eight actions can't fit beside the avatar, so the avatar shares a row with
+   the dropdown and the actions get the full width below */
+html.lrt-fin-chrome-journal:not(#lrtx) #avatar_div { flex: none; flex-wrap: wrap !important; align-items: center; justify-content: flex-start; gap: 6px 10px; margin-bottom: 6px; }
+html.lrt-fin-chrome-journal:not(#lrtx) #avatar_div #avatar_div_div { flex: none; width: var(--avatar-base-width); height: var(--avatar-base-height); margin: 0; }
+html.lrt-fin-chrome-journal:not(#lrtx) #avatar_controls { display: contents; }
+html.lrt-fin-chrome-journal:not(#lrtx) #avatar_controls .form_create_bottom_buttons_block { order: 2; flex: 0 0 100%; flex-wrap: nowrap; gap: 4px; justify-content: flex-start; }
+/* Creator's Notes reads as a plain row like the Description label under it, not a boxed section */
+html.lrt-fin-chrome-journal:not(#lrtx) #creators_notes_div { align-items: center; }
+html.lrt-fin-chrome-journal:not(#lrtx) #description_div { margin-top: 8px; }
+html.lrt-fin-chrome-journal:not(#lrtx) .tag_controls :is(#tagInput, #groupTagInput, #bulkTagInput) { height: 32px; }
+
+/* Prompt manager, world info, background tabs */
+html.lrt-fin-chrome-journal:not(#lrtx) #prompt-manager-reset-character { color: var(--journal-subtle); }
+html.lrt-fin-chrome-journal:not(#lrtx) .world_entry .killSwitch.fa-toggle-on { color: var(--journal-foreground); }
+html.lrt-fin-chrome-journal:not(#lrtx) #bg_tabs .bg_tabs_list .bg_tab_button.ui-tabs-active { background-color: var(--journal-raised); }
+html.lrt-fin-chrome-journal:not(#lrtx) #character_context_menu { background-color: var(--journal-surface); }
+
+/* Welcome screen: core leaves it bare, across the margin and rules, so it's a card taped onto the page. It spans
+   the page's full width, over the margin, because squeezed past the margin the recent chats had no room. */
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomePanel {
+    position: relative;
+    flex: none;
+    width: auto;
+    align-self: stretch;
+    margin: var(--journal-row) calc(var(--journal-gutter) + var(--journal-scrollbar)) 0 var(--journal-gutter);
+    padding: 12px 14px;
+    border: 1px solid var(--journal-line);
+    background-color: var(--journal-surface);
+    box-shadow: var(--journal-shadow-soft);
+}
+/* A strip of the variant's tape holds the card down, a little askew, as on the portraits */
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomePanel::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 92px;
+    height: 22px;
+    margin-left: -46px;
+    background: var(--journal-tape) center / 100% 100% no-repeat;
+    transform: rotate(-1.6deg);
+    pointer-events: none;
+}
+/* Recent chats are written up like the chat: the name in Caveat, the chat's own title in the hand, the date as a timestamp */
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat { padding: 8px 12px; border: 0; }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat:hover { background-color: var(--journal-raised); }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer { align-items: baseline; }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .characterName { color: var(--journal-foreground); font-family: var(--journal-display); font-size: calc(var(--mainFontSize) * 1.4); font-weight: 700; line-height: 1.1; }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName { color: var(--journal-foreground); font-family: var(--journal-hand); }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:first-of-type { margin: 0 3px; color: var(--journal-muted); }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatDate { color: var(--journal-muted); font-family: var(--journal-display); font-size: calc(var(--mainFontSize) * 1.1); font-weight: 500; }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomePanel .chatMessage, html.lrt-fin-chrome-journal:not(#lrtx) .welcomePanel .chatStats, html.lrt-fin-chrome-journal:not(#lrtx) .welcomePanel .counterBlock { color: var(--journal-muted); }
+/* Core's corner pin sat on the hover fill's hand-drawn corner. A filled pin marks the chat instead, last in the row so it sits flush right while the other actions are hidden. */
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .recentChatPinned { display: none; }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatActions .pinChat { order: 1; }
+/* One line left room for only "Serap…", which made every chat with a character look the same */
+@media screen and (max-width: 1000px) {
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomePanel::before { width: 70px; height: 17px; margin-left: -35px; top: -8px; }
+    /* The character shares a line with the actions, and the chat's own name and date go below. The ::after forces the break. */
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer { flex-wrap: wrap; row-gap: 0; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer::after { content: ""; order: 2; flex-basis: 100%; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName { display: contents; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat :is(.characterName, .chatName > span:last-of-type) { flex: 1 1 0; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:first-of-type { display: none; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatActions { order: 1; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:last-of-type { order: 3; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatDate { order: 4; }
+}
+/* Core aligns these on the text baseline, which the masked icon doesn't have */
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats, html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .counterBlock { align-items: center; }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .fa-comment { line-height: 1; }
+html.lrt-fin-chrome-journal:not(#lrtx) .welcomePanel .welcomeHeaderVersionDisplay { font-size: var(--mainFontSize); }
+
+/* ===== Group portraits. A group's portrait is a collage of up to four tiles inside one .avatar, and portrait
+   styling is written for a single image, so each tile took the whole frame, edge and shape for itself. Each tile
+   knows which of its corners face outward, its share of the portrait (w, h) and which side it sits on (x, y),
+   so shapes and edges are drawn on the outside only and the tiles read as one portrait. ===== */
+/* Core's own edge and shadow on every tile would draw seams across the portrait. :root outranks core's body.big-avatars rule. */
+/* The print's white border goes round the collage's outside, and its edge shadow on the collage */
+
+/* API status */
+html.lrt-fin-chrome-journal:not(#lrtx) .online_status_indicator { background-color: var(--journal-red); }
+html.lrt-fin-chrome-journal:not(#lrtx) .online_status_indicator.success { background-color: var(--journal-primary); }
+html.lrt-fin-chrome-journal:not(#lrtx) .online_status_text { color: var(--journal-subtle); }
+html.lrt-fin-chrome-journal:not(#lrtx) .model-card { border-color: var(--journal-line); background-color: transparent; color: var(--journal-foreground); }
+html.lrt-fin-chrome-journal:not(#lrtx) .model-card:hover { background-color: var(--journal-raised); }
+
+/* ===== Popups, toasts, scrollbars ===== */
+/* A sheet taped down at the top */
+html.lrt-fin-chrome-journal:not(#lrtx) #shadow_select_chat_popup, html.lrt-fin-chrome-journal:not(#lrtx) #shadow_character_popup { background-color: var(--journal-scrim); backdrop-filter: none; }
+html.lrt-fin-chrome-journal:not(#lrtx) #select_chat_popup {
+    border: 1px solid var(--journal-line-strong);
+    background-color: var(--journal-fill);
+    box-shadow: var(--journal-shadow);
+}
+html.lrt-fin-chrome-journal:not(#lrtx) .select_chat_block { border: 0; background-color: transparent; }
+html.lrt-fin-chrome-journal:not(#lrtx) .select_chat_block:hover { background-color: var(--journal-raised); }
+html.lrt-fin-chrome-journal:not(#lrtx) .select_chat_block[highlight] { border-color: var(--journal-line-strong); background-color: var(--journal-raised); }
+html.lrt-fin-chrome-journal:not(#lrtx) .select_chat_block_filename { color: var(--journal-foreground); }
+html.lrt-fin-chrome-journal:not(#lrtx) .select_chat_block_mes { color: var(--journal-subtle); font-family: var(--journal-hand); line-height: 1.5; }
+html.lrt-fin-chrome-journal:not(#lrtx) .PastChat_cross:not(.disabled):hover { color: var(--journal-red); filter: none; }
+html.lrt-fin-chrome-journal:not(#lrtx) .dragClose, html.lrt-fin-chrome-journal:not(#lrtx) .drag-grabber { filter: none; }
+html.lrt-fin-chrome-journal:not(#lrtx) .expression-holder { filter: none; }
+
+html.lrt-fin-chrome-journal:not(#lrtx) ::-webkit-scrollbar { width: 9px; height: 9px; }
+html.lrt-fin-chrome-journal:not(#lrtx) ::-webkit-scrollbar-thumb:vertical, html.lrt-fin-chrome-journal:not(#lrtx) ::-webkit-scrollbar-thumb:horizontal {
+    border: 3px solid transparent;
+    border-radius: 9px;
+    background-color: var(--journal-line);
+    background-clip: padding-box;
+    box-shadow: none;
+}
+html.lrt-fin-chrome-journal:not(#lrtx) ::-webkit-scrollbar-thumb:vertical:hover, html.lrt-fin-chrome-journal:not(#lrtx) ::-webkit-scrollbar-thumb:horizontal:hover { background-color: var(--journal-line-strong); }
+html.lrt-fin-chrome-journal:not(#lrtx) ::-webkit-scrollbar-track:hover { background-color: transparent; }
+
+/* Firefox has none of the scrollbar pseudo-elements, and its number spinners ignore the palette */
+@supports not selector(::-webkit-scrollbar) {
+    html.lrt-fin-chrome-journal:not(#lrtx) * { scrollbar-width: thin; scrollbar-color: var(--journal-line-strong) transparent; }
+}
+
+/* ===== Core text that assumes a dark page ===== */
+/* These sit on core's dark gradients over images, whatever the theme */
+html.lrt-fin-chrome-journal:not(#lrtx) .bg_folder_tile_overlay, html.lrt-fin-chrome-journal:not(#lrtx) .expression_list_title { color: #fff; }
+html.lrt-fin-chrome-journal:not(#lrtx) .extensions_info .disabled, html.lrt-fin-chrome-journal:not(#lrtx) .optional { color: var(--journal-muted); }
+html.lrt-fin-chrome-journal:not(#lrtx) .failure { color: var(--journal-red); }
+html.lrt-fin-chrome-journal:not(#lrtx) .extensions_info .toggle_enable { color: var(--journal-foreground); }
+html.lrt-fin-chrome-journal:not(#lrtx) .extensions_info .toggle_disable { color: var(--journal-red); }
+html.lrt-fin-chrome-journal:not(#lrtx) .scrollable-buttons-container { scrollbar-color: var(--journal-line-strong) transparent; }
+html.lrt-fin-chrome-journal:not(#lrtx) .scrollable-buttons-container::-webkit-scrollbar-thumb { background-color: var(--journal-line-strong); }
+
+/* ===== Autocomplete ===== */
+html.lrt-fin-chrome-journal:not(#lrtx) body[data-stscript-style="theme"] {
+    --ac-style-color-border: var(--journal-line);
+    --ac-style-color-background: var(--journal-surface);
+    --ac-style-color-text: var(--journal-reply);
+    --ac-style-color-matchedBackground: transparent;
+    --ac-style-color-matchedText: var(--journal-foreground);
+    --ac-style-color-selectedBackground: var(--journal-raised);
+    --ac-style-color-selectedText: var(--journal-foreground);
+    --ac-style-color-hoveredBackground: var(--journal-raised);
+    --ac-style-color-hoveredText: var(--journal-foreground);
+    --ac-style-color-notSelectableBackground: var(--journal-surface);
+    --ac-style-color-notSelectableText: var(--journal-muted);
+    --ac-style-color-argName: var(--journal-subtle);
+    --ac-style-color-type: var(--journal-muted);
+    --ac-style-color-cmd: var(--journal-primary-ink);
+    --ac-style-color-symbol: var(--journal-muted);
+    --ac-style-color-string: var(--journal-subtle);
+    --ac-style-color-number: var(--journal-subtle);
+    --ac-style-color-variable: var(--journal-reply);
+    --ac-style-color-variableLanguage: var(--journal-subtle);
+    --ac-style-color-punctuation: var(--journal-muted);
+    --ac-style-color-punctuationL1: var(--journal-muted);
+    --ac-style-color-punctuationL2: var(--journal-muted);
+    --ac-style-color-currentParenthesis: var(--journal-foreground);
+    --ac-style-color-comment: var(--journal-muted);
+    --ac-style-color-keyword: var(--journal-foreground);
+}
+
+/* ===== Phones: core makes the panels and chat full width ===== */
+@media screen and (max-width: 1000px) {
+    html.lrt-own-journal:not(#lrtx) { --journal-gutter: 12px; --journal-margin: 12px; --journal-block-pad: 8px; --journal-scrollbar: 0px; --journal-note-lift: 0px; --journal-text-size: calc(var(--mainFontSize) * 1.14); }
+    html.lrt-fin-chrome-journal:not(#lrtx) #sheld { box-shadow: none; }
+    /* The page is full width, so a wallpaper would only peek out around the bars */
+    /* A portrait column would cost a fifth of the line, so here the print heads the entry beside the name and text takes the full width */
+    /* Six edit buttons leave little of the row, so the date makes way for the name */
+    html.lrt-fin-chrome-journal:not(#lrtx) .welcomePanel { margin: 12px 8px 0; }
+    /* iOS zooms the page when focusing anything smaller */
+    /* Core leaves the lorebook picker too narrow to read beside its buttons */
+    html.lrt-fin-chrome-journal:not(#lrtx) .fillLeft, html.lrt-fin-chrome-journal:not(#lrtx) .fillRight { border-width: 0; }
+    html.lrt-fin-chrome-journal:not(#lrtx) .drawer-icon { padding: 6px; }
+}
+
+/* Firefox has no scrollbar track margin, so a long overhang would run the thumb off the window */
+@supports not selector(::-webkit-scrollbar) {
+    html.lrt-own-journal:not(#lrtx) { --journal-chat-overhang: 130px; --journal-scrollbar: 0px; }
+    /* A textarea's local background doesn't scroll in Firefox, so the box can't be allowed to scroll: it grows and the chat scrolls instead */
+    /* The composer the same way: the row around it scrolls, with the icons pinned to the bottom edge */
+}
+
+/* On phones, opened actions or edit buttons would squeeze the name to a few letters. They take one ruled row of their own, and the header
+   grows by exactly that row, so the writing below stays on the lines. For the same reason extra buttons from extensions scroll sideways rather than wrap, from the left, because anything overflowing a right-aligned row can't be scrolled to. */

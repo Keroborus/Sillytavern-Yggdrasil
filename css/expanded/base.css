@@ -1,0 +1,192 @@
+/* Full-screen editors (adapted from UI Bedazzler by Moki, MIT).
+   Loaded always; everything here is scoped to the editors' own classes.
+   Colours come from the active Yggdrasil look (--lrt-*), falling back to
+   SillyTavern's theme when Yggdrasil's theme is switched off. */
+
+@import url('./charDrawer.css');
+@import url('./presetDrawer.css');
+
+/* The editors' palette, while any of them is switched on (html.lrt-xw).
+   `html:root` outranks UI Bedazzler's own :root block. */
+html.lrt-xw:root {
+    --bd-surface: var(--lrt-surface, var(--SmartThemeBlurTintColor, rgba(18, 18, 22, 0.95)));
+    --bd-surface-2: var(--lrt-surface-2, color-mix(in srgb, var(--SmartThemeBodyColor, #fff) 4%, var(--bd-surface)));
+    --bd-surface-hover: var(--lrt-surface-3, color-mix(in srgb, var(--SmartThemeBodyColor, #fff) 12%, var(--bd-surface)));
+    --bd-border: var(--lrt-line-strong, var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.25)));
+    --bd-text: var(--lrt-text, var(--SmartThemeBodyColor, rgba(207, 203, 197, 1)));
+    --bd-text-dim: var(--lrt-muted, color-mix(in srgb, var(--SmartThemeBodyColor, #cfcbc5) 55%, transparent));
+    --bd-text-faint: var(--lrt-faint, color-mix(in srgb, var(--SmartThemeBodyColor, #cfcbc5) 35%, transparent));
+    --bd-accent: var(--lrt-accent, var(--SmartThemeQuoteColor, rgba(151, 167, 198, 1)));
+    --bd-accent-dim: color-mix(in srgb, var(--bd-accent) 40%, transparent);
+    --bd-border-hover: color-mix(in srgb, var(--bd-accent) 45%, var(--bd-border));
+    --bd-shadow: rgba(0, 0, 0, 0.45);
+    --bd-shadow-strong: rgba(0, 0, 0, 0.55);
+    --wl-bg: var(--bd-surface);
+    --wl-bg-section: var(--bd-surface-2);
+    --wl-border: var(--bd-border);
+    --wl-border-hover: var(--bd-border-hover);
+    --wl-text: var(--bd-text);
+    --wl-text-muted: var(--bd-text-dim);
+    --wl-accent: var(--bd-accent);
+    --wl-accent-dim: var(--bd-accent-dim);
+    --wl-toggle-on: color-mix(in srgb, var(--bd-accent) 85%, transparent);
+    --wl-toggle-off: color-mix(in srgb, var(--bd-text) 10%, transparent);
+}
+
+/* The editors use SillyTavern's "quote" colour as their accent. On the modern
+   looks that colour is for dialogue (nearly white on Halcyon), so inside the
+   editors it becomes the look's accent, and the panel tint becomes solid. */
+html.lrt-on :is(#wl-pe-root, #wl-wi2-root, #wl-xd-root, #wl-cb-root) {
+    --SmartThemeQuoteColor: var(--lrt-accent);
+    --SmartThemeBlurTintColor: var(--lrt-surface);
+    --SmartThemeBorderColor: var(--lrt-line-strong);
+    --SmartThemeBodyColor: var(--lrt-text);
+    --SmartThemeEmColor: var(--lrt-muted);
+    font-family: var(--lrt-font-ui, var(--mainFontFamily, inherit));
+}
+
+/* Each editor's background: the look's page colour, not black */
+html.lrt-on :is(#wl-pe-root, #wl-wi2-root, #wl-xd-root, #wl-cb-root) {
+    background-color: var(--lrt-bg) !important;
+}
+
+/* Buttons that sit on the accent take the accent's readable ink */
+html.lrt-on :is(.wl-cb-page-num-btn.is-current, .wl-cb-act-primary, #wl-cb-msel-btn.wl-cb-msel-btn.is-active, .wl-cb-bulk-done:hover,
+    .wl-xd-gallery-folder-option:hover, #wl-xd-create-btn, .wl-pe-sendbtn) {
+    color: var(--lrt-accent-on, var(--lrt-accent-ink)) !important;
+}
+
+/* The lorebook workspace's second colour (topics, "read" marks) */
+html.lrt-look-halcyon { --lrt-complement: var(--lrt-warm); }
+html.lrt-on:not(.lrt-modern) { --lrt-complement: var(--lrt-em); }
+
+/* Halcyon: monospace readouts, the heading face on small labels */
+html.lrt-fin-chrome-halcyon :is(#wl-pe-root, #wl-wi2-root, #wl-xd-root, #wl-cb-root) {
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --monoFontFamily: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+/* Phones and tablets: the preset editor and lorebook workspace need a wide
+   screen, so SillyTavern's own panels stay. The character editor and browser
+   rearrange themselves (below). */
+@media (max-width: 1000px) {
+    #wl-pe-expand-btn, #wl-wi2-native-expand-btn { display: none !important; }
+}
+
+/* SillyTavern's older popups (used by extensions such as Alternate Fields)
+   sit at z-index 9999, under the editors (10000): lift them while one is open. */
+body:has(#wl-xd-root, #wl-cb-root, #wl-wi2-root, #wl-pe-root) :is(#shadow_popup, #dialogue_popup, #shadow_select_chat_popup) {
+    z-index: 10050 !important;
+}
+
+/* ---------- Character editor: narrower side columns on mid-size screens ---------- */
+@media (min-width: 1001px) and (max-width: 1280px) {
+    html body #wl-xd-root { grid-template-columns: 300px minmax(0, 1fr) 260px; }
+}
+
+/* ---------- Character editor on phones and tablets: one scrolling column ---------- */
+@media (max-width: 1000px) {
+    html body #wl-xd-root {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    html body #wl-xd-left, html body #wl-xd-center, html body #wl-xd-right { flex: 0 0 auto; overflow: visible; min-height: 0; }
+    html body #wl-xd-left { padding: 10px 12px 14px; }
+    html body #wl-xd-left .wl-xd-toprow { padding-right: 48px; }   /* clear of the pinned close button */
+    /* the fields get most of a screen; the tab bar stays reachable */
+    html body #wl-xd-center { min-height: 88dvh; padding: 0 10px 12px; }
+    html body #wl-xd-tab-strip {
+        position: sticky; top: 0; z-index: 4;
+        background: var(--lrt-surface, var(--SmartThemeBlurTintColor, #1c1927));
+        padding-top: 6px;
+    }
+    html body #wl-xd-notes-slot { overflow: visible; padding-bottom: 28px; }
+    /* close: pinned to the corner */
+    html body #wl-xd-right .wl-xd-right-top { position: fixed; top: 6px; right: 6px; z-index: 6; padding: 0; }
+    html body #wl-xd-right .wl-xd-close {
+        background: color-mix(in srgb, var(--lrt-surface, #16141f) 88%, transparent);
+        border: 1px solid var(--lrt-line-strong, rgba(255,255,255,.15));
+        width: 40px; height: 40px;
+    }
+}
+
+/* ---------- Lorebook workspace and preset editor on phones and tablets ----------
+   They're laid out for wide screens, so their close buttons can end up past the
+   right edge. Pin them to the corner, like the character editor's. */
+@media (max-width: 1000px) {
+    html body :is(#wl-wi2-root .wl-wi2-close, #wl-pe-root .wl-pe-close) {
+        position: fixed !important;
+        top: 6px !important;
+        right: 6px !important;
+        left: auto !important;
+        z-index: 10060 !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 40px !important;
+        height: 40px !important;
+        margin: 0 !important;
+        background: color-mix(in srgb, var(--lrt-surface, #16141f) 88%, transparent) !important;
+        border: 1px solid var(--lrt-line-strong, rgba(255,255,255,.15)) !important;
+        border-radius: var(--lrt-radius, 6px);
+    }
+}
+
+/* ---------- Character Browser on phones and tablets ---------- */
+@media (max-width: 1000px) {
+    #wl-cb-root { height: 100dvh; }
+    #wl-cb-root .wl-cb-topbar { flex-wrap: wrap; gap: 8px; padding: 8px 10px; }
+    #wl-cb-root .wl-cb-search { flex: 1 1 100%; order: -1; }
+    #wl-cb-root .wl-cb-topbar-actions { flex-wrap: wrap; }
+    #wl-cb-root .wl-cb-body { flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+    /* the library filters: one row of chips that scrolls sideways */
+    #wl-cb-root .wl-cb-nav {
+        flex: 0 0 auto; flex-direction: row; align-items: center; gap: 6px;
+        padding: 8px 10px; overflow-x: auto; overflow-y: hidden;
+        border-right: 0; border-bottom: 1px solid var(--lrt-line, rgba(255,255,255,.12));
+        scrollbar-width: none;
+    }
+    #wl-cb-root .wl-cb-nav > * { flex: 0 0 auto; }
+    #wl-cb-root .wl-cb-nav :is(.wl-cb-nav-section, .wl-cb-nav-views) { display: flex; flex-direction: row; gap: 6px; margin: 0; padding: 0; border: 0; }
+    #wl-cb-root .wl-cb-nav .wl-cb-nav-heading { display: none; }
+    #wl-cb-root .wl-cb-nav .wl-cb-nav-item { flex: 0 0 auto; width: auto; white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--lrt-line, rgba(255,255,255,.12)); }
+    #wl-cb-root .wl-cb-center { flex: 0 0 auto; }
+    #wl-cb-root .wl-cb-center-scroll { overflow: visible; padding: 10px; }
+    #wl-cb-root #wl-cb-grid { gap: 10px; }
+    #wl-cb-root .wl-cb-detail { flex: 0 0 auto; overflow: visible; border-left: 0; border-top: 1px solid var(--lrt-line, rgba(255,255,255,.12)); }
+}
+@media (max-width: 1000px) and (min-width: 600px) {
+    #wl-cb-root #wl-cb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* Launch buttons added to SillyTavern's own panels */
+#wl-xd-expand-btn {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-left: 5px;
+}
+#wl-xd-expand-btn.wl-xd-disabled {
+    opacity: 0.35;
+    pointer-events: none;
+    cursor: default;
+}
+#wl-pe-expand-btn {
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity .15s, color .15s;
+}
+#wl-pe-expand-btn:hover { opacity: 1; color: var(--bd-accent); }
+#wl-wi2-native-expand-btn {
+    cursor: pointer;
+    opacity: 0.7;
+    line-height: 1;
+    transition: opacity .15s, color .15s;
+}
+#wl-wi2-native-expand-btn:hover,
+#wl-wi2-native-expand-btn:focus-visible { opacity: 1; color: var(--bd-accent); outline: none; }

@@ -1,0 +1,815 @@
+/* Cyberdeck by CharredButter (ko-fi.com/charredbutter), adapted for Yggdrasil for personal use.
+   Generated from "Cyberdeck Ice" by the Yggdrasil port script: scoped to html.lrt-look-cyberdeck,
+   colours read from the Yggdrasil palette, backgrounds moved to css/scenes/feed.css. */
+html.lrt-own-cyberdeck:not(#lrtx) {
+    --SmartThemeBodyColor: var(--lrt-text) !important;
+    --SmartThemeEmColor: var(--lrt-em) !important;
+    --SmartThemeUnderlineColor: var(--lrt-text) !important;
+    --SmartThemeQuoteColor: var(--lrt-quote) !important;
+    --SmartThemeBlurTintColor: color-mix(in srgb, var(--lrt-surface) 94%, transparent) !important;
+    --SmartThemeChatTintColor: transparent !important;
+    --SmartThemeUserMesBlurTintColor: color-mix(in srgb, var(--lrt-bubble-user) 88%, transparent) !important;
+    --SmartThemeBotMesBlurTintColor: color-mix(in srgb, var(--lrt-bubble-char) 84%, transparent) !important;
+    --SmartThemeBorderColor: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 80.1%, var(--lrt-accent)) 15%, transparent) !important;
+    --SmartThemeShadowColor: rgba(0, 0, 0, 0) !important;
+    --SmartThemeBlurStrength: 14px !important;
+}
+/* Cyberdeck by CharredButter, for SillyTavern 1.19.0. */
+html.lrt-own-cyberdeck:not(#lrtx) {
+    --deck-solid: var(--lrt-bg);
+    --deck-user-solid: color-mix(in srgb, var(--lrt-bubble-user) 78.2%, #000);
+    --deck-float: var(--lrt-surface);
+    --deck-topbar: color-mix(in srgb, var(--lrt-bubble-char) 60.4%, #000);
+    --deck-muted: var(--lrt-muted);
+    --deck-control-edge: color-mix(in srgb, var(--lrt-surface) 47.3%, var(--lrt-em));
+    --deck-reply: color-mix(in srgb, var(--lrt-text) 82.6%, var(--lrt-em));
+    --deck-primary: var(--lrt-accent);
+    --deck-primary-hover: color-mix(in srgb, var(--lrt-accent) 84%, white);
+    --deck-primary-press: color-mix(in srgb, var(--lrt-accent) 86%, black);
+    --deck-primary-foreground: var(--lrt-accent-on);
+    --deck-primary-text: var(--lrt-accent);
+    --deck-destructive: #ff7f71;
+    --deck-surface: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 80.1%, var(--lrt-accent)) 5%, transparent);
+    --deck-fill: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 80.1%, var(--lrt-accent)) 5%, transparent);
+    --deck-raised: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 80.1%, var(--lrt-accent)) 10%, transparent);
+    --deck-line-strong: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 80.1%, var(--lrt-accent)) 30%, transparent);
+    --deck-well: rgba(0, 0, 0, 0.3);
+    --deck-selection: color-mix(in srgb, var(--lrt-accent) 38%, transparent);
+    --deck-destructive-tint: rgba(255, 127, 113, 0.14);
+    --deck-destructive-tint-strong: rgba(255, 127, 113, 0.24);
+    --deck-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    --deck-scrim: color-mix(in srgb, color-mix(in srgb, var(--lrt-bg) 16.4%, #000) 68%, transparent);
+    --deck-wallpaper-filter: brightness(0.6) saturate(1.2) contrast(1.05);
+    --deck-edge-hot: color-mix(in srgb, var(--lrt-accent) 80%, transparent);
+    --deck-glow: color-mix(in srgb, var(--lrt-accent) 55%, transparent);
+    --deck-glow-soft: color-mix(in srgb, var(--lrt-accent) 16%, transparent);
+    --deck-voice-glow: color-mix(in srgb, var(--lrt-quote) 30%, transparent);
+    --deck-voice-soft: color-mix(in srgb, var(--lrt-quote) 12%, transparent);
+    --deck-edge-voice: color-mix(in srgb, var(--lrt-quote) 80%, transparent);
+    --deck-split-a: color-mix(in srgb, var(--lrt-quote) 85%, transparent);
+    --deck-split-b: color-mix(in srgb, var(--lrt-accent) 85%, transparent);
+    --deck-cast-a: color-mix(in srgb, var(--lrt-accent) 20%, transparent);
+    --deck-cast-b: color-mix(in srgb, var(--lrt-quote) 14%, transparent);
+    --deck-empty-page: linear-gradient(color-mix(in srgb, var(--lrt-accent) 5%, transparent) 1px, transparent 1px) 0 0 / 48px 48px fixed, linear-gradient(90deg, color-mix(in srgb, var(--lrt-accent) 5%, transparent) 1px, transparent 1px) 0 0 / 48px 48px fixed, radial-gradient(90% 70% at 50% 110%, color-mix(in srgb, var(--lrt-accent) 20%, transparent), transparent 70%) fixed, color-mix(in srgb, var(--lrt-bubble-char) 68.7%, #000);
+    --deck-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2373889d' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Chakra Petch (display), IBM Plex Sans (body), IBM Plex Mono (code). All SIL OFL, served by Google Fonts. */
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 500; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkebIl1U5_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 500; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkebIl1SJ_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 500; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkebIl1SZ_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 500; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkebIl1R5_F_gUk0w.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 600; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeQI51U5_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 600; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeQI51SJ_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 600; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeQI51SZ_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 600; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeQI51R5_F_gUk0w.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeJI91U5_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeJI91SJ_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeJI91SZ_F_gUk0wzH.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeJI91R5_F_gUk0w.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1iIq131nj-otFQ.woff2) format("woff2"); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1isq131nj-otFQ.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1iAq131nj-otFQ.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1iEq131nj-otFQ.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXxKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbGYnYAKRjdNS7Iw.woff2) format("woff2"); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXxKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbGYDYAKRjdNS7Iw.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXxKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbGYfYAKRjdNS7Iw.woff2) format("woff2"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXxKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbGYvYAKRjdNS7Iw.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXxKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbGYrYAKRjdNS7Iw.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXxKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbGYTYAKRjdNQ.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbSB4ZhRNU.woff2) format("woff2"); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbSB4ZhRNU.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbSB4ZhRNU.woff2) format("woff2"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbSB4ZhRNU.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbSB4ZhRNU.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYbSB4Zh.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+
+
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) {
+    /* The UI colour pickers drive the two bubbles, panels, lines, text, narration and dialogue */
+    --deck-panel: color-mix(in srgb, var(--lrt-surface) 94%, transparent);
+    --deck-bot: color-mix(in srgb, var(--lrt-bubble-char) 84%, transparent);
+    --deck-user: color-mix(in srgb, var(--lrt-bubble-user) 88%, transparent);
+    --deck-line: color-mix(in srgb, color-mix(in srgb, var(--lrt-text) 80.1%, var(--lrt-accent)) 15%, transparent);
+    --deck-foreground: var(--lrt-text);
+    --deck-subtle: var(--lrt-em);
+    /* Resolved here, on :root, so the body rule below can't reach it */
+    --deck-dialogue: var(--lrt-quote);
+
+    --deck-display: var(--lrt-font-head, "Chakra Petch", "Arial Narrow", "Helvetica Neue", sans-serif);
+    --deck-gutter: 10px;
+    --deck-bar: 44px;
+    /* Keeps the bar's edges off the bubbles' edges, which would otherwise look like a misalignment */
+    --deck-bar-inset: 16px;
+    /* How far the chat runs past the composer's top edge. Bigger than the tallest composer, so it always reaches the window's bottom. */
+    --deck-chat-overhang: 60dvh;
+    --deck-r: 2px;
+    --deck-cut: 14px;
+    --deck-cut-small: 7px;
+
+    /* Cut corners. Bubbles, the bar and buttons are clipped, and the diagonal border is drawn back in as a corner tile. */
+    --deck-clip-a: polygon(var(--deck-cut) 0, 100% 0, 100% calc(100% - var(--deck-cut)), calc(100% - var(--deck-cut)) 100%, 0 100%, 0 var(--deck-cut));
+    --deck-clip-b: polygon(0 0, calc(100% - var(--deck-cut)) 0, 100% var(--deck-cut), 100% 100%, var(--deck-cut) 100%, 0 calc(100% - var(--deck-cut)));
+    --deck-clip-bar: polygon(0 0, 100% 0, 100% calc(100% - var(--deck-cut)), calc(100% - var(--deck-cut)) 100%, var(--deck-cut) 100%, 0 calc(100% - var(--deck-cut)));
+    --deck-clip-button: polygon(0 0, 100% 0, 100% calc(100% - var(--deck-cut-small)), calc(100% - var(--deck-cut-small)) 100%, 0 100%);
+    --deck-notch-tl: linear-gradient(to top left, transparent calc(50% - 1px), var(--deck-line) calc(50% - 1px) 50%, transparent 50%);
+    --deck-notch-tr: linear-gradient(to top right, transparent calc(50% - 1px), var(--deck-line) calc(50% - 1px) 50%, transparent 50%);
+    --deck-notch-bl: linear-gradient(to bottom left, transparent calc(50% - 1px), var(--deck-line) calc(50% - 1px) 50%, transparent 50%);
+    --deck-notch-br: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--deck-line) calc(50% - 1px) 50%, transparent 50%);
+    --deck-hot-tl: linear-gradient(to top left, transparent calc(50% - 1px), var(--deck-edge-hot) calc(50% - 1px) 50%, transparent 50%);
+    --deck-hot-tr: linear-gradient(to top right, transparent calc(50% - 1px), var(--deck-edge-hot) calc(50% - 1px) 50%, transparent 50%);
+    --deck-hot-bl: linear-gradient(to bottom left, transparent calc(50% - 1px), var(--deck-edge-hot) calc(50% - 1px) 50%, transparent 50%);
+    --deck-hot-br: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--deck-edge-hot) calc(50% - 1px) 50%, transparent 50%);
+    --deck-voice-tl: linear-gradient(to top left, transparent calc(50% - 1px), var(--deck-edge-voice) calc(50% - 1px) 50%, transparent 50%);
+    --deck-voice-br: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--deck-edge-voice) calc(50% - 1px) 50%, transparent 50%);
+    /* Targeting brackets for panels and popups, which can't be clipped: toasts and dropdowns live inside them */
+    --deck-brackets:
+        linear-gradient(var(--deck-edge-hot), var(--deck-edge-hot)) left -1px top -1px / 12px 1px no-repeat,
+        linear-gradient(var(--deck-edge-hot), var(--deck-edge-hot)) left -1px top -1px / 1px 12px no-repeat,
+        linear-gradient(var(--deck-edge-hot), var(--deck-edge-hot)) right -1px top -1px / 12px 1px no-repeat,
+        linear-gradient(var(--deck-edge-hot), var(--deck-edge-hot)) right -1px top -1px / 1px 12px no-repeat,
+        linear-gradient(var(--deck-edge-hot), var(--deck-edge-hot)) left -1px bottom -1px / 12px 1px no-repeat,
+        linear-gradient(var(--deck-edge-hot), var(--deck-edge-hot)) left -1px bottom -1px / 1px 12px no-repeat,
+        linear-gradient(var(--deck-edge-hot), var(--deck-edge-hot)) right -1px bottom -1px / 12px 1px no-repeat,
+        linear-gradient(var(--deck-edge-hot), var(--deck-edge-hot)) right -1px bottom -1px / 1px 12px no-repeat;
+    /* The rule's circuit trace. One very wide image cropped from the centre, not a motif beside separate lines, because lines and a motif antialias differently and show a seam where they meet. */
+    --deck-trace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8000' height='18' viewBox='0 0 8000 18'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M0 13.25H3941L3949 5.25H3977'/%3E%3Crect x='3977' y='2' width='6.5' height='6.5'/%3E%3Cpath d='M3983.5 5.25H3991M4003 12.75H4010'/%3E%3Crect x='4010' y='9.5' width='6.5' height='6.5'/%3E%3Cpath d='M4016.5 12.75H4051L4059 4.75H8000'/%3E%3C/g%3E%3Crect x='3991' y='6' width='12' height='6'/%3E%3C/svg%3E");
+
+    /* The glitch controls. Split is how far colour channels separate. Delay is how long the pointer must rest before anything fires, so passing over a list stays calm. */
+    --deck-split: 1.2px;
+    --deck-glitch-delay: 160ms;
+
+    --mainFontFamily: "IBM Plex Sans", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --monoFontFamily: "IBM Plex Mono", "Noto Sans Mono", Consolas, monospace;
+    --avatar-base-width: 60px;
+    --avatar-base-height: 60px;
+    --avatar-base-border-radius-rounded: 6px;
+    --mes-right-spacing: 0px;
+    --topBarIconSize: 21px;
+    /* Gap above the bar, the bar, and a gap before the panels it opens */
+    /* Room for the Chat Top Bar extension's strips above the top bar, set on desktop when they're present */
+    --deck-info: 0px;
+    --bottomFormIconSize: 20px;
+    --bottomFormBlockSize: 34px;
+
+    /* Core's reds and greens would break the palette, and its translucent blacks and whites sit on panes of unknown brightness */
+    --white20a: var(--deck-line);
+    --white30a: var(--deck-raised);
+    --white50a: var(--deck-line-strong);
+    --black30a: var(--deck-well);
+    --black50a: var(--deck-well);
+    --black70a: var(--deck-well);
+    --black90a: var(--deck-float);
+    --grey30: var(--deck-surface);
+    --grey50: var(--deck-muted);
+    --grey70: var(--deck-muted);
+    --grey7070a: var(--deck-line-strong);
+    --crimson70a: var(--deck-destructive-tint);
+    --crimson-hover: var(--deck-destructive-tint-strong);
+    --okGreen70a: var(--deck-raised);
+    --cobalt30a: var(--deck-raised);
+    --active: var(--deck-primary);
+    --golden: var(--deck-dialogue);
+    --fullred: var(--deck-destructive);
+    --warning: var(--deck-destructive);
+    --warning-color: var(--deck-destructive);
+    --reasoning-saturation: 1;
+    --reasoning-body-color: var(--deck-muted);
+    --interactable-outline-color: var(--deck-primary);
+    --interactable-outline-color-faint: var(--deck-line);
+    --tool-cool-color-picker-popup-bg: var(--deck-float);
+    --tool-cool-color-picker-popup-border-color: var(--deck-line);
+    --tool-cool-color-picker-btn-border-color: var(--deck-line);
+    --tool-cool-color-picker-btn-border-color-inner: transparent;
+    --tool-cool-color-picker-btn-border-radius: 2px;
+    --tool-cool-color-picker-btn-border-radius-inner: 0;
+    --tool-cool-color-picker-field-border-color: var(--deck-line);
+}
+
+
+
+html.lrt-own-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) {
+    --topBarBlockSize: calc(var(--deck-info) + var(--deck-gutter) + var(--deck-bar) + 8px);
+}
+
+/* About 40 core rules use the quote colour as a general accent. Neutralising it here and
+   restoring it in message text keeps that colour on dialogue without chasing each one. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) body { --SmartThemeQuoteColor: var(--deck-foreground); }
+
+/* Without blur, a busy wallpaper would sit directly behind the text, so the glass thickens */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) body.no-blur {
+    --deck-panel: var(--deck-solid);
+    --deck-bot: color-mix(in srgb, color-mix(in srgb, var(--lrt-bubble-char) 84%, transparent) 40%, var(--deck-solid));
+    --deck-user: color-mix(in srgb, color-mix(in srgb, var(--lrt-bubble-user) 88%, transparent) 60%, var(--deck-user-solid));
+}
+
+/* The lattice only shows when no wallpaper is chosen. The specificity beats core's no-blur reset. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+/* Any wallpaper becomes a feed on the same screen: a neon cast from opposite corners, a vignette, and scanlines that never move */
+/* Core's anti-flicker backface-visibility on <html> is for Chrome. In Firefox it stops backdrop-filter
+   seeing #bg1, so glass blurs the page behind the wallpaper instead of the wallpaper. */
+@supports (-moz-appearance: none) {
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) { backface-visibility: visible; }
+}
+/* Its grip would otherwise show beside the composer */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) ::selection { background-color: var(--deck-selection); color: var(--deck-foreground); }
+
+/* ===== Top bar: solid rather than glass, since messages slide underneath and would show through.
+   Nothing lives inside #top-bar (the icons are in #top-settings-holder), so clipping it is safe. ===== */
+html.lrt-fin-chrome-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-bar, html.lrt-fin-chrome-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) body.no-blur #top-bar {
+    top: calc(var(--deck-info) + var(--deck-gutter));
+    width: calc(var(--sheldWidth) - 2 * var(--deck-gutter) - 2 * var(--deck-bar-inset));
+    height: var(--deck-bar);
+    border: 1px solid var(--deck-line);
+    border-radius: 0;
+    background-color: var(--deck-topbar) !important;
+    background-image:
+        var(--deck-notch-bl), var(--deck-notch-br),
+        linear-gradient(90deg, transparent, var(--deck-primary) 22%, var(--deck-dialogue) 78%, transparent);
+    background-size: var(--deck-cut) var(--deck-cut), var(--deck-cut) var(--deck-cut), 60% 1px;
+    background-position: left bottom, right bottom, center bottom;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    clip-path: var(--deck-clip-bar);
+    backdrop-filter: none;
+}
+/* Padding rather than an offset: the panels are positioned against this box */
+html.lrt-fin-chrome-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder {
+    box-sizing: border-box;
+    width: calc(var(--sheldWidth) - 2 * var(--deck-gutter));
+    height: calc(var(--deck-info) + var(--deck-gutter) + var(--deck-bar));
+    padding: calc(var(--deck-info) + var(--deck-gutter)) calc(6px + var(--deck-bar-inset)) 0;
+}
+html.lrt-fin-chrome-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder .drawer-toggle { display: flex; align-items: center; justify-content: center; height: 100%; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .drawer-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    padding: 6px;
+    border-radius: 0;
+    filter: none;
+    transition: color var(--animation-duration-2x), filter var(--animation-duration-2x);
+}
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .drawer-icon.closedIcon { color: var(--deck-reply); opacity: 1; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .drawer-icon.closedIcon:hover { color: var(--deck-primary); filter: drop-shadow(0 0 5px var(--deck-glow)); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .drawer-icon.openIcon { background-color: var(--deck-primary); clip-path: var(--deck-clip-button); color: var(--deck-primary-foreground); opacity: 1; }
+
+/* ===== The column runs from the top of the window to below the bottom. The bar and composer are
+   narrower than the bubbles, so stopping it behind either would cut them off in a hard line alongside. ===== */
+@media screen and (min-width: 1001px) {
+    /* Clip, not hidden: core's overflow-x makes the overhang scrollable, which adds a second scrollbar and lets jumps to a message scroll the column. MovingUI's resize grip needs a scroll container. */
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.waifuMode) #sheld { top: 0; height: 100dvh; max-height: 100dvh; overflow-y: hidden; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.waifuMode):not(.movingUI) #sheld { overflow: clip; }
+    /* The Chat Top Bar extension's strips float at the very top of the column, so messages pass behind them as well as the bar */
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx):has(body:not(.waifuMode) #sheld > #extensionTopBar) { --deck-info: var(--bottomFormBlockSize); }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx):has(body:not(.waifuMode) #sheld > #extensionConnectionProfiles.visible) { --deck-info: calc(var(--bottomFormBlockSize) * 1.75 - 1px); }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.waifuMode) #sheld > :is(#extensionTopBar, #extensionConnectionProfiles) { position: absolute; left: var(--deck-gutter); right: var(--deck-gutter); width: auto; z-index: 31; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.waifuMode) #sheld > #extensionTopBar { top: 0; height: var(--bottomFormBlockSize); border-top-width: 0; border-radius: 0 0 10px 10px; }
+    /* 3.36.2: solid, like the top bar: messages slide underneath, and SillyTavern's own fill can be see-through here */
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.waifuMode) #sheld > :is(#extensionTopBar, #extensionConnectionProfiles) { background-color: var(--deck-topbar) !important; backdrop-filter: none; }
+    /* 3.36.2: room above the first message, so it doesn't start hidden under the strips */
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.waifuMode) #sheld > #chat { padding-top: calc(var(--deck-info) + 8px); }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.waifuMode) #sheld > #extensionConnectionProfiles { top: calc(var(--bottomFormBlockSize) - 1px); height: calc(var(--bottomFormBlockSize) * 0.75); margin: 0; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.waifuMode) #sheld:has(> #extensionConnectionProfiles.visible) > #extensionTopBar { border-radius: 0; }
+    /* Its padding now covers the strips. Drawers are measured from its top, so it stays put and lets clicks through instead. */
+    html.lrt-fin-chrome-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder { pointer-events: none; }
+}
+/* The left padding balances the scrollbar, so bubbles line up with the bar and composer */
+/* Flat and Document have no bubbles to carry the text, so the column gets the glass instead */
+
+/* ===== Bubbles ===== */
+/* A backdrop-filter on #chat above would stop these from seeing the wallpaper at all */
+/* A signal rail marks whose channel each message is on, and runs the bubble's height on hover */
+/* The lit edge. Its own layer so it can strike like a neon tube without touching the text. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .mes_ghost { color: var(--deck-muted); }
+
+/* ===== Message text ===== */
+/* Only a breath of glow, so speech reads as lit without smearing the letterforms */
+/* Reasoning stays muted, so its emphasis doesn't compete with the reply */
+
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) code {
+    border: 1px solid var(--deck-line);
+    border-radius: var(--deck-r);
+    background-color: var(--deck-fill);
+    color: var(--deck-reply);
+    font-size: 0.875em;
+}
+/* Core's highlight theme clashes with the neons, so code uses the two channels and nothing else */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .code-copy { color: var(--deck-muted); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) kbd {
+    border-color: var(--deck-line-strong);
+    background-color: var(--deck-raised);
+    color: var(--deck-foreground);
+    box-shadow: none;
+}
+
+/* A terminal toggle: [+] closed, [−] open, in the code face */
+
+/* ===== Message actions ===== */
+/* Borderless icon buttons. The ones from other panels live here so they can't drift apart. */
+
+/* Actions wait for the pointer. Touch screens have no hover, so they stay visible there. */
+
+/* ===== Swipes: a small "‹ 1/2 ›" pill under the newest reply, so text keeps its full width ===== */
+/* A narrow slot keeps the arrows close; longer counts spill evenly into the arrows' empty padding */
+
+/* Document mode keeps the row, but core puts the left arrow back at the far edge */
+
+/* ===== System lines and the welcome screen ===== */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) body .welcomePanel {
+    margin-bottom: 10px;
+    padding: 16px;
+    border: 1px solid var(--deck-line);
+    border-radius: 0;
+    background-color: var(--deck-bot);
+    background-image: var(--deck-notch-tl), var(--deck-notch-br);
+    background-size: var(--deck-cut) var(--deck-cut);
+    background-position: left top, right bottom;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    clip-path: var(--deck-clip-a);
+    backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* ===== Composer ===== */
+/* Core's body.no-blur rule forces the panel tint here with !important */
+/* The composer is clipped, so its glow is a blurred layer behind it rather than a shadow */
+/* Data moving along the top edge while a reply comes in */
+/* Replaces the composer while deleting, so it needs the same glass or the buttons sit on the bare wallpaper */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .file_attached { border-radius: var(--deck-r); background-color: var(--deck-surface); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .file_attached .file_size { color: var(--deck-muted); }
+
+/* ===== Quick Replies: extension sheets load after this, so each rule outranks core's with :root ===== */
+/* Core tucks this into the corner, which the composer's rounding would clip */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #qr--popout > .qr--body > .qr--buttons .qr--button {
+    min-height: 28px;
+    margin: 0;
+    padding: 3px 10px;
+    border: 1px solid var(--deck-line);
+    border-radius: var(--deck-r);
+    background-color: var(--deck-surface);
+    color: var(--deck-reply);
+    font-size: calc(var(--mainFontSize) * 0.9333);
+    transition: background-color var(--animation-duration-2x), color var(--animation-duration-2x);
+}
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #qr--popout > .qr--body > .qr--buttons .qr--button:hover {
+    background-color: var(--deck-raised);
+    color: var(--deck-foreground);
+}
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .ctx-item + .ctx-header { border-top-color: var(--deck-line); border-radius: 0; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .qr--button-expander { width: auto; margin-left: 8px; padding-left: 8px; border-left-color: var(--deck-line-strong); }
+
+/* ===== Menus ===== */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .ctx-menu {
+    padding: 0;
+    border: 1px solid var(--deck-line);
+    border-radius: var(--deck-r);
+    background-color: var(--deck-float);
+    box-shadow: var(--deck-shadow);
+}
+/* Core frames the inner list as well, which drew a second border inside #options */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .extensionsMenuExtensionButton { color: var(--deck-subtle); font-size: 16px; }
+
+/* ===== Controls ===== */
+/* The clip would swallow an outline drawn outside the box */
+/* Core's <small> labels stay compact so their rows fit, but shouldn't look disabled */
+
+/* Core makes OK red even when nothing is at stake. Primary here, and destructive is its own thing. */
+/* Focus too: core copies the plain button's hover rule to :focus-visible, which would empty a focused OK */
+/* Core dims with brightness(), which on a pale button reads as darker and so as more active */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .selected-right-tab { filter: none; }
+
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .red_button, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .redWarningBG {
+    border-color: transparent;
+    color: var(--deck-destructive);
+}
+/* Core's hover fills with --fullred, which is the same colour as this text */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .red_button:hover, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .redWarningBG:hover { background-color: var(--deck-destructive-tint-strong) !important; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .right_menu_button { color: var(--deck-subtle); filter: none; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .right_menu_button:hover, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .right_menu_button.active { color: var(--deck-foreground); filter: none; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .fav_on { color: var(--deck-dialogue) !important; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #lm_button_panel_pin_div, html.lrt-fin-chrome-cyberdeck:not(#lrtx) #WI_panel_pin_div { font-size: 16px; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #lm_button_panel_pin_div, html.lrt-fin-chrome-cyberdeck:not(#lrtx) #WI_panel_pin_div { opacity: 1; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #lm_button_panel_pin_div .right_menu_button, html.lrt-fin-chrome-cyberdeck:not(#lrtx) #WI_panel_pin_div .fa-solid { color: var(--deck-muted); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #lm_button_panel_pin_div:hover .right_menu_button, html.lrt-fin-chrome-cyberdeck:not(#lrtx) #WI_panel_pin_div:hover .fa-solid { color: var(--deck-foreground); }
+/* Inline with a block ::before: any padding stops the empty lines around it collapsing, which made this lock 60px tall */
+/* Lock and list button side by side, so the hint or favourites get the rest of the line */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #CharListButtonAndHotSwaps { align-items: center; gap: 10px; min-height: 32px; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #CharListButtonAndHotSwaps > :first-child { flex-flow: row nowrap; flex: none; align-items: center; gap: 10px; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #HotSwapWrapper { flex: 1 1 0; width: auto; min-width: 0; }
+/* Smaller here only, so more favourites fit beside the lock and list button */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .hotswap { --avatar-base-width: 44px; --avatar-base-height: 44px; --avatar-base-border-radius-rounded: 5px; justify-content: flex-start; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .hotswap:has(> small) { flex-wrap: nowrap; margin: 0; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .hotswap > small { min-width: 0; overflow: hidden; font-size: calc(var(--mainFontSize) * 0.75); text-overflow: ellipsis; white-space: nowrap; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .hotswap > small .fa-star { display: none; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #settingsSearch { align-self: center; height: 32px; min-height: 0; resize: none; }
+/* Core's flexFlowRow turns wrapping off, so on phones the title wraps and the language dropdown is squeezed */
+
+/* Core only gives selects a bottom margin, which leaves bordered ones touching whatever is above.
+   Plain "select" on purpose, so .margin0 and core's more specific rows still win. */
+/* These sit in rows with no gap above, so the space goes on the row to keep them level with their labels */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) div:has(> :is(#tag_import_setting, #send_on_enter, #movingUIPresets)) { margin-top: 5px; }
+/* Fits beside its label only when the panel has no scrollbar, and then squeezes into its own arrow */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #aux_field { flex: 1 1 100%; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #examples-behavior-block { margin-top: 8px; }
+/* The float colour is too close to the glass to show what's selected */
+
+/* Native dropdown lists ignore CSS. Browsers with customizable selects get the menu styling. */
+@supports (appearance: base-select) {
+    /* Nothing centres the label by default, which a shorter font makes visible. Chromium lays this out as flex, Firefox with its customizable select flag on as block. */
+}
+
+/* Select2 builds its search box from a textarea. The :not(#id) above counts as an ID,
+   so undoing that styling takes the same :not() here. */
+/* Core dims these with brightness(), which turns pale glass into grey blocks */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #AdvancedFormatting .disabled { filter: none; opacity: 0.55; }
+
+/* The thumb's border-image paints both sides of the track, which is how the left side
+   fills without JS. Core marks most of .neo-range-slider !important. */
+/* Core top-aligns the slider against a taller number box, and stretches dropdown labels with their text at the top */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .oneline-dropdown { align-items: center; }
+
+/* Zen sliders are jQuery UI, so they get a pill handle instead of a filled track */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .note-link-span { color: var(--deck-muted); opacity: 1; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) hr { height: 1px; background-image: none; background-color: var(--deck-line); opacity: 1; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) a { color: var(--deck-foreground); }
+/* Muted is already at its contrast floor, so core's extra dimming would take it under */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) small { color: var(--deck-muted); opacity: 1; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .ch_description { color: var(--deck-muted); opacity: 1; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #version_display { opacity: 1; }
+/* Filter chips carry core's yellows and browns as inline styles */
+/* A tag's colour is usually picked for a dark page, and with no text colour of its own it would inherit dark text */
+/* A plain block here sits the select on a text baseline, which lifts it at larger font scales */
+
+/* ===== Panels ===== */
+/* Core stops open panels above its own shorter composer. Here they run past it instead of ending halfway across. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .fillLeft, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .fillRight { top: 0; max-height: 100dvh; border-radius: 0; box-shadow: none; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .fillLeft { border-width: 0 1px 0 0; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .fillRight { border-width: 0 0 0 1px; }
+
+/* Core sizes these to the full column width, which would overhang the bar they open from */
+
+/* AI settings: lock, tip and help icon share one row. All three are out of flow,
+   so the panel reserves the row itself and it holds when Zen Sliders hides the tip. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #left-nav-panel { padding-top: 38px; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #left-nav-panel #lm_button_panel_pin_div { position: absolute; top: 10px; left: 16px; height: auto; padding: 0; line-height: 1; }
+/* No display here: core shows one lock at a time by display, and forcing it shows both */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #left-nav-panel #lm_button_panel_pin_div .right_menu_button { width: 16px; height: 16px; padding: 0; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #left-nav-panel #clickSlidersTips { top: 10px; left: 44px; right: 44px; width: auto; margin: 0; font-size: calc(var(--mainFontSize) * 0.8); line-height: 16px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #left-nav-panel > .topRightInset { top: 10px; right: 16px; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #left-nav-panel > .topRightInset .note-link-span { margin: 0; font-size: 16px; line-height: 1; }
+
+/* Preset headers stay on one line: small borderless buttons, and the title gives way first */
+/* Template headers carry their toggles as icon buttons in labels. Kept on one line so all three columns' dropdowns start level. */
+
+/* Dropdown-and-buttons rows. Core gives the dropdown whatever the buttons leave, so it's given a
+   minimum instead: when that doesn't fit, the buttons drop to their own line and stay together. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .openai_logit_bias_preset_form {
+    flex-wrap: wrap;
+    gap: 6px 4px !important;
+    align-items: center;
+    justify-content: flex-start;
+    margin-block: 5px 6px;
+    padding: 0;
+}
+/* Standout h4 headers already leave the same gap below themselves */
+/* These two have loose buttons rather than a group, which would split across lines */
+
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) h1, html.lrt-fin-chrome-cyberdeck:not(#lrtx) h2, html.lrt-fin-chrome-cyberdeck:not(#lrtx) h3, html.lrt-fin-chrome-cyberdeck:not(#lrtx) h4, html.lrt-fin-chrome-cyberdeck:not(#lrtx) h5 { color: var(--deck-foreground); font-family: var(--deck-display); font-weight: 600; letter-spacing: 0.03em; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeHeaderTitle { font-family: var(--deck-display); letter-spacing: 0.03em; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) h3 { font-size: calc(var(--mainFontSize) * 1.15); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) h4 { font-size: var(--mainFontSize); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) h5 { color: var(--deck-reply); font-size: calc(var(--mainFontSize) * 0.9333); font-weight: 500; }
+
+/* Headers lose core's gradient and become plain rows */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .userSettingsInnerExpandable { padding: 6px 10px !important; border-radius: var(--deck-r); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .userSettingsInnerExpandable:hover { background-color: var(--deck-raised); }
+
+/* Lists */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .avatar.is_fav { outline: 0; }
+/* Core marks favourites with a gold ring and name. A small star says the same more quietly. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .avatar.selected, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .avatar.is_active { outline-color: var(--deck-line-strong); }
+/* Name on its own line so its length can't push the actions around. In a very narrow panel the dropdown wraps as a whole, and the buttons stay together. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .persona_management_right_column { min-width: 0; max-width: 100%; }
+
+/* Character list pager: range and arrows, then page size and its buttons. Bulk edit's extras fall into a third row. */
+/* Both span the whole row, because arrows spanning only the button columns would stretch them */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #bulkSelectedCount:empty { display: none; }
+
+/* Character editor: the eight actions can't fit beside the avatar, so the avatar shares a row with
+   the dropdown and the actions get the full width below */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #avatar_div { flex: none; flex-wrap: wrap !important; align-items: center; justify-content: flex-start; gap: 6px 10px; margin-bottom: 6px; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #avatar_div #avatar_div_div { flex: none; width: var(--avatar-base-width); height: var(--avatar-base-height); margin: 0; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #avatar_controls { display: contents; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #avatar_controls .form_create_bottom_buttons_block { order: 2; flex: 0 0 100%; flex-wrap: nowrap; gap: 4px; justify-content: flex-start; }
+
+/* Creator's Notes reads as a plain row like the Description label under it, not a boxed section */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #creators_notes_div { align-items: center; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #description_div { margin-top: 8px; }
+
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .tag_controls :is(#tagInput, #groupTagInput, #bulkTagInput) { height: 32px; }
+
+/* Prompt manager, world info, background tabs */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #prompt-manager-reset-character { color: var(--deck-subtle); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .world_entry .killSwitch.fa-toggle-on { color: var(--deck-foreground); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #bg_tabs .bg_tabs_list .bg_tab_button.ui-tabs-active { background-color: var(--deck-raised); box-shadow: inset 0 -2px 0 var(--deck-primary); }
+
+/* Welcome screen. Each recent chat is a recessed channel cut like a bot bubble, with the bubbles' rail and lit edge. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList { gap: 6px; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat {
+    padding: 10px 14px;
+    border: 1px solid var(--deck-line);
+    border-radius: 0;
+    background-color: var(--deck-well);
+    background-image: var(--deck-notch-tl), var(--deck-notch-br);
+    background-size: var(--deck-cut) var(--deck-cut);
+    background-position: left top, right bottom;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    clip-path: var(--deck-clip-a);
+}
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat:hover { background-color: var(--deck-surface); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat::before {
+    content: "";
+    position: absolute;
+    top: var(--deck-cut);
+    left: -1px;
+    width: 2px;
+    height: 20px;
+    background-color: var(--deck-primary);
+    box-shadow: 0 0 8px var(--deck-primary);
+    pointer-events: none;
+    transition: height 160ms steps(5);
+}
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--deck-edge-hot);
+    background-image: var(--deck-hot-tl), var(--deck-hot-br);
+    background-size: var(--deck-cut) var(--deck-cut);
+    background-position: left top, right bottom;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    box-shadow: inset 0 0 22px var(--deck-glow-soft);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--animation-duration-2x);
+}
+@media (hover: hover) {
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat:hover::before { height: calc(100% - 2 * var(--deck-cut)); }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat:hover::after { opacity: 0.7; }
+}
+/* Pinned chats hold a full rail on the dialogue channel. Core's corner pin would sit in the cut corner, so the lit pin button says it instead. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat:has(.recentChatPinned)::before { height: calc(100% - 2 * var(--deck-cut)); background-color: var(--deck-dialogue); box-shadow: 0 0 8px var(--deck-dialogue); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .recentChatPinned { display: none; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName { color: var(--deck-foreground); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .characterName {
+    display: inline-block;
+    color: var(--deck-dialogue);
+    font-family: var(--deck-display);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 10px var(--deck-voice-glow);
+    text-transform: uppercase;
+}
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:first-of-type { margin: 0 2px; color: var(--deck-muted); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatDate { color: var(--deck-muted); font-family: var(--deck-display); font-size: calc(var(--mainFontSize) * 0.8); letter-spacing: 0.04em; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomePanel .chatMessage, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomePanel .chatStats, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomePanel .counterBlock { color: var(--deck-muted); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats { font-family: var(--monoFontFamily); font-size: calc(var(--mainFontSize) * 0.9); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .counterBlock::after { color: var(--deck-line-strong); }
+/* Core aligns these on the text baseline, which the masked icon doesn't have */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .counterBlock { align-items: center; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .fa-comment { line-height: 1; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomePanel .welcomeHeaderVersionDisplay { font-size: var(--mainFontSize); }
+
+/* ===== Group portraits. A group's portrait is a collage of up to four tiles inside one .avatar, and portrait
+   styling is written for a single image, so each tile took the whole frame, edge and shape for itself. Each tile
+   knows which of its corners face outward, its share of the portrait (w, h) and which side it sits on (x, y),
+   so shapes and edges are drawn on the outside only and the tiles read as one portrait. ===== */
+/* Core's own edge and shadow on every tile would draw seams across the portrait. :root outranks core's body.big-avatars rule. */
+/* The chamfer goes on the collage rather than on each tile. Its scanlines and tear band are inset 0, so the clip doesn't cut them. */
+/* One line left room for only "SERAPHIN…", which made every chat with a character look the same */
+@media screen and (max-width: 1000px) {
+    /* The character shares a line with the actions, and the chat's own name and date go below. The ::after forces the break. */
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer { flex-wrap: wrap; row-gap: 0; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer::after { content: ""; order: 2; flex-basis: 100%; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName { display: contents; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat :is(.characterName, .chatName > span:last-of-type) { flex: 1 1 0; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:first-of-type { display: none; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatActions { order: 1; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:last-of-type { order: 3; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatDate { order: 4; }
+}
+
+/* API status */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .online_status_indicator { background-color: var(--deck-destructive); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .online_status_indicator.success { background-color: var(--deck-primary); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .online_status_text { color: var(--deck-subtle); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .model-card { border-color: var(--deck-line); background-color: var(--deck-surface); color: var(--deck-foreground); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .model-card:hover { background-color: var(--deck-raised); }
+
+/* ===== Popups, toasts, scrollbars ===== */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #shadow_select_chat_popup, html.lrt-fin-chrome-cyberdeck:not(#lrtx) #shadow_character_popup { background-color: var(--deck-scrim); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #select_chat_popup {
+    border: 1px solid var(--deck-line);
+    border-radius: 0;
+    background: var(--deck-brackets), var(--deck-float);
+    box-shadow: var(--deck-shadow);
+}
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .select_chat_block { border: 1px solid var(--deck-line); border-radius: var(--deck-r); background-color: transparent; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .select_chat_block:hover { background-color: var(--deck-raised); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .select_chat_block[highlight] { border-color: var(--deck-line-strong); background-color: var(--deck-raised); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .select_chat_block_filename { color: var(--deck-foreground); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .select_chat_block_mes { color: var(--deck-subtle); line-height: 1.45; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .PastChat_cross:not(.disabled):hover { color: var(--deck-destructive); filter: none; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .dragClose, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .drag-grabber { filter: none; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) #character_context_menu { background-color: var(--deck-float); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .expression-holder { filter: none; }
+
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) ::-webkit-scrollbar { width: 9px; height: 9px; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) ::-webkit-scrollbar-thumb:vertical, html.lrt-fin-chrome-cyberdeck:not(#lrtx) ::-webkit-scrollbar-thumb:horizontal {
+    border: 3px solid transparent;
+    border-radius: 0;
+    background-color: var(--deck-line-strong);
+    background-clip: padding-box;
+    box-shadow: none;
+}
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) ::-webkit-scrollbar-thumb:vertical:hover, html.lrt-fin-chrome-cyberdeck:not(#lrtx) ::-webkit-scrollbar-thumb:horizontal:hover { background-color: var(--deck-primary); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) ::-webkit-scrollbar-track:hover { background-color: transparent; }
+
+/* Firefox has none of the scrollbar pseudo-elements, and its number spinners ignore the palette */
+@supports not selector(::-webkit-scrollbar) {
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) * { scrollbar-width: thin; scrollbar-color: var(--deck-line-strong) transparent; }
+    /* The chat has no scrollbar here to balance the left padding */
+    /* No track margin here, so a long overhang would run the scrollbar's thumb off the window */
+    html.lrt-own-cyberdeck:not(#lrtx) { --deck-chat-overhang: 130px; }
+}
+
+/* ===== Core text that assumes a dark page ===== */
+/* These sit on core's dark gradients over images, whatever the theme */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .bg_folder_tile_overlay, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .expression_list_title { color: #fff; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .extensions_info .disabled, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .optional { color: var(--deck-muted); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .failure { color: var(--deck-destructive); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .extensions_info .toggle_enable { color: var(--deck-primary); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .extensions_info .toggle_disable { color: var(--deck-destructive); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .scrollable-buttons-container { scrollbar-color: var(--deck-line-strong) transparent; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .scrollable-buttons-container::-webkit-scrollbar-thumb { background-color: var(--deck-line-strong); }
+
+/* ===== Autocomplete ===== */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) body[data-stscript-style="theme"] {
+    --ac-style-color-border: var(--deck-line);
+    --ac-style-color-background: var(--deck-float);
+    --ac-style-color-text: var(--deck-reply);
+    --ac-style-color-matchedBackground: transparent;
+    --ac-style-color-matchedText: var(--deck-foreground);
+    --ac-style-color-selectedBackground: var(--deck-raised);
+    --ac-style-color-selectedText: var(--deck-foreground);
+    --ac-style-color-hoveredBackground: var(--deck-raised);
+    --ac-style-color-hoveredText: var(--deck-foreground);
+    --ac-style-color-notSelectableBackground: var(--deck-float);
+    --ac-style-color-notSelectableText: var(--deck-muted);
+    --ac-style-color-argName: var(--deck-subtle);
+    --ac-style-color-type: var(--deck-muted);
+    --ac-style-color-cmd: var(--deck-foreground);
+    --ac-style-color-symbol: var(--deck-muted);
+    --ac-style-color-string: var(--deck-subtle);
+    --ac-style-color-number: var(--deck-subtle);
+    --ac-style-color-variable: var(--deck-reply);
+    --ac-style-color-variableLanguage: var(--deck-subtle);
+    --ac-style-color-punctuation: var(--deck-muted);
+    --ac-style-color-punctuationL1: var(--deck-muted);
+    --ac-style-color-punctuationL2: var(--deck-muted);
+    --ac-style-color-currentParenthesis: var(--deck-foreground);
+    --ac-style-color-comment: var(--deck-muted);
+    --ac-style-color-keyword: var(--deck-foreground);
+}
+
+/* ===== Phones: core makes the panels and chat full width. Blur on every bubble is the first thing
+   to stutter on a phone, so bubbles thicken instead and the bar and composer keep theirs. ===== */
+@media screen and (max-width: 1000px) {
+    html.lrt-own-cyberdeck:not(#lrtx) {
+        --avatar-base-width: 44px;
+        --avatar-base-height: 44px;
+        --avatar-base-border-radius-rounded: 5px;
+        --deck-gutter: 6px;
+        --deck-cut: 10px;
+    }
+    html.lrt-own-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) {
+        --topBarBlockSize: 46px;
+    }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body {
+        --deck-bot: color-mix(in srgb, color-mix(in srgb, var(--lrt-bubble-char) 84%, transparent) 45%, var(--deck-solid));
+        --deck-user: color-mix(in srgb, color-mix(in srgb, var(--lrt-bubble-user) 88%, transparent) 60%, var(--deck-user-solid));
+        --deck-user-inset: 0px;
+    }
+    html.lrt-fin-chrome-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-bar, html.lrt-fin-chrome-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) body.no-blur #top-bar { top: 0; width: 100dvw; height: var(--topBarBlockSize); border-width: 0 0 1px; background-size: 0 0, 0 0, 60% 1px; clip-path: none; }
+    html.lrt-fin-chrome-cyberdeck:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder { width: 100dvw; height: var(--topBarBlockSize); padding: 0 2px; }
+    /* Touch scrollbars take no width, so the desktop balancing padding isn't needed */
+    /* iOS zooms the page when focusing anything smaller */
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .fillLeft, html.lrt-fin-chrome-cyberdeck:not(#lrtx) .fillRight { border-width: 0; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) .drawer-icon { padding: 5px; }
+    /* Core leaves the lorebook picker too narrow to read beside its buttons */
+}
+
+/* ===== Portraits: a cut frame and a static scan pattern, as if every avatar were a live feed ===== */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) :is(body.square-avatars, body.big-avatars) .avatar > img { border-radius: 0; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .recentChat .avatar { position: relative; }
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .recentChat .avatar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+    pointer-events: none;
+}
+/* The tear band: a slice of the portrait with its colours inverted for a moment */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) .recentChat .avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: var(--deck-dialogue);
+    mix-blend-mode: difference;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ===== Glitch. Every burst fires once, after the pointer has rested, then stops: nothing loops, and
+   message text never moves. Stepped timing is what makes it read as a dropped signal rather than an
+   animation. Skipped on touch screens and with Reduced Motion, in the OS or in ST's own setting. ===== */
+@keyframes deck-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(334%); }
+}
+@keyframes deck-breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+/* A tube striking: two failed starts, then it holds */
+@keyframes deck-strike {
+    0% { opacity: 0; }
+    18% { opacity: 0.8; }
+    30% { opacity: 0.1; }
+    52% { opacity: 0.9; }
+    64% { opacity: 0.3; }
+    80% { opacity: 0.7; }
+}
+@keyframes deck-split-text {
+    0% { text-shadow: var(--deck-split) 0 var(--deck-split-a), calc(-1 * var(--deck-split)) 0 var(--deck-split-b); transform: translateX(-1px); }
+    22% { text-shadow: calc(-1 * var(--deck-split)) 0 var(--deck-split-a), var(--deck-split) 0 var(--deck-split-b); transform: translateX(1px); }
+    46% { text-shadow: calc(var(--deck-split) * 1.4) 0 var(--deck-split-a), calc(var(--deck-split) * -1.4) 0 var(--deck-split-b); transform: none; }
+    60% { text-shadow: none; transform: none; }
+    72% { text-shadow: calc(var(--deck-split) * -0.6) 0 var(--deck-split-a), calc(var(--deck-split) * 0.6) 0 var(--deck-split-b); transform: none; }
+}
+/* Filter rather than text-shadow, because the icons are masks and have no text to shadow */
+@keyframes deck-split-icon {
+    0% { filter: drop-shadow(var(--deck-split) 0 0 var(--deck-split-a)) drop-shadow(calc(-1 * var(--deck-split)) 0 0 var(--deck-split-b)); transform: translateX(1px); }
+    30% { filter: drop-shadow(calc(-1 * var(--deck-split)) 0 0 var(--deck-split-a)) drop-shadow(var(--deck-split) 0 0 var(--deck-split-b)); transform: translateX(-1px); }
+    60% { filter: drop-shadow(calc(var(--deck-split) * 0.6) 0 0 var(--deck-split-a)) drop-shadow(calc(var(--deck-split) * -0.6) 0 0 var(--deck-split-b)); transform: none; }
+}
+/* The button's edges pick up the two channels and its label splits. The box itself stays still, so a click can't miss. */
+@keyframes deck-split-button {
+    0% { box-shadow: inset 2px 0 0 var(--deck-split-a), inset -2px 0 0 var(--deck-split-b); text-shadow: var(--deck-split) 0 var(--deck-split-a), calc(-1 * var(--deck-split)) 0 var(--deck-split-b); }
+    35% { box-shadow: inset -2px 0 0 var(--deck-split-a), inset 2px 0 0 var(--deck-split-b); text-shadow: calc(-1 * var(--deck-split)) 0 var(--deck-split-a), var(--deck-split) 0 var(--deck-split-b); }
+    65% { box-shadow: none; text-shadow: none; }
+}
+@keyframes deck-tear-frame {
+    0% { filter: drop-shadow(var(--deck-split) 0 0 var(--deck-split-a)) drop-shadow(calc(-1 * var(--deck-split)) 0 0 var(--deck-split-b)); }
+    30% { filter: drop-shadow(calc(var(--deck-split) * -1.6) 0 0 var(--deck-split-a)) drop-shadow(calc(var(--deck-split) * 1.6) 0 0 var(--deck-split-b)); }
+    55% { filter: drop-shadow(1px 0 0 var(--deck-split-a)) drop-shadow(-1px 0 0 var(--deck-split-b)); }
+    75% { filter: none; }
+}
+@keyframes deck-tear-image {
+    0% { transform: translateX(-2px); }
+    30% { transform: translateX(2px); }
+    55% { transform: translateX(-1px); }
+    75% { transform: none; }
+}
+@keyframes deck-tear-band {
+    0% { clip-path: inset(18% 0 76% 0); opacity: 0.55; }
+    20% { clip-path: inset(64% 0 30% 0); opacity: 0.55; }
+    40% { clip-path: inset(40% 0 56% 0); opacity: 0.4; }
+    60% { clip-path: inset(82% 0 13% 0); opacity: 0.4; }
+    75% { opacity: 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.reduced-motion) .welcomeRecent .recentChat:hover::after { animation: deck-strike 180ms steps(1) calc(var(--deck-glitch-delay) / 2) backwards; }
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.reduced-motion) .welcomeRecent .recentChat:hover .characterName { animation: deck-split-text 340ms steps(1) var(--deck-glitch-delay); }
+
+    /* :not(.fa-spin) and the status glow: these own their animation, and a hover would stop a spinner dead */
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.reduced-motion) .drawer-icon.closedIcon:not(.redOverlayGlow, .fa-spin):hover, html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.reduced-motion) #leftSendForm > div:not(.fa-spin):hover, html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.reduced-motion) #rightSendForm > div:not(.fa-spin):hover { animation: deck-split-icon 260ms steps(1) var(--deck-glitch-delay); }
+
+    html.lrt-fin-chrome-cyberdeck:not(#lrtx) body:not(.reduced-motion) .menu_button:not(.disabled, .fa-spin):not([disabled]):hover { animation: deck-split-button 240ms steps(1) var(--deck-glitch-delay); }
+}
+
+/* Carbon icons (carbondesignsystem.com, Apache 2.0), IBM's set made to pair with Plex: squared and technical. */
+html.lrt-fin-chrome-cyberdeck:not(#lrtx) {
+    /* Shown on a pinned chat's pin button, so pinned reads by shape and not only by colour */
+}
+
+/* Swapped by Font Awesome class, so unlisted panels pick them up. Anything in this list needs an icon below, or it paints as a solid square. */

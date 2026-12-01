@@ -1,0 +1,47 @@
+/* =====================================================================
+   Yggdrasil — "Gilded Gothic" (3.59)
+   A midnight cathedral: fine gold linework on deep navy with a cold blue
+   glow. The box, names, avatar ring, name plaque, corner tips, frame and
+   scene break are all rows (see the built-in theme); this sheet only adds
+   what no row does: the rail, panels, text colours and the portrait.
+   Original line art, drawn here.
+   ===================================================================== */
+
+html.lrt-own-cathedral {
+  --gg-line: color-mix(in srgb, var(--lrt-accent) 42%, transparent);
+  --gg-line-soft: color-mix(in srgb, var(--lrt-accent) 20%, transparent);
+  --gg-glow: color-mix(in srgb, var(--lrt-accent2) 28%, transparent);
+}
+html.lrt-fin-chrome-cathedral { --lrt-mark: "\f51d"; }   /* church */
+
+/* ---------- Names and text ---------- */
+html.lrt-fin-names-cathedral #chat .mes .name_text { font-family: var(--lrt-font-head); color: var(--lrt-accent); }
+html.lrt-fin-names-cathedral #chat .mes[is_user="true"] .name_text { color: color-mix(in srgb, var(--lrt-accent2) 55%, #ffffff); }
+html.lrt-fin-names-cathedral #chat .mes .timestamp { font-family: var(--lrt-font-ui); letter-spacing: .06em; color: var(--lrt-muted); }
+html.lrt-fin-text-cathedral #chat .mes_text :where(q):is(q, .lrt-quote),
+html.lrt-fin-text-cathedral #chat .mes_text :where(.lrt-quote):is(q, .lrt-quote) { color: var(--lrt-quote); }
+html.lrt-fin-text-cathedral #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-cathedral #chat .mes_text :is(h1, h2, h3, h4) { font-family: var(--lrt-font-head); color: var(--lrt-accent); letter-spacing: .03em; }
+html.lrt-fin-messages-cathedral body[data-generating] #chat .mes.last_mes[is_user="false"] .mes_block { box-shadow: 0 0 30px -4px var(--gg-glow), 0 14px 34px rgb(0 0 0 / .5) !important; }
+
+/* ---------- Rail and top bar ---------- */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-cathedral:where(.lrt-menu-rail) #top-settings-holder { border-right: 1px solid var(--gg-line); box-shadow: 1px 0 0 var(--gg-line-soft), 6px 0 24px -12px var(--gg-glow); }
+  html.lrt-fin-chrome-cathedral.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-right: 0; border-left: 1px solid var(--gg-line); }
+  html.lrt-fin-chrome-cathedral:where(.lrt-menu-rail) #top-settings-holder::before {
+    color: var(--lrt-accent);
+    background: var(--lrt-bg);
+    border: 1px solid var(--gg-line);
+    border-radius: 50% 50% 4px 4px / 60% 60% 4px 4px;   /* a little arch */
+    box-shadow: 0 0 0 3px var(--lrt-bg), 0 0 0 4px var(--gg-line-soft), 0 0 22px -4px var(--gg-glow);
+  }
+}
+html.lrt-fin-panels-cathedral #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+
+/* ---------- Panels ---------- */
+html.lrt-fin-panels-cathedral.lrt-panels .drawer-content { border: 1px solid var(--gg-line); box-shadow: inset 0 0 0 4px var(--lrt-glass, var(--lrt-surface)), inset 0 0 0 5px var(--gg-line-soft), var(--lrt-shadow); }
+html.lrt-fin-panels-cathedral.lrt-panels .drawer-content :is(h3, h4) { font-family: var(--lrt-font-head); font-weight: 700; color: var(--lrt-accent); letter-spacing: .04em; }
+
+/* ---------- Portrait ---------- */
+html.lrt-fin-avatar-cathedral #lrt-portrait .lrt-portrait-frame { border: 1px solid var(--lrt-accent); box-shadow: 0 0 0 4px var(--lrt-bg), 0 0 0 5px var(--gg-line), 0 0 30px -6px var(--gg-glow), var(--lrt-shadow); }
+html.lrt-fin-avatar-cathedral #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); font-weight: 700; color: var(--lrt-accent); letter-spacing: .05em; }

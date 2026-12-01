@@ -1,0 +1,7 @@
+/* Scene "Beige desk (TVA Control Panel)", one of Yggdrasil's own backgrounds; any style can use it (3.11). */
+
+html.lrt-sc-desk { --sc-desk: color-mix(in srgb, var(--lrt-warm, #ffb547) 6%, #cdbc98); background-color: var(--sc-desk) !important; }
+html.lrt-sc-desk body { background: var(--sc-desk) !important; }
+/* the desk: SillyTavern's own background is set aside */
+html.lrt-sc-desk #bg1,
+html.lrt-sc-desk #bg_custom { display: none !important; }

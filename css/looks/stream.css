@@ -1,0 +1,53 @@
+/* =====================================================================
+   Yggdrasil — "Neon Stream" (3.59)
+   A streamer overlay: black glass, cut-corner boxes with a glowing neon
+   line, HUD brackets, a slanted name tab and a turning ring round the
+   avatars. The box, tab, brackets, frame and scene break are rows; this
+   sheet adds the rail, panels, text colours and a pulse while the AI
+   writes ("Glow and motion").
+   ===================================================================== */
+
+html.lrt-own-stream {
+  --ns-line: color-mix(in srgb, var(--lrt-accent) 55%, transparent);
+  --ns-line-soft: color-mix(in srgb, var(--lrt-accent) 22%, transparent);
+  --ns-glow: color-mix(in srgb, var(--lrt-accent) 45%, transparent);
+  --ns-pink: var(--lrt-accent2);
+}
+html.lrt-fin-chrome-stream { --lrt-mark: "\f519"; }   /* tower-broadcast */
+
+/* ---------- Names and text ---------- */
+html.lrt-fin-names-stream #chat .mes .name_text { font-family: var(--lrt-font-head); color: var(--lrt-accent); }
+html.lrt-fin-names-stream #chat .mes[is_user="true"] .name_text { color: var(--ns-pink); }
+html.lrt-fin-names-stream #chat .mes .timestamp { font-family: var(--lrt-font-mono, ui-monospace, monospace); font-size: .78em; color: var(--lrt-muted); }
+html.lrt-fin-text-stream #chat .mes_text :where(q):is(q, .lrt-quote),
+html.lrt-fin-text-stream #chat .mes_text :where(.lrt-quote):is(q, .lrt-quote) { color: var(--lrt-quote); }
+html.lrt-fin-text-stream #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-stream #chat .mes_text :is(h1, h2, h3, h4) { font-family: var(--lrt-font-head); color: var(--lrt-accent); text-transform: uppercase; letter-spacing: .08em; }
+html.lrt-fin-text-stream #chat .mes_text code { color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 10%, transparent); border: 1px solid var(--ns-line-soft); }
+/* the newest reply pulses while it is written */
+html.lrt-fin-messages-stream.lrt-fx body[data-generating] #chat .mes.last_mes[is_user="false"] .lrt-shape { animation: ns-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes ns-pulse { from { opacity: .55; } to { opacity: 1; } }
+html.lrt-still body[data-generating] #chat .mes .lrt-shape { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html.lrt-fin-messages-stream body[data-generating] #chat .mes .lrt-shape { animation: none !important; } }
+
+/* ---------- Rail and top bar ---------- */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-stream:where(.lrt-menu-rail) #top-settings-holder { border-right: 1px solid var(--ns-line); box-shadow: 0 0 18px -6px var(--ns-glow); }
+  html.lrt-fin-chrome-stream.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-right: 0; border-left: 1px solid var(--ns-line); }
+  html.lrt-fin-chrome-stream:where(.lrt-menu-rail) #top-settings-holder::before {
+    color: var(--lrt-bg);
+    background: var(--lrt-accent);
+    border-radius: 2px;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    box-shadow: 0 0 16px var(--ns-glow);
+  }
+}
+html.lrt-fin-panels-stream #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+
+/* ---------- Panels ---------- */
+html.lrt-fin-panels-stream.lrt-panels .drawer-content { border: 1px solid var(--ns-line); box-shadow: 0 0 24px -8px var(--ns-glow), var(--lrt-shadow); }
+html.lrt-fin-panels-stream.lrt-panels .drawer-content :is(h3, h4) { font-family: var(--lrt-font-head); text-transform: uppercase; letter-spacing: .1em; color: var(--lrt-accent); }
+
+/* ---------- Portrait ---------- */
+html.lrt-fin-avatar-stream #lrt-portrait .lrt-portrait-frame { border: 1.5px solid var(--lrt-accent); border-radius: 2px; box-shadow: 0 0 22px -4px var(--ns-glow), var(--lrt-shadow); }
+html.lrt-fin-avatar-stream #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); text-transform: uppercase; letter-spacing: .12em; color: var(--lrt-accent); text-shadow: 0 0 8px var(--ns-glow); }

@@ -1,0 +1,45 @@
+/* 3.16 (step 5): the backdrop split in three. The scene draws the backdrop; #lrt-wallfx treats whatever is behind
+   it (SillyTavern's wallpaper or the scene); #lrt-ambient carries a moving effect over both. Each effect's own
+   file (css/ambient/<id>.css) loads only while chosen. Classes: lrt-wall-<id>, lrt-amb-<id>, lrt-amb-set. */
+
+#lrt-wallfx, #lrt-ambient { position: fixed; inset: 0; pointer-events: none; }
+#lrt-wallfx { z-index: -1; opacity: var(--lrt-wall-s, .6); }
+#lrt-ambient { z-index: 1; overflow: hidden; opacity: var(--lrt-amb-s, 1); contain: strict; }
+
+/* ---- wallpaper treatment ---- */
+html.lrt-wall-tint #lrt-wallfx { background: var(--lrt-accent); mix-blend-mode: soft-light; }
+html.lrt-wall-dim #lrt-wallfx { background: #000; opacity: calc(var(--lrt-wall-s, .6) * .8); }
+html.lrt-wall-fade #lrt-wallfx { background: var(--lrt-bg); opacity: calc(var(--lrt-wall-s, .6) * .85); }
+html.lrt-wall-vignette #lrt-wallfx { background: radial-gradient(ellipse at 50% 45%, transparent 35%, color-mix(in srgb, var(--lrt-bg) 70%, #000) 100%); }
+html.lrt-wall-grey #lrt-wallfx { -webkit-backdrop-filter: grayscale(1); backdrop-filter: grayscale(1); }
+html.lrt-wall-sepia #lrt-wallfx { -webkit-backdrop-filter: sepia(.85) contrast(.95); backdrop-filter: sepia(.85) contrast(.95); }
+html.lrt-wall-duotone #lrt-wallfx { -webkit-backdrop-filter: grayscale(1) contrast(1.1); backdrop-filter: grayscale(1) contrast(1.1); background: var(--lrt-accent); mix-blend-mode: color; }
+html.lrt-wall-blur #lrt-wallfx { opacity: 1; -webkit-backdrop-filter: blur(calc(var(--lrt-wall-s, .6) * 24px)); backdrop-filter: blur(calc(var(--lrt-wall-s, .6) * 24px)); }
+html.lrt-noblur.lrt-wall-blur #lrt-wallfx { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--lrt-bg) 55%, transparent); }
+/* halftone: the picture seen through a screen of dots (Comic) */
+html.lrt-wall-halftone #lrt-wallfx { background: radial-gradient(circle, transparent 0 1.6px, var(--lrt-bg) 2.6px) 0 0 / 6px 6px; }
+/* stained glass: quarry panes in lead, the picture coloured through them (Mosaic). One layer, laid over in
+   overlay mode: the lead darkens, the colours stain (a child layer couldn't blend through the element's opacity) */
+html.lrt-wall-glass #lrt-wallfx {
+  background:
+    repeating-linear-gradient(60deg, transparent 0 46px, #0d0d12 46px 50px),
+    repeating-linear-gradient(-60deg, transparent 0 46px, #0d0d12 46px 50px),
+    conic-gradient(from 30deg at 30% 40%, #b02a3c, #2a55b0, #2a9a60, #d8a030, #8a2ab0, #b02a3c);
+  mix-blend-mode: overlay;
+}
+
+/* ---- a moving effect chosen in place of the scene's own: the scene's own layer rests ---- */
+html.lrt-amb-set.lrt-sc-forest body::before, html.lrt-amb-set.lrt-sc-forest body::after,
+html.lrt-amb-set.lrt-sc-runes body::before, html.lrt-amb-set.lrt-sc-runes body::after,
+html.lrt-amb-set.lrt-sc-starchart body::before, html.lrt-amb-set.lrt-sc-starchart body::after, html.lrt-amb-set.lrt-sc-starchart #movingDivs::before,
+html.lrt-amb-set.lrt-sc-nebula body::after,
+html.lrt-amb-set.lrt-sc-nave body::before, html.lrt-amb-set.lrt-sc-nave body::after,
+html.lrt-amb-set.lrt-sc-neongrid body::before, html.lrt-amb-set.lrt-sc-neongrid body::after,
+html.lrt-amb-set.lrt-sc-pixelsky body::before, html.lrt-amb-set.lrt-sc-pixelsky body::after,
+html.lrt-amb-set.lrt-sc-sunburst body::before, html.lrt-amb-set.lrt-sc-sunburst body::after { display: none !important; content: none !important; }
+
+/* 3.20: Paper. On Typewriter, Grimoire and Thornfield the page uses Paper (as
+   --lrt-bg) and Background is only the area behind the chat column. The
+   scene's textures and vignette stay on top of it. */
+html.lrt-split-bg { background-color: var(--lrt-backdrop) !important; }
+html.lrt-split-bg:not(#lrtx) body { background-color: var(--lrt-backdrop) !important; }

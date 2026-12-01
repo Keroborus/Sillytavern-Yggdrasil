@@ -1,0 +1,191 @@
+/* =====================================================================
+   Yggdrasil — "Control Panel" finish (3.10, the TVA control panel)
+   A 70s time-office console. The chat is one black grid screen in a
+   bronze frame, with a glowing inner frame line and four status dots,
+   standing on a beige desk. Labels are letter-spaced capitals ("LOKI///"),
+   the newest message is lit, everything else glows softly in the accent.
+   Builds on modern.css and the --lrt-* tokens, so any dark palette works.
+   Glow is the "Glow and motion" switch (html.lrt-fx).
+   ===================================================================== */
+
+html.lrt-fin-chrome-tva {
+  --lrt-mark: "\f017";   /* clock */
+  --lrt-blur: 0px;
+  --tva-desk: color-mix(in srgb, var(--lrt-warm, #ffb547) 6%, #cdbc98);
+  --tva-desk-ink: #4a3622;
+  --tva-bronze: color-mix(in srgb, var(--lrt-accent) 22%, #6e5030);
+  --tva-line: var(--lrt-accent);
+  --tva-line-soft: color-mix(in srgb, var(--lrt-accent) 40%, transparent);
+  --tva-grid: color-mix(in srgb, var(--lrt-accent) 9%, transparent);
+  --tva-dot: radial-gradient(circle, var(--lrt-accent) 0 4.5px, transparent 5.5px);
+  --tva-glow: none;
+  --tva-glow-box: none;
+}
+html.lrt-own-tva.lrt-fx {
+  --tva-glow: 0 0 6px color-mix(in srgb, var(--lrt-accent) 70%, transparent), 0 0 14px color-mix(in srgb, var(--lrt-accent) 30%, transparent);
+  --tva-glow-box: 0 0 10px color-mix(in srgb, var(--lrt-accent) 40%, transparent);
+}
+
+/* ---------- The screen ---------- */
+html.lrt-fin-messages-tva #chat {
+  background-color: var(--lrt-bg) !important;
+  background-image:
+    var(--tva-dot), var(--tva-dot), var(--tva-dot), var(--tva-dot),
+    linear-gradient(var(--tva-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tva-grid) 1px, transparent 1px) !important;
+  background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, 30px 30px, 30px 30px !important;
+  background-position: 18px calc(40% - 36px), 18px calc(40% - 12px), 18px calc(40% + 12px), 18px calc(40% + 36px), 0 0, 0 0 !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat !important;
+  border: 5px solid var(--tva-bronze);
+  border-radius: 16px;
+  outline: 2px solid var(--tva-line);
+  outline-offset: -16px;
+  box-shadow: 0 18px 30px rgb(60 40 15 / .35), inset 0 1px 0 rgb(255 220 170 / .25);
+  padding: 24px 26px 18px 48px;
+}
+html.lrt-fin-messages-tva.lrt-fx #chat { box-shadow: 0 18px 30px rgb(60 40 15 / .35), inset 0 0 0 14px var(--lrt-bg), inset 0 0 22px 14px color-mix(in srgb, var(--lrt-accent) 16%, transparent); }
+
+/* ---------- Messages: readouts on the screen ---------- */
+html.lrt-fin-messages-tva #chat .mes .mes_block,
+html.lrt-fin-messages-tva #chat .mes[is_user="true"] .mes_block {
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: var(--lrt-radius-lg);
+  box-shadow: none;
+}
+/* the newest message is lit, like the selected program */
+html.lrt-fin-messages-tva #chat .mes.last_mes .mes_block {
+  border-color: var(--tva-line);
+  box-shadow: var(--tva-glow-box), inset 0 0 18px color-mix(in srgb, var(--lrt-accent) 8%, transparent);
+}
+html.lrt-fin-names-tva #chat .mes .name_text {
+  font-family: var(--lrt-font-head);
+  font-size: 1.02em;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--lrt-accent);
+  text-shadow: var(--tva-glow);
+}
+html.lrt-fin-names-tva #chat .mes .name_text::after { content: "///"; letter-spacing: .04em; margin-left: .1em; }
+html.lrt-fin-names-tva #chat .mes[is_user="true"] .name_text { color: color-mix(in srgb, var(--lrt-accent) 62%, var(--lrt-text)); text-shadow: none; }
+html.lrt-fin-names-tva #chat .mes .timestamp,
+html.lrt-fin-names-tva #chat .mes .mesIDDisplay,
+html.lrt-fin-names-tva #chat .mes .mes_timer,
+html.lrt-fin-names-tva #chat .mes .tokenCounterDisplay {
+  font-family: var(--lrt-font-head);
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--lrt-muted);
+}
+html.lrt-fin-messages-tva #chat .mes_text { line-height: var(--lrt-line-h, 1.65); }
+html.lrt-fin-text-tva #chat .mes_text :where(q):is(q, .lrt-quote),
+html.lrt-fin-text-tva #chat .mes_text :where(.lrt-quote):is(q, .lrt-quote) { color: var(--lrt-quote); }
+html.lrt-fin-messages-tva #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-tva #chat .mes_text h1,
+html.lrt-fin-text-tva #chat .mes_text h2,
+html.lrt-fin-text-tva #chat .mes_text h3,
+html.lrt-fin-messages-tva #chat .mes_text h4 { font-family: var(--lrt-font-head); letter-spacing: .12em; text-transform: uppercase; color: var(--lrt-accent); }
+/* scene break: a frame line with three slashes in the middle */
+html.lrt-fin-hr-tva #chat .mes_text hr {
+  width: 100%;
+  height: 14px;
+  margin: 1.2em 0;
+  border: 0;
+  opacity: 1;
+  background:
+    linear-gradient(var(--tva-line), var(--tva-line)) left center / calc(50% - 26px) 1.5px no-repeat,
+    linear-gradient(var(--tva-line), var(--tva-line)) right center / calc(50% - 26px) 1.5px no-repeat,
+    repeating-linear-gradient(115deg, transparent 0 5px, var(--tva-line) 5px 7px) center / 30px 12px no-repeat;
+}
+html.lrt-fin-messages-tva #chat .mes_text blockquote { border-left: 2px solid var(--tva-line-soft); }
+html.lrt-fin-messages-tva #chat .mes :is(.mes_button, .extraMesButtons > div):hover { color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 10%, transparent); }
+html.lrt-fin-messages-tva body[data-generating] #chat .mes.last_mes[is_user="false"] .mes_block { border-style: dashed; }
+
+/* ---------- Composer: an input line on the console ---------- */
+html.lrt-fin-composer-tva #send_form {
+  background: var(--lrt-bg);
+  border: 1.5px solid var(--tva-line);
+  border-radius: var(--lrt-radius);
+  box-shadow: var(--tva-glow-box);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lrt-fin-composer-tva #send_textarea { background: transparent; color: var(--lrt-text); }
+html.lrt-fin-composer-tva #send_textarea::placeholder { font-family: var(--lrt-font-head); letter-spacing: .12em; text-transform: uppercase; color: var(--lrt-muted); }
+html.lrt-fin-composer-tva #send_but,
+html.lrt-fin-composer-tva #mes_continue,
+html.lrt-fin-composer-tva #mes_stop { color: var(--lrt-accent); filter: none; }
+html.lrt-fin-composer-tva.lrt-fx #send_but { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lrt-accent) 60%, transparent)); }
+html.lrt-fin-composer-tva #extensionTopBar { background: var(--lrt-bg); border: 1.5px solid var(--tva-line-soft); border-radius: var(--lrt-radius); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- Rail and top bar ---------- */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-tva:where(.lrt-menu-rail) #top-settings-holder {
+    --lrt-rail-backdrop: none;
+    background: var(--lrt-rail-fill, var(--lrt-bg));
+    border-right: 1.5px solid var(--tva-line);
+    box-shadow: var(--tva-glow-box);
+  }
+  html.lrt-fin-chrome-tva.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-right: 0; border-left: 1.5px solid var(--tva-line); }
+  html.lrt-fin-chrome-tva:where(.lrt-menu-rail) #top-settings-holder::before {
+    color: var(--lrt-accent);
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--tva-line);
+    border-radius: var(--lrt-radius);
+    text-shadow: var(--tva-glow);
+  }
+  html.lrt-fin-panels-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-icon { color: var(--lrt-accent); text-shadow: var(--tva-glow); }
+  html.lrt-fin-panels-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
+    background: var(--lrt-accent);
+    box-shadow: var(--tva-glow-box);
+  }
+  html.lrt-fin-panels-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) .drawer-icon { color: var(--lrt-accent-on); text-shadow: none; }
+  /* SillyTavern's own top bar sits on the desk: dark icons, no slab */
+  html.lrt-fin-chrome-tva:not(.lrt-menu-rail):not(.lrt-menu-button) #top-bar { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html.lrt-fin-panels-tva:not(.lrt-menu-rail):not(.lrt-menu-button) #top-settings-holder .drawer-icon { color: var(--tva-desk-ink); }
+  html.lrt-fin-panels-tva:not(.lrt-menu-rail):not(.lrt-menu-button) #top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
+}
+@media (max-width: 1000px) {
+  html.lrt-fin-chrome-tva #top-bar { background: var(--lrt-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1.5px solid var(--tva-line); }
+  html.lrt-fin-panels-tva #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+  html.lrt-fin-messages-tva #chat {
+    background-image: linear-gradient(var(--tva-grid) 1px, transparent 1px), linear-gradient(90deg, var(--tva-grid) 1px, transparent 1px) !important;
+    background-size: 24px 24px !important;
+    background-position: 0 0 !important;
+    background-repeat: repeat !important;
+    border-width: 3px;
+    border-radius: 10px;
+    outline-offset: -8px;
+    padding: 12px 10px 10px;
+  }
+  html.lrt-fin-messages-tva.lrt-fx #chat { box-shadow: none; }
+}
+
+/* ---------- Panels: dark consoles with lit headings ---------- */
+html.lrt-fin-panels-tva.lrt-panels .drawer-content {
+  background-color: var(--lrt-surface);
+  border: 1.5px solid var(--tva-line-soft);
+  box-shadow: var(--lrt-shadow), var(--tva-glow-box);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lrt-fin-panels-tva.lrt-panels .drawer-content h3,
+html.lrt-fin-panels-tva.lrt-panels .drawer-content h4 {
+  font-family: var(--lrt-font-head);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--lrt-accent);
+  text-shadow: var(--tva-glow);
+}
+html.lrt-fin-panels-tva.lrt-panels .drawer-content :where(.text_pole):is(.text_pole, select, textarea),
+html.lrt-fin-panels-tva.lrt-panels .drawer-content :where(select):is(.text_pole, select, textarea),
+html.lrt-fin-panels-tva.lrt-panels .drawer-content :where(textarea):is(.text_pole, select, textarea) { background-color: var(--lrt-bg); border-color: var(--tva-line-soft); }
+html.lrt-fin-panels-tva.lrt-panels .drawer-content .menu_button { border: 1px solid var(--tva-line-soft); box-shadow: none; }
+html.lrt-fin-panels-tva.lrt-panels .drawer-content .menu_button:hover { border-color: var(--tva-line); color: var(--lrt-accent); }
+
+/* ---------- Portrait beside the chat ---------- */
+html.lrt-fin-avatar-tva #lrt-portrait .lrt-portrait-frame { border: 1.5px solid var(--tva-line); box-shadow: var(--tva-glow-box); }
+html.lrt-fin-avatar-tva #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); font-size: 14px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--lrt-accent); text-shadow: var(--tva-glow); }
+html.lrt-fin-avatar-tva #lrt-portrait .lrt-portrait-name::after { content: "///"; letter-spacing: .04em; }

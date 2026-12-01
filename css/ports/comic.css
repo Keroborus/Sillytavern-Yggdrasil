@@ -1,0 +1,579 @@
+/* Comic by CharredButter (ko-fi.com/charredbutter), adapted for Yggdrasil for personal use.
+   Generated from "Halftone Pow" by the Yggdrasil port script: scoped to html.lrt-look-comic,
+   colours read from the Yggdrasil palette, backgrounds moved to css/scenes/halftone.css. */
+html.lrt-own-comic:not(#lrtx) {
+    --SmartThemeBodyColor: var(--lrt-text) !important;
+    --SmartThemeEmColor: var(--lrt-em) !important;
+    --SmartThemeUnderlineColor: var(--lrt-text) !important;
+    --SmartThemeQuoteColor: var(--lrt-quote) !important;
+    --SmartThemeBlurTintColor: var(--lrt-surface) !important;
+    --SmartThemeChatTintColor: var(--lrt-bg) !important;
+    --SmartThemeUserMesBlurTintColor: var(--lrt-bubble-user) !important;
+    --SmartThemeBotMesBlurTintColor: var(--lrt-bubble-char) !important;
+    --SmartThemeBorderColor: color-mix(in srgb, var(--lrt-bg) 88.7%, var(--lrt-text)) !important;
+    --SmartThemeShadowColor: rgba(0, 0, 0, 0) !important;
+    --SmartThemeBlurStrength: 0px !important;
+}
+/* Halftone by CharredButter, for SillyTavern 1.19.0. */
+html.lrt-own-comic:not(#lrtx) {
+    --ht-wash: color-mix(in srgb, var(--lrt-accent) 7.6%, var(--lrt-bubble-char));
+    --ht-surface: var(--lrt-surface);
+    --ht-raised: color-mix(in srgb, var(--lrt-bg) 96.8%, var(--lrt-text));
+    --ht-line-strong: color-mix(in srgb, var(--lrt-bubble-user) 47.2%, var(--lrt-muted));
+    --ht-ink: var(--lrt-text);
+    --ht-muted: var(--lrt-muted);
+    --ht-reply: color-mix(in srgb, var(--lrt-text) 42.3%, var(--lrt-em));
+    --ht-primary-foreground: var(--lrt-accent-on);
+    --ht-destructive: #b63032;
+    --ht-control-edge: var(--ht-ink);
+    --ht-primary: var(--ht-dialogue);
+    --ht-primary-hover: color-mix(in srgb, var(--ht-dialogue) 88%, black);
+    --ht-primary-press: color-mix(in srgb, var(--ht-dialogue) 75%, black);
+    --ht-destructive-tint: rgba(182, 48, 50, 0.12);
+    --ht-destructive-tint-strong: rgba(182, 48, 50, 0.2);
+    --ht-scrim: color-mix(in srgb, var(--lrt-text) 42%, transparent);
+    --ht-dots: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 560' fill='none' stroke='%23000' stroke-linecap='round'><path stroke-width='1' d='M34 0h0M25 8h0M51 0h0M42 8h0M34 17h0M25 25h0M51 17h0M42 25h0M34 34h0M25 42h0M51 34h0M42 42h0M34 51h0M51 51h0M42 59h0M34 68h0M51 68h0M42 76h0M34 85h0M59 76h0M51 85h0M42 93h0M34 102h0M59 93h0M51 102h0M42 110h0M59 110h0M51 119h0M42 127h0M68 119h0M59 127h0M51 136h0M42 144h0M68 136h0M59 144h0M51 153h0M68 153h0M59 161h0M51 170h0M76 161h0M68 170h0M59 178h0M76 178h0M68 187h0M59 195h0M85 187h0M76 195h0M68 204h0M93 195h0M85 204h0M76 212h0M93 212h0M85 221h0M76 229h0M102 221h0M93 229h0M85 238h0M102 238h0M93 246h0M110 246h0M102 255h0M93 263h0M119 255h0M110 263h0M102 272h0M127 263h0M119 272h0M110 280h0M127 280h0M119 288h0M136 288h0M127 297h0M119 305h0M144 297h0M136 305h0M127 314h0M153 305h0M144 314h0M136 322h0M161 314h0M153 322h0M144 331h0M170 322h0M161 331h0M153 339h0M178 331h0M170 339h0M161 348h0M178 348h0M170 356h0M187 356h0M178 365h0M195 365h0M187 373h0M204 373h0M195 382h0M212 382h0M204 390h0M229 382h0M221 390h0M212 399h0M238 390h0M229 399h0M221 407h0M246 399h0M238 407h0M229 416h0M255 407h0M246 416h0M238 424h0M263 416h0M255 424h0M246 433h0M272 424h0M263 433h0M255 441h0M280 433h0M272 441h0M297 433h0M288 441h0M280 450h0M305 441h0M297 450h0M288 458h0M314 450h0M305 458h0M297 467h0M322 458h0M314 467h0M339 458h0M331 467h0M322 475h0M348 467h0M339 475h0M331 484h0M365 467h0M356 475h0M348 484h0M373 475h0M365 484h0M356 492h0M382 484h0M373 492h0M365 501h0M399 484h0M390 492h0M382 501h0M407 492h0M399 501h0M390 509h0M424 492h0M416 501h0M407 509h0M441 492h0M433 501h0M424 509h0M416 518h0M450 501h0M441 509h0M433 518h0M467 501h0M458 509h0M450 518h0M484 501h0M475 509h0M467 518h0M458 526h0M492 509h0M484 518h0M475 526h0M509 509h0M501 518h0M492 526h0M526 509h0M518 518h0M509 526h0M543 509h0M535 518h0M526 526h0M518 535h0M552 518h0M543 526h0M535 535h0M552 535h0'/><path stroke-width='2' d='M68 0h0M59 8h0M85 0h0M76 8h0M68 17h0M59 25h0M93 8h0M85 17h0M76 25h0M68 34h0M59 42h0M93 25h0M85 34h0M76 42h0M68 51h0M59 59h0M93 42h0M85 51h0M76 59h0M68 68h0M102 51h0M93 59h0M85 68h0M76 76h0M68 85h0M102 68h0M93 76h0M85 85h0M76 93h0M68 102h0M102 85h0M93 93h0M85 102h0M76 110h0M102 102h0M93 110h0M85 119h0M76 127h0M110 110h0M102 119h0M93 127h0M85 136h0M76 144h0M110 127h0M102 136h0M93 144h0M85 153h0M119 136h0M110 144h0M102 153h0M93 161h0M85 170h0M119 153h0M110 161h0M102 170h0M93 178h0M127 161h0M119 170h0M110 178h0M102 187h0M127 178h0M119 187h0M110 195h0M102 204h0M136 187h0M127 195h0M119 204h0M110 212h0M136 204h0M127 212h0M119 221h0M110 229h0M144 212h0M136 221h0M127 229h0M119 238h0M153 221h0M144 229h0M136 238h0M127 246h0M161 229h0M153 238h0M144 246h0M136 255h0M161 246h0M153 255h0M144 263h0M136 272h0M170 255h0M161 263h0M153 272h0M144 280h0M178 263h0M170 272h0M161 280h0M153 288h0M187 272h0M178 280h0M170 288h0M161 297h0M195 280h0M187 288h0M178 297h0M170 305h0M195 297h0M187 305h0M178 314h0M204 305h0M195 314h0M187 322h0M212 314h0M204 322h0M195 331h0M187 339h0M221 322h0M212 331h0M204 339h0M195 348h0M229 331h0M221 339h0M212 348h0M204 356h0M238 339h0M229 348h0M221 356h0M212 365h0M246 348h0M238 356h0M229 365h0M221 373h0M255 356h0M246 365h0M238 373h0M263 365h0M255 373h0M246 382h0M280 365h0M272 373h0M263 382h0M255 390h0M288 373h0M280 382h0M272 390h0M263 399h0M297 382h0M288 390h0M280 399h0M272 407h0M305 390h0M297 399h0M288 407h0M280 416h0M314 399h0M305 407h0M297 416h0M288 424h0M331 399h0M322 407h0M314 416h0M305 424h0M339 407h0M331 416h0M322 424h0M314 433h0M348 416h0M339 424h0M331 433h0M322 441h0M356 424h0M348 433h0M339 441h0M331 450h0M373 424h0M365 433h0M356 441h0M348 450h0M382 433h0M373 441h0M365 450h0M356 458h0M399 433h0M390 441h0M382 450h0M373 458h0M407 441h0M399 450h0M390 458h0M382 467h0M424 441h0M416 450h0M407 458h0M399 467h0M390 475h0M433 450h0M424 458h0M416 467h0M407 475h0M450 450h0M441 458h0M433 467h0M424 475h0M416 484h0M458 458h0M450 467h0M441 475h0M433 484h0M475 458h0M467 467h0M458 475h0M450 484h0M492 458h0M484 467h0M475 475h0M467 484h0M458 492h0M509 458h0M501 467h0M492 475h0M484 484h0M475 492h0M518 467h0M509 475h0M501 484h0M492 492h0M535 467h0M526 475h0M518 484h0M509 492h0M501 501h0M552 467h0M543 475h0M535 484h0M526 492h0M518 501h0M552 484h0M543 492h0M535 501h0M552 501h0'/><path stroke-width='3' d='M102 0h0M119 0h0M110 8h0M102 17h0M136 0h0M127 8h0M119 17h0M110 25h0M102 34h0M144 8h0M136 17h0M127 25h0M119 34h0M110 42h0M144 25h0M136 34h0M127 42h0M119 51h0M110 59h0M144 42h0M136 51h0M127 59h0M119 68h0M110 76h0M144 59h0M136 68h0M127 76h0M119 85h0M110 93h0M153 68h0M144 76h0M136 85h0M127 93h0M119 102h0M153 85h0M144 93h0M136 102h0M127 110h0M119 119h0M153 102h0M144 110h0M136 119h0M127 127h0M161 110h0M153 119h0M144 127h0M136 136h0M127 144h0M161 127h0M153 136h0M144 144h0M136 153h0M170 136h0M161 144h0M153 153h0M144 161h0M136 170h0M170 153h0M161 161h0M153 170h0M144 178h0M178 161h0M170 170h0M161 178h0M153 187h0M144 195h0M178 178h0M170 187h0M161 195h0M153 204h0M187 187h0M178 195h0M170 204h0M161 212h0M195 195h0M187 204h0M178 212h0M170 221h0M195 212h0M187 221h0M178 229h0M170 238h0M204 221h0M195 229h0M187 238h0M178 246h0M212 229h0M204 238h0M195 246h0M187 255h0M221 238h0M212 246h0M204 255h0M195 263h0M229 246h0M221 255h0M212 263h0M204 272h0M229 263h0M221 272h0M212 280h0M204 288h0M238 272h0M229 280h0M221 288h0M212 297h0M246 280h0M238 288h0M229 297h0M221 305h0M255 288h0M246 297h0M238 305h0M229 314h0M263 297h0M255 305h0M246 314h0M238 322h0M272 305h0M263 314h0M255 322h0M246 331h0M280 314h0M272 322h0M263 331h0M255 339h0M288 322h0M280 331h0M272 339h0M263 348h0M297 331h0M288 339h0M280 348h0M272 356h0M314 331h0M305 339h0M297 348h0M288 356h0M322 339h0M314 348h0M305 356h0M297 365h0M331 348h0M322 356h0M314 365h0M305 373h0M339 356h0M331 365h0M322 373h0M314 382h0M348 365h0M339 373h0M331 382h0M322 390h0M365 365h0M356 373h0M348 382h0M339 390h0M373 373h0M365 382h0M356 390h0M348 399h0M382 382h0M373 390h0M365 399h0M356 407h0M399 382h0M390 390h0M382 399h0M373 407h0M365 416h0M407 390h0M399 399h0M390 407h0M382 416h0M424 390h0M416 399h0M407 407h0M399 416h0M390 424h0M433 399h0M424 407h0M416 416h0M407 424h0M450 399h0M441 407h0M433 416h0M424 424h0M416 433h0M458 407h0M450 416h0M441 424h0M433 433h0M475 407h0M467 416h0M458 424h0M450 433h0M441 441h0M492 407h0M484 416h0M475 424h0M467 433h0M458 441h0M501 416h0M492 424h0M484 433h0M475 441h0M467 450h0M518 416h0M509 424h0M501 433h0M492 441h0M484 450h0M535 416h0M526 424h0M518 433h0M509 441h0M501 450h0M552 416h0M543 424h0M535 433h0M526 441h0M518 450h0M552 433h0M543 441h0M535 450h0M526 458h0M552 450h0M543 458h0'/><path stroke-width='4' d='M153 0h0M170 0h0M161 8h0M153 17h0M187 0h0M178 8h0M170 17h0M161 25h0M153 34h0M195 8h0M187 17h0M178 25h0M170 34h0M161 42h0M153 51h0M195 25h0M187 34h0M178 42h0M170 51h0M161 59h0M195 42h0M187 51h0M178 59h0M170 68h0M161 76h0M195 59h0M187 68h0M178 76h0M170 85h0M161 93h0M204 68h0M195 76h0M187 85h0M178 93h0M170 102h0M204 85h0M195 93h0M187 102h0M178 110h0M170 119h0M212 93h0M204 102h0M195 110h0M187 119h0M178 127h0M212 110h0M204 119h0M195 127h0M187 136h0M178 144h0M212 127h0M204 136h0M195 144h0M187 153h0M221 136h0M212 144h0M204 153h0M195 161h0M187 170h0M229 144h0M221 153h0M212 161h0M204 170h0M195 178h0M229 161h0M221 170h0M212 178h0M204 187h0M238 170h0M229 178h0M221 187h0M212 195h0M204 204h0M246 178h0M238 187h0M229 195h0M221 204h0M212 212h0M246 195h0M238 204h0M229 212h0M221 221h0M255 204h0M246 212h0M238 221h0M229 229h0M263 212h0M255 221h0M246 229h0M238 238h0M272 221h0M263 229h0M255 238h0M246 246h0M238 255h0M280 229h0M272 238h0M263 246h0M255 255h0M246 263h0M288 238h0M280 246h0M272 255h0M263 263h0M255 272h0M297 246h0M288 255h0M280 263h0M272 272h0M263 280h0M297 263h0M288 272h0M280 280h0M272 288h0M314 263h0M305 272h0M297 280h0M288 288h0M280 297h0M322 272h0M314 280h0M305 288h0M297 297h0M288 305h0M331 280h0M322 288h0M314 297h0M305 305h0M297 314h0M339 288h0M331 297h0M322 305h0M314 314h0M305 322h0M348 297h0M339 305h0M331 314h0M322 322h0M356 305h0M348 314h0M339 322h0M331 331h0M365 314h0M356 322h0M348 331h0M339 339h0M382 314h0M373 322h0M365 331h0M356 339h0M348 348h0M390 322h0M382 331h0M373 339h0M365 348h0M356 356h0M399 331h0M390 339h0M382 348h0M373 356h0M416 331h0M407 339h0M399 348h0M390 356h0M382 365h0M424 339h0M416 348h0M407 356h0M399 365h0M390 373h0M433 348h0M424 356h0M416 365h0M407 373h0M450 348h0M441 356h0M433 365h0M424 373h0M416 382h0M467 348h0M458 356h0M450 365h0M441 373h0M433 382h0M475 356h0M467 365h0M458 373h0M450 382h0M441 390h0M492 356h0M484 365h0M475 373h0M467 382h0M458 390h0M501 365h0M492 373h0M484 382h0M475 390h0M467 399h0M518 365h0M509 373h0M501 382h0M492 390h0M484 399h0M535 365h0M526 373h0M518 382h0M509 390h0M501 399h0M552 365h0M543 373h0M535 382h0M526 390h0M518 399h0M509 407h0M552 382h0M543 390h0M535 399h0M526 407h0M552 399h0M543 407h0'/><path stroke-width='5' d='M204 0h0M221 0h0M212 8h0M204 17h0M238 0h0M229 8h0M221 17h0M212 25h0M204 34h0M246 8h0M238 17h0M229 25h0M221 34h0M212 42h0M204 51h0M246 25h0M238 34h0M229 42h0M221 51h0M212 59h0M255 34h0M246 42h0M238 51h0M229 59h0M221 68h0M212 76h0M255 51h0M246 59h0M238 68h0M229 76h0M221 85h0M255 68h0M246 76h0M238 85h0M229 93h0M221 102h0M255 85h0M246 93h0M238 102h0M229 110h0M221 119h0M263 93h0M255 102h0M246 110h0M238 119h0M229 127h0M263 110h0M255 119h0M246 127h0M238 136h0M272 119h0M263 127h0M255 136h0M246 144h0M238 153h0M280 127h0M272 136h0M263 144h0M255 153h0M246 161h0M280 144h0M272 153h0M263 161h0M255 170h0M288 153h0M280 161h0M272 170h0M263 178h0M255 187h0M297 161h0M288 170h0M280 178h0M272 187h0M263 195h0M297 178h0M288 187h0M280 195h0M272 204h0M305 187h0M297 195h0M288 204h0M280 212h0M314 195h0M305 204h0M297 212h0M288 221h0M322 204h0M314 212h0M305 221h0M297 229h0M331 212h0M322 221h0M314 229h0M305 238h0M339 221h0M331 229h0M322 238h0M314 246h0M305 255h0M348 229h0M339 238h0M331 246h0M322 255h0M356 238h0M348 246h0M339 255h0M331 263h0M365 246h0M356 255h0M348 263h0M339 272h0M373 255h0M365 263h0M356 272h0M348 280h0M382 263h0M373 272h0M365 280h0M356 288h0M399 263h0M390 272h0M382 280h0M373 288h0M365 297h0M407 272h0M399 280h0M390 288h0M382 297h0M373 305h0M416 280h0M407 288h0M399 297h0M390 305h0M433 280h0M424 288h0M416 297h0M407 305h0M399 314h0M441 288h0M433 297h0M424 305h0M416 314h0M407 322h0M450 297h0M441 305h0M433 314h0M424 322h0M467 297h0M458 305h0M450 314h0M441 322h0M433 331h0M475 305h0M467 314h0M458 322h0M450 331h0M441 339h0M492 305h0M484 314h0M475 322h0M467 331h0M458 339h0M509 305h0M501 314h0M492 322h0M484 331h0M475 339h0M526 305h0M518 314h0M509 322h0M501 331h0M492 339h0M484 348h0M535 314h0M526 322h0M518 331h0M509 339h0M501 348h0M552 314h0M543 322h0M535 331h0M526 339h0M518 348h0M509 356h0M552 331h0M543 339h0M535 348h0M526 356h0M552 348h0M543 356h0'/><path stroke-width='6' d='M255 0h0M272 0h0M263 8h0M255 17h0M288 0h0M280 8h0M272 17h0M263 25h0M305 0h0M297 8h0M288 17h0M280 25h0M272 34h0M263 42h0M305 17h0M297 25h0M288 34h0M280 42h0M272 51h0M263 59h0M305 34h0M297 42h0M288 51h0M280 59h0M272 68h0M263 76h0M305 51h0M297 59h0M288 68h0M280 76h0M272 85h0M314 59h0M305 68h0M297 76h0M288 85h0M280 93h0M272 102h0M314 76h0M305 85h0M297 93h0M288 102h0M280 110h0M322 85h0M314 93h0M305 102h0M297 110h0M288 119h0M322 102h0M314 110h0M305 119h0M297 127h0M288 136h0M331 110h0M322 119h0M314 127h0M305 136h0M297 144h0M331 127h0M322 136h0M314 144h0M305 153h0M339 136h0M331 144h0M322 153h0M314 161h0M305 170h0M348 144h0M339 153h0M331 161h0M322 170h0M314 178h0M356 153h0M348 161h0M339 170h0M331 178h0M322 187h0M365 161h0M356 170h0M348 178h0M339 187h0M331 195h0M373 170h0M365 178h0M356 187h0M348 195h0M339 204h0M382 178h0M373 187h0M365 195h0M356 204h0M348 212h0M390 187h0M382 195h0M373 204h0M365 212h0M356 221h0M399 195h0M390 204h0M382 212h0M373 221h0M365 229h0M407 204h0M399 212h0M390 221h0M382 229h0M373 238h0M416 212h0M407 221h0M399 229h0M390 238h0M382 246h0M424 221h0M416 229h0M407 238h0M399 246h0M390 255h0M433 229h0M424 238h0M416 246h0M407 255h0M450 229h0M441 238h0M433 246h0M424 255h0M416 263h0M458 238h0M450 246h0M441 255h0M433 263h0M424 272h0M475 238h0M467 246h0M458 255h0M450 263h0M441 272h0M484 246h0M475 255h0M467 263h0M458 272h0M450 280h0M501 246h0M492 255h0M484 263h0M475 272h0M467 280h0M458 288h0M509 255h0M501 263h0M492 272h0M484 280h0M475 288h0M526 255h0M518 263h0M509 272h0M501 280h0M492 288h0M484 297h0M543 255h0M535 263h0M526 272h0M518 280h0M509 288h0M501 297h0M552 263h0M543 272h0M535 280h0M526 288h0M518 297h0M552 280h0M543 288h0M535 297h0M552 297h0M543 305h0'/><path stroke-width='7' d='M322 0h0M314 8h0M339 0h0M331 8h0M322 17h0M314 25h0M356 0h0M348 8h0M339 17h0M331 25h0M322 34h0M314 42h0M356 17h0M348 25h0M339 34h0M331 42h0M322 51h0M365 25h0M356 34h0M348 42h0M339 51h0M331 59h0M322 68h0M365 42h0M356 51h0M348 59h0M339 68h0M331 76h0M365 59h0M356 68h0M348 76h0M339 85h0M331 93h0M373 68h0M365 76h0M356 85h0M348 93h0M339 102h0M373 85h0M365 93h0M356 102h0M348 110h0M339 119h0M382 93h0M373 102h0M365 110h0M356 119h0M348 127h0M390 102h0M382 110h0M373 119h0M365 127h0M356 136h0M390 119h0M382 127h0M373 136h0M365 144h0M399 127h0M390 136h0M382 144h0M373 153h0M407 136h0M399 144h0M390 153h0M382 161h0M416 144h0M407 153h0M399 161h0M390 170h0M424 153h0M416 161h0M407 170h0M399 178h0M433 161h0M424 170h0M416 178h0M407 187h0M441 170h0M433 178h0M424 187h0M416 195h0M458 170h0M450 178h0M441 187h0M433 195h0M424 204h0M467 178h0M458 187h0M450 195h0M441 204h0M433 212h0M475 187h0M467 195h0M458 204h0M450 212h0M441 221h0M492 187h0M484 195h0M475 204h0M467 212h0M458 221h0M501 195h0M492 204h0M484 212h0M475 221h0M467 229h0M518 195h0M509 204h0M501 212h0M492 221h0M484 229h0M535 195h0M526 204h0M518 212h0M509 221h0M501 229h0M492 238h0M543 204h0M535 212h0M526 221h0M518 229h0M509 238h0M552 212h0M543 221h0M535 229h0M526 238h0M518 246h0M552 229h0M543 238h0M535 246h0M552 246h0'/><path stroke-width='8' d='M373 0h0M365 8h0M390 0h0M382 8h0M373 17h0M407 0h0M399 8h0M390 17h0M382 25h0M373 34h0M416 8h0M407 17h0M399 25h0M390 34h0M382 42h0M373 51h0M416 25h0M407 34h0M399 42h0M390 51h0M382 59h0M424 34h0M416 42h0M407 51h0M399 59h0M390 68h0M382 76h0M424 51h0M416 59h0M407 68h0M399 76h0M390 85h0M433 59h0M424 68h0M416 76h0M407 85h0M399 93h0M433 76h0M424 85h0M416 93h0M407 102h0M399 110h0M441 85h0M433 93h0M424 102h0M416 110h0M407 119h0M450 93h0M441 102h0M433 110h0M424 119h0M416 127h0M458 102h0M450 110h0M441 119h0M433 127h0M424 136h0M467 110h0M458 119h0M450 127h0M441 136h0M433 144h0M475 119h0M467 127h0M458 136h0M450 144h0M441 153h0M484 127h0M475 136h0M467 144h0M458 153h0M450 161h0M501 127h0M492 136h0M484 144h0M475 153h0M467 161h0M509 136h0M501 144h0M492 153h0M484 161h0M475 170h0M526 136h0M518 144h0M509 153h0M501 161h0M492 170h0M484 178h0M535 144h0M526 153h0M518 161h0M509 170h0M501 178h0M552 144h0M543 153h0M535 161h0M526 170h0M518 178h0M509 187h0M552 161h0M543 170h0M535 178h0M526 187h0M552 178h0M543 187h0M552 195h0'/><path stroke-width='9' d='M424 0h0M441 0h0M433 8h0M424 17h0M458 0h0M450 8h0M441 17h0M433 25h0M475 0h0M467 8h0M458 17h0M450 25h0M441 34h0M433 42h0M475 17h0M467 25h0M458 34h0M450 42h0M441 51h0M484 25h0M475 34h0M467 42h0M458 51h0M450 59h0M441 68h0M484 42h0M475 51h0M467 59h0M458 68h0M450 76h0M492 51h0M484 59h0M475 68h0M467 76h0M458 85h0M501 59h0M492 68h0M484 76h0M475 85h0M467 93h0M509 68h0M501 76h0M492 85h0M484 93h0M475 102h0M518 76h0M509 85h0M501 93h0M492 102h0M484 110h0M535 76h0M526 85h0M518 93h0M509 102h0M501 110h0M492 119h0M543 85h0M535 93h0M526 102h0M518 110h0M509 119h0M552 93h0M543 102h0M535 110h0M526 119h0M518 127h0M552 110h0M543 119h0M535 127h0M552 127h0M543 136h0'/><path stroke-width='10' d='M492 0h0M484 8h0M509 0h0M501 8h0M492 17h0M526 0h0M518 8h0M509 17h0M501 25h0M492 34h0M535 8h0M526 17h0M518 25h0M509 34h0M501 42h0M543 17h0M535 25h0M526 34h0M518 42h0M509 51h0M552 25h0M543 34h0M535 42h0M526 51h0M518 59h0M552 42h0M543 51h0M535 59h0M526 68h0M552 59h0M543 68h0M552 76h0'/><path stroke-width='11' d='M543 0h0M552 8h0'/></svg>");
+    --ht-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f0f11' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html.lrt-own-comic:not(#lrtx) {
+    --ht-pop: var(--lrt-accent);
+    --ht-pop-press: color-mix(in srgb, var(--lrt-text) 12.1%, var(--lrt-accent));
+}
+
+
+@font-face { font-family: "Comic Neue"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/fontsource/fonts/comic-neue@latest/latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Comic Neue"; font-style: italic; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/fontsource/fonts/comic-neue@latest/latin-400-italic.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Comic Neue"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://cdn.jsdelivr.net/fontsource/fonts/comic-neue@latest/latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Comic Neue"; font-style: italic; font-weight: 700; font-display: swap; src: url(https://cdn.jsdelivr.net/fontsource/fonts/comic-neue@latest/latin-700-italic.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bangers"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/fontsource/fonts/bangers@latest/latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bangers"; font-style: normal; font-weight: 400; font-display: swap; src: url(https://cdn.jsdelivr.net/fontsource/fonts/bangers@latest/latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+html.lrt-fin-chrome-comic:not(#lrtx) {
+    /* The UI colour pickers drive background, fill, line, foreground, narration and dialogue */
+    --ht-background: var(--lrt-bg);
+    --ht-fill: var(--lrt-surface);
+    --ht-panel: var(--ht-fill);
+    --ht-line: color-mix(in srgb, var(--lrt-bg) 88.7%, var(--lrt-text));
+    --ht-foreground: var(--lrt-text);
+    --ht-subtle: var(--lrt-em);
+    /* Resolved here, on :root, so the body rule below can't reach it */
+    --ht-dialogue: var(--lrt-quote);
+
+    /* A chosen wallpaper shows behind the panels, pressed back toward newsprint so the halftone and ink still lead */
+    --ht-wallpaper-veil: color-mix(in srgb, var(--ht-background) 55%, transparent);
+
+    /* Comic Neue for reading, since lettering-style capitals tire the eye over a long reply. Bangers only for names, titles and numbers. */
+    --mainFontFamily: "Comic Neue", "Comic Sans MS", "Chalkboard SE", sans-serif;
+    --ht-display: var(--lrt-font-head, "Bangers", "Impact", "Arial Black", sans-serif);
+    /* The ink line. Panels get the full stroke and a hard offset shadow, controls a lighter one so settings don't turn into a grid of boxes. */
+    --ht-stroke: 2.5px;
+    --ht-stroke-thin: 1.5px;
+    --ht-drop: 4px 4px 0 var(--ht-ink);
+    --ht-drop-small: 2px 2px 0 var(--ht-ink);
+    /* Slightly uneven corners, like a panel ruled by hand */
+    --ht-radius: 3px 5px 4px 6px;
+    --ht-radius-small: 3px;
+    /* The starburst that springs out behind a hovered portrait, slightly uneven like a hand-inked one, and the overshooting curve it springs on */
+    --ht-burst: polygon(50% 0%, 58.1% 17.2%, 73.2% 5.7%, 71.1% 26.2%, 90.2% 22.3%, 81.2% 38.2%, 99.6% 44%, 84% 54.1%, 96.2% 67.5%, 76.5% 68.3%, 83.2% 87.4%, 65.3% 79.2%, 61.5% 96.8%, 50% 83.8%, 38% 98.5%, 34.9% 78.9%, 16.8% 87.4%, 22.8% 68.7%, 4.4% 67.3%, 16% 54.1%, 0.4% 44%, 19.9% 38.6%, 8.9% 21.6%, 27.1% 24.1%, 27% 6.3%, 42.2% 18.3%);
+    --ht-spring: cubic-bezier(0.34, 1.7, 0.5, 1);
+    /* How far the chat runs on below the composer's top */
+    --ht-chat-overhang: 60dvh;
+    --avatar-base-width: 48px;
+    --avatar-base-height: 48px;
+    --mes-right-spacing: 0px;
+    --topBarIconSize: 18px;
+    --bottomFormIconSize: 18px;
+    --bottomFormBlockSize: 32px;
+
+    /* Core's reds and greens would break the palette, and its translucent blacks expect a dark page.
+       Mostly these sit behind inputs and chips, so they become washes of white. */
+    --white20a: var(--ht-line);
+    --white30a: var(--ht-raised);
+    --white50a: var(--ht-line-strong);
+    --black30a: color-mix(in srgb, var(--lrt-bubble-char) 50%, transparent);
+    --black50a: color-mix(in srgb, var(--lrt-bubble-char) 65%, transparent);
+    --black70a: color-mix(in srgb, var(--lrt-bubble-char) 80%, transparent);
+    --black90a: var(--ht-surface);
+    --grey30: var(--ht-surface);
+    --grey50: var(--ht-muted);
+    --grey70: var(--ht-muted);
+    --grey7070a: var(--ht-line-strong);
+    --crimson70a: var(--ht-destructive-tint);
+    --crimson-hover: var(--ht-destructive-tint-strong);
+    --okGreen70a: var(--ht-raised);
+    --cobalt30a: var(--ht-raised);
+    --active: var(--ht-foreground);
+    --golden: var(--ht-foreground);
+    --fullred: var(--ht-destructive);
+    --warning: var(--ht-destructive);
+    --warning-color: var(--ht-destructive);
+    --reasoning-saturation: 1;
+    --reasoning-body-color: var(--ht-muted);
+    --interactable-outline-color: var(--ht-muted);
+    --interactable-outline-color-faint: var(--ht-line);
+    --tool-cool-color-picker-popup-bg: var(--ht-surface);
+    --tool-cool-color-picker-popup-border-color: var(--ht-line);
+    --tool-cool-color-picker-btn-border-color: var(--ht-line);
+    --tool-cool-color-picker-btn-border-color-inner: transparent;
+    --tool-cool-color-picker-btn-border-radius: 8px;
+    --tool-cool-color-picker-btn-border-radius-inner: 6px;
+    --tool-cool-color-picker-field-border-color: var(--ht-line);
+
+    /* Lucide icons (lucide.dev, ISC licence), redrawn at a lighter 1.75 stroke */
+    /* Shown on a pinned chat's pin button, so pinned reads by shape and not only by colour */
+}
+
+html.lrt-own-comic:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) {
+    --topBarBlockSize: 44px;
+}
+
+/* About 40 core rules use the quote colour as a general accent. Neutralising it here and
+   restoring it in message text keeps the accent on dialogue without chasing each one. */
+html.lrt-fin-chrome-comic:not(#lrtx) body { --SmartThemeQuoteColor: var(--ht-foreground); }
+
+html.lrt-fin-chrome-comic:not(#lrtx) body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+/* The panels are opaque, so the page and any wallpaper can show between them. Core's default wallpaper is a transparent image,
+   so with none chosen the newsprint shows. The veil is an inset shadow, which paints over the wallpaper and under the dots. */
+html.lrt-fin-chrome-comic:not(#lrtx) #sheld { background-color: transparent; }
+/* Two printed dot gradients, fading in from opposite corners. Static, so they're painted once. */
+/* Its grip would otherwise show beside the composer */
+html.lrt-fin-chrome-comic:not(#lrtx) ::selection { background-color: var(--ht-line-strong); color: var(--ht-foreground); }
+
+/* ===== Line icons. Font Awesome's solid glyphs are the loudest thing left on a quiet page,
+   so the common ones are swapped by class. Anything not listed keeps its Font Awesome glyph. ===== */
+
+/* ===== Top bar: a strip of the flat colour, ruled off in ink like a title panel ===== */
+html.lrt-fin-chrome-comic:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-bar, html.lrt-fin-chrome-comic:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) body.no-blur #top-bar {
+    height: var(--topBarBlockSize);
+    border: var(--ht-stroke) solid var(--ht-ink);
+    border-top: 0;
+    border-radius: 0 0 6px 4px;
+    background-color: var(--ht-pop) !important;
+    box-shadow: var(--ht-drop);
+    backdrop-filter: none;
+}
+html.lrt-fin-chrome-comic:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-settings-holder .drawer-toggle { display: flex; align-items: center; justify-content: center; height: 100%; }
+html.lrt-fin-chrome-comic:not(#lrtx) .drawer-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    padding: 6px;
+    border: var(--ht-stroke-thin) solid transparent;
+    border-radius: var(--ht-radius-small);
+    filter: none;
+    transition: background-color var(--animation-duration-2x), box-shadow var(--animation-duration-2x), transform var(--animation-duration-2x);
+}
+html.lrt-fin-chrome-comic:not(#lrtx) .drawer-icon.closedIcon { color: var(--ht-ink); opacity: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) .drawer-icon.closedIcon:hover { border-color: var(--ht-ink); background-color: var(--ht-panel); }
+/* The open panel's tab lifts off the strip */
+html.lrt-fin-chrome-comic:not(#lrtx) .drawer-icon.openIcon {
+    border-color: var(--ht-ink);
+    background-color: var(--ht-panel);
+    box-shadow: var(--ht-drop-small);
+    color: var(--ht-ink);
+    opacity: 1;
+    transform: translate(-1px, -1px);
+}
+
+/* ===== Messages: every message is a panel, inked and lifted off the page ===== */
+/* The right margin keeps the panels' offset shadow clear of the scrollbar */
+/* The chat runs on under the composer to the window's edge, so panels slide beneath it instead of stopping in a hard line
+   above it. The composer grows as it fills, and the chat's bottom follows its top, so a generous fixed overhang always reaches
+   the edge; the same amount comes back as padding so the last panel still clears the composer. */
+/* Clip, not hidden: core's overflow-x makes the overhang scrollable, which adds a second scrollbar and lets jumps to a message
+   scroll the column. MovingUI's resize grip needs a scroll container, so it keeps hidden. */
+html.lrt-fin-chrome-comic:not(#lrtx) body:not(.waifuMode) #sheld { overflow-y: hidden; }
+html.lrt-fin-chrome-comic:not(#lrtx) body:not(.waifuMode):not(.movingUI) #sheld { overflow: clip; }
+/* Core's z-index here does nothing until it's positioned */
+/* Hovering a portrait pops it: it jumps forward with a tilt while a starburst springs out behind it, in the same colour as the
+   name's caption. Transitions only, so it plays once per hover, follows Reduced Motion and survives in Lite. */
+/* The ink burst under a slightly smaller coloured one leaves an inked outline */
+/* The name is a caption box, set slightly off true as if pasted into the panel */
+html.lrt-fin-chrome-comic:not(#lrtx) .mes_ghost { color: var(--ht-muted); }
+
+/* ===== Message text ===== */
+/* Speech is lettered bold, as comics letter it, so dialogue stands out by weight as well as colour */
+/* A row of printed dots that fades out at both ends */
+/* Quotes become narration captions */
+/* Reasoning stays muted, so its emphasis doesn't compete with the reply */
+
+html.lrt-fin-chrome-comic:not(#lrtx) code {
+    border: 1px solid var(--ht-line-strong);
+    border-radius: var(--ht-radius-small);
+    background-color: var(--ht-wash);
+    color: var(--ht-reply);
+    font-size: 0.875em;
+}
+/* Core's highlight theme is saturated primaries, so code stays monochrome like the rest */
+html.lrt-fin-chrome-comic:not(#lrtx) .code-copy { color: var(--ht-muted); }
+html.lrt-fin-chrome-comic:not(#lrtx) kbd {
+    border-color: var(--ht-line-strong);
+    background-color: var(--ht-raised);
+    color: var(--ht-foreground);
+    box-shadow: none;
+}
+
+/* Reasoning stays quiet: a trail of growing thought circles leads into the label, and the thoughts hang off a rule of dots */
+/* The chevron follows the label, pointing right when closed and down when open */
+
+/* ===== Message actions ===== */
+/* Borderless icon buttons. The ones from other panels live here so they can't drift apart. */
+
+/* Actions wait for the pointer. Touch screens have no hover, so they stay visible there. */
+
+/* ===== Swipes: a small "‹ 1/2 ›" row under the newest reply, so text keeps its full width ===== */
+/* A narrow slot keeps the arrows close; longer counts spill evenly into the arrows' empty padding */
+
+/* Document mode keeps the row, but core puts the left arrow back at the far edge */
+
+/* ===== Composer ===== */
+/* Core's body.no-blur rule forces the panel tint here with !important */
+/* Typing throws the shadow in the ink colour */
+html.lrt-fin-chrome-comic:not(#lrtx) .file_attached { border-radius: var(--ht-radius-small); background-color: var(--ht-surface); }
+html.lrt-fin-chrome-comic:not(#lrtx) .file_attached .file_size { color: var(--ht-muted); }
+
+/* ===== Quick Replies: extension sheets load after this, so each rule outranks core's with :root ===== */
+html.lrt-fin-chrome-comic:not(#lrtx) #qr--popout > .qr--body > .qr--buttons .qr--button {
+    min-height: 28px;
+    margin: 0;
+    padding: 3px 10px;
+    border: 1px solid var(--ht-line);
+    border-radius: 8px;
+    background-color: var(--ht-surface);
+    color: var(--ht-reply);
+    font-size: calc(var(--mainFontSize) * 0.9333);
+    transition: background-color var(--animation-duration-2x), color var(--animation-duration-2x);
+}
+html.lrt-fin-chrome-comic:not(#lrtx) #qr--popout > .qr--body > .qr--buttons .qr--button:hover {
+    background-color: var(--ht-raised);
+    color: var(--ht-foreground);
+}
+html.lrt-fin-chrome-comic:not(#lrtx) .ctx-item + .ctx-header { border-top-color: var(--ht-line); border-radius: 0; }
+html.lrt-fin-chrome-comic:not(#lrtx) .qr--button-expander { width: auto; margin-left: 8px; padding-left: 8px; border-left-color: var(--ht-line-strong); }
+
+/* ===== Menus ===== */
+html.lrt-fin-chrome-comic:not(#lrtx) .ctx-menu {
+    padding: 0;
+    border: var(--ht-stroke) solid var(--ht-ink);
+    border-radius: var(--ht-radius);
+    background-color: var(--ht-panel);
+    box-shadow: var(--ht-drop);
+    backdrop-filter: none;
+}
+/* Core frames the inner list as well, which drew a second border inside #options */
+html.lrt-fin-chrome-comic:not(#lrtx) .extensionsMenuExtensionButton { color: var(--ht-ink); font-size: 16px; }
+
+/* ===== Controls ===== */
+/* Buttons are small inked panels that lift toward the pointer and press flat when clicked */
+/* Core's <small> labels stay compact so their rows fit, but shouldn't look disabled */
+
+/* Core makes OK red even when nothing is at stake. Primary here, and destructive is its own thing. */
+/* Focus too: core copies the plain button's hover rule to :focus-visible, which would empty a focused OK */
+/* Core dims with brightness(), which on a pale button reads as darker and so as more active */
+html.lrt-fin-chrome-comic:not(#lrtx) #AdvancedFormatting .disabled { filter: none; opacity: 0.55; }
+html.lrt-fin-chrome-comic:not(#lrtx) .selected-right-tab { filter: none; }
+
+html.lrt-fin-chrome-comic:not(#lrtx) .red_button, html.lrt-fin-chrome-comic:not(#lrtx) .redWarningBG {
+    border-color: var(--ht-destructive);
+    box-shadow: 2px 2px 0 var(--ht-destructive);
+    color: var(--ht-destructive);
+}
+/* Core's hover fills with --fullred, which is the same colour as this text */
+html.lrt-fin-chrome-comic:not(#lrtx) .red_button:hover, html.lrt-fin-chrome-comic:not(#lrtx) .redWarningBG:hover { background-color: var(--ht-destructive-tint-strong) !important; }
+html.lrt-fin-chrome-comic:not(#lrtx) .right_menu_button { color: var(--ht-subtle); filter: none; }
+html.lrt-fin-chrome-comic:not(#lrtx) .right_menu_button:hover, html.lrt-fin-chrome-comic:not(#lrtx) .right_menu_button.active { color: var(--ht-foreground); filter: none; }
+html.lrt-fin-chrome-comic:not(#lrtx) .fav_on { color: var(--ht-foreground) !important; }
+html.lrt-fin-chrome-comic:not(#lrtx) #lm_button_panel_pin_div, html.lrt-fin-chrome-comic:not(#lrtx) #WI_panel_pin_div { font-size: 16px; }
+html.lrt-fin-chrome-comic:not(#lrtx) #lm_button_panel_pin_div, html.lrt-fin-chrome-comic:not(#lrtx) #WI_panel_pin_div { opacity: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) #lm_button_panel_pin_div .right_menu_button, html.lrt-fin-chrome-comic:not(#lrtx) #WI_panel_pin_div .fa-solid { color: var(--ht-muted); }
+html.lrt-fin-chrome-comic:not(#lrtx) #lm_button_panel_pin_div:hover .right_menu_button, html.lrt-fin-chrome-comic:not(#lrtx) #WI_panel_pin_div:hover .fa-solid { color: var(--ht-foreground); }
+/* Inline with a block ::before: any padding stops the empty lines around it collapsing, which made this lock 60px tall */
+/* Lock and list button side by side, so the hint or favourites get the rest of the line */
+html.lrt-fin-chrome-comic:not(#lrtx) #CharListButtonAndHotSwaps { align-items: center; gap: 10px; min-height: 32px; }
+html.lrt-fin-chrome-comic:not(#lrtx) #CharListButtonAndHotSwaps > :first-child { flex-flow: row nowrap; flex: none; align-items: center; gap: 10px; }
+html.lrt-fin-chrome-comic:not(#lrtx) #HotSwapWrapper { flex: 1 1 0; width: auto; min-width: 0; }
+html.lrt-fin-chrome-comic:not(#lrtx) .hotswap { justify-content: flex-start; }
+html.lrt-fin-chrome-comic:not(#lrtx) .hotswap:has(> small) { flex-wrap: nowrap; margin: 0; }
+html.lrt-fin-chrome-comic:not(#lrtx) .hotswap > small { min-width: 0; overflow: hidden; font-size: calc(var(--mainFontSize) * 0.75); text-overflow: ellipsis; white-space: nowrap; }
+html.lrt-fin-chrome-comic:not(#lrtx) .hotswap > small .fa-star { display: none; }
+html.lrt-fin-chrome-comic:not(#lrtx) #settingsSearch { align-self: center; height: 32px; min-height: 0; resize: none; }
+/* Core's flexFlowRow turns wrapping off, so on phones the title wraps and the language dropdown is squeezed */
+
+/* Core only gives selects a bottom margin, which leaves bordered ones touching whatever is above.
+   Plain "select" on purpose, so .margin0 and core's more specific rows still win. */
+/* These sit in rows with no gap above, so the space goes on the row to keep them level with their labels */
+html.lrt-fin-chrome-comic:not(#lrtx) div:has(> :is(#tag_import_setting, #send_on_enter, #movingUIPresets)) { margin-top: 5px; }
+/* Fits beside its label only when the panel has no scrollbar, and then squeezes into its own arrow */
+html.lrt-fin-chrome-comic:not(#lrtx) #aux_field { flex: 1 1 100%; }
+html.lrt-fin-chrome-comic:not(#lrtx) #examples-behavior-block { margin-top: 8px; }
+
+/* Native dropdown lists ignore CSS. Browsers with customizable selects get the menu styling. */
+@supports (appearance: base-select) {
+    /* Nothing centres the label by default, which a shorter font makes visible. Chromium lays this out as flex, Firefox with its customizable select flag on as block. */
+    /* base-select doesn't clip its label, so long values spill over whatever sits beside it */
+}
+
+/* Select2 builds its search box from a textarea. The :not(#id) above counts as an ID,
+   so undoing that styling takes the same :not() here. */
+/* A clipped background rather than an inset ring, so the gap shows whatever surface it sits on */
+
+/* The thumb's border-image paints both sides of the track, which is how the left side
+   fills without JS. Core marks most of .neo-range-slider !important. */
+/* Core top-aligns the slider against a taller number box, and stretches dropdown labels with their text at the top */
+html.lrt-fin-chrome-comic:not(#lrtx) .oneline-dropdown { align-items: center; }
+
+/* Zen sliders are jQuery UI, so they get a pill handle instead of a filled track */
+html.lrt-fin-chrome-comic:not(#lrtx) .note-link-span { color: var(--ht-muted); opacity: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) hr { height: 1px; background-image: none; background-color: var(--ht-line); opacity: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) a { color: var(--ht-foreground); }
+/* Muted is already at its contrast floor, so core's extra dimming would take it under */
+html.lrt-fin-chrome-comic:not(#lrtx) small { color: var(--ht-muted); opacity: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) .ch_description { color: var(--ht-muted); opacity: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) #version_display { opacity: 1; }
+/* Filter chips carry core's yellows and browns as inline styles */
+/* A tag's colour is usually picked for a dark page, and with no text colour of its own it would inherit dark text */
+/* A plain block here sits the select on a text baseline, which lifts it at larger font scales */
+
+/* ===== Panels ===== */
+/* Core stops open panels above its own shorter composer. Here they run past it instead of ending halfway across. */
+html.lrt-fin-chrome-comic:not(#lrtx) .fillLeft, html.lrt-fin-chrome-comic:not(#lrtx) .fillRight { top: 0; max-height: 100dvh; border-radius: 0; }
+html.lrt-fin-chrome-comic:not(#lrtx) .fillLeft { border-width: 0 var(--ht-stroke) 0 0; }
+html.lrt-fin-chrome-comic:not(#lrtx) .fillRight { border-width: 0 0 0 var(--ht-stroke); box-shadow: -4px 0 0 var(--ht-ink); }
+
+/* AI settings: lock, tip and help icon share one row. All three are out of flow,
+   so the panel reserves the row itself and it holds when Zen Sliders hides the tip. */
+html.lrt-fin-chrome-comic:not(#lrtx) #left-nav-panel { padding-top: 38px; }
+html.lrt-fin-chrome-comic:not(#lrtx) #left-nav-panel #lm_button_panel_pin_div { position: absolute; top: 10px; left: 16px; height: auto; padding: 0; line-height: 1; }
+/* No display here: core shows one lock at a time by display, and forcing it shows both */
+html.lrt-fin-chrome-comic:not(#lrtx) #left-nav-panel #lm_button_panel_pin_div .right_menu_button { width: 16px; height: 16px; padding: 0; }
+html.lrt-fin-chrome-comic:not(#lrtx) #left-nav-panel #clickSlidersTips { top: 10px; left: 44px; right: 44px; width: auto; margin: 0; font-size: calc(var(--mainFontSize) * 0.8); line-height: 16px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+html.lrt-fin-chrome-comic:not(#lrtx) #left-nav-panel > .topRightInset { top: 10px; right: 16px; }
+html.lrt-fin-chrome-comic:not(#lrtx) #left-nav-panel > .topRightInset .note-link-span { margin: 0; font-size: 16px; line-height: 1; }
+
+/* Preset headers stay on one line: small borderless buttons, and the title gives way first */
+/* Template headers carry their toggles as icon buttons in labels. Kept on one line so all three columns' dropdowns start level. */
+
+/* Dropdown-and-buttons rows. Core gives the dropdown whatever the buttons leave, so it's given a
+   minimum instead: when that doesn't fit, the buttons drop to their own line and stay together. */
+html.lrt-fin-chrome-comic:not(#lrtx) .openai_logit_bias_preset_form {
+    flex-wrap: wrap;
+    gap: 6px 4px !important;
+    align-items: center;
+    justify-content: flex-start;
+    margin-block: 5px 6px;
+    padding: 0;
+}
+/* Standout h4 headers already leave the same gap below themselves */
+/* These two have loose buttons rather than a group, which would split across lines */
+
+html.lrt-fin-chrome-comic:not(#lrtx) h1, html.lrt-fin-chrome-comic:not(#lrtx) h2, html.lrt-fin-chrome-comic:not(#lrtx) h3, html.lrt-fin-chrome-comic:not(#lrtx) h4, html.lrt-fin-chrome-comic:not(#lrtx) h5 { color: var(--ht-foreground); font-weight: 700; }
+/* Panel and popup titles are lettered like a cover */
+html.lrt-fin-chrome-comic:not(#lrtx) h2, html.lrt-fin-chrome-comic:not(#lrtx) h3 { font-family: var(--ht-display); font-weight: 400; letter-spacing: 0.05em; }
+html.lrt-fin-chrome-comic:not(#lrtx) h3 { font-size: calc(var(--mainFontSize) * 1.35); }
+html.lrt-fin-chrome-comic:not(#lrtx) h4 { font-size: var(--mainFontSize); }
+html.lrt-fin-chrome-comic:not(#lrtx) h5 { color: var(--ht-reply); font-size: calc(var(--mainFontSize) * 0.9333); font-weight: 500; }
+
+/* Headers lose core's gradient and become plain rows */
+html.lrt-fin-chrome-comic:not(#lrtx) .userSettingsInnerExpandable { padding: 6px 10px !important; border-radius: 8px; }
+html.lrt-fin-chrome-comic:not(#lrtx) .userSettingsInnerExpandable:hover { background-color: var(--ht-raised); }
+
+/* Lists */
+html.lrt-fin-chrome-comic:not(#lrtx) .avatar.is_fav { outline: 0; }
+/* Core marks favourites with a gold ring and name. A small star says the same more quietly. */
+html.lrt-fin-chrome-comic:not(#lrtx) .avatar.selected, html.lrt-fin-chrome-comic:not(#lrtx) .avatar.is_active { outline-color: var(--ht-line-strong); }
+/* Name on its own line so its length can't push the actions around. In a very narrow panel the dropdown wraps as a whole, and the buttons stay together. */
+html.lrt-fin-chrome-comic:not(#lrtx) .persona_management_right_column { min-width: 0; max-width: 100%; }
+
+/* Character list pager: range and arrows, then page size and its buttons. Bulk edit's extras fall into a third row. */
+/* Both span the whole row, because arrows spanning only the button columns would stretch them */
+html.lrt-fin-chrome-comic:not(#lrtx) #bulkSelectedCount:empty { display: none; }
+
+/* Character editor: the eight actions can't fit beside the avatar, so the avatar shares a row with
+   the dropdown and the actions get the full width below */
+html.lrt-fin-chrome-comic:not(#lrtx) #avatar_div { flex: none; flex-wrap: wrap !important; align-items: center; justify-content: flex-start; gap: 6px 10px; margin-bottom: 6px; }
+html.lrt-fin-chrome-comic:not(#lrtx) #avatar_div #avatar_div_div { flex: none; width: var(--avatar-base-width); height: var(--avatar-base-height); margin: 0; }
+html.lrt-fin-chrome-comic:not(#lrtx) #avatar_controls { display: contents; }
+html.lrt-fin-chrome-comic:not(#lrtx) #avatar_controls .form_create_bottom_buttons_block { order: 2; flex: 0 0 100%; flex-wrap: nowrap; gap: 4px; justify-content: flex-start; }
+
+/* Creator's Notes reads as a plain row like the Description label under it, not a boxed section */
+html.lrt-fin-chrome-comic:not(#lrtx) #creators_notes_div { align-items: center; }
+html.lrt-fin-chrome-comic:not(#lrtx) #description_div { margin-top: 8px; }
+
+html.lrt-fin-chrome-comic:not(#lrtx) .tag_controls :is(#tagInput, #groupTagInput, #bulkTagInput) { height: 32px; }
+
+/* Prompt manager, world info, background tabs */
+html.lrt-fin-chrome-comic:not(#lrtx) #prompt-manager-reset-character { color: var(--ht-subtle); }
+html.lrt-fin-chrome-comic:not(#lrtx) .world_entry .killSwitch.fa-toggle-on { color: var(--ht-foreground); }
+html.lrt-fin-chrome-comic:not(#lrtx) #bg_tabs .bg_tabs_list .bg_tab_button.ui-tabs-active { background-color: var(--ht-raised); }
+
+/* Welcome screen. Recent chats are plain rows that fill on hover, with their actions waiting for the pointer like message actions. */
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat { padding: 10px 12px; border: var(--ht-stroke-thin) solid transparent; border-radius: var(--ht-radius-small); transition: background-color var(--animation-duration-2x), box-shadow var(--animation-duration-2x); }
+/* Focus too, or a clicked pin left the card in core's grey focus box */
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat:is(:hover, :focus-within) { border-color: var(--ht-ink); background-color: var(--ht-panel); box-shadow: var(--ht-drop-small); outline: none; }
+/* Core's corner pin sat on the rounded corner. A pin button held in the accent marks the chat instead. */
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .recentChatPinned { display: none; }
+/* Last in the row, so a held pin sits flush right while the other actions are hidden */
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatActions .pinChat { order: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:first-of-type { color: var(--ht-muted); }
+/* One line left room for only "Serap…", which made every chat with a character look the same */
+@media screen and (max-width: 1000px) {
+    /* The character shares a line with the actions, and the chat's own name and date go below. The ::after forces the break. */
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer { flex-wrap: wrap; row-gap: 0; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatNameContainer::after { content: ""; order: 2; flex-basis: 100%; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName { display: contents; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat :is(.characterName, .chatName > span:last-of-type) { flex: 1 1 0; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:first-of-type { display: none; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatActions { order: 1; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatName > span:last-of-type { order: 3; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatDate { order: 4; }
+}
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomePanel .chatMessage, html.lrt-fin-chrome-comic:not(#lrtx) .welcomePanel .chatStats, html.lrt-fin-chrome-comic:not(#lrtx) .welcomePanel .counterBlock { color: var(--ht-muted); }
+/* The welcome block is a panel like the messages around it */
+html.lrt-fin-chrome-comic:not(#lrtx) #chat .welcomePanel {
+    margin: 6px 6px 12px 0;
+    border: var(--ht-stroke) solid var(--ht-ink);
+    border-radius: var(--ht-radius);
+    background-color: var(--ht-panel);
+    box-shadow: var(--ht-drop);
+}
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomePanel .recentChatsTitle { font-family: var(--ht-display); font-size: calc(var(--mainFontSize) * 1.3); font-weight: 400; letter-spacing: 0.05em; }
+/* Card names are lettered like the chat's captions */
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .characterName {
+    color: var(--ht-ink);
+    font-family: var(--ht-display);
+    font-size: calc(var(--mainFontSize) * 1.2);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+}
+/* Portraits are inked like the chat's and jump forward when their card is hovered, without the chat's starburst, which was too much
+   for a list. The whole portrait moves rather than its image, so a group's collage moves as one. Core's flex: 0 1 0% would squeeze the frame. */
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .avatar { flex: none; transition: transform calc(var(--animation-duration-2x) * 1.4) var(--ht-spring); }
+@media (hover: hover) {
+    html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat:hover .avatar { transform: translate(-2px, -2px) rotate(-5deg) scale(1.08); }
+}
+
+/* ===== Group portraits. A group's portrait is a collage of up to four tiles inside one .avatar, and portrait
+   styling is written for a single image, so each tile would take the whole frame for itself. Each tile knows which
+   of its corners face outward, its share of the portrait (w, h) and which side it sits on (x, y), so the ink is
+   drawn on the outside only and the tiles read as one portrait. ===== */
+/* Core redraws each tile's edge and shadow, which would draw seams across the portrait. :root outranks core's body.big-avatars rule. */
+/* On the welcome cards the ink goes round the collage's outside only */
+/* Core clips the collage to its shape, which would cut the ink outline down to four touching points on a circle.
+   So the tiles round their own outer corners instead:
+   a circle's corner is an ellipse spanning 50% of the portrait, which is 50% / w of a tile's width and 50% / h of its height. */
+/* Core aligns these on the text baseline, which the masked icon doesn't have */
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats, html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .counterBlock { align-items: center; }
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomeRecent .recentChatList .recentChat .chatStats .fa-comment { line-height: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomePanel .welcomeHeaderLogo { filter: grayscale(1) contrast(1.4); }
+html.lrt-fin-chrome-comic:not(#lrtx) .welcomePanel .welcomeHeaderVersionDisplay { font-size: var(--mainFontSize); }
+
+/* API status */
+html.lrt-fin-chrome-comic:not(#lrtx) .online_status_indicator { background-color: var(--ht-destructive); }
+html.lrt-fin-chrome-comic:not(#lrtx) .online_status_indicator.success { background-color: var(--ht-foreground); }
+html.lrt-fin-chrome-comic:not(#lrtx) .online_status_text { color: var(--ht-subtle); }
+/* Core dims the row to 0.8, which takes this text under its contrast floor */
+html.lrt-fin-chrome-comic:not(#lrtx) .online_status { opacity: 1; }
+html.lrt-fin-chrome-comic:not(#lrtx) .model-card { border-color: var(--ht-line); background-color: var(--ht-surface); color: var(--ht-foreground); }
+html.lrt-fin-chrome-comic:not(#lrtx) .model-card:hover { background-color: var(--ht-raised); }
+
+/* ===== Popups, toasts, scrollbars ===== */
+html.lrt-fin-chrome-comic:not(#lrtx) #shadow_select_chat_popup, html.lrt-fin-chrome-comic:not(#lrtx) #shadow_character_popup { background-color: var(--ht-scrim); backdrop-filter: none; }
+html.lrt-fin-chrome-comic:not(#lrtx) #select_chat_popup {
+    border: var(--ht-stroke) solid var(--ht-ink);
+    border-radius: var(--ht-radius);
+    background-color: var(--ht-panel);
+    box-shadow: var(--ht-drop);
+}
+html.lrt-fin-chrome-comic:not(#lrtx) .select_chat_block { border: var(--ht-stroke-thin) solid var(--ht-ink); border-radius: var(--ht-radius-small); background-color: transparent; }
+html.lrt-fin-chrome-comic:not(#lrtx) .select_chat_block:hover { background-color: var(--ht-raised); }
+html.lrt-fin-chrome-comic:not(#lrtx) .select_chat_block[highlight] { border-color: var(--ht-line-strong); background-color: var(--ht-raised); }
+html.lrt-fin-chrome-comic:not(#lrtx) .select_chat_block_filename { color: var(--ht-foreground); }
+html.lrt-fin-chrome-comic:not(#lrtx) .select_chat_block_mes { color: var(--ht-subtle); line-height: 1.45; }
+html.lrt-fin-chrome-comic:not(#lrtx) .PastChat_cross:not(.disabled):hover { color: var(--ht-destructive); filter: none; }
+html.lrt-fin-chrome-comic:not(#lrtx) .dragClose, html.lrt-fin-chrome-comic:not(#lrtx) .drag-grabber { filter: none; }
+html.lrt-fin-chrome-comic:not(#lrtx) #character_context_menu { background-color: var(--ht-surface); }
+html.lrt-fin-chrome-comic:not(#lrtx) .expression-holder { filter: none; }
+
+html.lrt-fin-chrome-comic:not(#lrtx) ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.lrt-fin-chrome-comic:not(#lrtx) ::-webkit-scrollbar-thumb:vertical, html.lrt-fin-chrome-comic:not(#lrtx) ::-webkit-scrollbar-thumb:horizontal {
+    border: 3px solid transparent;
+    border-radius: 10px;
+    background-color: var(--ht-line);
+    background-clip: padding-box;
+    box-shadow: none;
+}
+html.lrt-fin-chrome-comic:not(#lrtx) ::-webkit-scrollbar-thumb:vertical:hover, html.lrt-fin-chrome-comic:not(#lrtx) ::-webkit-scrollbar-thumb:horizontal:hover { background-color: var(--ht-line-strong); }
+html.lrt-fin-chrome-comic:not(#lrtx) ::-webkit-scrollbar-track:hover { background-color: transparent; }
+
+/* Firefox has none of the scrollbar pseudo-elements, and its number spinners ignore the palette */
+@supports not selector(::-webkit-scrollbar) {
+    html.lrt-fin-chrome-comic:not(#lrtx) * { scrollbar-width: thin; scrollbar-color: var(--ht-line-strong) transparent; }
+    /* No track margin here, so a long overhang would run the scrollbar's thumb off the window. The overhang is kept just long enough
+       for the composer instead, and the composer is capped at four lines so it can never outgrow it: past that the draft scrolls
+       inside it, as Journal's does. The composer is the draft plus its 4px of border, and sits 17px above the window's edge. */
+    html.lrt-own-comic:not(#lrtx) { --ht-draft-max: 110px; --ht-chat-overhang: calc(var(--ht-draft-max) + 4px + 18px); }
+    /* The chat has no scrollbar here to balance the left padding */
+}
+
+/* ===== Core text that assumes a dark page ===== */
+/* These sit on core's dark gradients over images, whatever the theme */
+html.lrt-fin-chrome-comic:not(#lrtx) .bg_folder_tile_overlay, html.lrt-fin-chrome-comic:not(#lrtx) .expression_list_title { color: #fff; }
+html.lrt-fin-chrome-comic:not(#lrtx) .extensions_info .disabled, html.lrt-fin-chrome-comic:not(#lrtx) .optional { color: var(--ht-muted); }
+html.lrt-fin-chrome-comic:not(#lrtx) .failure { color: var(--ht-destructive); }
+html.lrt-fin-chrome-comic:not(#lrtx) .extensions_info .toggle_enable { color: var(--ht-primary); }
+html.lrt-fin-chrome-comic:not(#lrtx) .extensions_info .toggle_disable { color: var(--ht-destructive); }
+html.lrt-fin-chrome-comic:not(#lrtx) .scrollable-buttons-container { scrollbar-color: var(--ht-line-strong) transparent; }
+html.lrt-fin-chrome-comic:not(#lrtx) .scrollable-buttons-container::-webkit-scrollbar-thumb { background-color: var(--ht-line-strong); }
+
+/* ===== Autocomplete ===== */
+html.lrt-fin-chrome-comic:not(#lrtx) body[data-stscript-style="theme"] {
+    --ac-style-color-border: var(--ht-line);
+    --ac-style-color-background: var(--ht-surface);
+    --ac-style-color-text: var(--ht-reply);
+    --ac-style-color-matchedBackground: transparent;
+    --ac-style-color-matchedText: var(--ht-foreground);
+    --ac-style-color-selectedBackground: var(--ht-raised);
+    --ac-style-color-selectedText: var(--ht-foreground);
+    --ac-style-color-hoveredBackground: var(--ht-raised);
+    --ac-style-color-hoveredText: var(--ht-foreground);
+    --ac-style-color-notSelectableBackground: var(--ht-surface);
+    --ac-style-color-notSelectableText: var(--ht-muted);
+    --ac-style-color-argName: var(--ht-subtle);
+    --ac-style-color-type: var(--ht-muted);
+    --ac-style-color-cmd: var(--ht-foreground);
+    --ac-style-color-symbol: var(--ht-muted);
+    --ac-style-color-string: var(--ht-subtle);
+    --ac-style-color-number: var(--ht-subtle);
+    --ac-style-color-variable: var(--ht-reply);
+    --ac-style-color-variableLanguage: var(--ht-subtle);
+    --ac-style-color-punctuation: var(--ht-muted);
+    --ac-style-color-punctuationL1: var(--ht-muted);
+    --ac-style-color-punctuationL2: var(--ht-muted);
+    --ac-style-color-currentParenthesis: var(--ht-foreground);
+    --ac-style-color-comment: var(--ht-muted);
+    --ac-style-color-keyword: var(--ht-foreground);
+}
+
+/* ===== Phones: core makes the panels and chat full width ===== */
+@media screen and (max-width: 1000px) {
+    html.lrt-own-comic:not(#lrtx) { --avatar-base-width: 36px; --avatar-base-height: 36px; }
+    /* Touch scrollbars take no width, so the desktop balancing padding isn't needed */
+    /* The chat is full width, so a wallpaper would only peek out around the bars */
+    /* iOS zooms the page when focusing anything smaller */
+    /* Full width here, so the strip loses its side rules and hanging corners */
+    html.lrt-fin-chrome-comic:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) #top-bar, html.lrt-fin-chrome-comic:not(.lrt-menu-rail):not(.lrt-menu-button):not(#lrtx) body.no-blur #top-bar { border-width: 0 0 var(--ht-stroke); border-radius: 0; box-shadow: 0 3px 0 var(--ht-ink); }
+    html.lrt-fin-chrome-comic:not(#lrtx) .fillLeft, html.lrt-fin-chrome-comic:not(#lrtx) .fillRight { border-width: 0; }
+    html.lrt-fin-chrome-comic:not(#lrtx) .drawer-icon { padding: 6px; }
+    /* Core leaves the lorebook picker too narrow to read beside its buttons */
+}
+
+/* Core's name column has no basis, so opened actions or edit buttons squeeze it until the name and date give way. At its natural
+   width, capped at the row's, the row wraps instead, and the actions take a line of their own only when they don't fit. They can wrap too,
+   since extensions add buttons and core would clip the extras. */
+/* WebKit can still let the name column overrun the row by a few pixels, cutting off the date, so on phones the name and date
+   always keep the full row while actions are open, and the actions sit on the line below. */

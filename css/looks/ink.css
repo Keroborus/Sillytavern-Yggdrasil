@@ -1,0 +1,109 @@
+/* =====================================================================
+   Yggdrasil — "Ink" finish (3.6)
+   Ink on paper: flat sheets, crisp hairline rules, quiet type. No blur, no
+   glow, almost no shadow. Builds on modern.css and the --lrt-* tokens like
+   the other modern finishes, so it works with light palettes (Ink: Paper,
+   Ink: Sepia) and dark ones (Ink: Night) alike.
+   ===================================================================== */
+
+html.lrt-fin-chrome-ink {
+  --lrt-mark: "\f5ad";   /* pen-nib */
+  --lrt-ink-rule: color-mix(in srgb, var(--lrt-text) 22%, transparent);
+  --lrt-ink-rule-soft: color-mix(in srgb, var(--lrt-text) 11%, transparent);
+  --lrt-blur: 0px;
+}
+
+/* ---------- Messages: flat sheets with a hairline edge ---------- */
+html.lrt-fin-messages-ink #chat .mes .mes_block {
+  padding: 12px 18px 12px;
+  border: 1px solid var(--lrt-ink-rule);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lrt-fin-names-ink #chat .mes .ch_name {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--lrt-ink-rule-soft);
+}
+html.lrt-fin-names-ink #chat .mes .name_text {
+  font-family: var(--lrt-font-head);
+  font-size: 1.08em;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--lrt-accent);
+}
+html.lrt-fin-names-ink #chat .mes[is_user="true"] .name_text { color: var(--lrt-text); }
+html.lrt-fin-names-ink #chat .mes .timestamp {
+  font-variant: small-caps;
+  letter-spacing: .06em;
+  font-size: 11.5px;
+}
+html.lrt-fin-messages-ink #chat .mes_text { line-height: var(--lrt-line-h, 1.7); }
+html.lrt-fin-messages-ink #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-ink #chat .mes_text q, html.lrt-fin-text-ink #chat .mes_text .lrt-quote { color: var(--lrt-quote); }
+html.lrt-fin-messages-ink #chat .mes_text blockquote { border-left: 2px solid var(--lrt-ink-rule); color: var(--lrt-muted); }
+html.lrt-fin-hr-ink #chat .mes_text hr { border-top: 1px solid var(--lrt-ink-rule); }
+/* avatars: the fine ink ring is Avatar → Outline → Hairline (3.7) */
+html.lrt-fin-messages-ink #chat .mes :is(.mes_button, .extraMesButtons > div):hover { background: var(--lrt-surface-2); }
+
+/* the message being written: a quiet ink bar instead of a glow */
+html.lrt-fin-messages-ink body[data-generating] #chat .mes.last_mes[is_user="false"] .mes_block { border-left: 2px solid var(--lrt-accent); }
+
+/* ---------- Rail: a flat column ruled off from the chat ---------- */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-ink:where(.lrt-menu-rail) #top-settings-holder {
+    --lrt-rail-backdrop: none;
+    background: var(--lrt-rail-fill, var(--lrt-surface));
+    border-right: 1px solid var(--lrt-ink-rule);
+    box-shadow: none;
+  }
+  html.lrt-fin-chrome-ink.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-right: 0; border-left: 1px solid var(--lrt-ink-rule); }
+  html.lrt-fin-chrome-ink:where(.lrt-menu-rail) #top-settings-holder::before {
+    color: var(--lrt-accent);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--lrt-ink-rule);
+    border-radius: 999px;
+  }
+  html.lrt-fin-panels-ink:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
+    background: var(--lrt-surface-2);
+    box-shadow: inset 2px 0 0 var(--lrt-accent);
+  }
+}
+@media (max-width: 1000px) {
+  html.lrt-fin-chrome-ink #top-bar { background: var(--lrt-surface); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--lrt-ink-rule); }
+}
+
+/* ---------- Composer and top bar: ruled, not floating ---------- */
+html.lrt-fin-composer-ink #send_form {
+  background: var(--lrt-surface);
+  border: 1px solid var(--lrt-ink-rule);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lrt-fin-composer-ink #send_textarea { background: transparent; }
+html.lrt-fin-composer-ink #send_but { color: var(--lrt-accent); box-shadow: none; }
+html.lrt-fin-composer-ink #extensionTopBar { background: var(--lrt-surface); border-bottom: 1px solid var(--lrt-ink-rule); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- Panels: plain sheets with ruled headings ---------- */
+html.lrt-fin-panels-ink.lrt-panels .drawer-content {
+  background-color: var(--lrt-surface);
+  border-color: var(--lrt-ink-rule);
+  box-shadow: var(--lrt-shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lrt-fin-panels-ink.lrt-panels .drawer-content h3 {
+  font-family: var(--lrt-font-head);
+  font-weight: 700;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--lrt-ink-rule-soft);
+}
+html.lrt-fin-panels-ink.lrt-panels .drawer-content :where(.text_pole):is(.text_pole, select, textarea),
+html.lrt-fin-panels-ink.lrt-panels .drawer-content :where(select):is(.text_pole, select, textarea),
+html.lrt-fin-panels-ink.lrt-panels .drawer-content :where(textarea):is(.text_pole, select, textarea) { background-color: var(--lrt-bubble-char); border-color: var(--lrt-ink-rule); }
+html.lrt-fin-panels-ink.lrt-panels .drawer-content .menu_button { box-shadow: none; }
+
+/* ---------- Portrait beside the chat: a plain plate ---------- */
+html.lrt-fin-avatar-ink #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); font-size: 15px; font-weight: 700; color: var(--lrt-accent); }

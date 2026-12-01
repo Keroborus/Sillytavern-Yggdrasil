@@ -1,0 +1,261 @@
+/* =====================================================================
+   Yggdrasil — shared base for the modern looks (Moonlit, Tavern)
+   Scoped to html.lrt-modern. Everything reads the --lrt-* tokens, so the
+   two looks only set their own character in moonlit.css / tavern.css.
+   ===================================================================== */
+
+html.lrt-modern { color-scheme: var(--lrt-scheme, dark); }
+html.lrt-modern body {
+  font-family: var(--lrt-font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+html.lrt-modern ::selection { color: var(--lrt-accent-ink); background: var(--lrt-accent); }
+html.lrt-modern #chat { scrollbar-width: thin; scrollbar-color: var(--lrt-surface-3) transparent; }
+
+/* ---------- Rail ---------- */
+@media (min-width: 1001px) {
+  html.lrt-modern:where(.lrt-menu-rail) #top-settings-holder {
+    gap: 4px;
+    padding: 12px 0;
+    background: var(--lrt-rail-fill, var(--lrt-glass));
+    border-right-color: var(--lrt-line);
+  }
+  /* The frosted glass sits on its own layer behind the icons. A backdrop-filter
+     on the rail itself would make it the frame its panels are placed in, so on
+     a bottom (or offset) rail they opened below the screen. */
+  html.lrt-modern:where(.lrt-menu-rail) #top-settings-holder::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    backdrop-filter: var(--lrt-rail-backdrop, blur(var(--lrt-blur)) saturate(1.15));
+    -webkit-backdrop-filter: var(--lrt-rail-backdrop, blur(var(--lrt-blur)) saturate(1.15));
+  }
+  html.lrt-modern.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-left-color: var(--lrt-line); }
+  /* a small mark at the top of the rail (the look sets the glyph) */
+  html.lrt-modern:where(.lrt-menu-rail) #top-settings-holder::before {
+    content: var(--lrt-mark, "\f005");
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 auto 10px;
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--lrt-accent-ink);
+    background: var(--lrt-accent);
+    border-radius: var(--lrt-radius-lg);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--lrt-accent) 35%, transparent);
+  }
+  html.lrt-modern:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto;
+    border-radius: var(--lrt-radius-lg);
+    transition: background-color var(--lrt-fast) var(--lrt-ease);
+  }
+  html.lrt-modern:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover { background: var(--lrt-surface-2); }
+  html.lrt-modern:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { background: var(--lrt-accent-soft); }
+  html.lrt-modern:where(.lrt-menu-rail) #top-settings-holder .drawer-icon { font-size: 17px; }
+}
+@media (max-width: 1000px) {
+  html.lrt-modern #top-bar {
+    background: var(--lrt-glass);
+    backdrop-filter: blur(var(--lrt-blur));
+    -webkit-backdrop-filter: blur(var(--lrt-blur));
+  }
+}
+
+/* ---------- Messages ----------
+   3.1: where the avatar sits and how wide a message is moved to
+   css/chatlayouts.css (Chat Layout); this is the material only. */
+/* avatars: the outline is Avatar → Outline (3.7) */
+html.lrt-modern #chat .mes .mesAvatarWrapper > :not(.avatar) { color: var(--lrt-faint); }
+html.lrt-modern #chat .mes .mesAvatarWrapper > .mesIDDisplay { color: var(--lrt-muted); }
+html.lrt-modern #chat .mes .mes_block {
+  min-width: 0;
+  padding: 10px 14px 12px;
+  color: var(--lrt-text);
+  background: color-mix(in srgb, var(--lrt-bubble-char) var(--lrt-mes-alpha), transparent);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: var(--lrt-shadow-sm);
+}
+/* 3.23: the frosted glass behind each message is off unless Interface → Frosted messages is on.
+   A backdrop-filter on every bubble (even blur(0)) gives each one its own compositing layer, the
+   heaviest thing a long chat can ask of a phone; Moonlit, Glass and Quest are the looks it shows on. */
+html.lrt-modern.lrt-frost-mes #chat .mes .mes_block {
+  backdrop-filter: blur(var(--lrt-blur));
+  -webkit-backdrop-filter: blur(var(--lrt-blur));
+}
+html.lrt-modern #chat .mes[is_user="true"] .mes_block { background: color-mix(in srgb, var(--lrt-bubble-user) var(--lrt-mes-alpha), transparent); }
+html.lrt-modern #chat .mes .ch_name { align-items: center; margin-bottom: 4px; }
+html.lrt-modern #chat .mes .name_text { font-family: var(--lrt-font-head); font-size: 1em; font-weight: 600; color: var(--lrt-accent); }
+html.lrt-modern #chat .mes[is_user="true"] .name_text { color: var(--lrt-text); }
+html.lrt-modern #chat .mes .timestamp { margin-left: 8px; font-size: 11px; color: var(--lrt-faint); }
+html.lrt-modern #chat .mes_text { font-family: var(--lrt-font-chat); color: var(--lrt-text); }
+html.lrt-modern #chat .mes_text p { margin: 0 0 .65em; }
+html.lrt-modern #chat .mes_text p:last-child { margin-bottom: 0; }
+html.lrt-modern #chat .mes_text blockquote { margin: .6em 0; padding: 2px 0 2px 12px; color: var(--lrt-muted); border-left: 3px solid var(--lrt-accent-line); }
+html.lrt-modern #chat .mes_text code { padding: 1px 5px; background: var(--lrt-surface-3); border-radius: var(--lrt-radius-sm); }
+html.lrt-modern #chat .mes_text pre { background: var(--lrt-surface); border: 1px solid var(--lrt-line); border-radius: var(--lrt-radius); }
+/* a scene break you can see (SillyTavern's own is a 40% faded gradient) */
+html.lrt-modern #chat .mes_text hr { width: 60%; height: 1px; margin: 1.3em auto; border: 0; background: var(--lrt-break-look, var(--lrt-line)); background-image: none; opacity: .9; }
+
+/* message buttons: quiet icons that light up on hover */
+html.lrt-modern #chat .mes :is(.mes_button, .extraMesButtons > div) {
+  padding: 6px;
+  color: var(--lrt-muted);
+  opacity: .85;
+  border-radius: var(--lrt-radius);
+  transition: color var(--lrt-fast) var(--lrt-ease), background-color var(--lrt-fast) var(--lrt-ease);
+}
+html.lrt-modern #chat .mes :is(.mes_button, .extraMesButtons > div):hover { color: var(--lrt-text); background: var(--lrt-surface-3); opacity: 1; }
+html.lrt-modern #chat .mes .mes_stmb_start,
+html.lrt-modern #chat .mes .mes_stmb_end {
+  margin: 0;
+  color: var(--lrt-muted);
+  background: var(--lrt-surface-2);
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius);
+  filter: none !important;
+}
+html.lrt-modern #chat .mes .mes_stmb_start:is(.on, .in-scene),
+html.lrt-modern #chat .mes .mes_stmb_end:is(.on, .in-scene) {
+  color: var(--lrt-accent-ink) !important;
+  background: var(--lrt-accent) !important;
+  border-color: var(--lrt-accent) !important;
+}
+html.lrt-modern #chat .mes .swipe_left,
+html.lrt-modern #chat .mes .swipe_right,
+html.lrt-modern #chat .mes .swipes-counter { color: var(--lrt-muted); }
+html.lrt-modern #chat .mes textarea.edit_textarea,
+html.lrt-modern #chat .mes .mes_block textarea {
+  color: var(--lrt-text);
+  background: var(--lrt-surface);
+  border: 1px solid var(--lrt-line-strong);
+  border-radius: var(--lrt-radius);
+}
+
+/* ---------- Chat Top Bar extension ---------- */
+html.lrt-modern #extensionTopBar {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 46px;
+  margin: 8px 0 4px;
+  padding: 6px 12px;
+  gap: 6px;
+  align-items: center;
+  color: var(--lrt-text);
+  background: var(--lrt-glass);
+  backdrop-filter: blur(var(--lrt-blur));
+  -webkit-backdrop-filter: blur(var(--lrt-blur));
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: var(--lrt-shadow-sm);
+}
+html.lrt-modern #extensionTopBar .right_menu_button { padding: 6px; color: var(--lrt-muted); opacity: 1; border-radius: var(--lrt-radius); }
+html.lrt-modern #extensionTopBar .right_menu_button:is(:hover, .active) { color: var(--lrt-text); background: var(--lrt-surface-2); filter: none; }
+html.lrt-modern #extensionTopBarChatName { font-family: var(--lrt-font-head); font-weight: 600; color: var(--lrt-text); opacity: 1; }
+html.lrt-modern #extensionTopBarChatName option { color: var(--lrt-text); background: var(--lrt-surface); }
+html.lrt-modern #extensionTopBarSearchInput {
+  min-height: 30px;
+  padding: 0 12px;
+  color: var(--lrt-text);
+  background: var(--lrt-surface);
+  border: 1px solid var(--lrt-line);
+  border-radius: 999px;
+  opacity: 1;
+}
+html.lrt-modern #extensionTopBarSearchInput:focus { outline: none; border-color: var(--lrt-accent); }
+html.lrt-modern #extensionConnectionProfiles {
+  box-sizing: border-box;
+  margin: -2px 0 4px;
+  color: var(--lrt-text);
+  background: var(--lrt-surface);
+  border: 1px solid var(--lrt-line);
+  border-radius: 0 0 var(--lrt-radius-lg) var(--lrt-radius-lg);
+}
+
+/* ---------- Composer ---------- */
+html.lrt-modern #send_form {
+  margin: 4px 0 10px;
+  padding: 8px;
+  background: var(--lrt-glass);
+  backdrop-filter: blur(var(--lrt-blur));
+  -webkit-backdrop-filter: blur(var(--lrt-blur));
+  border: 1px solid var(--lrt-line);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: var(--lrt-shadow-sm);
+}
+html.lrt-modern #send_form:focus-within { border-color: var(--lrt-accent-line); }
+html.lrt-modern #send_textarea {
+  padding: 9px 10px;
+  color: var(--lrt-text);
+  font-family: var(--lrt-font-chat);
+  font-size: 15px;
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  box-shadow: none;
+}
+html.lrt-modern #send_textarea::placeholder { color: var(--lrt-faint); }
+html.lrt-modern #options_button,
+html.lrt-modern #extensionsMenuButton,
+html.lrt-modern #addEmojiButton,
+html.lrt-modern #mes_impersonate,
+html.lrt-modern #mes_continue,
+html.lrt-modern #mes_stop {
+  color: var(--lrt-muted);
+  opacity: 1;
+  border-radius: 999px;
+  transition: color var(--lrt-fast) var(--lrt-ease), background-color var(--lrt-fast) var(--lrt-ease);
+}
+html.lrt-modern #options_button:hover,
+html.lrt-modern #extensionsMenuButton:hover,
+html.lrt-modern #addEmojiButton:hover,
+html.lrt-modern #mes_impersonate:hover,
+html.lrt-modern #mes_continue:hover,
+html.lrt-modern #mes_stop:hover { color: var(--lrt-text); background: var(--lrt-surface-2); }
+html.lrt-modern #send_but {
+  opacity: 1;
+  color: var(--lrt-accent-ink);
+  background: var(--lrt-accent);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--lrt-accent) 30%, transparent);
+  transition: filter var(--lrt-fast) var(--lrt-ease), transform var(--lrt-fast) var(--lrt-ease);
+}
+html.lrt-modern #send_but:hover { filter: brightness(1.08); }
+html.lrt-modern #send_but:active { transform: scale(.96); }
+
+/* ---------- Portrait ---------- */
+html.lrt-modern #lrt-portrait .lrt-portrait-frame { border: 1px solid var(--lrt-line-strong); }
+
+/* ---------- Phones ---------- */
+@media (max-width: 1000px) {
+  html.lrt-modern #chat .mes { padding: 4px 8px; gap: 8px; }
+  html.lrt-modern #chat .mes .mes_block { padding: 8px 12px 10px; }
+  html.lrt-modern #extensionTopBar { margin: 0; border-radius: 0; border-left: 0; border-right: 0; }
+  html.lrt-modern #send_form {
+    margin: 0;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+}
+
+/* 3.19.2: looks with no blur skip the frosted layers behind the rail and the
+   menu button. A blur(0) backdrop-filter still makes Chrome composite the
+   layer, and on some GPUs it flickers when anything else repaints (hovering a
+   message button or the send button), showing the page through the rail. */
+html.lrt-on:is(.lrt-port, .lrt-fin-chrome-mystic) #top-settings-holder { --lrt-rail-backdrop: none; }
+html.lrt-on:is(.lrt-port, .lrt-fin-chrome-mystic, .lrt-fin-chrome-asgard, .lrt-fin-chrome-tavern, .lrt-fin-chrome-halcyon, .lrt-fin-chrome-ink, .lrt-fin-chrome-tva, .lrt-fin-chrome-amber) #lrt-mbtn::before { -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -1,0 +1,96 @@
+/* =====================================================================
+   Yggdrasil — "Fantasy Quest" finish (3.10)
+   A storybook game screen: night forest with fireflies, rounded jewel-tone
+   panels, gold avatar rings, Spectral names, a gold quest-line scene break
+   and soft gold light on the newest message. The fireflies twinkle with
+   the "Glow and motion" switch (html.lrt-fx).
+   ===================================================================== */
+
+html.lrt-own-quest {
+  --q-gold: var(--lrt-accent);
+  --q-name: color-mix(in srgb, var(--lrt-accent) 22%, #ffffff);
+  --q-edge: color-mix(in srgb, var(--lrt-text) 16%, transparent);
+  --q-edge-gold: color-mix(in srgb, var(--lrt-accent) 45%, transparent);
+  --q-fly: color-mix(in srgb, var(--lrt-accent) 70%, transparent);
+  --q-fly2: rgb(170 230 150 / .55);
+}
+html.lrt-look-quest { --lrt-mark: "\f6d9"; }   /* dungeon */
+
+
+/* ---------- Messages: rounded jewel-tone cards ---------- */
+html.lrt-fin-messages-quest #chat .mes .mes_block {
+  border: 1px solid var(--q-edge);
+  border-radius: var(--lrt-radius-xl);
+  box-shadow: 0 10px 26px rgb(0 0 0 / .3);
+}
+html.lrt-fin-messages-quest #chat .mes.last_mes .mes_block {
+  border: 1.5px solid color-mix(in srgb, var(--lrt-accent) 60%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--lrt-accent) 16%, transparent), 0 10px 26px rgb(0 0 0 / .3);
+}
+html.lrt-fin-names-quest #chat .mes .name_text {
+  font-family: var(--lrt-font-head);
+  font-size: 1.18em;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--q-name);
+}
+html.lrt-fin-names-quest #chat .mes[is_user="true"] .name_text { color: var(--q-name); }
+html.lrt-fin-names-quest #chat .mes .timestamp { color: var(--lrt-muted); }
+html.lrt-fin-text-quest #chat .mes_text :where(q):is(q, .lrt-quote),
+html.lrt-fin-text-quest #chat .mes_text :where(.lrt-quote):is(q, .lrt-quote) { color: var(--lrt-quote); }
+html.lrt-fin-messages-quest #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-quest #chat .mes_text h1,
+html.lrt-fin-text-quest #chat .mes_text h2,
+html.lrt-fin-text-quest #chat .mes_text h3,
+html.lrt-fin-messages-quest #chat .mes_text h4 { font-family: var(--lrt-font-head); color: var(--q-name); }
+/* scene break: a gold quest line with a gem in the middle (a round one) */
+html.lrt-fin-hr-quest #chat .mes_text hr {
+  width: 100%;
+  height: 14px;
+  margin: 1.1em 0;
+  border: 0;
+  opacity: 1;
+  background:
+    linear-gradient(90deg, transparent 12%, var(--lrt-accent)) left center / calc(50% - 16px) 1px no-repeat,
+    linear-gradient(90deg, var(--lrt-accent), transparent 88%) right center / calc(50% - 16px) 1px no-repeat,
+    radial-gradient(circle, color-mix(in srgb, var(--lrt-accent) 45%, #ffffff) 0 2px, var(--lrt-accent) 2.5px 4.5px, transparent 5px) center / 12px 12px no-repeat;
+}
+html.lrt-fin-messages-quest body[data-generating] #chat .mes.last_mes[is_user="false"] .mes_block { border-color: var(--lrt-warm, var(--lrt-accent)); }
+
+/* ---------- Composer ---------- */
+html.lrt-fin-composer-quest #send_form {
+  background: color-mix(in srgb, var(--lrt-surface) 82%, transparent);
+  border: 1px solid var(--q-edge-gold);
+  border-radius: var(--lrt-radius-lg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+}
+html.lrt-fin-composer-quest #send_textarea { background: transparent; }
+html.lrt-fin-composer-quest #send_but { color: var(--lrt-accent); }
+html.lrt-fin-composer-quest #extensionTopBar { border-color: var(--q-edge-gold); border-radius: var(--lrt-radius-lg); }
+
+/* ---------- Rail and top bar: rounded glass buttons ---------- */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-quest:where(.lrt-menu-rail) #top-settings-holder { border-right: 1px solid var(--q-edge-gold); }
+  html.lrt-fin-chrome-quest.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-right: 0; border-left: 1px solid var(--q-edge-gold); }
+  html.lrt-fin-chrome-quest:where(.lrt-menu-rail) #top-settings-holder::before { color: #1a1430; background: var(--lrt-accent); border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--lrt-accent) 25%, transparent), 0 4px 14px rgb(0 0 0 / .35); }
+  html.lrt-fin-panels-quest:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle { border: 1px solid transparent; }
+  html.lrt-fin-panels-quest:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover { border-color: var(--q-edge-gold); background: color-mix(in srgb, var(--lrt-surface) 70%, transparent); }
+  html.lrt-fin-panels-quest:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { background: var(--lrt-warm, var(--lrt-accent)); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 55%, transparent); }
+  html.lrt-fin-panels-quest:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) .drawer-icon { color: #ffffff; }
+}
+html.lrt-fin-panels-quest #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+
+/* ---------- Panels ---------- */
+html.lrt-fin-panels-quest.lrt-panels .drawer-content { border: 1px solid var(--q-edge-gold); border-radius: var(--lrt-radius-xl); box-shadow: var(--lrt-shadow); }
+html.lrt-fin-panels-quest.lrt-panels .drawer-content h3,
+html.lrt-fin-panels-quest.lrt-panels .drawer-content h4 { font-family: var(--lrt-font-head); font-weight: 700; color: var(--q-name); }
+html.lrt-fin-panels-quest.lrt-panels .drawer-content .menu_button { border-radius: var(--lrt-radius); }
+html.lrt-fin-panels-quest.lrt-panels .drawer-content .menu_button:hover { border-color: var(--q-edge-gold); }
+
+/* ---------- Portrait ---------- */
+html.lrt-fin-avatar-quest #lrt-portrait .lrt-portrait-frame { border: 2.5px solid var(--lrt-accent); border-radius: var(--lrt-radius-xl); box-shadow: 0 0 0 5px color-mix(in srgb, var(--lrt-accent) 14%, transparent), var(--lrt-shadow); }
+html.lrt-fin-avatar-quest #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); font-size: 17px; font-weight: 700; color: var(--q-name); }
+
+
+/* 3.29.1: tall portraits sit flush with the chat column, which clips anything drawn outside them,
+   so in portrait layout the gold ring is drawn just inside the picture's edge instead */

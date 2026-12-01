@@ -1,0 +1,450 @@
+/* 3.12: pieces. Yggdrasil's own options for the pieces (the brought-in styles'
+   versions are in css/pieces/<piece>/<style>.css and load only while in use),
+   and motion and glow switched off section by section.
+   Classes: html.lrt-pc-<piece>-<option>, html.lrt-still-<section>, html.lrt-noglow-<section>. */
+
+/* ------------------------------------------------------------ avatar hover --- */
+/* only the avatar moves: never the message, never its buttons */
+html.lrt-on:is(.lrt-pc-avhover-grow, .lrt-pc-avhover-lift, .lrt-pc-avhover-tilt, .lrt-pc-avhover-glow) #chat .mes .avatar {
+  transition: transform var(--lrt-mid, .25s) ease, box-shadow var(--lrt-mid, .25s) ease, filter var(--lrt-mid, .25s) ease;
+}
+@media (hover: hover) {
+  html.lrt-on.lrt-pc-avhover-grow #chat .mes .avatar:hover { transform: scale(1.07); }
+  html.lrt-on.lrt-pc-avhover-lift #chat .mes .avatar:hover { transform: translateY(-3px); filter: drop-shadow(0 6px 8px rgb(0 0 0 / .35)); }
+  html.lrt-on.lrt-pc-avhover-tilt #chat .mes .avatar:hover { transform: rotate(-4deg) scale(1.06); }
+  html.lrt-on.lrt-pc-avhover-glow #chat .mes .avatar:hover { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--lrt-accent) 75%, transparent)); }
+}
+
+/* ---------------------------------------------------------- message hover --- */
+/* the box is .mes_block in Yggdrasil's styles and .mes in the brought-in ones; the
+   buttons are left exactly as they are */
+html.lrt-on:is(.lrt-pc-mshover-lift, .lrt-pc-mshover-glow, .lrt-pc-mshover-edge):not(.lrt-famlay) #chat .mes > .mes_block,
+html.lrt-on.lrt-famlay:is(.lrt-pc-mshover-lift, .lrt-pc-mshover-glow, .lrt-pc-mshover-edge) #chat .mes {
+  transition: transform var(--lrt-mid, .25s) ease, box-shadow var(--lrt-mid, .25s) ease, border-color var(--lrt-mid, .25s) ease, outline-color var(--lrt-mid, .25s) ease;
+}
+@media (hover: hover) {
+  html.lrt-on.lrt-pc-mshover-lift:not(.lrt-famlay) #chat .mes:hover > .mes_block,
+  html.lrt-on.lrt-famlay.lrt-pc-mshover-lift #chat .mes:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px rgb(0 0 0 / .45); }
+  html.lrt-on.lrt-pc-mshover-glow:not(.lrt-famlay) #chat .mes:hover > .mes_block,
+  html.lrt-on.lrt-famlay.lrt-pc-mshover-glow #chat .mes:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--lrt-accent) 35%, transparent), 0 0 18px color-mix(in srgb, var(--lrt-accent) 28%, transparent); }
+  html.lrt-on.lrt-pc-mshover-edge:not(.lrt-famlay) #chat .mes:hover > .mes_block,
+  html.lrt-on.lrt-famlay.lrt-pc-mshover-edge #chat .mes:hover { outline: 1px solid color-mix(in srgb, var(--lrt-accent) 70%, transparent); outline-offset: -1px; }
+}
+
+/* ------------------------------------------------- motion off, by section --- */
+/* everything in the section keeps still; a hover still changes the look, just at once */
+html.lrt-on.lrt-still-scene :where(body):is(body, #bg1, #bg_custom, #movingDivs),
+html.lrt-on.lrt-still-scene :where(#bg1):is(body, #bg1, #bg_custom, #movingDivs),
+html.lrt-on.lrt-still-scene :where(#bg_custom):is(body, #bg1, #bg_custom, #movingDivs),
+html.lrt-on.lrt-still-scene :where(#movingDivs):is(body, #bg1, #bg_custom, #movingDivs),
+html.lrt-on.lrt-still-scene :where(body):is(body, #bg1, #bg_custom, #movingDivs)::before,
+html.lrt-on.lrt-still-scene :where(#bg1):is(body, #bg1, #bg_custom, #movingDivs)::before,
+html.lrt-on.lrt-still-scene :where(#bg_custom):is(body, #bg1, #bg_custom, #movingDivs)::before,
+html.lrt-on.lrt-still-scene :where(#movingDivs):is(body, #bg1, #bg_custom, #movingDivs)::before,
+html.lrt-on.lrt-still-scene :where(body):is(body, #bg1, #bg_custom, #movingDivs)::after,
+html.lrt-on.lrt-still-scene :where(#bg1):is(body, #bg1, #bg_custom, #movingDivs)::after,
+html.lrt-on.lrt-still-scene :where(#bg_custom):is(body, #bg1, #bg_custom, #movingDivs)::after,
+html.lrt-on.lrt-still-scene :where(#movingDivs):is(body, #bg1, #bg_custom, #movingDivs)::after { animation: none !important; }
+
+html.lrt-on.lrt-still-avatar #chat .mes :is(.mesAvatarWrapper, .avatar, .avatar img),
+html.lrt-on.lrt-still-avatar #chat .mes .mesAvatarWrapper::before,
+html.lrt-on.lrt-still-avatar #chat .mes .avatar::before,
+html.lrt-on.lrt-still-avatar #chat .mes .mesAvatarWrapper::after,
+html.lrt-on.lrt-still-avatar #chat .mes .avatar::after { animation: none !important; transition: none !important; }
+
+html.lrt-on.lrt-still-messages #chat .mes,
+html.lrt-on.lrt-still-messages #chat .mes_block,
+html.lrt-on.lrt-still-messages #chat .mes::before,
+html.lrt-on.lrt-still-messages #chat .mes_block::before,
+html.lrt-on.lrt-still-messages #chat .mes::after,
+html.lrt-on.lrt-still-messages #chat .mes_block::after { animation: none !important; transition: none !important; }
+
+html.lrt-on.lrt-still-names #chat .mes .ch_name,
+html.lrt-on.lrt-still-names #chat .mes .name_text,
+html.lrt-on.lrt-still-names #chat .mes .timestamp,
+html.lrt-on.lrt-still-names #chat .mes .mesIDDisplay,
+html.lrt-on.lrt-still-names #chat .mes .ch_name::before,
+html.lrt-on.lrt-still-names #chat .mes .name_text::before,
+html.lrt-on.lrt-still-names #chat .mes .timestamp::before,
+html.lrt-on.lrt-still-names #chat .mes .mesIDDisplay::before,
+html.lrt-on.lrt-still-names #chat .mes .ch_name::after,
+html.lrt-on.lrt-still-names #chat .mes .name_text::after,
+html.lrt-on.lrt-still-names #chat .mes .timestamp::after,
+html.lrt-on.lrt-still-names #chat .mes .mesIDDisplay::after { animation: none !important; transition: none !important; }
+
+html.lrt-on.lrt-still-text #chat .mes_text,
+html.lrt-on.lrt-still-text #chat .mes_text *,
+html.lrt-on.lrt-still-text #chat .mes_text *::before,
+html.lrt-on.lrt-still-text #chat .mes_text *::after { animation: none !important; }
+
+html.lrt-on.lrt-still-thinking #chat .mes_reasoning_details,
+html.lrt-on.lrt-still-thinking #chat .mes_reasoning_details * { animation: none !important; }
+
+html.lrt-on.lrt-still-interface :where(#top-settings-holder):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-still-interface :where(#top-bar):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-still-interface :where(#form_sheld):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-still-interface :where(#lrt-rail):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-still-interface :where(.drawer-content):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-still-interface :where(.popup):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-still-interface :where(#lrt-mlist):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-still-interface :is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist) *,
+html.lrt-on.lrt-still-interface :is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist) *::before,
+html.lrt-on.lrt-still-interface :is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist) *::after { animation: none !important; }
+
+/* -------------------------------------------- glow and shadows, by section --- */
+html.lrt-on.lrt-noglow-avatar #chat .mes :is(.mesAvatarWrapper, .avatar, .avatar img),
+html.lrt-on.lrt-noglow-avatar #chat .mes .mesAvatarWrapper::before,
+html.lrt-on.lrt-noglow-avatar #chat .mes .avatar::before,
+html.lrt-on.lrt-noglow-avatar #chat .mes .mesAvatarWrapper::after,
+html.lrt-on.lrt-noglow-avatar #chat .mes .avatar::after { box-shadow: none !important; }
+
+html.lrt-on.lrt-noglow-messages #chat .mes,
+html.lrt-on.lrt-noglow-messages #chat .mes_block,
+html.lrt-on.lrt-noglow-messages #chat .mes::before,
+html.lrt-on.lrt-noglow-messages #chat .mes_block::before,
+html.lrt-on.lrt-noglow-messages #chat .mes::after,
+html.lrt-on.lrt-noglow-messages #chat .mes_block::after { box-shadow: none !important; }
+
+html.lrt-on.lrt-noglow-names #chat .mes .ch_name,
+html.lrt-on.lrt-noglow-names #chat .mes .name_text,
+html.lrt-on.lrt-noglow-names #chat .mes .timestamp,
+html.lrt-on.lrt-noglow-names #chat .mes .mesIDDisplay,
+html.lrt-on.lrt-noglow-names #chat .mes .ch_name::before,
+html.lrt-on.lrt-noglow-names #chat .mes .name_text::before,
+html.lrt-on.lrt-noglow-names #chat .mes .timestamp::before,
+html.lrt-on.lrt-noglow-names #chat .mes .mesIDDisplay::before,
+html.lrt-on.lrt-noglow-names #chat .mes .ch_name::after,
+html.lrt-on.lrt-noglow-names #chat .mes .name_text::after,
+html.lrt-on.lrt-noglow-names #chat .mes .timestamp::after,
+html.lrt-on.lrt-noglow-names #chat .mes .mesIDDisplay::after { box-shadow: none !important; text-shadow: none !important; }
+
+html.lrt-on.lrt-noglow-text #chat .mes_text,
+html.lrt-on.lrt-noglow-text #chat .mes_text * { text-shadow: none !important; }
+
+html.lrt-on.lrt-noglow-thinking #chat .mes_reasoning_details,
+html.lrt-on.lrt-noglow-thinking #chat .mes_reasoning_details * { box-shadow: none !important; text-shadow: none !important; }
+
+html.lrt-on.lrt-noglow-scene #bg1::before,
+html.lrt-on.lrt-noglow-scene #movingDivs::before,
+html.lrt-on.lrt-noglow-scene #bg1::after,
+html.lrt-on.lrt-noglow-scene #movingDivs::after,
+html.lrt-on.lrt-noglow-scene body::before,
+html.lrt-on.lrt-noglow-scene body::after { filter: none !important; box-shadow: none !important; }
+
+html.lrt-on.lrt-noglow-interface :where(#top-settings-holder):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-noglow-interface :where(#top-bar):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-noglow-interface :where(#form_sheld):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-noglow-interface :where(#lrt-rail):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-noglow-interface :where(.drawer-content):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-noglow-interface :where(.popup):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-noglow-interface :where(#lrt-mlist):is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist),
+html.lrt-on.lrt-noglow-interface :is(#top-settings-holder, #top-bar, #form_sheld, #lrt-rail, .drawer-content, .popup, #lrt-mlist) * { box-shadow: none !important; text-shadow: none !important; }
+
+/* ----------------------------------------------------------------- no blur --- */
+/* the heaviest effect on a phone: frosted glass behind panels and messages */
+html.lrt-on.lrt-noblur *,
+html.lrt-on.lrt-noblur *::before,
+html.lrt-on.lrt-noblur *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ------------------------------------------------------- picture treatment --- */
+/* a colour treatment on the avatar picture; two ids outrank a style's design */
+html.lrt-on.lrt-pc-avtreat-greyscale:not(#lrtx):not(#lrty) #chat .mes .avatar img { filter: grayscale(1); }
+html.lrt-on.lrt-pc-avtreat-sepia:not(#lrtx):not(#lrty) #chat .mes .avatar img { filter: sepia(.85) contrast(.95); }
+html.lrt-on.lrt-pc-avtreat-faded:not(#lrtx):not(#lrty) #chat .mes .avatar img { filter: saturate(.45) contrast(.85) brightness(1.08); }
+html.lrt-on.lrt-pc-avtreat-contrast:not(#lrtx):not(#lrty) #chat .mes .avatar img { filter: contrast(1.35) saturate(1.15); }
+html.lrt-on.lrt-pc-avtreat-candle:not(#lrtx):not(#lrty) #chat .mes .avatar img { filter: sepia(.35) saturate(1.3) brightness(.95) hue-rotate(-8deg); }
+html.lrt-on.lrt-pc-avtreat-night:not(#lrtx):not(#lrty) #chat .mes .avatar img { filter: saturate(.6) brightness(.85) hue-rotate(185deg) sepia(.15) hue-rotate(-185deg); }
+/* duotone: the picture in greys, then the accent laid over it */
+html.lrt-on.lrt-pc-avtreat-duotone:not(#lrtx):not(#lrty) #chat .mes .avatar img { filter: grayscale(1) contrast(1.1); }
+html.lrt-on.lrt-pc-avtreat-duotone:not(#lrtx):not(#lrty) #chat .mes .avatar:has(img) { background-color: var(--lrt-accent); }
+html.lrt-on.lrt-pc-avtreat-duotone:not(#lrtx):not(#lrty) #chat .mes .avatar:has(img) img { mix-blend-mode: multiply; }
+
+/* ------------------------------------------------------- around the avatar --- */
+/* a mat, halo or ring: drawn as shadows round the picture (any design, any size) */
+html.lrt-on.lrt-pc-around-mat:not(#lrtx):not(#lrty) #chat .mes .avatar {
+  box-shadow: 0 0 0 5px var(--lrt-surface-2, var(--lrt-surface)), 0 0 0 6px var(--lrt-line, color-mix(in srgb, var(--lrt-text) 25%, transparent)), 0 3px 10px 3px rgb(0 0 0 / .3);
+}
+html.lrt-on.lrt-pc-around-halo:not(#lrtx):not(#lrty) #chat .mes .avatar {
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--lrt-accent) 55%, transparent), 0 0 36px 8px color-mix(in srgb, var(--lrt-accent) 22%, transparent);
+}
+html.lrt-on.lrt-pc-around-ring:not(#lrtx):not(#lrty) #chat .mes .avatar {
+  box-shadow: 0 0 0 3px var(--lrt-bg), 0 0 0 5px var(--lrt-accent);
+}
+/* tape, a pin or a clip: on top of the picture, from the avatar's column */
+html.lrt-on:is(.lrt-pc-around-tape, .lrt-pc-around-pin, .lrt-pc-around-clip, .lrt-pc-around-goldring, .lrt-pc-around-hudring, .lrt-pc-around-decoframe, .lrt-pc-around-runering) #chat .mes .mesAvatarWrapper { position: relative; overflow: visible; }
+/* 3.31: drawn on their own element (.lrt-around, added by around.js), not the column's ::after, so they
+   sit on top of any avatar design, including Grimoire's seal and Thornfield's cameo, which use the ::after */
+#chat .mes .mesAvatarWrapper > .lrt-around { display: none; }
+html.lrt-on.lrt-pc-around-tape:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around,
+html.lrt-on.lrt-pc-around-pin:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around,
+html.lrt-on.lrt-pc-around-clip:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around {
+  display: block; position: absolute; z-index: 4; pointer-events: none; margin: 0;
+}
+html.lrt-on.lrt-pc-around-tape:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around {
+  top: -6px; left: 50%; width: 46px; height: 15px; translate: -50% 0; rotate: -4deg;
+  background: color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 55%, rgb(255 255 255 / .35));
+  opacity: .85; box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+  -webkit-mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent calc(100% - 2px));
+  mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent calc(100% - 2px));
+}
+html.lrt-on.lrt-pc-around-pin:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around {
+  top: -5px; left: 50%; width: 13px; height: 13px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgb(255 255 255 / .75) 0 18%, var(--lrt-accent) 22% 100%);
+  box-shadow: 1px 2px 3px rgb(0 0 0 / .45);
+}
+html.lrt-on.lrt-pc-around-clip:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around {
+  top: -9px; left: 6px; width: 12px; height: 30px; rotate: 8deg;
+  background: color-mix(in srgb, var(--lrt-text) 70%, #9aa3ad);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 30'%3E%3Cpath d='M9.5 9v14a3.5 3.5 0 0 1-7 0V5a2.5 2.5 0 0 1 5 0v16a1 1 0 0 1-2 0V9' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 30'%3E%3Cpath d='M9.5 9v14a3.5 3.5 0 0 1-7 0V5a2.5 2.5 0 0 1 5 0v16a1 1 0 0 1-2 0V9' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(1px 1px 1px rgb(0 0 0 / .4));
+}
+
+/* ---------- 3.57: frames round the picture, drawn on the column's own element (.lrt-around) ---------- */
+html.lrt-on.lrt-pc-around-goldring:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around,
+html.lrt-on.lrt-pc-around-hudring:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around,
+html.lrt-on.lrt-pc-around-decoframe:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around,
+html.lrt-on.lrt-pc-around-runering:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around {
+  display: block; position: absolute; z-index: 4; pointer-events: none; margin: 0;
+  top: var(--lrt-av-cy, calc(var(--lrt-avatar, 48px) / 2)); left: var(--lrt-av-cx, 50%); translate: -50% -50%;
+  background: var(--lrt-accent);
+}
+html.lrt-on.lrt-pc-around-goldring:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around { width: calc(var(--lrt-av-box, var(--lrt-avatar, 48px)) * 1.3 + 10px); height: calc(var(--lrt-av-box, var(--lrt-avatar, 48px)) * 1.3 + 10px); -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black'%3E%3Ccircle cx='50' cy='50' r='46' stroke-width='1.3'/%3E%3Ccircle cx='50' cy='50' r='42.5' stroke-width='.6'/%3E%3Cpath d='M50 0l3 4-3 4-3-4zM100 50l-4 3-4-3 4-3zM50 100l-3-4 3-4 3 4zM0 50l4-3 4 3-4 3z' fill='black' stroke='none'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='81.8' cy='18.2' r='1.3'/%3E%3Ccircle cx='81.8' cy='81.8' r='1.3'/%3E%3Ccircle cx='18.2' cy='81.8' r='1.3'/%3E%3Ccircle cx='18.2' cy='18.2' r='1.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black'%3E%3Ccircle cx='50' cy='50' r='46' stroke-width='1.3'/%3E%3Ccircle cx='50' cy='50' r='42.5' stroke-width='.6'/%3E%3Cpath d='M50 0l3 4-3 4-3-4zM100 50l-4 3-4-3 4-3zM50 100l-3-4 3-4 3 4zM0 50l4-3 4 3-4 3z' fill='black' stroke='none'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='81.8' cy='18.2' r='1.3'/%3E%3Ccircle cx='81.8' cy='81.8' r='1.3'/%3E%3Ccircle cx='18.2' cy='81.8' r='1.3'/%3E%3Ccircle cx='18.2' cy='18.2' r='1.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+html.lrt-on.lrt-pc-around-hudring:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around { width: calc(var(--lrt-av-box, var(--lrt-avatar, 48px)) * 1.3 + 10px); height: calc(var(--lrt-av-box, var(--lrt-avatar, 48px)) * 1.3 + 10px); -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black'%3E%3Ccircle cx='50' cy='50' r='47' stroke-width='2.4' stroke-dasharray='22 6 4 6'/%3E%3Ccircle cx='50' cy='50' r='42' stroke-width='.8' stroke-dasharray='1 3'/%3E%3Cpath d='M50 0v6M50 94v6M0 50h6M94 50h6' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black'%3E%3Ccircle cx='50' cy='50' r='47' stroke-width='2.4' stroke-dasharray='22 6 4 6'/%3E%3Ccircle cx='50' cy='50' r='42' stroke-width='.8' stroke-dasharray='1 3'/%3E%3Cpath d='M50 0v6M50 94v6M0 50h6M94 50h6' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.lrt-on.lrt-pc-around-decoframe:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around { width: calc(var(--lrt-av-box, var(--lrt-avatar, 48px)) * 1.7 + 6px); height: calc(var(--lrt-av-box, var(--lrt-avatar, 48px)) * 1.7 + 6px); -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black'%3E%3Cpath d='M50 1L99 50 50 99 1 50Z' stroke-width='1.3'/%3E%3Cpath d='M50 7L93 50 50 93 7 50Z' stroke-width='.6'/%3E%3Cpath d='M50 0v10M50 90v10M0 50h10M90 50h10' stroke-width='1.2'/%3E%3Cpath d='M50 13l2.5 3-2.5 3-2.5-3zM50 81l2.5 3-2.5 3-2.5-3z' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black'%3E%3Cpath d='M50 1L99 50 50 99 1 50Z' stroke-width='1.3'/%3E%3Cpath d='M50 7L93 50 50 93 7 50Z' stroke-width='.6'/%3E%3Cpath d='M50 0v10M50 90v10M0 50h10M90 50h10' stroke-width='1.2'/%3E%3Cpath d='M50 13l2.5 3-2.5 3-2.5-3zM50 81l2.5 3-2.5 3-2.5-3z' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.lrt-on.lrt-pc-around-runering:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around { width: calc(var(--lrt-av-box, var(--lrt-avatar, 48px)) * 1.35 + 10px); height: calc(var(--lrt-av-box, var(--lrt-avatar, 48px)) * 1.35 + 10px); -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black'%3E%3Ccircle cx='50' cy='50' r='47.5' stroke-width='1'/%3E%3Ccircle cx='50' cy='50' r='39.5' stroke-width='1'/%3E%3Ccircle cx='50' cy='50' r='43.5' stroke-width='4' stroke-dasharray='1.2 4.5'/%3E%3Cpath d='M50 1.5l3 5h-6zM50 98.5l-3-5h6z' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black'%3E%3Ccircle cx='50' cy='50' r='47.5' stroke-width='1'/%3E%3Ccircle cx='50' cy='50' r='39.5' stroke-width='1'/%3E%3Ccircle cx='50' cy='50' r='43.5' stroke-width='4' stroke-dasharray='1.2 4.5'/%3E%3Cpath d='M50 1.5l3 5h-6zM50 98.5l-3-5h6z' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.lrt-on.lrt-pc-around-hudring:not(#lrtx):not(#lrty) #chat .mes .mesAvatarWrapper > .lrt-around { animation: lrt-around-spin 24s linear infinite; }
+@keyframes lrt-around-spin { to { rotate: 360deg; } }
+/* a frame wider than the picture's column can reach past the chat's edge: the chat doesn't scroll sideways for it */
+html.lrt-on:is(.lrt-pc-around-goldring, .lrt-pc-around-hudring, .lrt-pc-around-decoframe, .lrt-pc-around-runering) #chat { overflow-x: hidden !important; }
+html.lrt-on:is(.lrt-still-avatar, .lrt-still) #chat .mes .mesAvatarWrapper > .lrt-around { animation: none !important; }
+/* a portrait column is tall: the frame sits round its top */
+html.lrt-on.lrt-cl-portrait:is(.lrt-pc-around-goldring, .lrt-pc-around-hudring, .lrt-pc-around-decoframe, .lrt-pc-around-runering) #chat .mes .mesAvatarWrapper > .lrt-around { display: none; }
+/* glow off for avatars also takes the halo */
+html.lrt-on.lrt-noglow-avatar.lrt-pc-around-halo:not(#lrtx):not(#lrty) #chat .mes .avatar { box-shadow: none; }
+
+/* =================================================================== 3.13 ===
+   The message box: surface, border and depth in any style's manner, for any style.
+   The box is .mes_block in Yggdrasil's styles and the whole .mes in the brought-in ones.
+   Surface, brackets and tape are background layers, put together in one place below. */
+
+html.lrt-on.lrt-msh-none.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: none !important; }
+html.lrt-on.lrt-msh-soft.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: 0 4px 14px rgb(0 0 0 / .3) !important; }
+html.lrt-on.lrt-msh-strong.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: 0 10px 30px rgb(0 0 0 / .55), 0 2px 6px rgb(0 0 0 / .4) !important; }
+html.lrt-on.lrt-msh-glow.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: 0 0 18px color-mix(in srgb, var(--lrt-accent) 40%, transparent) !important; }
+html.lrt-on.lrt-mb-none.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 0 !important; border-image: none !important; }
+html.lrt-on.lrt-mb-thin.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 1px solid var(--lrt-line-strong, var(--SmartThemeBorderColor)) !important; border-image: none !important; }
+html.lrt-on.lrt-mb-accent.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 1.5px solid var(--lrt-accent) !important; border-image: none !important; }
+html.lrt-on.lrt-mb-edge.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 0 !important; border-image: none !important; border-left: 3px solid var(--lrt-accent) !important; }
+
+/* ---- depth */
+html.lrt-on.lrt-msh-hard:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-msh-hard.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: 4px 4px 0 var(--lrt-text) !important; }
+html.lrt-on.lrt-msh-neon:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-msh-neon.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: 0 0 0 1px color-mix(in srgb, var(--lrt-accent) 80%, transparent), 0 0 12px color-mix(in srgb, var(--lrt-accent) 55%, transparent), 0 0 30px color-mix(in srgb, var(--lrt-accent) 22%, transparent) !important; }
+html.lrt-on.lrt-msh-candle:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-msh-candle.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: 0 0 26px 2px color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 30%, transparent), 0 10px 26px rgb(0 0 0 / .5) !important; }
+html.lrt-on.lrt-msh-sheen:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-msh-sheen.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 -1px 0 rgb(0 0 0 / .25), 0 6px 18px rgb(0 0 0 / .35) !important; }
+html.lrt-on.lrt-msh-lifted:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-msh-lifted.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: 0 1px 1px rgb(0 0 0 / .15), 0 8px 12px -6px rgb(0 0 0 / .45), 3px 12px 20px -14px rgb(0 0 0 / .55) !important; }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-hard #chat .mes { filter: drop-shadow(4px 4px 0 var(--vr-ink)); }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-neon #chat .mes { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--vr-gold) 70%, transparent)); }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-candle #chat .mes { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--vr-gold) 45%, transparent)); }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-sheen #chat .mes { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .45)); }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-lifted #chat .mes { filter: drop-shadow(0 10px 10px rgb(0 0 0 / .5)); }
+
+/* ---- borders */
+html.lrt-on.lrt-mb-inked:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-mb-inked.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 2px solid var(--lrt-text) !important; border-image: none !important; }
+html.lrt-on.lrt-mb-neon:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-mb-neon.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 1px solid color-mix(in srgb, var(--lrt-accent) 85%, white) !important; border-image: none !important; }
+html.lrt-on.lrt-mb-double:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-mb-double.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 4px double var(--lrt-warm, var(--lrt-accent)) !important; border-image: none !important; }
+html.lrt-on.lrt-mb-lead:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-mb-lead.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 3px solid color-mix(in srgb, var(--lrt-text) 12%, #111) !important; outline: 1px solid color-mix(in srgb, var(--lrt-accent) 30%, transparent); outline-offset: -4px; border-image: none !important; }
+html.lrt-on.lrt-mb-dashed:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-mb-dashed.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 1.5px dashed color-mix(in srgb, var(--lrt-text) 45%, transparent) !important; border-image: none !important; }
+html.lrt-on.lrt-mb-brackets:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-mb-brackets.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 0 !important; border-image: none !important; }
+html.lrt-on.lrt-mb-tape:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-mb-tape.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 0 !important; border-image: none !important; }
+
+/* ---- surfaces, brackets and tape: background layers over the box's own colour.
+   Each sets its own image, size, position and repeat lists; one rule below lays them together. */
+html.lrt-on.lrt-msf-glass { --lrt-sf-img: linear-gradient(160deg, rgb(255 255 255 / .07), transparent 55%); --lrt-sf-size: auto; --lrt-sf-pos: 0 0; --lrt-sf-rep: repeat; }
+html.lrt-on.lrt-msf-parchment { --lrt-sf-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 40%, transparent 55%, rgb(80 50 10 / .18) 100%); --lrt-sf-size: auto, auto, auto; --lrt-sf-pos: 0 0, 0 0, 0 0; --lrt-sf-rep: repeat, repeat, repeat; }
+html.lrt-on.lrt-msf-vellum { --lrt-sf-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 50%, transparent 62%, color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 16%, transparent) 100%); --lrt-sf-size: auto, auto; --lrt-sf-pos: 0 0, 0 0; --lrt-sf-rep: repeat, repeat; }
+html.lrt-on.lrt-msf-ruled { --lrt-sf-img: linear-gradient(90deg, transparent 2.1em, color-mix(in srgb, #d0453f 45%, transparent) 2.1em calc(2.1em + 1px), transparent calc(2.1em + 1px)), repeating-linear-gradient(180deg, transparent 0 calc(1.75em - 1px), color-mix(in srgb, var(--lrt-accent) 22%, transparent) calc(1.75em - 1px) 1.75em); --lrt-sf-size: auto, auto; --lrt-sf-pos: 0 0, 0 0; --lrt-sf-rep: repeat, repeat; }
+html.lrt-on.lrt-msf-typed { --lrt-sf-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, rgb(255 250 235 / .05), transparent 30%); --lrt-sf-size: auto, auto; --lrt-sf-pos: 0 0, 0 0; --lrt-sf-rep: repeat, repeat; }
+html.lrt-on.lrt-msf-satin { --lrt-sf-img: linear-gradient(125deg, rgb(255 255 255 / .09) 0%, transparent 32%, rgb(255 255 255 / .05) 55%, transparent 70%, rgb(255 255 255 / .06) 100%); --lrt-sf-size: auto; --lrt-sf-pos: 0 0; --lrt-sf-rep: repeat; }
+html.lrt-on.lrt-msf-damask { --lrt-sf-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='88' viewBox='0 0 64 88'%3E%3Cg fill='%23fff' fill-opacity='.045'%3E%3Cpath d='M32 4c6 10 16 14 16 26s-10 18-16 26c-6-8-16-14-16-26S26 14 32 4Z'/%3E%3Cpath d='M0 48c6 8 12 12 12 20S6 82 0 88c-6-6-12-12-12-20S-6 56 0 48Z M64 48c6 8 12 12 12 20s-6 14-12 20c-6-6-12-12-12-20s6-12 12-20Z'/%3E%3Ccircle cx='32' cy='72' r='3'/%3E%3C/g%3E%3C/svg%3E"); --lrt-sf-size: 64px 88px; --lrt-sf-pos: 0 0; --lrt-sf-rep: repeat; }
+html.lrt-on.lrt-msf-halftone { --lrt-sf-img: radial-gradient(circle, color-mix(in srgb, var(--lrt-text) 13%, transparent) 1.1px, transparent 1.6px); --lrt-sf-size: 7px 7px; --lrt-sf-pos: 0 0; --lrt-sf-rep: repeat; }
+html.lrt-on.lrt-msf-scanlines { --lrt-sf-img: repeating-linear-gradient(180deg, transparent 0 2px, rgb(0 0 0 / .14) 2px 3px); --lrt-sf-size: auto; --lrt-sf-pos: 0 0; --lrt-sf-rep: repeat; }
+html.lrt-on.lrt-mb-brackets { --lrt-bk-img: linear-gradient(var(--lrt-accent), var(--lrt-accent)), linear-gradient(var(--lrt-accent), var(--lrt-accent)), linear-gradient(var(--lrt-accent), var(--lrt-accent)), linear-gradient(var(--lrt-accent), var(--lrt-accent)), linear-gradient(var(--lrt-accent), var(--lrt-accent)), linear-gradient(var(--lrt-accent), var(--lrt-accent)), linear-gradient(var(--lrt-accent), var(--lrt-accent)), linear-gradient(var(--lrt-accent), var(--lrt-accent)); --lrt-bk-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px; --lrt-bk-pos: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right; --lrt-bk-rep: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat; }
+html.lrt-on.lrt-mb-tape { --lrt-bk-img: linear-gradient(135deg, transparent 7px, color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 45%, rgb(255 255 255 / .4)) 7px 21px, transparent 21px), linear-gradient(225deg, transparent 7px, color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 45%, rgb(255 255 255 / .4)) 7px 21px, transparent 21px); --lrt-bk-size: 30px 30px; --lrt-bk-pos: top left, top right; --lrt-bk-rep: no-repeat, no-repeat; }
+/* 3.14: gold vine down both sides (Grimoire) and a briar stem (Thornfield), drawn as layers */
+html.lrt-on.lrt-mb-vine { --lrt-bk-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='136' viewBox='0 0 40 136'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f4dfa2'/%3E%3Cstop offset='.5' stop-color='%23c9a457'/%3E%3Cstop offset='1' stop-color='%238c6e33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='%23c9a457'%3E%3Cpath d='M1.25 0V136M38.75 0V136' stroke-width='1.5'/%3E%3Cpath d='M4.75 0V136M35.25 0V136' stroke-width='.7' stroke-opacity='.6'/%3E%3C/g%3E%3Cpath d='M20 0L21.56 4L23.07 8L24.47 12L25.73 16L26.78 20L27.61 24L28.18 28L28.46 32L28.46 36L28.18 40L27.61 44L26.78 48L25.73 52L24.47 56L23.07 60L21.56 64L20 68L18.44 72L16.93 76L15.53 80L14.27 84L13.22 88L12.39 92L11.82 96L11.54 100L11.54 104L11.82 108L12.39 112L13.22 116L14.27 120L15.53 124L16.93 128L18.44 132L20 136' fill='none' stroke='url(%23g)' stroke-width='1.5'/%3E%3Cpath d='M25.12 14C34.12 22 28 41 21 37C17 35 19 29 22.5 31.5M14.88 82C5.88 90 12 109 19 105C23 103 21 97 17.5 99.5' fill='none' stroke='url(%23g)' stroke-width='1.05' stroke-linecap='round'/%3E%3Cpath d='M24.47 56Q25.43 61.42 33.14 62.77Q29.96 55.62 24.47 56ZM20 68Q16 67.86 13.87 73.14Q19.44 71.96 20 68ZM15.53 124Q10.04 123.62 6.86 130.77Q14.57 129.42 15.53 124ZM20 136Q20.56 139.96 26.13 141.14Q24 135.86 20 136Z' fill='url(%23g)'/%3E%3Cg fill='%23f4dfa2'%3E%3Ccircle cx='20' cy='0' r='1.5'/%3E%3Ccircle cx='20' cy='68' r='1.5'/%3E%3Ccircle cx='20' cy='136' r='1.5'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='136' viewBox='0 0 40 136'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f4dfa2'/%3E%3Cstop offset='.5' stop-color='%23c9a457'/%3E%3Cstop offset='1' stop-color='%238c6e33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='%23c9a457'%3E%3Cpath d='M1.25 0V136M38.75 0V136' stroke-width='1.5'/%3E%3Cpath d='M4.75 0V136M35.25 0V136' stroke-width='.7' stroke-opacity='.6'/%3E%3C/g%3E%3Cpath d='M20 0L21.56 4L23.07 8L24.47 12L25.73 16L26.78 20L27.61 24L28.18 28L28.46 32L28.46 36L28.18 40L27.61 44L26.78 48L25.73 52L24.47 56L23.07 60L21.56 64L20 68L18.44 72L16.93 76L15.53 80L14.27 84L13.22 88L12.39 92L11.82 96L11.54 100L11.54 104L11.82 108L12.39 112L13.22 116L14.27 120L15.53 124L16.93 128L18.44 132L20 136' fill='none' stroke='url(%23g)' stroke-width='1.5'/%3E%3Cpath d='M25.12 14C34.12 22 28 41 21 37C17 35 19 29 22.5 31.5M14.88 82C5.88 90 12 109 19 105C23 103 21 97 17.5 99.5' fill='none' stroke='url(%23g)' stroke-width='1.05' stroke-linecap='round'/%3E%3Cpath d='M24.47 56Q25.43 61.42 33.14 62.77Q29.96 55.62 24.47 56ZM20 68Q16 67.86 13.87 73.14Q19.44 71.96 20 68ZM15.53 124Q10.04 123.62 6.86 130.77Q14.57 129.42 15.53 124ZM20 136Q20.56 139.96 26.13 141.14Q24 135.86 20 136Z' fill='url(%23g)'/%3E%3Cg fill='%23f4dfa2'%3E%3Ccircle cx='20' cy='0' r='1.5'/%3E%3Ccircle cx='20' cy='68' r='1.5'/%3E%3Ccircle cx='20' cy='136' r='1.5'/%3E%3C/g%3E%3C/svg%3E"); --lrt-bk-size: 14px 48px, 14px 48px; --lrt-bk-pos: left 3px top, right 3px top; --lrt-bk-rep: repeat-y, repeat-y; }
+html.lrt-on.lrt-mb-briar { --lrt-bk-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='56' viewBox='0 0 16 56'%3E%3Cpath d='M8 0C11 9 5 19 8 28C11 37 5 47 8 56' fill='none' stroke='%236f7a52' stroke-width='1.3' stroke-linecap='round'/%3E%3Cg fill='%239aa374'%3E%3Cpath d='M9.7 8L13.8 6.2L10.6 10.6Z'/%3E%3Cpath d='M6.3 19.5L2.2 17.7L5.4 22.1Z'/%3E%3Cpath d='M9.8 36.5L13.9 34.7L10.7 39.1Z'/%3E%3C/g%3E%3Cpath d='M6.4 46.5C3.5 47.5 1.6 50.6 2.4 52.6C4.8 52.4 6.8 49.6 6.4 46.5Z' fill='%23566b45'/%3E%3Cpath d='M9.4 26.6C12.4 25.9 14.6 23.1 14 21C11.6 21 9.4 23.5 9.4 26.6Z' fill='%23566b45'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='56' viewBox='0 0 16 56'%3E%3Cpath d='M8 0C11 9 5 19 8 28C11 37 5 47 8 56' fill='none' stroke='%236f7a52' stroke-width='1.3' stroke-linecap='round'/%3E%3Cg fill='%239aa374'%3E%3Cpath d='M9.7 8L13.8 6.2L10.6 10.6Z'/%3E%3Cpath d='M6.3 19.5L2.2 17.7L5.4 22.1Z'/%3E%3Cpath d='M9.8 36.5L13.9 34.7L10.7 39.1Z'/%3E%3C/g%3E%3Cpath d='M6.4 46.5C3.5 47.5 1.6 50.6 2.4 52.6C4.8 52.4 6.8 49.6 6.4 46.5Z' fill='%23566b45'/%3E%3Cpath d='M9.4 26.6C12.4 25.9 14.6 23.1 14 21C11.6 21 9.4 23.5 9.4 26.6Z' fill='%23566b45'/%3E%3C/svg%3E"); --lrt-bk-size: 16px 56px, 16px 56px; --lrt-bk-pos: left 2px top, right 2px top 28px; --lrt-bk-rep: repeat-y, repeat-y; }
+html.lrt-on:is([class*='lrt-msf-'], .lrt-mb-brackets, .lrt-mb-tape, .lrt-mb-vine, .lrt-mb-briar):not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on:is([class*='lrt-msf-'], .lrt-mb-brackets, .lrt-mb-tape, .lrt-mb-vine, .lrt-mb-briar).lrt-famlay:not(#lrtx):not(#lrty) #chat .mes {
+  background-image: var(--lrt-bk-img, linear-gradient(transparent, transparent)), var(--lrt-sf-img, linear-gradient(transparent, transparent)) !important;
+  background-size: var(--lrt-bk-size, auto), var(--lrt-sf-size, auto) !important;
+  background-position: var(--lrt-bk-pos, 0 0), var(--lrt-sf-pos, 0 0) !important;
+  background-repeat: var(--lrt-bk-rep, no-repeat), var(--lrt-sf-rep, repeat) !important;
+  background-attachment: scroll !important;
+}
+/* plain: the theme's own pictures and gradients off, just the colour */
+html.lrt-on.lrt-msf-solid { --lrt-sf-img: linear-gradient(transparent, transparent); }
+html.lrt-on.lrt-msf-glass:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-msf-glass.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { background-color: color-mix(in srgb, var(--lrt-surface, var(--SmartThemeBlurTintColor)) 55%, transparent) !important; -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+html.lrt-on:is(.lrt-mb-vine, .lrt-mb-briar):not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block { border: 0 !important; border-image: none !important; padding-inline: 24px !important; }
+html.lrt-on:is(.lrt-mb-vine, .lrt-mb-briar).lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border: 0 !important; border-image: none !important; padding-left: 24px !important; padding-right: 26px !important; }
+/* cabochon: light poured in at the top, thick and dark at the foot (Mosaic) */
+html.lrt-on.lrt-msh-cabochon:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-msh-cabochon.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { box-shadow: inset 0 16px 20px -12px rgb(255 255 255 / .2), inset 0 -18px 24px -14px rgb(0 0 0 / .4), 0 0 0 1px rgb(0 0 0 / .35), 0 6px 14px rgb(0 0 0 / .35) !important; }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-cabochon #chat .mes { filter: drop-shadow(0 6px 8px rgb(0 0 0 / .45)); }
+/* glow off for messages also takes these shadows */
+html.lrt-on.lrt-noglow-messages:is(.lrt-msh-neon, .lrt-msh-candle):not(#lrtx):not(#lrty) #chat .mes,
+html.lrt-on.lrt-noglow-messages:is(.lrt-msh-neon, .lrt-msh-candle):not(#lrtx):not(#lrty) #chat .mes_block { box-shadow: none !important; }
+
+/* ---- 3.14: corners on the brought-in styles, the box's edges, and the avatar's own corners ---- */
+html.lrt-on.lrt-mc-on.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { border-radius: var(--lrt-mes-radius) !important; clip-path: none !important; }
+html.lrt-on.lrt-mc-on.lrt-mc-cut.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { clip-path: var(--lrt-mes-clip) !important; }
+/* edges: a mask over the box, so shadows go with it; the foot gets a little room */
+html.lrt-on.lrt-me-torn { --lrt-me-mask: linear-gradient(#000, #000) top / 100% calc(100% - 9px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath d='M0 0H40V6L37 9L33 5L29 8L26 4L22 9L18 6L15 10L11 5L8 8L4 4L0 7Z'/%3E%3C/svg%3E") bottom left / 40px 10px repeat-x; }
+html.lrt-on.lrt-me-ragged { --lrt-me-mask: linear-gradient(#000, #000) center / 100% calc(100% - 18px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath d='M0 0H40V6L37 9L33 5L29 8L26 4L22 9L18 6L15 10L11 5L8 8L4 4L0 7Z'/%3E%3C/svg%3E") bottom left / 40px 10px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath transform='matrix(1 0 0 -1 0 10)' d='M0 0H40V6L37 9L33 5L29 8L26 4L22 9L18 6L15 10L11 5L8 8L4 4L0 7Z'/%3E%3C/svg%3E") top left / 40px 10px repeat-x; }
+html.lrt-on.lrt-me-punched { --lrt-me-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='34'%3E%3Cpath fill-rule='evenodd' d='M0 0H22V34H0Z M11 11a5 5 0 1 0 .01 0Z'/%3E%3C/svg%3E") left top / 22px 34px repeat-y, linear-gradient(#000, #000) right / calc(100% - 22px) 100% no-repeat; }
+html.lrt-on:is(.lrt-me-torn, .lrt-me-ragged, .lrt-me-punched):not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on:is(.lrt-me-torn, .lrt-me-ragged, .lrt-me-punched).lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { -webkit-mask: var(--lrt-me-mask); mask: var(--lrt-me-mask); }
+html.lrt-on.lrt-me-torn:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-me-torn.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { padding-bottom: 16px !important; }
+html.lrt-on.lrt-me-ragged:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block,
+html.lrt-on.lrt-me-ragged.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { padding-block: 14px 16px !important; }
+html.lrt-on.lrt-me-punched:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block { padding-left: 34px !important; }
+html.lrt-on.lrt-me-punched.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { padding-left: 32px !important; }
+/* the edge mask would cut a shadow drawn outside the box: none, or the parchment's own drop shadow */
+html.lrt-on:is(.lrt-me-torn, .lrt-me-ragged, .lrt-me-punched):not(#lrtx):not(#lrty) #chat :is(.mes, .mes > .mes_block) { box-shadow: none !important; }
+/* the avatar's corners */
+html.lrt-on.lrt-avc-soft:not(#lrtx) #chat .mes .avatar,
+html.lrt-on.lrt-avc-soft:not(#lrtx) #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-avc-soft:not(#lrtx) #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: 6px !important; }
+html.lrt-on.lrt-avc-round:not(#lrtx) #chat .mes .avatar,
+html.lrt-on.lrt-avc-round:not(#lrtx) #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-avc-round:not(#lrtx) #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: 14px !important; }
+html.lrt-on.lrt-avc-pill:not(#lrtx) #chat .mes .avatar,
+html.lrt-on.lrt-avc-pill:not(#lrtx) #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-avc-pill:not(#lrtx) #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: 26px !important; }
+html.lrt-on.lrt-avc-messages:not(#lrtx) #chat .mes .avatar,
+html.lrt-on.lrt-avc-messages:not(#lrtx) #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-avc-messages:not(#lrtx) #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: var(--lrt-mes-radius, 0) !important; }
+/* 3.33: the avatar's corners in pixels */
+html.lrt-on.lrt-avc-custom:not(#lrtx) #chat .mes .avatar,
+html.lrt-on.lrt-avc-custom:not(#lrtx) #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-avc-custom:not(#lrtx) #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: var(--lrt-avc-r, 0) !important; }
+
+/* ---- 3.14: text extras ---- */
+/* drop cap: a large first letter in the heading font and the warm colour */
+html.lrt-on.lrt-dc-opening:not(#lrtx):not(#lrty) #chat .mes[mesid="0"]:not(.welcomePanel ~ .mes):not([is_user="true"]) .mes_text > p:first-child::first-letter,
+html.lrt-on.lrt-dc-every:not(#lrtx):not(#lrty) #chat .mes:not([is_user="true"]) .mes_text > p:first-child::first-letter {
+  float: left; margin: .06em .08em 0 0; font-family: var(--lrt-font-head, inherit); font-variant-ligatures: none;
+  font-size: 3em; font-style: normal; font-weight: 400; line-height: .86; color: var(--lrt-warm, var(--lrt-accent));
+}
+html.lrt-on.lrt-dc-none:not(#lrtx):not(#lrty) #chat .mes .mes_text > p:first-child::first-letter { float: none !important; margin: 0 !important; font: inherit !important; color: inherit !important; line-height: inherit !important; }
+/* indents */
+html.lrt-on.lrt-ind-first:not(#lrtx):not(#lrty) #chat :is(.mes_text, .mes_reasoning) p { margin-block: 0 !important; }
+html.lrt-on.lrt-ind-first:not(#lrtx):not(#lrty) #chat :is(.mes_text, .mes_reasoning) p + p { text-indent: 2.5em !important; }
+html.lrt-on.lrt-ind-all:not(#lrtx):not(#lrty) #chat :is(.mes_text, .mes_reasoning) p { text-indent: 2.5em !important; }
+html.lrt-on.lrt-ind-none:not(#lrtx):not(#lrty) #chat :is(.mes_text, .mes_reasoning) p { text-indent: 0 !important; }
+html.lrt-on.lrt-ind-none.lrt-look-typewriter:not(#lrtx):not(#lrty) #chat :is(.mes_text, .mes_reasoning) p + p { margin-top: .8em !important; }
+/* line width: a comfortable measure, centred in the box */
+html.lrt-on.lrt-measure:not(#lrtx):not(#lrty) #chat .mes .mes_text { max-width: var(--lrt-measure) !important; }
+/* ink */
+html.lrt-on.lrt-ink-ribbon:not(#lrtx):not(#lrty) #chat .mes_text { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 0.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23w%29'/%3E%3C/svg%3E") 0 0 / 240px 240px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 0.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23w%29'/%3E%3C/svg%3E") 0 0 / 240px 240px; }
+html.lrt-on.lrt-ink-ribbon:not(#lrtx):not(#lrty) #chat .mes_text:has(textarea, button, .menu_button, img, video, iframe) { -webkit-mask: none; mask: none; }
+html.lrt-on:is(.lrt-ink-ribbon, .lrt-ink-soft):not(#lrtx):not(#lrty) #chat .mes_text, html.lrt-on:is(.lrt-ink-ribbon, .lrt-ink-soft):not(#lrtx):not(#lrty) #chat .mes_text * { text-shadow: 0 0 .6px color-mix(in srgb, currentColor 45%, transparent) !important; }
+html.lrt-on.lrt-ink-gilt:not(#lrtx):not(#lrty) #chat .mes_text strong,
+html.lrt-on.lrt-ink-gilt:not(#lrtx):not(#lrty) #chat .mes_text b,
+html.lrt-on.lrt-ink-gilt:not(#lrtx):not(#lrty) #chat .mes_text h1,
+html.lrt-on.lrt-ink-gilt:not(#lrtx):not(#lrty) #chat .mes_text h2,
+html.lrt-on.lrt-ink-gilt:not(#lrtx):not(#lrty) #chat .mes_text h3,
+html.lrt-on.lrt-ink-gilt:not(#lrtx):not(#lrty) #chat .mes_text h4 {
+  background-image: linear-gradient(175deg, #f4dfa2, #c9a457 45%, #8c6e33 70%, #e8cf8a);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #c9a457;
+}
+html.lrt-on.lrt-nolig:not(#lrtx):not(#lrty) #chat .mes_text,
+html.lrt-on.lrt-nolig:not(#lrtx):not(#lrty) #chat .mes_reasoning,
+html.lrt-on.lrt-nolig:not(#lrtx):not(#lrty) #chat .name_text { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "dlig" 0 !important; }
+
+/* ---- 3.14: pictures inside messages (attached images and pictures in the text) ---- */
+html.lrt-on[class*='lrt-mi-']:not(#lrtx):not(#lrty) #chat .mes .mes_img_container,
+html.lrt-on[class*='lrt-mi-']:not(#lrtx):not(#lrty) #chat .mes .mes_video_container { background: none !important; }
+html.lrt-on.lrt-mi-plain:not(#lrtx):not(#lrty) #chat .mes :is(.mes_img, .mes_text img) { border: 0 !important; border-radius: 4px !important; box-shadow: none !important; filter: none !important; transform: none !important; padding: 0 !important; background: none !important; }
+html.lrt-on.lrt-mi-candle:not(#lrtx):not(#lrty) #chat .mes :is(.mes_img, .mes_text img) { border: 1px solid color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 60%, transparent) !important; border-radius: 3px !important; filter: sepia(.25) saturate(1.1) brightness(.95) !important; box-shadow: 0 0 22px color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 30%, transparent), 0 8px 18px rgb(0 0 0 / .45) !important; }
+html.lrt-on.lrt-mi-print:not(#lrtx):not(#lrty) #chat .mes :is(.mes_img, .mes_text img) { filter: grayscale(1) contrast(1.15) !important; border: 0 !important; border-radius: 0 !important; box-shadow: 0 1px 3px rgb(0 0 0 / .35) !important; }
+html.lrt-on.lrt-mi-taped:not(#lrtx):not(#lrty) #chat .mes .mes_img_container { position: relative; overflow: visible !important; }
+html.lrt-on.lrt-mi-taped:not(#lrtx):not(#lrty) #chat .mes :is(.mes_img, .mes_text img) { padding: 6px !important; background: #f3efe6 !important; border: 0 !important; border-radius: 0 !important; box-shadow: 0 6px 12px -4px rgb(0 0 0 / .45) !important; transform: rotate(-1.2deg); }
+html.lrt-on.lrt-mi-taped:not(#lrtx):not(#lrty) #chat .mes .mes_img_container::after { content: ""; position: absolute; top: -8px; left: 50%; width: 70px; height: 20px; translate: -50% 0; rotate: 3deg; background: color-mix(in srgb, var(--lrt-warm, var(--lrt-accent)) 40%, rgb(255 255 255 / .55)); pointer-events: none; }
+html.lrt-on.lrt-mi-inked:not(#lrtx):not(#lrty) #chat .mes :is(.mes_img, .mes_text img) { border: 3px solid var(--lrt-text) !important; border-radius: 0 !important; box-shadow: 5px 5px 0 var(--lrt-text) !important; filter: contrast(1.08) saturate(1.15) !important; }
+html.lrt-on.lrt-mi-leaded:not(#lrtx):not(#lrty) #chat .mes :is(.mes_img, .mes_text img) { border: 5px solid #1c1c22 !important; border-radius: 10px !important; outline: 1px solid color-mix(in srgb, var(--lrt-accent) 55%, transparent); outline-offset: -5px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 4px 12px rgb(0 0 0 / .4) !important; }
+html.lrt-on.lrt-mi-polaroid:not(#lrtx):not(#lrty) #chat .mes :is(.mes_img, .mes_text img) { padding: 8px 8px 30px !important; background: #faf8f2 !important; border: 0 !important; border-radius: 1px !important; box-shadow: 0 8px 16px -6px rgb(0 0 0 / .5) !important; transform: rotate(1deg); }
+html.lrt-on.lrt-still-messages[class*='lrt-mi-']:not(#lrtx):not(#lrty) #chat .mes :is(.mes_img, .mes_text img) { transition: none !important; }
+/* an indent beside a drop cap would leave a gap after the big letter */
+html.lrt-on.lrt-dc-every:not(#lrtx):not(#lrty) #chat .mes:not([is_user="true"]) .mes_text > p:first-child,
+html.lrt-on.lrt-dc-opening:not(#lrtx):not(#lrty) #chat .mes[mesid="0"]:not([is_user="true"]) .mes_text > p:first-child { text-indent: 0 !important; }
+
+/* ---- 3.14: swipes ---- */
+html.lrt-on.lrt-sw-compact:not(#lrtx):not(#lrty) #chat .mes .swipe_left,
+html.lrt-on.lrt-sw-compact:not(#lrtx):not(#lrty) #chat .mes .swipe_right { font-size: .8em !important; width: auto !important; padding: 2px 6px !important; opacity: .6; }
+html.lrt-on.lrt-sw-compact:not(#lrtx):not(#lrty) #chat .mes .swipeRightBlock { gap: 0 !important; }
+html.lrt-on.lrt-sw-compact:not(#lrtx):not(#lrty) #chat .mes .swipes-counter { font-size: .68em !important; opacity: .6; padding: 0 !important; }
+html.lrt-on.lrt-sw-nocount:not(#lrtx):not(#lrty) #chat .mes .swipes-counter { display: none !important; }
+html.lrt-on.lrt-sw-faint:not(#lrtx):not(#lrty) #chat .mes .swipe_left,
+html.lrt-on.lrt-sw-faint:not(#lrtx):not(#lrty) #chat .mes .swipeRightBlock { opacity: .25 !important; transition: opacity .2s ease; }
+html.lrt-on.lrt-sw-faint:not(#lrtx):not(#lrty) #chat .mes:is(:hover, :focus-within) .swipe_left,
+html.lrt-on.lrt-sw-faint:not(#lrtx):not(#lrty) #chat .mes:is(:hover, :focus-within) .swipeRightBlock { opacity: 1 !important; }
+@media (hover: hover) {
+  html.lrt-on.lrt-sw-hover:not(#lrtx):not(#lrty) #chat .mes .swipe_left,
+html.lrt-on.lrt-sw-hover:not(#lrtx):not(#lrty) #chat .mes .swipeRightBlock { opacity: 0 !important; transition: opacity .2s ease; }
+  html.lrt-on.lrt-sw-hover:not(#lrtx):not(#lrty) #chat .mes:is(:hover, :focus-within) .swipe_left,
+html.lrt-on.lrt-sw-hover:not(#lrtx):not(#lrty) #chat .mes:is(:hover, :focus-within) .swipeRightBlock { opacity: 1 !important; }
+}
+/* ---- 3.14: the message's buttons (never touched by the message's own hover) ---- */
+html.lrt-on.lrt-mbt-always:not(#lrtx):not(#lrty) #chat .mes .mes_buttons { opacity: 1 !important; visibility: visible !important; }
+html.lrt-on.lrt-mbt-faint:not(#lrtx):not(#lrty) #chat .mes .mes_buttons { opacity: .22 !important; transition: opacity .2s ease; }
+html.lrt-on.lrt-mbt-faint:not(#lrtx):not(#lrty) #chat .mes:is(:hover, :focus-within) .mes_buttons { opacity: 1 !important; }
+@media (hover: hover) {
+  html.lrt-on.lrt-mbt-hover:not(#lrtx):not(#lrty) #chat .mes .mes_buttons { opacity: 0 !important; transition: opacity .2s ease; }
+  html.lrt-on.lrt-mbt-hover:not(#lrtx):not(#lrty) #chat .mes:is(:hover, :focus-within) .mes_buttons { opacity: 1 !important; }
+}
+html.lrt-on.lrt-mbt-size:not(#lrtx):not(#lrty) #chat .mes :is(.mes_buttons, .extraMesButtons) .mes_button,
+html.lrt-on.lrt-mbt-size:not(#lrtx):not(#lrty) #chat .mes .mes_buttons > .mes_edit,
+html.lrt-on.lrt-mbt-size:not(#lrtx):not(#lrty) #chat .mes .mes_buttons > .extraMesButtonsHint,
+html.lrt-on.lrt-mbt-size:not(#lrtx):not(#lrty) #chat .mes .mes_buttons > .mes_bookmark { font-size: calc(var(--lrt-mbt-scale, 1) * 1em) !important; }
+html.lrt-on.lrt-still-messages:not(#lrtx):not(#lrty) #chat .mes .mes_buttons,
+html.lrt-on.lrt-still-messages:not(#lrtx):not(#lrty) #chat .mes .swipe_left,
+html.lrt-on.lrt-still-messages:not(#lrtx):not(#lrty) #chat .mes .swipeRightBlock { transition: none !important; }
+/* ---- 3.14: telling the speakers apart ---- */
+html.lrt-on.lrt-spk-rail:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes:not([is_user="true"]) > .mes_block, html.lrt-on.lrt-spk-rail.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes:not([is_user="true"]) { border-left: 3px solid var(--lrt-accent) !important; }
+html.lrt-on.lrt-spk-rail:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes[is_user="true"] > .mes_block, html.lrt-on.lrt-spk-rail.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes[is_user="true"] { border-right: 3px solid var(--lrt-warm, var(--lrt-accent)) !important; }
+html.lrt-on.lrt-spk-tint:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes[is_user="true"] > .mes_block, html.lrt-on.lrt-spk-tint.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes[is_user="true"] { background-color: color-mix(in srgb, var(--lrt-accent) 12%, var(--lrt-bubble-user, var(--lrt-surface, transparent))) !important; }
+html.lrt-on.lrt-spk-quiet:not(#lrtx):not(#lrty) #chat .mes[is_user="true"] .mes_text { opacity: .78; font-size: .95em; }
+
+/* ---- 3.17: a style's message layout picked for one of Yggdrasil's own styles ----
+   Yggdrasil's own box (the look's bubble, seals, torn edge) steps aside, so the chosen design is the only
+   one drawn. :where() keeps this level with the design's own rules, which load later and so win. */
+html:where(.lrt-on.lrt-famlay:not(.lrt-port)):not(#lrtx) #chat .mes,
+html:where(.lrt-on.lrt-famlay:not(.lrt-port)):not(#lrtx) #chat .mes .mes_block {
+  background: none; border: 0; border-image: none; box-shadow: none; border-radius: 0; clip-path: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; filter: none; outline: 0;
+}
+html:where(.lrt-on.lrt-famlay:not(.lrt-port)):not(#lrtx) #chat .mes .mes_block::before,
+html:where(.lrt-on.lrt-famlay:not(.lrt-port)):not(#lrtx) #chat .mes .mes_block::after { content: none; }
+
+/* 3.46: torn top and bottom (as Parchment), on any style. Wins over custom corners: a torn page has no corners */
+html.lrt-on.lrt-me-parch:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes .mes_block,
+html.lrt-on.lrt-me-parch.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes { clip-path: polygon(0 0, 2.0% 0.2px, 5.0% 0.5px, 7.4% 2.3px, 9.2% 0.0px, 11.5% 5.6px, 14.4% 0.4px, 17.7% 2.8px, 20.9% 1.0px, 23.3% 0.0px, 25.7% 1.5px, 27.7% 0.4px, 29.8% 0.0px, 32.4% 2.2px, 35.8% 3.5px, 38.0% 2.7px, 41.3% 1.1px, 44.1% 0.7px, 47.3% 3.4px, 50.0% 0.0px, 53.0% 1.1px, 55.6% 2.6px, 57.9% 1.2px, 60.9% 1.6px, 63.3% 3.1px, 66.7% 2.0px, 68.6% 1.5px, 71.6% 1.7px, 73.6% 1.6px, 76.3% 1.3px, 78.8% 7.4px, 81.9% 3.7px, 85.0% 1.6px, 87.3% 0.0px, 90.0% 0.3px, 92.4% 0.9px, 95.0% 2.1px, 97.4% 0.0px, 99.4% 1.9px, 100% 3.1px, calc(100% - 0.5px) 6.0%, calc(100% - 2.1px) 14.4%, calc(100% - 3.4px) 23.1%, calc(100% - 0.1px) 29.9%, calc(100% - 0.3px) 37.5%, calc(100% - 1.3px) 46.1%, calc(100% - 0.0px) 53.4%, calc(100% - 3.7px) 60.5%, calc(100% - 0.4px) 68.1%, calc(100% - 2.2px) 77.2%, calc(100% - 0.2px) 85.8%, calc(100% - 1.7px) 94.2%, calc(100% - 3.1px) 100%, 98.0% calc(100% - 0.4px), 95.7% calc(100% - 1.9px), 93.0% calc(100% - 0.0px), 89.6% calc(100% - 3.6px), 86.5% calc(100% - 0.7px), 83.5% calc(100% - 1.1px), 81.9% calc(100% - 6.9px), 78.6% calc(100% - 1.8px), 75.4% calc(100% - 4.3px), 72.9% calc(100% - 0.9px), 70.9% calc(100% - 2.4px), 69.0% calc(100% - 0.1px), 66.8% calc(100% - 1.5px), 63.7% calc(100% - 6.1px), 61.5% calc(100% - 4.4px), 59.3% calc(100% - 0.4px), 56.2% calc(100% - 4.0px), 53.0% calc(100% - 2.5px), 49.6% calc(100% - 0.4px), 47.9% calc(100% - 0.3px), 45.9% calc(100% - 2.9px), 42.8% calc(100% - 0.9px), 40.6% calc(100% - 3.6px), 37.3% calc(100% - 3.7px), 34.7% calc(100% - 2.2px), 31.6% calc(100% - 3.1px), 29.4% calc(100% - 2.1px), 27.1% calc(100% - 1.8px), 25.3% calc(100% - 0.5px), 22.7% calc(100% - 4.0px), 20.6% calc(100% - 3.1px), 19.0% calc(100% - 4.5px), 15.8% calc(100% - 0.0px), 12.4% calc(100% - 3.4px), 10.4% calc(100% - 6.2px), 8.1% calc(100% - 4.3px), 6.0% calc(100% - 0.5px), 4.2% calc(100% - 4.3px), 0.8% calc(100% - 0.6px), 0 100%) !important; }
+html.lrt-on.lrt-me-parch:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes:nth-child(3n+2) .mes_block,
+html.lrt-on.lrt-me-parch.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes:nth-child(3n+2) { clip-path: polygon(0 0, 2.0% 4.2px, 3.7% 0.1px, 6.6% 2.4px, 9.3% 2.0px, 11.2% 1.2px, 14.1% 4.5px, 16.7% 1.2px, 18.3% 0.0px, 20.5% 1.0px, 23.1% 1.8px, 24.7% 0.7px, 27.2% 4.5px, 29.2% 3.8px, 32.1% 3.8px, 35.1% 0.9px, 38.4% 0.2px, 41.3% 1.3px, 43.8% 4.0px, 46.9% 0.9px, 50.1% 1.3px, 53.4% 2.7px, 55.4% 0.7px, 57.3% 3.9px, 60.5% 0.7px, 63.4% 1.5px, 66.2% 1.9px, 68.1% 1.5px, 70.9% 0.1px, 73.8% 3.9px, 76.7% 0.0px, 78.8% 0.4px, 80.6% 1.6px, 82.6% 0.4px, 85.0% 5.2px, 86.9% 5.8px, 88.5% 5.1px, 91.6% 0.2px, 94.4% 4.5px, 96.3% 0.0px, 99.0% 5.3px, 100% 1.2px, calc(100% - 2.8px) 6.0%, calc(100% - 3.6px) 14.8%, calc(100% - 0.4px) 22.1%, calc(100% - 0.1px) 28.7%, calc(100% - 0.2px) 38.1%, calc(100% - 1.6px) 45.1%, calc(100% - 0.5px) 54.9%, calc(100% - 0.0px) 62.0%, calc(100% - 2.3px) 67.7%, calc(100% - 2.2px) 73.1%, calc(100% - 4.0px) 83.1%, calc(100% - 1.2px) 89.2%, calc(100% - 2.1px) 100%, 98.0% calc(100% - 2.6px), 95.6% calc(100% - 3.7px), 93.3% calc(100% - 0.1px), 91.3% calc(100% - 0.1px), 89.3% calc(100% - 0.4px), 86.8% calc(100% - 0.7px), 84.8% calc(100% - 3.8px), 81.9% calc(100% - 1.2px), 79.3% calc(100% - 0.0px), 76.7% calc(100% - 3.5px), 74.5% calc(100% - 1.6px), 71.8% calc(100% - 0.6px), 69.5% calc(100% - 0.0px), 67.7% calc(100% - 0.7px), 64.9% calc(100% - 0.0px), 62.6% calc(100% - 1.4px), 59.9% calc(100% - 0.1px), 57.6% calc(100% - 7.2px), 55.7% calc(100% - 1.8px), 53.3% calc(100% - 2.9px), 51.4% calc(100% - 3.4px), 48.7% calc(100% - 4.2px), 47.0% calc(100% - 2.3px), 44.1% calc(100% - 1.5px), 41.7% calc(100% - 3.1px), 39.2% calc(100% - 1.4px), 36.1% calc(100% - 4.0px), 34.0% calc(100% - 0.4px), 31.9% calc(100% - 1.2px), 28.7% calc(100% - 1.9px), 26.9% calc(100% - 0.9px), 25.0% calc(100% - 3.2px), 21.8% calc(100% - 4.4px), 20.0% calc(100% - 0.6px), 17.2% calc(100% - 2.4px), 14.6% calc(100% - 0.1px), 11.3% calc(100% - 5.6px), 8.4% calc(100% - 0.5px), 6.0% calc(100% - 2.6px), 2.6% calc(100% - 3.0px), 0.8% calc(100% - 4.1px), 0 100%) !important; }
+html.lrt-on.lrt-me-parch:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes:nth-child(3n) .mes_block,
+html.lrt-on.lrt-me-parch.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes:nth-child(3n) { clip-path: polygon(0 0, 2.0% 0.5px, 4.3% 2.0px, 6.0% 0.0px, 8.1% 0.4px, 10.5% 3.4px, 13.2% 0.2px, 16.4% 1.6px, 19.2% 0.1px, 21.9% 4.0px, 24.3% 2.7px, 27.2% 3.9px, 30.3% 1.2px, 33.4% 0.1px, 35.4% 4.3px, 38.2% 0.7px, 40.5% 0.8px, 43.1% 3.8px, 46.4% 3.5px, 49.2% 0.2px, 52.5% 3.8px, 55.4% 0.4px, 58.0% 3.9px, 61.4% 0.1px, 63.8% 0.2px, 66.7% 6.5px, 68.4% 2.7px, 71.6% 4.4px, 75.0% 3.6px, 76.7% 0.3px, 79.4% 3.5px, 81.5% 4.2px, 83.8% 1.3px, 86.6% 2.0px, 89.3% 4.1px, 91.7% 2.7px, 93.8% 4.3px, 96.4% 0.0px, 99.0% 0.0px, 100% 0.1px, calc(100% - 1.3px) 6.0%, calc(100% - 2.6px) 12.8%, calc(100% - 0.1px) 17.9%, calc(100% - 0.5px) 27.7%, calc(100% - 0.7px) 35.7%, calc(100% - 0.9px) 42.2%, calc(100% - 0.9px) 48.7%, calc(100% - 1.8px) 53.9%, calc(100% - 0.4px) 60.4%, calc(100% - 0.3px) 66.6%, calc(100% - 0.1px) 75.1%, calc(100% - 3.4px) 81.8%, calc(100% - 0.3px) 91.0%, calc(100% - 3.7px) 100%, 98.0% calc(100% - 0.4px), 95.4% calc(100% - 0.3px), 92.3% calc(100% - 0.3px), 89.3% calc(100% - 2.2px), 87.1% calc(100% - 0.2px), 84.0% calc(100% - 0.6px), 81.7% calc(100% - 1.1px), 78.4% calc(100% - 3.6px), 75.2% calc(100% - 4.4px), 71.9% calc(100% - 4.0px), 69.0% calc(100% - 3.4px), 66.5% calc(100% - 0.6px), 64.4% calc(100% - 0.1px), 62.3% calc(100% - 6.6px), 59.5% calc(100% - 4.0px), 56.3% calc(100% - 5.0px), 54.4% calc(100% - 0.7px), 51.8% calc(100% - 1.1px), 49.1% calc(100% - 0.8px), 46.0% calc(100% - 1.4px), 43.7% calc(100% - 0.3px), 40.7% calc(100% - 0.3px), 37.4% calc(100% - 3.2px), 35.8% calc(100% - 2.1px), 34.1% calc(100% - 0.6px), 31.5% calc(100% - 1.1px), 28.5% calc(100% - 2.2px), 26.7% calc(100% - 0.1px), 23.6% calc(100% - 0.1px), 21.4% calc(100% - 0.7px), 18.6% calc(100% - 1.9px), 16.7% calc(100% - 0.8px), 14.1% calc(100% - 2.6px), 12.4% calc(100% - 0.3px), 9.7% calc(100% - 3.0px), 6.6% calc(100% - 2.1px), 4.4% calc(100% - 1.5px), 2.0% calc(100% - 2.5px), 0 100%) !important; }

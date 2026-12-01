@@ -1,0 +1,298 @@
+/* =====================================================================
+   Yggdrasil — rail position and SillyTavern's panels (every look)
+   Loaded last so it settles where the rail and the panels sit.
+
+   Panels (SillyTavern's drawers) open next to the rail: along its edge
+   when it is on the left or right, centred when it is on the top or
+   bottom. They are positioned against the screen (fixed), never against
+   the rail, and measured from the top: SillyTavern's html transform makes
+   anything anchored to the bottom unreliable (see core.css).
+   ===================================================================== */
+
+@media (min-width: 1001px) {
+  :root:where(.lrt-menu-rail) {
+    --lrt-rail-h: 56px;      /* height of a top or bottom rail */
+    --lrt-sheet-top: 0px;    /* space above an open panel */
+    --lrt-sheet-bottom: 0px; /* space below an open panel */
+    --lrt-sheet-gap: 0px;    /* gap between the rail and a panel */
+  }
+  html.lrt-modern:where(.lrt-menu-rail) { --lrt-rail-h: 60px; --lrt-sheet-gap: 8px; }
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) { --lrt-rail-space: 0px; --vr-rail-space: 0px; }
+  html.lrt-on.lrt-rail-top:where(.lrt-menu-rail) { --lrt-sheet-top: calc(var(--lrt-rail-h) + var(--lrt-sheet-gap)); --lrt-sheet-bottom: var(--lrt-sheet-gap); }
+  html.lrt-on.lrt-rail-bottom:where(.lrt-menu-rail) { --lrt-sheet-top: var(--lrt-sheet-gap); --lrt-sheet-bottom: calc(var(--lrt-rail-h) + var(--lrt-sheet-gap)); }
+  html.lrt-on:is(.lrt-rail-left, .lrt-rail-right):where(.lrt-menu-rail) { --lrt-sheet-top: var(--lrt-sheet-gap); --lrt-sheet-bottom: var(--lrt-sheet-gap); }
+  /* a hidden rail gives its room back */
+  html.lrt-on.lrt-rail-h:is(.lrt-rail-hover, .lrt-rail-toggle, .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) { --lrt-sheet-top: var(--lrt-sheet-gap); --lrt-sheet-bottom: var(--lrt-sheet-gap); }
+
+  /* ---------- Panel widths (index.js adds the ones you dragged) ---------- */
+  :where(html.lrt-menu-rail) #left-nav-panel        { --lrt-sheet-w: 460px; }
+  :where(html.lrt-menu-rail) #rm_api_block          { --lrt-sheet-w: 540px; }
+  :where(html.lrt-menu-rail) #AdvancedFormatting    { --lrt-sheet-w: 780px; }
+  :where(html.lrt-menu-rail) #WorldInfo             { --lrt-sheet-w: 860px; }
+  :where(html.lrt-menu-rail) #user-settings-block   { --lrt-sheet-w: 820px; }
+  :where(html.lrt-menu-rail) #Backgrounds           { --lrt-sheet-w: 780px; }
+  :where(html.lrt-menu-rail) #rm_extensions_block   { --lrt-sheet-w: 820px; }
+  :where(html.lrt-menu-rail) #PersonaManagement     { --lrt-sheet-w: 780px; }
+  :where(html.lrt-menu-rail) #right-nav-panel       { --lrt-sheet-w: 520px; }
+
+  /* ---------- Every panel that opens from the rail ---------- */
+  html.lrt-on:where(.lrt-menu-rail) #top-settings-holder .drawer-content:not(#lrt-none) {
+    position: fixed !important;
+    top: var(--lrt-sheet-top) !important;
+    bottom: auto !important;
+    box-sizing: border-box;
+    width: min(var(--lrt-sheet-w, 600px), calc(100vw - var(--lrt-rail-space) - 2 * var(--lrt-sheet-gap) - 8px)) !important;
+    min-width: 300px !important;
+    max-width: calc(100vw - var(--lrt-rail-space) - 2 * var(--lrt-sheet-gap)) !important;
+    max-height: calc(100dvh - var(--lrt-sheet-top) - var(--lrt-sheet-bottom)) !important;
+    margin: 0 !important;
+  }
+  /* the full-height panels (AI settings, characters) fill the height */
+  html.lrt-on:where(.lrt-menu-rail) #top-settings-holder .drawer-content:not(#lrt-none):is(.fillLeft, .fillRight).openDrawer {
+    height: calc(100dvh - var(--lrt-sheet-top) - var(--lrt-sheet-bottom)) !important;
+  }
+  /* left rail: along its right edge */
+  html.lrt-on:not(.lrt-rail-right, .lrt-rail-h):where(.lrt-menu-rail) #top-settings-holder .drawer-content:not(#lrt-none) {
+    left: calc(var(--lrt-rail-space) + var(--lrt-sheet-gap)) !important;
+    right: auto !important;
+  }
+  /* right rail: along its left edge */
+  html.lrt-on.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-content:not(#lrt-none) {
+    left: auto !important;
+    right: calc(var(--lrt-rail-space) + var(--lrt-sheet-gap)) !important;
+  }
+  /* top or bottom rail: centred */
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder .drawer-content:not(#lrt-none) {
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+  }
+
+  /* ---------- The resize grip (one, beside whichever panel is open) ---------- */
+  :where(html.lrt-menu-rail) #lrt-grip {
+    position: fixed;
+    z-index: 4010;
+    display: none;
+    width: 10px;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  :where(html.lrt-menu-rail) #lrt-grip.is-on { display: block; }
+  :where(html.lrt-menu-rail) #lrt-grip::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 4px;
+    height: 44px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: var(--lrt-line-strong);
+    opacity: 0;
+    transition: opacity .15s ease, background-color .15s ease;
+  }
+  :where(html.lrt-menu-rail) #lrt-grip:hover::after,:where(html.lrt-menu-rail)  #lrt-grip.is-dragging::after { opacity: 1; background: var(--lrt-accent); }
+  html.lrt-sheet-dragging:where(.lrt-menu-rail), html.lrt-sheet-dragging:where(.lrt-menu-rail) * { cursor: ew-resize !important; user-select: none !important; }
+
+  /* =================== Rail on the top or bottom =================== */
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder {
+    left: 0 !important;
+    right: 0 !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100vw !important;
+    height: var(--lrt-rail-h) !important;
+    padding: 0 64px;
+    border: 0;
+    transition: top .22s var(--lrt-ease);
+  }
+  html.lrt-on.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder { top: 0 !important; border-bottom: 1px solid var(--lrt-line); box-shadow: 0 4px 18px rgb(0 0 0 / .4); }
+  html.lrt-on.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder { top: calc(100dvh - var(--lrt-rail-h)) !important; border-top: 1px solid var(--lrt-line); box-shadow: 0 -4px 18px rgb(0 0 0 / .4); }
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder .drawer { flex: 0 0 auto; width: auto; height: 100%; }
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle { width: 50px !important; height: calc(var(--lrt-rail-h) - 12px) !important; margin: 0 !important; }
+  /* the mark sits at the start, the theme switcher at the end */
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder::before {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    transform: translateY(-50%);
+  }
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #lrt-quick { position: absolute; right: 12px; top: 0; height: 100%; margin: 0; display: flex; align-items: center; }
+  /* 3.61: your extension buttons, grouped at the right before it */
+  html.lrt-on.lrt-rail-h.lrt-has-sc:where(.lrt-menu-rail) .lrt-shortcut-first { margin-top: 0; margin-left: auto; }
+  html.lrt-on.lrt-rail-h.lrt-has-sc:where(.lrt-menu-rail) .lrt-shortcut-last { margin-right: 12px; }   /* 3.70: was 52px, room for the Yggdrasil button, which is now one of yours */
+
+  /* the open item: a line under it (top) or over it (bottom) */
+  html.lrt-on.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 -3px 0 var(--lrt-accent) !important; }
+  html.lrt-on.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 3px 0 var(--lrt-accent) !important; }
+  html.lrt-on.lrt-modern.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: none !important; }
+
+  /* names show under (top) or over (bottom) the icons */
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
+  html.lrt-on.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after { top: calc(100% + 10px) !important; bottom: auto !important; }
+  html.lrt-on.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after { top: auto !important; bottom: calc(100% + 10px) !important; }
+
+  /* the chat column fits between the rail and the other edge */
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #sheld { left: 0 !important; right: 0 !important; width: min(var(--sheldWidth, 100vw), 100vw) !important; }
+  html.lrt-on.lrt-rail-top:not(.lrt-rail-hover, .lrt-rail-toggle, .lrt-rail-flip):where(.lrt-menu-rail) #sheld { top: var(--lrt-rail-h) !important; height: calc(100svh - var(--lrt-rail-h)) !important; }
+  html.lrt-on.lrt-rail-bottom:not(.lrt-rail-hover, .lrt-rail-toggle, .lrt-rail-flip):where(.lrt-menu-rail) #sheld { top: 0 !important; height: calc(100svh - var(--lrt-rail-h)) !important; }
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #another-character-library-root { left: 0 !important; right: 0 !important; }
+  html.lrt-on.lrt-rail-top:not(.lrt-rail-hover, .lrt-rail-toggle, .lrt-rail-flip):where(.lrt-menu-rail) #another-character-library-root { top: var(--lrt-rail-h) !important; bottom: auto !important; height: calc(100dvh - var(--lrt-rail-h)) !important; }
+  html.lrt-on.lrt-rail-bottom:not(.lrt-rail-hover, .lrt-rail-toggle, .lrt-rail-flip):where(.lrt-menu-rail) #another-character-library-root { top: 0 !important; bottom: auto !important; height: calc(100dvh - var(--lrt-rail-h)) !important; }
+
+  /* theme menu: beside the switcher */
+  html.lrt-on.lrt-rail-top:where(.lrt-menu-rail) #lrt-menu { left: auto; right: 12px; top: calc(var(--lrt-rail-h) + 10px); translate: none; }
+  html.lrt-on.lrt-rail-bottom:where(.lrt-menu-rail) #lrt-menu { left: auto; right: 12px; top: calc(100dvh - var(--lrt-rail-h) - 10px); translate: 0 -100%; }
+
+  /* hiding: slide off the top or bottom edge (8px stays for the pointer) */
+  html.lrt-on.lrt-rail-top.lrt-rail-hover:not(.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:hover):not(:focus-within):not(:has(.openDrawer)) { top: calc(8px - var(--lrt-rail-h)) !important; }
+  html.lrt-on.lrt-rail-bottom.lrt-rail-hover:not(.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:hover):not(:focus-within):not(:has(.openDrawer)) { top: calc(100dvh - 8px) !important; }
+  html.lrt-on.lrt-rail-top:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:has(.openDrawer)) { top: calc(-20px - var(--lrt-rail-h)) !important; }
+  html.lrt-on.lrt-rail-bottom:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #top-settings-holder:not(:has(.openDrawer)) { top: calc(100dvh + 20px) !important; }
+  html.lrt-on.lrt-rail-h:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #lrt-rail-tab {
+    left: calc(50vw - 30px) !important;
+    right: auto !important;
+    width: 60px !important;
+    height: 18px !important;
+  }
+  html.lrt-on.lrt-rail-top:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #lrt-rail-tab { top: 0 !important; border: 1px solid var(--lrt-accent-line) !important; border-top: 0 !important; border-radius: 0 0 var(--lrt-radius) var(--lrt-radius) !important; }
+  html.lrt-on.lrt-rail-bottom:is(.lrt-rail-toggle:not(.lrt-rail-flip), .lrt-rail-always.lrt-rail-flip):where(.lrt-menu-rail) #lrt-rail-tab { top: calc(100dvh - 18px) !important; border: 1px solid var(--lrt-accent-line) !important; border-bottom: 0 !important; border-radius: var(--lrt-radius) var(--lrt-radius) 0 0 !important; }
+
+  /* ---------- Parchment look on a top or bottom rail ---------- */
+  html.lrt-on.lrt-fin-chrome-asgard.lrt-rail-h:where(.lrt-menu-rail) { --lrt-rail-h: 58px; }
+  html.lrt-on.lrt-ornate.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder {
+    background: var(--vr-bar-h) left bottom / 100% var(--vr-bar) no-repeat, var(--lrt-rail-fill, linear-gradient(180deg, var(--vr-stripe-solid), var(--vr-stripe-deep))) !important;
+    border-bottom: 0;
+  }
+  html.lrt-on.lrt-ornate.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder {
+    background: var(--vr-bar-h) left top / 100% var(--vr-bar) no-repeat, var(--lrt-rail-fill, linear-gradient(0deg, var(--vr-stripe-solid), var(--vr-stripe-deep))) !important;
+    border-top: 0;
+  }
+  html.lrt-on.lrt-ornate.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder::before {
+    background: var(--vr-crest) center / 34px 34px no-repeat !important;
+  }
+  html.lrt-on.lrt-ornate.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--vr-gold) 22%, transparent), transparent) !important;
+    box-shadow: inset 0 -3px 0 var(--vr-gold) !important;
+  }
+  html.lrt-on.lrt-ornate.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--vr-gold) 22%, transparent), transparent) !important;
+    box-shadow: inset 0 3px 0 var(--vr-gold) !important;
+  }
+  /* the gold lozenge points from the open item into the page */
+  html.lrt-on.lrt-ornate.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after { left: 50% !important; right: auto !important; transform: translateX(-50%) rotate(45deg) !important; }
+  html.lrt-on.lrt-ornate.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after { top: auto !important; bottom: -12px !important; }
+  html.lrt-on.lrt-ornate.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after { top: -12px !important; bottom: auto !important; }
+}
+
+/* ---------- A pinned panel (src/features/pins.js) ----------
+   It stays open; other panels open over it; on wide screens the chat moves
+   aside by the panel's width (--lrt-pin-w, set while it is open). */
+@media (min-width: 1001px) {
+  html.lrt-on:where(.lrt-menu-rail) #top-settings-holder .drawer-content.openDrawer:not(.pinnedOpen) { z-index: 3002 !important; }
+  html.lrt-on:where(.lrt-menu-rail) #top-settings-holder .drawer-content.pinnedOpen { z-index: 3001 !important; }
+  /* beside a top or bottom rail a pinned panel docks on the left instead of the middle */
+  html.lrt-on.lrt-rail-h:where(.lrt-menu-rail) #top-settings-holder .drawer-content.pinnedOpen:not(#lrt-none) {
+    left: var(--lrt-sheet-gap) !important;
+    right: auto !important;
+    margin: 0 !important;
+  }
+}
+@media (min-width: 1001px) {
+  html.lrt-on.lrt-pinned:where(.lrt-menu-rail) #sheld { transition: left .2s ease, right .2s ease, width .2s ease; }
+  html.lrt-on.lrt-pinned:not(.lrt-rail-right):where(.lrt-menu-rail) #sheld {
+    left: calc(var(--lrt-rail-space) + var(--lrt-sheet-gap) + var(--lrt-pin-w, 0px)) !important;
+    right: 0 !important;
+    width: min(var(--sheldWidth, 100vw), calc(100vw - var(--lrt-rail-space) - var(--lrt-sheet-gap) - var(--lrt-pin-w, 0px))) !important;
+  }
+  html.lrt-on.lrt-pinned.lrt-rail-right:where(.lrt-menu-rail) #sheld {
+    left: 0 !important;
+    right: calc(var(--lrt-rail-space) + var(--lrt-sheet-gap) + var(--lrt-pin-w, 0px)) !important;
+    width: min(var(--sheldWidth, 100vw), calc(100vw - var(--lrt-rail-space) - var(--lrt-sheet-gap) - var(--lrt-pin-w, 0px))) !important;
+  }
+}
+
+/* =================== Centred panels (Layout → Panels) ===================
+   An open menu sits in the middle of the space beside the menu, over one
+   layer that dims and blurs everything behind it (#lrt-scrim, panelmode.js).
+   A pinned panel keeps its place beside the menu. Wide screens only: phones
+   use full pages (core.css). */
+#lrt-scrim { display: none; }
+@media (min-width: 1001px) {
+  html.lrt-on.lrt-pcenter {
+    --lrt-c-gap: 28px;
+    --lrt-c-top: var(--lrt-c-gap);
+    --lrt-c-bottom: var(--lrt-c-gap);
+    --lrt-c-left: var(--lrt-c-gap);
+    --lrt-c-right: var(--lrt-c-gap);
+  }
+  /* keep clear of the rail (or SillyTavern's top bar) */
+  html.lrt-on.lrt-pcenter.lrt-menu-rail:not(.lrt-rail-h, .lrt-rail-right) { --lrt-c-left: calc(var(--lrt-rail-space) + var(--lrt-c-gap)); }
+  html.lrt-on.lrt-pcenter.lrt-menu-rail.lrt-rail-right { --lrt-c-right: calc(var(--lrt-rail-space) + var(--lrt-c-gap)); }
+  html.lrt-on.lrt-pcenter.lrt-menu-rail.lrt-rail-top.lrt-rail-always:not(.lrt-rail-flip) { --lrt-c-top: calc(var(--lrt-rail-h) + var(--lrt-c-gap)); }
+  html.lrt-on.lrt-pcenter.lrt-menu-rail.lrt-rail-bottom.lrt-rail-always:not(.lrt-rail-flip) { --lrt-c-bottom: calc(var(--lrt-rail-h) + var(--lrt-c-gap)); }
+  html.lrt-on.lrt-pcenter:not(.lrt-menu-rail) { --lrt-c-top: calc(var(--topBarBlockSize, 50px) + var(--lrt-c-gap)); }
+
+  html.lrt-on.lrt-pcenter #top-settings-holder .drawer-content.openDrawer:not(.pinnedOpen):not(#lrt-none) {
+    position: fixed !important;
+    inset: var(--lrt-c-top) var(--lrt-c-right) var(--lrt-c-bottom) var(--lrt-c-left) !important;
+    margin: auto !important;
+    width: min(var(--lrt-sheet-w, 680px), calc(100vw - var(--lrt-c-left) - var(--lrt-c-right))) !important;
+    min-width: 300px !important;
+    max-width: calc(100vw - var(--lrt-c-left) - var(--lrt-c-right)) !important;
+    height: fit-content !important;
+    max-height: calc(100dvh - var(--lrt-c-top) - var(--lrt-c-bottom)) !important;
+    overflow-y: auto !important;
+    border-radius: var(--lrt-radius-xl, 14px) !important;
+    border: 1px solid var(--lrt-line-strong) !important;
+    background-color: color-mix(in srgb, var(--lrt-surface, #1b1b1f) var(--lrt-panel-alpha, 92%), transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 30px 80px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .03) inset !important;
+  }
+  /* the tall ones (AI settings, characters) take the full height */
+  html.lrt-on.lrt-pcenter #top-settings-holder .drawer-content.openDrawer:not(.pinnedOpen):is(.fillLeft, .fillRight) {
+    height: calc(100dvh - var(--lrt-c-top) - var(--lrt-c-bottom)) !important;
+  }
+  /* one layer behind: dim and blur */
+  html.lrt-on.lrt-pcenter.lrt-panel-open #lrt-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 3004;
+    background: rgb(0 0 0 / var(--lrt-scrim-dim, .55));
+    backdrop-filter: blur(var(--lrt-scrim-blur, 6px));
+    -webkit-backdrop-filter: blur(var(--lrt-scrim-blur, 6px));
+    animation: lrt-scrim-in .18s ease both;
+    /* its own layer, so repaints in the panel above don't make the blur drop out for a frame */
+    will-change: transform;
+    transform: translateZ(0);
+  }
+  html.lrt-on.lrt-pcenter.lrt-no-anim.lrt-panel-open #lrt-scrim { animation: none; }
+  /* Beneath the dimming the page is blurred anyway, so the frosted messages,
+     composer and bars under it stop blurring on their own. Blur layered on blur
+     is what made the page behind flash through while moving over a panel. */
+  html.lrt-on.lrt-pcenter.lrt-panel-open #sheld,
+html.lrt-on.lrt-pcenter.lrt-panel-open #sheld *,
+html.lrt-on.lrt-pcenter.lrt-panel-open #top-bar,
+html.lrt-on.lrt-pcenter.lrt-panel-open #movingDivs > *,
+html.lrt-on.lrt-pcenter.lrt-panel-open #character_popup {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* the menu bar stays above the dimming, so you can switch menus directly */
+  html.lrt-on.lrt-pcenter.lrt-panel-open #top-settings-holder { z-index: 3010 !important; }
+  html.lrt-on.lrt-pcenter.lrt-panel-open #top-bar { z-index: 3009 !important; }
+}
+@keyframes lrt-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 1001px) {
+  /* a menu in sections keeps one height while you switch between them */
+  html.lrt-on.lrt-pcenter #top-settings-holder .drawer-content.openDrawer.lrt-sectioned:not(.pinnedOpen) {
+    height: calc(100dvh - var(--lrt-c-top) - var(--lrt-c-bottom)) !important;
+  }
+}

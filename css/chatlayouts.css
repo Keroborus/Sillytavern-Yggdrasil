@@ -1,0 +1,521 @@
+/* =====================================================================
+   Yggdrasil — chat layout (3.3): how each message is put together, in
+   three parts that mix freely with each other and with any finish.
+   Only structure lives here; the finish (css/looks/*.css) gives the
+   material: paper, glass, readout panels, colours, type. Loaded before
+   the finishes, so a finish can still adjust spacing.
+
+   The message (the box the text sits in):
+     html.lrt-ms-card       a full-width box
+     html.lrt-ms-bubble     only as wide as the text
+     html.lrt-ms-flat       no box, a line between messages
+     html.lrt-ms-vn         a dialogue box with a name plate
+     html.lrt-cs-tide       chat app: a bubble per paragraph   (css/layouts.css)
+     html.lrt-cs-terminal   log: names in a side column        (css/layouts.css)
+     html.lrt-cl-right      your messages on the other side
+     html.lrt-mc-*  corners, lrt-msh-*  shadow, lrt-mb-*  border
+   The avatar:
+     html.lrt-cl-portrait   a tall portrait column (lrt-pt-nostripe, lrt-pt-round)
+     html.lrt-av-small      a small avatar beside the message, shaped by lrt-sh-*
+     html.lrt-cs-ripple     a tall picture card                 (css/layouts.css)
+     html.lrt-av-letter     an initial instead of the picture (src/features/art.js)
+     html.lrt-av-none       no avatars
+     html.lrt-av-static     the avatar stays at the top of its message
+     (3.39: border, rings and glow: src/theme/avcss.js)
+   The banner (a picture inside the message) is in css/layouts.css.
+   ===================================================================== */
+
+/* =============================================================== AVATAR */
+
+/* ---------------------------------------------------------- Portrait ---- */
+html.lrt-on.lrt-cl-portrait {
+  --vr-avatar-ratio: 1.4;
+  --vr-sticky-top: 0px;
+}
+/* the width comes from Chat Layout → Avatar → Portrait width (wide screens) */
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-cl-portrait { --vr-avatar-w: 84px; }
+}
+html.lrt-cl-portrait #chat .mes {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: var(--vr-mes-gap, var(--lrt-mes-gap, 10px)) 0;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+}
+/* the dark stripe, full height of the message */
+html.lrt-cl-portrait #chat .mes::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--vr-avatar-w);
+  box-sizing: border-box;
+  background: var(--vr-stripe, var(--lrt-stripe, color-mix(in srgb, var(--lrt-surface, #161a22) 88%, transparent)));
+  border-right: 1px solid var(--SmartThemeBorderColor);
+  pointer-events: none;
+}
+/* the portrait and its tags travel together while you scroll the message */
+html.lrt-cl-portrait #chat .mes .mesAvatarWrapper {
+  position: sticky;
+  top: var(--vr-sticky-top);
+  z-index: 1;
+  align-self: flex-start;
+  flex: 0 0 var(--vr-avatar-w);
+  width: var(--vr-avatar-w);
+  display: flex;
+  flex-flow: row wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 10px;
+  background: none;
+}
+html.lrt-cl-portrait #chat .mes .avatar {
+  flex: 0 0 100%;
+  width: 100% !important;
+  height: calc(var(--vr-avatar-w) * var(--vr-avatar-ratio)) !important;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html.lrt-cl-portrait #chat .mes .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 0;
+}
+/* ID, timer, token count: small tags under the portrait */
+html.lrt-cl-portrait #chat .mes .mesAvatarWrapper > :not(.avatar):not(.lrt-md) {
+  margin: 0;
+  padding: 2px 8px;
+  max-width: calc(100% - 12px);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  background: rgba(var(--vr-fg-rgb, 255, 255, 255), .07);
+  border: 1px solid var(--SmartThemeBorderColor);
+  opacity: 1;
+}
+html.lrt-cl-portrait #chat .mes .mesAvatarWrapper > :not(.avatar):not(.lrt-md):empty { display: none; }
+html.lrt-cl-portrait #chat .mes .mesAvatarWrapper > .mesIDDisplay {
+  color: var(--vr-accent, var(--lrt-accent));
+  background: color-mix(in srgb, var(--vr-accent, var(--lrt-accent)) 14%, transparent);
+  border-color: color-mix(in srgb, var(--vr-accent, var(--lrt-accent)) 45%, transparent);
+}
+html.lrt-cl-portrait #chat .mes .mesAvatarWrapper > :not(.avatar):not(.lrt-md):not(.mesIDDisplay) {
+  color: var(--vr-accent-2, var(--lrt-muted));
+  background: color-mix(in srgb, var(--vr-accent-2, var(--lrt-muted)) 10%, transparent);
+  border-color: color-mix(in srgb, var(--vr-accent-2, var(--lrt-muted)) 35%, transparent);
+}
+html.lrt-cl-portrait #chat .mes .mes_block { flex: 1; min-width: 0; }
+/* on the modern finishes the card sits a little off the stripe */
+html.lrt-modern.lrt-cl-portrait #chat .mes .mes_block { margin-left: 10px; }
+html.lrt-on.lrt-cl-portrait #chat .mes .avatar { border-radius: 0 !important; }
+
+/* portrait: no stripe, just the picture beside the page */
+html.lrt-on.lrt-cl-portrait.lrt-pt-nostripe #chat .mes::before { display: none !important; }
+html.lrt-on.lrt-cl-portrait.lrt-pt-nostripe #chat .mes .mesAvatarWrapper { padding-right: 0 !important; }
+html.lrt-on.lrt-cl-portrait.lrt-pt-nostripe #chat .mes .mes_block { margin-left: 10px; }
+/* portrait: a rounded stripe, with the portrait rounded to match (beats the parchment's square corners) */
+html.lrt-on.lrt-cl-portrait.lrt-pt-round { --lrt-stripe-r: 14px; }
+html.lrt-on.lrt-cl-portrait.lrt-pt-round #chat .mes::before { border-radius: var(--lrt-stripe-r) !important; border: 0 !important; }
+html.lrt-on.lrt-cl-portrait.lrt-pt-round #chat .mes .mesAvatarWrapper .avatar,
+html.lrt-on.lrt-cl-portrait.lrt-pt-round #chat .mes .mesAvatarWrapper .avatar img,
+html.lrt-on.lrt-cl-portrait.lrt-pt-round #chat .mes .mesAvatarWrapper .avatar::after { border-radius: var(--lrt-stripe-r) !important; }
+html.lrt-on.lrt-cl-portrait.lrt-pt-round #chat .mes .mesAvatarWrapper .avatar { overflow: hidden; }
+html.lrt-on.lrt-cl-portrait.lrt-pt-round #chat .mes .mesAvatarWrapper > :not(.avatar):not(.lrt-md) { border-radius: 6px !important; }
+html.lrt-on.lrt-cl-portrait.lrt-pt-round #chat .mes .mes_block { margin-left: 10px; }
+
+/* ------------------------------------------------- A small avatar ---- */
+html.lrt-on:where(.lrt-av-small) #chat .mes {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: var(--lrt-mes-gap, 10px) 0;
+  padding: 4px 6px;
+  background: transparent !important;
+  border: 0;
+}
+html.lrt-on:where(.lrt-av-small) #chat .mes .mesAvatarWrapper {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: calc(var(--lrt-avatar) + 10px);
+  padding-top: 2px;
+}
+/* round unless a finish or a shape says otherwise, whatever SillyTavern's "big avatars" setting does */
+html.lrt-on:where(.lrt-av-small) #chat .mes .avatar {
+  position: relative;
+  flex: none;
+  width: var(--lrt-avatar) !important;
+  height: var(--lrt-avatar) !important;
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+html.lrt-on:where(.lrt-av-small) #chat .mes .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 50%; }
+html.lrt-on:where(.lrt-av-small) #chat .mes .mesAvatarWrapper > :not(.avatar) {
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  background: none;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* the parchment finish keeps its tags readable on the dark field */
+html.lrt-fin-avatar-asgard.lrt-av-small #chat .mes .mesAvatarWrapper > :not(.avatar) { color: var(--vr-gold-hi, var(--lrt-muted)); }
+html.lrt-on #chat .mes .mes_block { flex: 1; min-width: 0; }
+
+/* shapes, for the picture and the letter */
+/* 3.7: nothing clips the avatar box itself (a clip there would also cut off the glow);
+   the cut shapes clip the picture inside it instead */
+html.lrt-on #chat .mes .avatar { clip-path: none !important; }
+html.lrt-on.lrt-sh-circle #chat .mes .avatar,
+html.lrt-on.lrt-sh-circle #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-circle #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: 50% !important; }
+html.lrt-on.lrt-sh-rounded #chat .mes .avatar,
+html.lrt-on.lrt-sh-rounded #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-rounded #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: var(--lrt-av-r) !important; }
+html.lrt-on.lrt-sh-square #chat .mes .avatar,
+html.lrt-on.lrt-sh-square #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-square #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: 0 !important; }
+html.lrt-on.lrt-sh-tall #chat .mes .avatar { height: calc(var(--lrt-avatar) * 1.35) !important; aspect-ratio: auto; }
+html.lrt-on.lrt-sh-tall #chat .mes .avatar,
+html.lrt-on.lrt-sh-tall #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-tall #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: min(var(--lrt-av-r), 14px) !important; }
+/* the cut shapes: the picture is clipped, the box around it is left open so the
+   outline (drawn with a filter that follows the cut) and the glow show round it */
+html.lrt-on.lrt-sh-cut #chat .mes .avatar { overflow: visible; border: 0 !important; outline: 0 !important; box-shadow: none !important; border-radius: 0 !important; background: none !important; padding: 0 !important; }
+html.lrt-on.lrt-sh-cut #chat .mes .avatar::after { display: none !important; }
+html.lrt-on.lrt-sh-cut #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-cut #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: 0 !important; border: 0 !important; }
+html.lrt-on.lrt-sh-angled #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-angled #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(0 0, calc(100% - 22%) 0, 100% 22%, 100% 100%, 0 100%); }
+html.lrt-on.lrt-sh-angled.lrt-cl-right #chat .mes[is_user="true"] .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-angled.lrt-cl-right #chat .mes[is_user="true"] .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%, 0 22%); }
+html.lrt-on.lrt-sh-hex #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-hex #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+html.lrt-on.lrt-sh-diamond #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-diamond #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+html.lrt-on.lrt-sh-shield #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-shield #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+/* 3.53: more shapes */
+html.lrt-on.lrt-sh-gothic #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-gothic #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(0 100%, 0 45%, 1.5% 36%, 6% 27.2%, 13.4% 19%, 23.4% 11.6%, 35.7% 5.2%, 50% 0, 64.3% 5.2%, 76.6% 11.6%, 86.6% 19%, 94% 27.2%, 98.5% 36%, 100% 45%, 100% 100%); }   /* 3.57: a pointed arch */
+html.lrt-on.lrt-sh-octagon #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-octagon #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); }
+html.lrt-on.lrt-sh-pentagon #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-pentagon #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%); }
+html.lrt-on.lrt-sh-star #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-star #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(50% 0, 62% 34%, 98% 35%, 69% 57%, 79% 92%, 50% 72%, 21% 92%, 31% 57%, 2% 35%, 38% 34%); }
+html.lrt-on.lrt-sh-tilted #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-tilted #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { clip-path: polygon(14% 0, 100% 14%, 86% 100%, 0 86%); }
+html.lrt-on.lrt-sh-arch #chat .mes .avatar,
+html.lrt-on.lrt-sh-arch #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-arch #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: 50% 50% 10% 10% / 42% 42% 10% 10% !important; }
+html.lrt-on.lrt-sh-blob #chat .mes .avatar,
+html.lrt-on.lrt-sh-blob #chat .mes .avatar :where(img):is(img, .lrt-letter),
+html.lrt-on.lrt-sh-blob #chat .mes .avatar :where(.lrt-letter):is(img, .lrt-letter) { border-radius: 58% 42% 47% 53% / 46% 57% 43% 54% !important; }
+
+/* a letter instead of the picture */
+html.lrt-on.lrt-av-letter #chat .mes .avatar { position: relative; overflow: hidden; background: none; }
+html.lrt-on.lrt-av-letter #chat .mes .avatar img { opacity: 0 !important; }
+html.lrt-on.lrt-av-letter #chat .mes .avatar .lrt-letter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  font-family: var(--lrt-font-heading, var(--vr-font-display, inherit));
+  font-size: calc(var(--lrt-avatar) * .5);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--lrt-letter-fg, var(--lrt-speaker, var(--lrt-accent, var(--vr-gold))));
+  background: var(--lrt-letter-bg, color-mix(in srgb, var(--lrt-speaker, var(--lrt-accent, #888)) 16%, var(--lrt-surface, #1a1a1a)));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lrt-letter-fg, var(--lrt-speaker, var(--lrt-accent, #888))) 55%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+html.lrt-on.lrt-av-letter.lrt-sh-cut #chat .mes .avatar .lrt-letter { box-shadow: none; }
+html.lrt-on.lrt-av-letter.lrt-sh-shield #chat .mes .avatar .lrt-letter { padding-bottom: 12%; box-sizing: border-box; }
+html.lrt-on.lrt-av-letter.lrt-no-av-border #chat .mes .avatar .lrt-letter { box-shadow: none; }
+html.lrt-on.lrt-av-letter.lrt-sh-tall #chat .mes .avatar .lrt-letter { font-size: calc(var(--lrt-avatar) * .6); }
+
+/* ---------------------------------------------- outline and glow ----
+   3.39: the border, inner border, second ring and glow are drawn from the avatar's values
+   (src/theme/avcss.js writes them out); the outline and glow classes of 3.7–3.38 are gone. */
+html.lrt-on #chat .mes .avatar { --lrt-av-c: var(--lrt-accent, var(--vr-gold, #c9a14a)); }
+
+/* a stripe behind the small and tall avatars too, full height of the message */
+html.lrt-on.lrt-av-small { --lrt-col-w: calc(var(--lrt-avatar) + 22px); }
+html.lrt-on.lrt-av-small.lrt-cs-ripple { --lrt-col-w: calc(var(--lrt-ripple-w) + 12px); }
+@media (max-width: 1000px) { html.lrt-on.lrt-av-small.lrt-cs-ripple { --lrt-col-w: calc(var(--lrt-ripple-mw) + 12px); } }
+html.lrt-on.lrt-av-stripe #chat .mes { position: relative; }
+html.lrt-on.lrt-av-stripe #chat .mes::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--lrt-col-w);
+  box-sizing: border-box;
+  background: var(--vr-stripe, var(--lrt-stripe, color-mix(in srgb, var(--lrt-surface, #161a22) 88%, transparent)));
+  border-right: 1px solid var(--SmartThemeBorderColor);
+  pointer-events: none;
+}
+html.lrt-on.lrt-av-stripe #chat .mes .mesAvatarWrapper { position: relative; z-index: 1; }
+html.lrt-on.lrt-av-stripe.lrt-cs-ripple #chat .mes .mesAvatarWrapper { position: sticky; }
+html.lrt-on.lrt-av-stripe.lrt-cs-ripple.lrt-av-static #chat .mes .mesAvatarWrapper { position: relative !important; }
+html.lrt-on.lrt-av-stripe.lrt-cl-right #chat .mes[is_user="true"]::before { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--SmartThemeBorderColor); }
+html.lrt-on.lrt-av-stripe-round #chat .mes::before { border: 0 !important; border-radius: 14px !important; }
+
+/* the stripe's edge on the message side (3.7, Avatar → Stripe → Edge; the thick
+   gold bar used to come with Parchment's ornate details) */
+html.lrt-on.lrt-stripe-bar #chat .mes {
+  --lrt-sbar: var(--vr-bar, 4px);
+  --lrt-sbar-v: var(--vr-bar-v, linear-gradient(90deg, color-mix(in srgb, var(--lrt-accent, #c9a14a) 50%, #000), color-mix(in srgb, var(--lrt-accent, #c9a14a) 70%, #fff) 35%, var(--lrt-accent, #c9a14a) 65%, color-mix(in srgb, var(--lrt-accent, #c9a14a) 50%, #000)));
+  --lrt-sbar-stripe: var(--vr-stripe, var(--lrt-stripe, color-mix(in srgb, var(--lrt-surface, #161a22) 88%, transparent)));
+}
+html.lrt-on.lrt-stripe-bar:is(.lrt-cl-portrait, .lrt-av-stripe) #chat .mes::before {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  background:
+    var(--lrt-sbar-v) right top / var(--lrt-sbar) 100% no-repeat,
+    linear-gradient(90deg, transparent 60%, color-mix(in srgb, var(--lrt-accent, #c9a14a) 7%, transparent)),
+    var(--lrt-sbar-stripe) !important;
+}
+html.lrt-on.lrt-stripe-bar.lrt-cl-right:is(.lrt-cl-portrait, .lrt-av-stripe) #chat .mes[is_user="true"]::before {
+  background:
+    var(--lrt-sbar-v) left top / var(--lrt-sbar) 100% no-repeat,
+    linear-gradient(270deg, transparent 60%, color-mix(in srgb, var(--lrt-accent, #c9a14a) 7%, transparent)),
+    var(--lrt-sbar-stripe) !important;
+}
+html.lrt-on.lrt-stripe-bar.lrt-cl-portrait:not(.lrt-pt-nostripe) #chat .mes .mesAvatarWrapper { padding-right: var(--lrt-sbar); flex-basis: var(--vr-avatar-w); }
+html.lrt-on.lrt-stripe-noedge:is(.lrt-cl-portrait, .lrt-av-stripe) #chat .mes::before { border-left: 0 !important; border-right: 0 !important; }
+
+/* a frame inset into the picture: a thin line, a double line, or ornate with filigree corners
+   (the parchment's own on its portrait) */
+html.lrt-on:is(.lrt-avf-line, .lrt-avf-double, .lrt-avf-ornate) #chat .mes .avatar { position: relative; }
+html.lrt-on.lrt-avf-line #chat .mes .avatar { outline: 1px solid color-mix(in srgb, var(--vr-gold, var(--lrt-accent)) 60%, transparent) !important; outline-offset: calc(var(--lrt-frame-in, 6px) * -1) !important; }
+html.lrt-on:is(.lrt-avf-double, .lrt-avf-ornate) #chat .mes .avatar { outline: 1px solid color-mix(in srgb, var(--vr-gold, var(--lrt-accent)) 70%, transparent) !important; outline-offset: calc(var(--lrt-frame-in, 5px) * -1) !important; }
+html.lrt-on:is(.lrt-avf-double, .lrt-avf-ornate) #chat .mes .avatar::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 9px;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--vr-gold, var(--lrt-accent)) 35%, transparent);
+  border-radius: inherit;
+}
+html.lrt-on.lrt-avf-ornate #chat .mes .avatar::after {
+  background:
+    var(--vr-gc-tl, var(--lrt-gc-tl)) top left     / 22px 22px no-repeat,
+    var(--vr-gc-tr, var(--lrt-gc-tr)) top right    / 22px 22px no-repeat,
+    var(--vr-gc-br, var(--lrt-gc-br)) bottom right / 22px 22px no-repeat,
+    var(--vr-gc-bl, var(--lrt-gc-bl)) bottom left  / 22px 22px no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6));
+}
+/* small avatars: the frame sits closer in, with smaller corners */
+html.lrt-on.lrt-av-small { --lrt-frame-in: 3px; }
+html.lrt-on.lrt-av-small:is(.lrt-avf-double, .lrt-avf-ornate) #chat .mes .avatar::after { inset: 5px; background-size: 11px 11px; }
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-avf-ornate.lrt-cl-portrait #chat .mes .avatar::after { inset: 6px; background-size: 14px 14px; }
+}
+
+/* the avatar stays put at the top of its message instead of travelling */
+html.lrt-on.lrt-av-static #chat .mes .mesAvatarWrapper { position: relative !important; top: auto !important; }
+
+/* no avatars: the message takes the whole row */
+html.lrt-on.lrt-av-none #chat .mes .mesAvatarWrapper { display: none !important; }
+html.lrt-on.lrt-av-none #chat .mes::before { display: none !important; }
+html.lrt-on.lrt-av-none #chat .mes .mes_block { margin-left: 0 !important; margin-right: 0 !important; }
+
+/* ============================================================== MESSAGE */
+
+/* bubble: only as wide as the text */
+html.lrt-on.lrt-ms-bubble #chat .mes .mes_block {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(var(--lrt-bubble-max, 760px), 100%);
+}
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-ms-bubble #chat .mes .mes_block { max-width: 100%; }
+}
+
+/* flat: no box, a line between messages */
+html.lrt-on.lrt-ms-flat.lrt-modern #chat .mes .mes_block {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+html.lrt-on.lrt-ms-flat.lrt-modern #chat .mes .mes_block::before,
+html.lrt-on.lrt-ms-flat.lrt-modern #chat .mes .mes_block::after { display: none !important; }
+html.lrt-on.lrt-ms-flat.lrt-modern #chat .mes { border-bottom: 1px solid var(--lrt-line) !important; padding-bottom: calc(var(--lrt-mes-gap, 10px) * .6) !important; }
+/* on the parchment the pages run on as one, without torn edges or gaps */
+html.lrt-on.lrt-ms-flat.lrt-fin-messages-asgard #chat .mes { margin-top: 0 !important; margin-bottom: 0 !important; }
+html.lrt-on.lrt-ms-flat.lrt-fin-messages-asgard #chat .mes .mes_block { clip-path: none !important; border-radius: 0 !important; border-bottom: 1px solid color-mix(in srgb, var(--vr-rule, #a86f1c) 45%, transparent) !important; }
+
+/* visual novel: a dialogue box with the name on a plate along its top edge */
+html.lrt-on.lrt-ms-vn #chat .mes .mes_block {
+  padding-top: 0 !important;
+  border: 2px solid var(--lrt-speaker, var(--lrt-accent, var(--vr-gold))) !important;
+  border-radius: 10px;
+}
+html.lrt-on.lrt-ms-vn.lrt-fin-messages-asgard #chat .mes .mes_block { border-color: var(--vr-rule, var(--vr-gold)) !important; clip-path: none !important; border-radius: 6px !important; }
+html.lrt-on.lrt-ms-vn #chat .mes .ch_name {
+  align-items: flex-start !important;
+  margin-bottom: 10px !important;
+  padding-bottom: 0 !important;
+  border-bottom: 0 !important;
+}
+html.lrt-on.lrt-ms-vn #chat .mes .ch_name::after { display: none !important; }
+/* 3.12: the name tab is Yggdrasil's own name design; a style's name design replaces it */
+html.lrt-on.lrt-ms-vn.lrt-pc-names-ygg #chat .mes .ch_name .name_text {
+  display: inline-block;
+  padding: 5px 16px 6px;
+  margin: 0 8px 0 0;
+  border-radius: 0 0 8px 8px;
+  color: var(--lrt-bg, #111) !important;
+  background: var(--lrt-speaker, var(--lrt-accent, var(--vr-gold)));
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none !important;
+}
+html.lrt-on.lrt-ms-vn.lrt-pc-names-ygg.lrt-fin-names-asgard #chat .mes .ch_name .name_text { color: var(--vr-parch, #efe3c8) !important; background: var(--vr-rule, var(--vr-gold)); }
+html.lrt-on.lrt-ms-vn.lrt-pc-names-ygg #chat .mes .ch_name .name_text::before,
+html.lrt-on.lrt-ms-vn.lrt-pc-names-ygg #chat .mes .ch_name .name_text::after { display: none !important; }
+html.lrt-on.lrt-ms-vn #chat .mes .ch_name .timestamp,
+html.lrt-on.lrt-ms-vn #chat .mes .ch_name .mes_buttons { margin-top: 6px; }
+/* the "next" arrow under the newest line */
+html.lrt-on.lrt-ms-vn #chat .mes.last_mes[is_user="false"] .mes_text::after {
+  content: "\25BC";
+  display: block;
+  margin-top: 4px;
+  text-align: right;
+  font-size: .7em;
+  color: var(--lrt-speaker, var(--lrt-accent, var(--vr-gold)));
+  animation: lrt-vn-next 1.2s ease-in-out infinite;
+}
+html.lrt-on.lrt-no-anim.lrt-ms-vn #chat .mes.last_mes .mes_text::after { animation: none; }
+@keyframes lrt-vn-next { 50% { transform: translateY(3px); opacity: .5; } }
+
+/* corners: any style on any of the four (src/theme/extras.js writes --lrt-mes-radius and
+   --lrt-mes-clip, mirrored on your messages when they sit on the other side) */
+html.lrt-on.lrt-mc-on #chat .mes .mes_block { border-radius: var(--lrt-mes-radius) !important; clip-path: none !important; }
+html.lrt-on.lrt-mc-on.lrt-mc-cut #chat .mes .mes_block { clip-path: var(--lrt-mes-clip) !important; }
+/* Holographic draws its panel with layers, so the block itself stays unclipped (css/looks/halcyon.css) */
+html.lrt-on.lrt-mc-on.lrt-mc-cut.lrt-fin-messages-halcyon #chat .mes .mes_block { clip-path: none !important; }
+/* the name plate keeps clear of a very rounded corner */
+html.lrt-on.lrt-mc-on.lrt-ms-vn.lrt-pc-names-ygg #chat .mes .ch_name .name_text { margin-left: 10px; }
+
+/* shadow (on the parchment the torn edge would cut a box shadow, so it becomes a drop shadow) */
+html.lrt-on.lrt-msh-none #chat .mes .mes_block { box-shadow: none !important; }
+html.lrt-on.lrt-msh-soft #chat .mes .mes_block { box-shadow: 0 4px 14px rgb(0 0 0 / .3) !important; }
+html.lrt-on.lrt-msh-strong #chat .mes .mes_block { box-shadow: 0 10px 30px rgb(0 0 0 / .55), 0 2px 6px rgb(0 0 0 / .4) !important; }
+html.lrt-on.lrt-msh-glow #chat .mes .mes_block { box-shadow: 0 0 18px color-mix(in srgb, var(--lrt-speaker, var(--lrt-accent, var(--vr-gold))) 40%, transparent) !important; }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-soft #chat .mes { filter: drop-shadow(0 4px 8px rgb(0 0 0 / .45)); }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-strong #chat .mes { filter: drop-shadow(0 10px 16px rgb(0 0 0 / .7)); }
+html.lrt-on.lrt-fin-messages-asgard.lrt-msh-glow #chat .mes { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--vr-gold) 55%, transparent)); }
+
+/* border */
+html.lrt-on.lrt-mb-none #chat .mes .mes_block { border: 0 !important; }
+html.lrt-on.lrt-mb-thin #chat .mes .mes_block { border: 1px solid var(--lrt-line-strong, var(--SmartThemeBorderColor)) !important; }
+html.lrt-on.lrt-mb-accent #chat .mes .mes_block { border: 1.5px solid var(--lrt-speaker, var(--lrt-accent, var(--vr-gold))) !important; }
+/* an accent edge on the avatar's side, following the corners (Moonlit's own) */
+html.lrt-on.lrt-mb-edge #chat .mes .mes_block { border: 0 !important; border-left: 3px solid var(--lrt-speaker, var(--lrt-accent-line, var(--lrt-accent, var(--vr-gold)))) !important; }
+html.lrt-on.lrt-mb-edge.lrt-cl-right #chat .mes[is_user="true"] .mes_block { border-left: 0 !important; border-right: 3px solid var(--lrt-speaker, var(--lrt-accent-line, var(--lrt-accent, var(--vr-gold)))) !important; }
+
+/* ------------------------------------------------- Yours on the right ---- */
+html.lrt-on.lrt-cl-right #chat .mes[is_user="true"] { flex-direction: row-reverse; }
+html.lrt-on.lrt-cl-right #chat .mes[is_user="true"] .ch_name { flex-direction: row-reverse; }
+html.lrt-on.lrt-cl-right #chat .mes[is_user="true"] .ch_name > * { flex-direction: row-reverse; }
+/* portrait: the stripe follows the portrait to the right */
+html.lrt-on.lrt-cl-portrait.lrt-cl-right #chat .mes[is_user="true"]::before { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--SmartThemeBorderColor); }
+html.lrt-modern.lrt-cl-portrait.lrt-cl-right #chat .mes[is_user="true"] .mes_block,
+html.lrt-on.lrt-cl-portrait:is(.lrt-pt-nostripe, .lrt-pt-round).lrt-cl-right #chat .mes[is_user="true"] .mes_block { margin-left: 0; margin-right: 10px; }
+/* bubbles with no avatars sit against the right edge */
+html.lrt-on.lrt-cl-right.lrt-av-none.lrt-ms-bubble #chat .mes[is_user="true"] .mes_block { margin-left: auto !important; }
+
+/* 3.22.1: Portrait with the full-size art (what Tall card showed). art.js puts
+   the character's full picture in --lrt-art on each message; the thumbnail
+   stays in place, invisible, so the portrait keeps its size. */
+html.lrt-on.lrt-cl-portrait.lrt-pt-art #chat .mes .mesAvatarWrapper .avatar {
+  background: var(--lrt-art) center top / cover no-repeat;
+}
+html.lrt-on.lrt-cl-portrait.lrt-pt-art #chat .mes .mesAvatarWrapper .avatar img { opacity: 0; }
+
+/* 3.30: picture and letter avatars travel down long messages too (Avatar → Travels down long messages) */
+html.lrt-on.lrt-av-travel #chat .mes .mesAvatarWrapper { position: sticky; top: var(--vr-sticky-top, 0px); align-self: flex-start; z-index: 1; }
+
+/* ------------------------------------- 3.33: avatar inside or outside the box ----
+   html.lrt-avin   Yggdrasil's own box (round the text) stretched round the picture:
+                   the picture overlaps the box's start, and the text moves over to clear it.
+   html.lrt-avout  a brought-in style's box (the whole message) with the picture moved
+                   out beside it. --lrt-out-w is the picture's width, measured (apply.js). */
+html.lrt-on.lrt-avin { --lrt-in-i: 12px; --lrt-in-g: 14px; --lrt-in-w: calc(var(--lrt-avatar) + 10px); }
+html.lrt-on.lrt-avin.lrt-cl-portrait { --lrt-in-w: var(--vr-avatar-w); }
+html.lrt-on.lrt-avin:not(#lrtx) #chat .mes { gap: 0 !important; }
+/* the stripe behind the picture would sit under the box */
+html.lrt-on.lrt-avin:is(.lrt-cl-portrait, .lrt-av-stripe):not(#lrtx) #chat .mes::before { display: none !important; }
+html.lrt-on.lrt-avin:not(#lrtx) #chat .mes .mesAvatarWrapper { position: relative; z-index: 3; margin-top: var(--lrt-in-i) !important; }
+html.lrt-on.lrt-avin.lrt-cl-portrait:not(#lrtx) #chat .mes .mesAvatarWrapper { margin-bottom: var(--lrt-in-i) !important; }
+html.lrt-on.lrt-avin:not(#lrtx) #chat .mes .mes_block { min-height: calc(var(--lrt-avatar, 0px) + 2 * var(--lrt-in-i)); }
+/* picture on the left */
+html.lrt-on.lrt-avin:not(.lrt-cl-right):not(#lrtx) #chat .mes .mesAvatarWrapper,
+html.lrt-on.lrt-avin.lrt-cl-right:not(#lrtx) #chat .mes:not([is_user="true"]) .mesAvatarWrapper {
+  margin-left: var(--lrt-in-i) !important; margin-right: calc(-1 * (var(--lrt-in-w) + var(--lrt-in-i))) !important;
+}
+html.lrt-on.lrt-avin:not(.lrt-cl-right):not(#lrtx) #chat .mes .mes_block,
+html.lrt-on.lrt-avin.lrt-cl-right:not(#lrtx) #chat .mes:not([is_user="true"]) .mes_block {
+  margin-left: 0 !important; padding-left: calc(var(--lrt-in-w) + var(--lrt-in-i) + var(--lrt-in-g)) !important;
+}
+/* yours on the right */
+html.lrt-on.lrt-avin.lrt-cl-right:not(#lrtx) #chat .mes[is_user="true"] .mesAvatarWrapper {
+  margin-right: var(--lrt-in-i) !important; margin-left: calc(-1 * (var(--lrt-in-w) + var(--lrt-in-i))) !important;
+}
+html.lrt-on.lrt-avin.lrt-cl-right:not(#lrtx) #chat .mes[is_user="true"] .mes_block {
+  margin-right: 0 !important; padding-right: calc(var(--lrt-in-w) + var(--lrt-in-i) + var(--lrt-in-g)) !important;
+}
+
+html.lrt-on.lrt-avout { --lrt-out-g: 12px; }
+/* 3.52: SillyTavern gives a message width:100%, so the room made for the picture pushed the box past
+   the chat's edge (a sideways scroll, text under the scrollbar). Auto width fills what is left */
+html.lrt-on.lrt-avout:not(#lrtx) #chat .mes { position: relative; overflow: visible !important; width: auto !important; min-width: 0; box-sizing: border-box; }
+html.lrt-on.lrt-avout:not(#lrtx) #chat .mes .mesAvatarWrapper { position: absolute !important; top: 0; margin: 0 !important; transform: none; }
+/* left: everyone's, or only the character's when yours sit on the right (lrt-avout-ur: the style
+   reverses your messages itself, found by apply.js) */
+html.lrt-on.lrt-avout:not(.lrt-cl-right):not(.lrt-avout-ur):not(#lrtx) #chat .mes,
+html.lrt-on.lrt-avout:is(.lrt-cl-right, .lrt-avout-ur):not(#lrtx) #chat .mes:not([is_user="true"]) { margin-left: calc(var(--lrt-out-w, 64px) + var(--lrt-out-g)) !important; }
+html.lrt-on.lrt-avout:not(.lrt-cl-right):not(.lrt-avout-ur):not(#lrtx) #chat .mes .mesAvatarWrapper,
+html.lrt-on.lrt-avout:is(.lrt-cl-right, .lrt-avout-ur):not(#lrtx) #chat .mes:not([is_user="true"]) .mesAvatarWrapper { right: calc(100% + var(--lrt-out-g)); left: auto !important; }
+html.lrt-on.lrt-avout:is(.lrt-cl-right, .lrt-avout-ur):not(#lrtx) #chat .mes[is_user="true"] { margin-right: calc(var(--lrt-out-w, 64px) + var(--lrt-out-g)) !important; }
+html.lrt-on.lrt-avout:is(.lrt-cl-right, .lrt-avout-ur):not(#lrtx) #chat .mes[is_user="true"] .mesAvatarWrapper { left: calc(100% + var(--lrt-out-g)); right: auto !important; }
+/* Cyberdeck cuts its box's corners with a clip-path, which would cut the picture off too: the
+   same shapes, opened out to the side where the picture now sits (nothing else is drawn there) */
+html.lrt-on.lrt-avout.lrt-pc-layout-cyberdeck:not(.lrt-cl-right):not(.lrt-avout-ur):not(#lrtx) body #chat .mes,
+html.lrt-on.lrt-avout.lrt-pc-layout-cyberdeck:is(.lrt-cl-right, .lrt-avout-ur):not(#lrtx) body #chat .mes:not([is_user="true"]) {
+  clip-path: polygon(var(--deck-cut) 0, 100% 0, 100% calc(100% - var(--deck-cut)), calc(100% - var(--deck-cut)) 100%, 0 100%, -600px 100%, -600px -100px, 0 -100px, 0 var(--deck-cut));
+}
+html.lrt-on.lrt-avout.lrt-pc-layout-cyberdeck:is(.lrt-cl-right, .lrt-avout-ur):not(#lrtx) body #chat .mes[is_user="true"] {
+  clip-path: polygon(0 0, calc(100% - var(--deck-cut)) 0, 100% var(--deck-cut), 100% -100px, calc(100% + 600px) -100px, calc(100% + 600px) 100%, var(--deck-cut) 100%, 0 calc(100% - var(--deck-cut)));
+}

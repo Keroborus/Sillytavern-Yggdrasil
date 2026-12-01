@@ -1,0 +1,41 @@
+/* =====================================================================
+   Yggdrasil — "Tavern" look
+   Inspired by Yodayo / Moescape Tavern: charcoal surfaces, a rose-pink
+   accent, rounded chat bubbles with yours on the right. Original CSS.
+   ===================================================================== */
+
+html.lrt-look-tavern { --lrt-mark: "\f7b6"; } /* mug-hot */
+
+/* messages: rounded, with a small corner on the avatar's side (3.1: being
+   bubbles and having yours on the right are Chat Layout choices) */
+html.lrt-fin-messages-tavern #chat .mes .mes_block {
+  border-color: transparent;
+  border-radius: var(--lrt-radius-xl);
+  border-top-left-radius: 6px;
+  backdrop-filter: none;
+}
+html.lrt-fin-messages-tavern.lrt-cl-right #chat .mes[is_user="true"] .mes_block {
+  border-top-left-radius: var(--lrt-radius-xl);
+  border-top-right-radius: 6px;
+}
+html.lrt-fin-names-tavern #chat .mes .name_text { font-size: .95em; }
+
+/* rail: solid charcoal, icons in rounded squares */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-tavern:where(.lrt-menu-rail) #top-settings-holder { --lrt-rail-backdrop: none; background: var(--lrt-rail-fill, var(--lrt-surface)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html.lrt-fin-panels-tavern:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { background: var(--lrt-accent-soft); }
+}
+
+/* composer: pill-shaped field */
+html.lrt-fin-composer-tavern #send_form { background: var(--lrt-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* small top corners: SillyTavern keeps a progress bar in the field's top edge,
+   clipped away at rest; a large top radius would let its ends curl into view */
+html.lrt-fin-composer-tavern #send_textarea { background: var(--lrt-surface-2); border-radius: 4px 4px var(--lrt-radius-lg) var(--lrt-radius-lg); }
+html.lrt-fin-composer-tavern #send_but { box-shadow: none; }
+
+/* top bar */
+html.lrt-fin-composer-tavern #extensionTopBar { background: var(--lrt-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* portrait: clean card */
+html.lrt-fin-avatar-tavern #lrt-portrait .lrt-portrait-name { font-size: 15px; }
+

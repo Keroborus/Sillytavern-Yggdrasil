@@ -1,0 +1,51 @@
+/* =====================================================================
+   Yggdrasil — "Pixel" (3.59)
+   An 8-bit game: stepped boxes with a chunky outline, pixel buttons, a
+   name tab like a game's dialogue box, heart scene breaks and a night sky
+   with pixel stars. The box, tab, buttons and break are rows; this sheet
+   adds crisp pictures, the rail, panels and text colours.
+   ===================================================================== */
+
+html.lrt-own-arcade {
+  --px-line: color-mix(in srgb, var(--lrt-text) 85%, transparent);
+  --px-ink: #0a0a1e;
+}
+html.lrt-fin-chrome-arcade { --lrt-mark: "\f11b"; }   /* gamepad */
+
+
+/* ---------- Names and text ---------- */
+html.lrt-fin-names-arcade #chat .mes .name_text { font-family: var(--lrt-font-head); color: var(--lrt-accent); line-height: 1.6; }
+html.lrt-fin-names-arcade #chat .mes[is_user="true"] .name_text { color: var(--lrt-quote); }
+html.lrt-fin-names-arcade #chat .mes .timestamp { font-family: var(--lrt-font-ui); color: var(--lrt-muted); }
+html.lrt-fin-text-arcade #chat .mes_text :where(q):is(q, .lrt-quote),
+html.lrt-fin-text-arcade #chat .mes_text :where(.lrt-quote):is(q, .lrt-quote) { color: var(--lrt-quote); }
+html.lrt-fin-text-arcade #chat .mes_text em { color: var(--lrt-em); }
+html.lrt-fin-text-arcade #chat .mes_text :is(h1, h2, h3, h4) { font-family: var(--lrt-font-head); font-size: .9em; line-height: 1.6; color: var(--lrt-accent); }
+/* a blinking block while the AI writes */
+html.lrt-fin-messages-arcade.lrt-fx body[data-generating] #chat .mes.last_mes[is_user="false"] .mes_text > :last-child::after {
+  content: ""; display: inline-block; width: .55em; height: 1em; margin-left: .2em; vertical-align: -.12em;
+  background: var(--lrt-accent); animation: px-blink 1s steps(1) infinite;
+}
+@keyframes px-blink { 50% { opacity: 0; } }
+html.lrt-still body[data-generating] #chat .mes .mes_text > :last-child::after { animation: none !important; }
+
+/* ---------- Rail and top bar ---------- */
+@media (min-width: 1001px) {
+  html.lrt-fin-chrome-arcade:where(.lrt-menu-rail) #top-settings-holder { border-right: 3px solid var(--px-ink); box-shadow: inset -3px 0 0 color-mix(in srgb, var(--lrt-text) 14%, transparent); }
+  html.lrt-fin-chrome-arcade.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-right: 0; border-left: 3px solid var(--px-ink); }
+  html.lrt-fin-chrome-arcade:where(.lrt-menu-rail) #top-settings-holder::before {
+    color: var(--px-ink);
+    background: var(--lrt-accent);
+    border-radius: 0;
+    box-shadow: inset -3px -3px 0 rgb(0 0 0 / .25), inset 3px 3px 0 rgb(255 255 255 / .35), 3px 3px 0 var(--px-ink);
+  }
+}
+html.lrt-fin-panels-arcade #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+
+/* ---------- Panels ---------- */
+html.lrt-fin-panels-arcade.lrt-panels .drawer-content { border: 3px solid var(--px-ink); border-radius: 0; box-shadow: inset 3px 3px 0 color-mix(in srgb, var(--lrt-text) 10%, transparent), 6px 6px 0 rgb(0 0 0 / .45); }
+html.lrt-fin-panels-arcade.lrt-panels .drawer-content :is(h3, h4) { font-family: var(--lrt-font-head); font-size: .8em; line-height: 1.7; font-weight: 400; color: var(--lrt-accent); }
+
+/* ---------- Portrait ---------- */
+html.lrt-fin-avatar-arcade #lrt-portrait .lrt-portrait-frame { border: 3px solid var(--lrt-text); border-radius: 0; box-shadow: 0 0 0 3px var(--px-ink), 6px 6px 0 rgb(0 0 0 / .45); }
+html.lrt-fin-avatar-arcade #lrt-portrait .lrt-portrait-name { font-family: var(--lrt-font-head); font-size: 11px; line-height: 1.6; font-weight: 400; color: var(--lrt-accent); }

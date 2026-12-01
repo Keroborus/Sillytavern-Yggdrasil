@@ -1,0 +1,47 @@
+/* Scene "Midnight vault and blue glow" (Gilded Gothic, 3.59); any style can use it.
+   Deep navy with cold blue light pooling in from the edges, and the faint gold
+   tracery of a rose window high behind the chat. Original line art. */
+
+html.lrt-sc-nave {
+  --gg-rose: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='black' stroke-width='.5'><circle cx='100' cy='100' r='96'/><circle cx='100' cy='100' r='90'/><circle cx='100' cy='100' r='30'/><circle cx='100' cy='100' r='24'/><g id='p'><path d='M100 30 Q118 60 100 76 Q82 60 100 30Z'/><circle cx='100' cy='16' r='9'/></g><use href='%23p' transform='rotate(30 100 100)'/><use href='%23p' transform='rotate(60 100 100)'/><use href='%23p' transform='rotate(90 100 100)'/><use href='%23p' transform='rotate(120 100 100)'/><use href='%23p' transform='rotate(150 100 100)'/><use href='%23p' transform='rotate(180 100 100)'/><use href='%23p' transform='rotate(210 100 100)'/><use href='%23p' transform='rotate(240 100 100)'/><use href='%23p' transform='rotate(270 100 100)'/><use href='%23p' transform='rotate(300 100 100)'/><use href='%23p' transform='rotate(330 100 100)'/><path d='M100 10V190M10 100H190M36 36L164 164M164 36L36 164' stroke-width='.3'/></svg>");
+}
+html.lrt-sc-nave #bg1,
+html.lrt-sc-nave #bg_custom { display: none !important; }
+html.lrt-sc-nave body {
+  background:
+    radial-gradient(ellipse 45% 60% at 0% 50%, color-mix(in srgb, var(--lrt-accent2) 26%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 45% 60% at 100% 50%, color-mix(in srgb, var(--lrt-accent2) 26%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 0%, color-mix(in srgb, var(--lrt-accent2) 14%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--lrt-bg) 80%, #1a2a6a) 0%, var(--lrt-bg) 55%, color-mix(in srgb, var(--lrt-bg) 70%, #000) 100%) fixed !important;
+}
+/* the rose window, high and faint */
+html.lrt-sc-nave body::before {
+  content: "";
+  position: fixed;
+  left: 50%;
+  top: -18vmin;
+  z-index: 1;
+  width: 78vmin;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  pointer-events: none;
+  background: var(--lrt-accent);
+  -webkit-mask: var(--gg-rose) center / contain no-repeat;
+  mask: var(--gg-rose) center / contain no-repeat;
+  opacity: .07;
+}
+/* the light breathes slowly ("Glow and motion") */
+html.lrt-sc-nave.lrt-fx body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 50% at 0% 60%, color-mix(in srgb, var(--lrt-accent2) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 30% 50% at 100% 40%, color-mix(in srgb, var(--lrt-accent2) 14%, transparent), transparent 70%);
+  animation: sc-nave-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes sc-nave-breathe { from { opacity: .2; } to { opacity: 1; } }
+html.lrt-sc-nave.lrt-still body::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html.lrt-sc-nave body::after { animation: none !important; } }

@@ -1,0 +1,19 @@
+/* Yggdrasil 3.16 moving effect: Glitch bursts. Drawn on #lrt-ambient (::before, ::after and the element), over any scene or wallpaper.
+   Yggdrasil's own, after Cyberdeck. Loaded only while chosen. */
+html.lrt-amb-glitch #lrt-ambient::before, html.lrt-amb-glitch #lrt-ambient::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0; }
+html.lrt-amb-glitch #lrt-ambient::before {
+  background: linear-gradient(transparent 0 18%, color-mix(in srgb, var(--lrt-accent) 35%, transparent) 18% 19.2%, transparent 19.2% 63%, color-mix(in srgb, var(--lrt-accent2, var(--lrt-accent)) 30%, transparent) 63% 63.6%, transparent 63.6%);
+  mix-blend-mode: screen; animation: amb-glitch 9s steps(1) infinite;
+}
+html.lrt-amb-glitch #lrt-ambient::after {
+  background: repeating-linear-gradient(180deg, transparent 0 3px, rgb(255 255 255 / .05) 3px 4px), linear-gradient(transparent 0 41%, rgb(255 255 255 / .1) 41% 44%, transparent 44%);
+  animation: amb-glitch 13s steps(1) -5s infinite;
+}
+@keyframes amb-glitch {
+  0%, 91%, 100% { opacity: 0; translate: 0 0; }
+  92% { opacity: 1; translate: -6px 0; } 93% { opacity: .6; translate: 8px 1vh; } 94% { opacity: 1; translate: -3px -2vh; } 95% { opacity: 0; }
+  97% { opacity: .8; translate: 4px 3vh; } 98% { opacity: 0; }
+}
+html.lrt-on:is(.lrt-still, .lrt-still-scene).lrt-amb-glitch #lrt-ambient::before, html.lrt-on:is(.lrt-still, .lrt-still-scene).lrt-amb-glitch #lrt-ambient::after { opacity: 0 !important; }
+html.lrt-on:is(.lrt-still, .lrt-still-scene).lrt-amb-glitch #lrt-ambient, html.lrt-on:is(.lrt-still, .lrt-still-scene).lrt-amb-glitch #lrt-ambient::before, html.lrt-on:is(.lrt-still, .lrt-still-scene).lrt-amb-glitch #lrt-ambient::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html.lrt-amb-glitch #lrt-ambient, html.lrt-amb-glitch #lrt-ambient::before, html.lrt-amb-glitch #lrt-ambient::after { animation: none !important; } }

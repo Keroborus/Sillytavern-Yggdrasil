@@ -1,0 +1,46 @@
+/* Scene "Gold sunburst" (Art Deco, 3.59); any style can use it.
+   Onyx with fine gold rays fanning up from below the screen, a stepped
+   arc over them and a soft gold light at the base. Original. */
+
+html.lrt-sc-sunburst #bg1,
+html.lrt-sc-sunburst #bg_custom { display: none !important; }
+html.lrt-sc-sunburst body {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 100%, color-mix(in srgb, var(--lrt-accent) 16%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--lrt-bg) 0%, color-mix(in srgb, var(--lrt-bg) 88%, var(--lrt-accent)) 100%) fixed !important;
+}
+/* the rays */
+html.lrt-sc-sunburst body::before {
+  content: "";
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  width: 220vmax;
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, var(--lrt-accent) 0 .3deg, transparent .3deg 5deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 13%, #000 14%, transparent 70%);
+  mask: radial-gradient(circle closest-side, transparent 0 13%, #000 14%, transparent 70%);
+  opacity: .16;
+}
+/* stepped arcs over the rays */
+html.lrt-sc-sunburst body::after {
+  content: "";
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  width: 120vmax;
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  pointer-events: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 17.6%, color-mix(in srgb, var(--lrt-accent) 70%, transparent) 17.7% 17.9%, transparent 18% 20.6%, color-mix(in srgb, var(--lrt-accent) 50%, transparent) 20.7% 20.85%, transparent 21% 23.6%, color-mix(in srgb, var(--lrt-accent) 35%, transparent) 23.7% 23.8%, transparent 24%);
+  opacity: .35;
+}
+
+/* the layers are wider than the screen; without this the page could be scrolled sideways */
+html.lrt-sc-sunburst { overflow: hidden; }

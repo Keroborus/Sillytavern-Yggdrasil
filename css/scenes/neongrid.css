@@ -1,0 +1,51 @@
+/* Scene "Neon grid horizon" (Neon Stream, 3.59); any style can use it.
+   Near-black, a glowing horizon in the second accent and a grid floor in the
+   accent running away to it. The floor scrolls slowly ("Glow and motion"). */
+
+html.lrt-sc-neongrid #bg1,
+html.lrt-sc-neongrid #bg_custom { display: none !important; }
+html.lrt-sc-neongrid body {
+  background:
+    radial-gradient(ellipse 80% 30% at 50% 68%, color-mix(in srgb, var(--lrt-accent2) 30%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--lrt-bg) 0%, color-mix(in srgb, var(--lrt-bg) 82%, var(--lrt-accent2)) 66%, var(--lrt-bg) 66.4%, var(--lrt-bg) 100%) fixed !important;
+}
+/* the floor: a grid, tipped back in perspective */
+html.lrt-sc-neongrid body::before {
+  content: "";
+  position: fixed;
+  left: -50vw;
+  right: -50vw;
+  top: 66vh;
+  height: 70vh;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--lrt-accent) 55%, transparent) 1px, transparent 1px) 0 0 / 60px 60px,
+    linear-gradient(0deg, color-mix(in srgb, var(--lrt-accent) 55%, transparent) 1px, transparent 1px) 0 0 / 60px 60px;
+  transform: perspective(300px) rotateX(62deg);
+  transform-origin: 50% 0;
+  -webkit-mask: linear-gradient(180deg, transparent 0%, #000 18%, #000 60%, transparent 100%);
+  mask: linear-gradient(180deg, transparent 0%, #000 18%, #000 60%, transparent 100%);
+  opacity: .5;
+}
+/* the horizon line */
+html.lrt-sc-neongrid body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 66vh;
+  height: 2px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--lrt-accent2) 20%, var(--lrt-accent2) 80%, transparent);
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--lrt-accent2) 60%, transparent);
+  opacity: .7;
+}
+html.lrt-sc-neongrid.lrt-fx body::before { animation: sc-neongrid-run 3s linear infinite; }
+@keyframes sc-neongrid-run { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 0 60px; } }
+html.lrt-sc-neongrid.lrt-still body::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html.lrt-sc-neongrid body::before { animation: none !important; } }
+
+/* the layers are wider than the screen; without this the page could be scrolled sideways */
+html.lrt-sc-neongrid { overflow: hidden; }

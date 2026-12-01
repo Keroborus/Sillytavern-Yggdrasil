@@ -1,0 +1,440 @@
+/* 3.63: the portrait card (Messages → Portrait card; src/features/pcard.js). Loaded only once the card
+   or the Lore used chips are switched on. Every rule ends in a class or an element, so the browser
+   files it; no :has().
+
+   html.lrt-pcd             the card is on (computers, and phones set to "the card, narrower")
+   html.lrt-pcd-flat        a phone, set to flat: small picture and the name line
+   html.lrt-pcd-act-<x>     side | bar | between | st: where the buttons and swipes sit
+   html.lrt-pcd-sw-<x>      numbers | st: the swipes
+   html.lrt-pcd-latest      the newest message gets an accent ring
+   html.lrt-lore-on         Lore used chips (any layout)
+
+   --lrt-pcd-w              the picture's width; --lrt-pcd-fade: where its dark band starts */
+
+html.lrt-on.lrt-pcd {
+  --lrt-pcd-line: color-mix(in srgb, var(--lrt-text, #ddd) 14%, transparent);
+  --lrt-pcd-r: 16px;
+  --lrt-pcd-dark: color-mix(in srgb, var(--lrt-bg, #111) 82%, #000);
+  --lrt-pcd-gapb: 34px;
+  --lrt-pcd-w: var(--lrt-pcd-w-set, 230px);
+  --lrt-pcd-h: calc(var(--lrt-pcd-w) * var(--lrt-pcd-k, 1.5));   /* 3.64.2: the picture keeps its shape (3.64.3: Picture shape, 2:3 by default) */
+}
+
+/* ------------------------------------------------------------- the card (computers) -- */
+
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes {
+  display: grid !important;
+  grid-template-columns: var(--lrt-pcd-w, 230px) minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: stretch;
+  gap: 0 !important;
+  padding: 0 !important;
+  border-radius: var(--lrt-pcd-r) !important;
+  border: 1px solid var(--lrt-pcd-line) !important;
+  background: var(--lrt-bubble-char, var(--lrt-surface, #1a1638)) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  flex-shrink: 0 !important;   /* #chat is a flex column: a message never shrinks below its contents */
+}
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes[is_user="true"] { background: var(--lrt-bubble-user, var(--lrt-surface-2, #1f1b4d)) !important; }
+/* the newest message: an accent ring */
+html.lrt-on.lrt-pcd.lrt-pcd-latest:not(.lrt-pcd-flat) #chat > .mes.last_mes {
+  border-color: var(--lrt-accent) !important;
+  box-shadow: 0 0 0 1px var(--lrt-accent), 0 10px 30px rgb(0 0 0 / .35) !important;
+}
+/* the styles' stripes, seals, ornaments and box shapes belong to their own boxes: they rest on the card */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes::before,
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes::after,
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block::before,
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block::after { display: none !important; content: none !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes :is(.lrt-orn, .lrt-shape, .lrt-seal, .lrt-art) { display: none !important; }
+
+/* the left column: the picture at its top (2:3, never stretched by a long reply), then the dark band
+   colour down to the foot. 3.64.2: overflow clip, not hidden, so the picture can travel (sticky) */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper {
+  grid-column: 1; grid-row: 1;
+  position: relative !important;
+  display: block !important;
+  width: auto !important; min-width: 0 !important; max-width: none !important;
+  min-height: 0; height: auto !important;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-right: 1px solid var(--lrt-pcd-line) !important;
+  border-radius: calc(var(--lrt-pcd-r) - 1px) 0 0 calc(var(--lrt-pcd-r) - 1px) !important;
+  overflow: clip !important; overflow-clip-margin: 0;
+  background: var(--lrt-pcd-dark) !important;
+  transform: none !important;
+  flex: none !important;
+}
+html.lrt-on.lrt-pcd.lrt-pcd-act-bar:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper { border-radius: calc(var(--lrt-pcd-r) - 1px) 0 0 0 !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper > :not(.avatar):not(.lrt-pcd-foot) { display: none !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper > .avatar {
+  position: relative !important; inset: auto !important; top: auto !important;
+  width: 100% !important; height: var(--lrt-pcd-h) !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
+  overflow: hidden !important; display: block !important;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: 0 !important;
+  clip-path: none !important; -webkit-mask: none !important; mask: none !important; transform: none !important; rotate: none !important;
+  background: transparent !important;
+  filter: none !important;
+}
+/* the avatar's ring and outline belong to a small picture: none on the card (the ring rows use ids) */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat):not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes > .mesAvatarWrapper > .avatar,
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat):not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes > .mesAvatarWrapper > .avatar img { outline: 0 !important; border: 0 !important; box-shadow: none !important; }
+/* travels down a long reply with its name and details, and stops at the reply's end */
+html.lrt-on.lrt-pcd.lrt-pcd-travel:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper > .avatar { position: sticky !important; top: var(--vr-sticky-top, 0px) !important; z-index: 1; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper > .avatar img {
+  width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important;
+  object-fit: cover !important; border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
+  clip-path: none !important; transform: none !important; rotate: none !important; filter: none !important;
+}
+/* the full-size picture laid over the thumbnail (the thumbnail shows until it has loaded) */
+html.lrt-on.lrt-pcd.lrt-pcd-art:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper > .avatar::before {
+  content: "" !important; display: block !important; position: absolute; inset: 0; z-index: 1;
+  background: var(--lrt-pcd-art, none) center 18% / cover no-repeat;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-mask: none !important; mask: none !important; opacity: 1 !important;
+  pointer-events: none;
+}
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper > .avatar::after { display: none !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper::after { display: none !important; content: none !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper::before { display: none !important; }
+/* a letter avatar fills the column too */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper .lrt-letter { font-size: calc(var(--lrt-pcd-w, 230px) * .42) !important; padding-bottom: 30%; }
+
+/* the band: the name, a hairline and the details */
+.lrt-pcd-foot { display: none; }
+/* 3.64.2: inside the picture, so it travels with it; it carries the fade into the band's colour */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper .lrt-pcd-foot {
+  position: absolute; inset: 0; z-index: 3; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px;
+  padding: 0 18px 14px 16px;
+  background: linear-gradient(180deg, transparent var(--lrt-pcd-fade, 42%), color-mix(in srgb, var(--lrt-pcd-dark) 86%, transparent) calc(var(--lrt-pcd-fade, 42%) + 28%), var(--lrt-pcd-dark) 100%);
+  pointer-events: none;
+  color: var(--lrt-text, #eee);
+}
+/* 3.64.1: the name follows Fonts → Name (it is a .ch_name .name_text like SillyTavern's); only its
+   place is the card's: a little larger than in a message's name row, and never a tab */
+html.lrt-on.lrt-pcd #chat .lrt-pcd-foot > .lrt-pcd-name {
+  display: block !important; position: static !important; margin: 0 !important; padding: 0 !important;
+  width: auto !important; min-height: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
+  font-size: 1.35em; line-height: 1.1; text-align: left;
+}
+html.lrt-on.lrt-pcd:not(#lrtx):not(#lrty):not(#lrtz) #chat .lrt-pcd-foot > .lrt-pcd-name > .name_text {
+  display: inline !important; position: static !important; inset: auto !important; translate: none !important; transform: none !important;
+  margin: 0 !important; max-width: none !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere;
+}
+.lrt-pcd-foot .name_text { text-shadow: 0 2px 10px rgb(0 0 0 / .6); }   /* readable on the picture unless Name → Glow says otherwise */
+.lrt-pcd-rule { display: block; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--lrt-accent) 65%, transparent), transparent); }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat .lrt-pcd-foot > .lrt-md {
+  align-self: flex-start; width: fit-content; max-width: 100%; margin: 0 !important; justify-content: flex-start; align-items: flex-start; text-align: left;
+  pointer-events: auto;
+  color: var(--lrt-md-color, color-mix(in srgb, var(--lrt-text, #eee) 70%, transparent));
+}
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat .lrt-pcd-foot > .lrt-md .lrt-md-i { white-space: nowrap; }
+
+/* the message: no box of its own, the card is the box (:not(#lrtx) lifts this over the styles' own boxes,
+   which colour yours differently and draw inner lines) */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat:not(#lrtx) > .mes > .mes_block {
+  grid-column: 2; grid-row: 1;
+  min-width: 0 !important; width: auto !important; max-width: none !important;
+  margin: 0 !important; padding: 20px 24px 18px !important;
+  background: transparent !important; background-image: none !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: 0 !important;
+  clip-path: none !important; -webkit-mask: none !important; mask: none !important; filter: none !important; backdrop-filter: none !important;
+  display: flex !important; flex-direction: column; align-items: stretch;
+}
+/* the name is on the picture; its row keeps only what SillyTavern needs (the edit buttons while editing) */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block { position: relative !important; }
+/* it sits in the box's top corner, taking no room: only the ghost mark and, while editing, the edit buttons show there */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block > .ch_name {
+  position: absolute !important; top: 8px; right: 10px; left: auto !important; z-index: 3; width: auto !important;
+  min-height: 0 !important; margin: 0 !important; padding: 0 !important; transform: none !important;
+  border: 0 !important; background: none !important; box-shadow: none !important;
+}
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block > .ch_name::before,
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block > .ch_name::after { display: none !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block > .ch_name :is(.name_text, .timestamp, .timestamp-icon) { display: none !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block > .ch_name > .flex1 { min-height: 0 !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-act-st) #chat > .mes .mes_buttons { display: none !important; }
+/* SillyTavern's own buttons: room for their row above the text */
+html.lrt-on.lrt-pcd.lrt-pcd-act-st:not(.lrt-pcd-flat) #chat:not(#lrtx) > .mes > .mes_block { padding-top: 40px !important; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block > .ch_name .mes_edit_buttons { background: var(--lrt-surface-2, transparent); border-radius: 8px; }
+html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes .mes_text { margin-top: 0; }
+/* 3.63.2: while editing, the edit buttons move into the card's column or bar (stand-ins press these);
+   with SillyTavern's own row they stay in the corner above the text box */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-act-st) #chat > .mes .mes_edit_buttons { display: none !important; }
+html.lrt-on.lrt-pcd.lrt-pcd-act-st:not(.lrt-pcd-flat) #chat > .mes .mes_text > .edit_textarea { margin-top: 30px; }
+
+/* with the numbers, the room css/core.css keeps under the newest reply for SillyTavern's arrows isn't needed
+   (:not(#lrtx) lifts these above that rule) */
+html.lrt-on.lrt-pcd.lrt-pcd-sw-numbers:not(.lrt-pcd-act-st):not(.lrt-pcd-flat) #chat:not(#lrtx) > .mes > .mes_block { padding-bottom: 18px !important; }
+html.lrt-on.lrt-pcd-flat.lrt-pcd-sw-numbers:not(.lrt-pcd-act-st) #chat:not(#lrtx) > .mes > .mes_block { padding-bottom: 0 !important; }
+
+/* SillyTavern's swipe arrows give way to the numbers (they are still pressed, out of sight) */
+html.lrt-on.lrt-pcd.lrt-pcd-sw-numbers:not(.lrt-pcd-act-st):not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes :is(.swipe_left, .swipe_right, .swipeRightBlock, .swipes-counter) { display: none !important; }
+
+/* ------------------------------------------------------------- buttons and swipes -- */
+
+.lrt-pcd-acts { display: none; }
+html.lrt-on.lrt-pcd #chat > .mes > .lrt-pcd-acts {
+  display: flex; align-items: center; gap: 6px; position: relative; z-index: 4;
+  color: var(--lrt-muted, #aaa); font-family: var(--lrt-font-ui, inherit); font-size: 13px;
+}
+.lrt-pcd-swipes, .lrt-pcd-btns { display: flex; align-items: center; gap: 5px; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: inline-grid; place-items: center;
+  min-width: 30px; height: 30px; padding: 0 6px; border-radius: 8px;
+  color: var(--lrt-muted, #aaa); font: inherit; line-height: 1;
+  border: 1px solid var(--lrt-pcd-line);
+  transition: background .15s, color .15s, border-color .15s;
+}
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button:hover { color: var(--lrt-text, #eee); background: color-mix(in srgb, var(--lrt-text, #eee) 8%, transparent); }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button:focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button[disabled] { opacity: .35; cursor: default; pointer-events: none; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-sw { border-radius: 999px; font-variant-numeric: tabular-nums; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-sw.is-on { color: var(--lrt-accent); border-color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 16%, transparent); font-weight: 600; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-btn.is-primary { color: var(--lrt-accent-ink, var(--lrt-bg, #111)); background: var(--lrt-accent); border-color: var(--lrt-accent); }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts.is-editing .lrt-pcd-editbtns { margin-left: auto; }
+html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts.is-editing .lrt-pcd-editbtns { margin-left: 0; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-new { border-style: dashed; font-size: 16px; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-arrow { border-color: transparent; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-count { display: inline-flex; align-items: center; white-space: nowrap; border-color: transparent; font-size: 11.5px; padding: 0 4px; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-count b { color: var(--lrt-accent); font-weight: 600; }
+.lrt-pcd-gap::before { content: "…"; opacity: .6; }
+
+/* a column on the right */
+html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts {
+  grid-column: 3; grid-row: 1;
+  flex-direction: column; justify-content: flex-start; gap: 6px;
+  width: 60px; box-sizing: border-box; padding: 14px 0;
+  border-left: 1px solid var(--lrt-pcd-line);
+  background: color-mix(in srgb, var(--lrt-pcd-dark) 35%, transparent);
+  border-radius: 0 calc(var(--lrt-pcd-r) - 1px) calc(var(--lrt-pcd-r) - 1px) 0;
+}
+html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts :is(.lrt-pcd-swipes, .lrt-pcd-btns) { flex-direction: column; }
+html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts .lrt-pcd-swipes { padding-bottom: 8px; margin-bottom: 2px; border-bottom: 1px solid var(--lrt-pcd-line); }
+html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts .lrt-pcd-arrow i { rotate: 90deg; }
+html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts .lrt-pcd-gap::before { content: "⋮"; }
+html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts .lrt-pcd-gap { line-height: 1; height: 14px; }
+
+/* a bar under the box, part of it */
+html.lrt-on.lrt-pcd.lrt-pcd-act-bar:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts,
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts {
+  grid-column: 1 / -1; grid-row: 2;
+  flex-wrap: wrap; justify-content: space-between;
+  padding: 8px 12px;
+  border-top: 1px solid var(--lrt-pcd-line);
+  background: color-mix(in srgb, var(--lrt-pcd-dark) 35%, transparent);
+  border-radius: 0 0 calc(var(--lrt-pcd-r) - 1px) calc(var(--lrt-pcd-r) - 1px);
+}
+html.lrt-on.lrt-pcd.lrt-pcd-act-bar:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts .lrt-pcd-btns,
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-btns { margin-left: auto; }
+
+/* a bar in the gap under the message */
+html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes { margin-bottom: var(--lrt-pcd-gapb) !important; }
+html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts {
+  position: absolute; left: 22px; right: 22px; top: calc(100% + var(--lrt-pcd-gapb) / 2); transform: translateY(-50%);
+  justify-content: center; gap: 10px; pointer-events: none;
+}
+html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts::before,
+html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts::after { content: ""; flex: 1; height: 1px; background: var(--lrt-pcd-line); }
+html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts > :is(.lrt-pcd-swipes, .lrt-pcd-btns) {
+  pointer-events: auto; padding: 4px 6px; border-radius: 999px;
+  background: var(--lrt-pcd-dark); border: 1px solid var(--lrt-pcd-line);
+}
+html.lrt-on.lrt-pcd.lrt-pcd-act-between.lrt-pcd-latest:not(.lrt-pcd-flat) #chat > .mes.last_mes > .lrt-pcd-acts > :is(.lrt-pcd-swipes, .lrt-pcd-btns) { border-color: color-mix(in srgb, var(--lrt-accent) 55%, transparent); }
+html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts button { border-color: transparent; }
+html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts .lrt-pcd-sw { border-color: var(--lrt-pcd-line); }
+html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts .lrt-pcd-sw.is-on { border-color: var(--lrt-accent); }
+
+/* the pop-ups: "…" and all the swipes */
+.lrt-pcd-pop {
+  position: absolute; z-index: 30; right: 8px; top: calc(100% + 6px);
+  min-width: 190px; max-width: 280px; max-height: 320px; overflow: auto;
+  padding: 6px; border-radius: 12px; box-sizing: border-box;
+  background: var(--lrt-surface-2, var(--lrt-surface, #222)); color: var(--lrt-text, #eee);
+  border: 1px solid var(--lrt-pcd-line, rgb(255 255 255 / .14)); box-shadow: 0 12px 30px rgb(0 0 0 / .45);
+}
+html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) .lrt-pcd-pop { top: var(--lrt-pop-y, 10px); right: calc(100% + 6px); }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-pop.lrt-pcd-menu button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; min-height: 36px;
+  padding: 6px 10px; border: 0; border-radius: 8px; text-align: left; color: var(--lrt-text, #eee); white-space: normal;
+}
+html.lrt-on.lrt-pcd #chat .lrt-pcd-pop.lrt-pcd-menu button i { width: 18px; text-align: center; opacity: .8; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-pop.lrt-pcd-grid { display: grid; grid-template-columns: repeat(6, 34px); gap: 6px; min-width: 0; }
+html.lrt-on.lrt-pcd #chat .lrt-pcd-pop.lrt-pcd-grid button { min-width: 34px; height: 34px; }
+.lrt-pcd-none { margin: 6px 10px; opacity: .7; font-size: 13px; }
+
+/* ------------------------------------------------------------- flat, on phones -- */
+
+html.lrt-on.lrt-pcd-flat #chat > .mes {
+  display: grid !important;
+  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 0 10px !important;
+  padding: 12px 14px 12px !important;
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important; background-image: none !important; box-shadow: none !important; clip-path: none !important;
+}
+html.lrt-on.lrt-pcd-flat #chat > .mes[is_user="true"] {
+  background: var(--lrt-bubble-user, var(--lrt-surface-2, #1f1b4d)) !important;
+  border-color: var(--lrt-pcd-line) !important;
+  box-shadow: inset 3px 0 0 var(--lrt-accent2, var(--lrt-accent)) !important;
+}
+html.lrt-on.lrt-pcd-flat #chat > .mes::before,
+html.lrt-on.lrt-pcd-flat #chat > .mes::after { display: none !important; content: none !important; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mesAvatarWrapper {
+  grid-column: 1; grid-row: 1; align-self: start;
+  width: 38px !important; min-width: 38px !important; max-width: 38px !important; margin: 0 !important; padding: 0 !important;
+  display: block !important; position: relative !important;
+}
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mesAvatarWrapper > :not(.avatar) { display: none !important; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mesAvatarWrapper > .avatar {
+  width: 38px !important; height: 38px !important; min-width: 0 !important; margin: 0 !important;
+  border-radius: 50% !important; overflow: hidden !important; clip-path: none !important; transform: none !important; rotate: none !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lrt-accent) 55%, transparent) !important;
+}
+html.lrt-on.lrt-pcd-flat #chat > .mes[is_user="true"] > .mesAvatarWrapper > .avatar { box-shadow: 0 0 0 1px color-mix(in srgb, var(--lrt-accent2, var(--lrt-accent)) 70%, transparent) !important; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mesAvatarWrapper > .avatar img { width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 50% !important; }
+html.lrt-on.lrt-pcd-flat #chat:not(#lrtx) > .mes > .mes_block {
+  grid-column: 2; grid-row: 1; min-width: 0 !important; width: auto !important;
+  margin: 0 !important; padding: 0 !important;
+  background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; outline: 0 !important;
+  clip-path: none !important; -webkit-mask: none !important; mask: none !important; backdrop-filter: none !important;
+}
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block::before,
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block::after { display: none !important; }
+html.lrt-on.lrt-pcd-flat #chat > .mes :is(.lrt-orn, .lrt-shape, .lrt-seal, .lrt-art) { display: none !important; }
+/* the name line: the name, a line, then the details */
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block > .ch_name { min-height: 38px; align-items: center; margin-bottom: 6px; border: 0 !important; padding: 0 !important; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block > .ch_name > .flex1 { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 8px; min-width: 0; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block > .ch_name > .flex1 > .alignItemsBaseline { order: 0; flex: 0 1 auto; min-width: 0; flex-wrap: nowrap !important; overflow: hidden; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block > .ch_name > .flex1 > .alignItemsBaseline > .name_text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the date and the model icon would crowd the line: Details → Time sent puts the time in with the rest */
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block > .ch_name :is(.timestamp, .timestamp-icon) { display: none !important; }
+/* on the line the details are always one short row: the labels and stacking need the band's room */
+html.lrt-on.lrt-pcd-flat #chat .ch_name .lrt-md { display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center; gap: 0 6px; padding: 0; width: auto; white-space: nowrap; }
+html.lrt-on.lrt-pcd-flat #chat .ch_name .lrt-md .lrt-md-i { display: inline-flex !important; }
+html.lrt-on.lrt-pcd-flat #chat .ch_name .lrt-md .lrt-md-l { display: none !important; }
+html.lrt-on.lrt-pcd-flat.lrt-md-list #chat .ch_name .lrt-md .lrt-md-i + .lrt-md-i::before,
+html.lrt-on.lrt-pcd-flat.lrt-md-stack:is(.lrt-md-sh-plain, .lrt-md-sh-group) #chat .ch_name .lrt-md .lrt-md-i + .lrt-md-i::before { content: "·"; margin-right: 6px; opacity: .6; }
+html.lrt-on.lrt-pcd-flat.lrt-md-list #chat .ch_name .lrt-md { background: none; border: 0; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block > .ch_name > .flex1::after { content: ""; order: 1; flex: 1 1 12px; min-width: 12px; height: 1px; background: var(--lrt-pcd-line); }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block > .ch_name > .flex1 > .lrt-md { order: 2; margin-left: 0 !important; flex: 0 0 auto; font-size: .75em; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .mes_block > .ch_name .name_text { font-family: var(--lrt-font-head, inherit); font-size: 1.3em; font-weight: 600; }
+/* the bar under the text, across the message */
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts { margin-top: 10px; padding: 8px 0 0; background: transparent; border-radius: 0; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts { gap: 6px 4px; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-swipes { flex-wrap: wrap; gap: 4px; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts button { min-width: 34px; height: 34px; padding: 0 4px; }
+html.lrt-on.lrt-pcd-flat #chat > .mes:not(.last_mes) > .lrt-pcd-acts:not(.has-swipes) { border-top: 0; padding-top: 4px; margin-top: 4px; }
+
+/* a phone set to "the card, narrower": the picture shrinks and the buttons go under the box */
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) { --lrt-pcd-w: min(var(--lrt-pcd-w-set, 230px), 34vw); }
+  html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block { padding: 14px 14px 12px !important; }
+  html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) .lrt-pcd-name { font-size: 1.35em; }
+  html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat > .mes > .lrt-pcd-acts {
+    grid-column: 1 / -1; grid-row: 2; width: auto; flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 8px 12px;
+    border-left: 0; border-top: 1px solid var(--lrt-pcd-line); border-radius: 0 0 calc(var(--lrt-pcd-r) - 1px) calc(var(--lrt-pcd-r) - 1px);
+  }
+  html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts :is(.lrt-pcd-swipes, .lrt-pcd-btns) { flex-direction: row; }
+  html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts .lrt-pcd-swipes { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+  html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts .lrt-pcd-arrow i { rotate: none; }
+  html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts .lrt-pcd-gap::before { content: "…"; }
+  html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper { border-radius: calc(var(--lrt-pcd-r) - 1px) 0 0 0 !important; }
+  html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) .lrt-pcd-pop { top: calc(100% + 6px); right: 8px; }
+}
+
+/* ------------------------------------------------------------- Lore used (any layout) -- */
+
+.lrt-lore { display: none; }
+html.lrt-on.lrt-lore-on #chat .mes .mes_block > .lrt-lore {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 12px;
+  font-family: var(--lrt-font-ui, inherit); font-size: 12px; line-height: 1.3;
+}
+.lrt-lore-h {
+  display: inline-flex; align-items: center; gap: 5px; margin-right: 2px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--lrt-muted, #999);
+}
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-chip {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: inline-block; max-width: 22em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 2px 10px; border-radius: 999px;
+  font: inherit; font-size: 12px;
+  color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 14%, transparent);
+  border: 1px solid transparent;
+}
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-chip:hover { border-color: color-mix(in srgb, var(--lrt-accent) 45%, transparent); }
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-chip:focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-more {
+  color: var(--lrt-text, #ddd); background: transparent; border: 1px solid color-mix(in srgb, var(--lrt-accent) 45%, transparent); font-weight: 600;
+}
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-fold {
+  cursor: help; color: var(--lrt-muted, #999); background: transparent; border: 1px dashed color-mix(in srgb, var(--lrt-text, #ddd) 26%, transparent);
+}
+
+/* 3.65.0: the keyword that brought the entry in, and lorebook names when grouped */
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-chip .lrt-lore-why {
+  margin-left: 6px; padding-left: 6px; border-left: 1px solid color-mix(in srgb, var(--lrt-accent) 35%, transparent);
+  font-size: 10.5px; font-style: italic; color: var(--lrt-muted, #999);
+}
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-book {
+  font-size: 10.5px; font-weight: 600; letter-spacing: .06em; color: var(--lrt-text, #ddd); opacity: .75; margin-left: 4px;
+}
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-br { flex-basis: 100%; height: 0; }   /* each lorebook starts a line */
+
+/* 3.65.0: on a phone (flat) the bar is one line: ‹ 7/12 › + on the left, the buttons on the right.
+   The numbers give way to the count, which opens all of them. */
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts { flex-wrap: nowrap !important; gap: 4px; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-swipes { flex-wrap: nowrap; gap: 2px; flex: 0 0 auto; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-swipes > :is(.lrt-pcd-sw:not(.lrt-pcd-new), .lrt-pcd-gap) { display: none !important; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-swipes > [data-pcd="prev"] { order: 0; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-swipes > .lrt-pcd-count { order: 1; min-width: 3.2em; justify-content: center; font-size: 13px; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-swipes > [data-pcd="next"] { order: 2; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-swipes > .lrt-pcd-new { order: 3; margin-left: 4px; }
+html.lrt-on.lrt-pcd-flat #chat > .mes > .lrt-pcd-acts .lrt-pcd-btns { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; gap: 4px; }
+
+/* ---------- 3.68.0: the lore card (a chip's entry: lorebook, title, why, keywords, text, Open in Lorekeeper) ---------- */
+html.lrt-on .lrt-lorepop {
+  position: fixed; z-index: 10050; width: min(420px, calc(100vw - 16px)); max-height: min(70vh, 560px);
+  display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
+  background: var(--lrt-surface-2, var(--lrt-surface, #1e1a2e)); color: var(--lrt-text, #e8e4f0);
+  border: 1px solid color-mix(in srgb, var(--lrt-accent) 40%, transparent); border-radius: 12px;
+  box-shadow: 0 14px 40px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .25);
+  font: 13px/1.5 var(--lrt-font-ui, inherit);
+}
+html.lrt-on .lrt-lorepop.is-sheet { max-height: 72vh; border-radius: 14px; }
+html.lrt-on .lrt-lorepop .lrt-lp-head { display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 8px 14px; border-bottom: 1px solid color-mix(in srgb, var(--lrt-accent) 18%, transparent); }
+html.lrt-on .lrt-lorepop .lrt-lp-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+html.lrt-on .lrt-lorepop .lrt-lp-book { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--lrt-muted, #a9a3b8); display: flex; gap: 6px; align-items: center; }
+html.lrt-on .lrt-lorepop .lrt-lp-book i { color: var(--lrt-accent); font-size: 10px; }
+html.lrt-on .lrt-lorepop .lrt-lp-title { font: 600 16px/1.3 var(--lrt-font-head, inherit); color: var(--lrt-text); overflow-wrap: anywhere; }
+html.lrt-on .lrt-lorepop .lrt-lp-x { all: unset; box-sizing: border-box; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--lrt-muted, #a9a3b8); flex: none; }
+html.lrt-on .lrt-lorepop .lrt-lp-x:hover { background: color-mix(in srgb, var(--lrt-accent) 16%, transparent); color: var(--lrt-text); }
+html.lrt-on .lrt-lorepop .lrt-lp-main { padding: 10px 14px 12px; overflow: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+html.lrt-on .lrt-lorepop .lrt-lp-why { margin: 0; font-size: 12.5px; color: var(--lrt-muted, #a9a3b8); }
+html.lrt-on .lrt-lorepop .lrt-lp-why b { color: var(--lrt-text); font-weight: 600; }
+html.lrt-on .lrt-lorepop .lrt-lp-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+html.lrt-on .lrt-lorepop .lrt-lp-lab { font-size: 11px; color: var(--lrt-muted, #a9a3b8); margin-right: 4px; }
+html.lrt-on .lrt-lorepop .lrt-lp-key { padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid color-mix(in srgb, var(--lrt-text) 18%, transparent); }
+html.lrt-on .lrt-lorepop .lrt-lp-key.is-hit { border-color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 22%, transparent); color: var(--lrt-text); font-weight: 600; }
+html.lrt-on .lrt-lorepop .lrt-lp-body {
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.55; padding: 10px 12px; border-radius: 8px;
+  background: color-mix(in srgb, var(--lrt-bg, #000) 45%, transparent); max-height: 34vh; overflow: auto;
+}
+html.lrt-on .lrt-lorepop .lrt-lp-flags { display: flex; gap: 6px; font-size: 11px; color: var(--lrt-muted, #a9a3b8); }
+html.lrt-on .lrt-lorepop .lrt-lp-flags span { padding: 0 6px; border-radius: 4px; border: 1px dashed currentColor; }
+html.lrt-on .lrt-lorepop .lrt-lp-note { margin: 0; color: var(--lrt-muted, #a9a3b8); font-style: italic; }
+html.lrt-on .lrt-lorepop .lrt-lp-foot { padding: 10px 14px 12px; border-top: 1px solid color-mix(in srgb, var(--lrt-accent) 18%, transparent); display: flex; justify-content: flex-end; }
+html.lrt-on .lrt-lorepop .lrt-lp-open {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px;
+  background: var(--lrt-accent); color: var(--lrt-accent-ink, #1a1426); font-weight: 600; font-size: 12.5px;
+}
+html.lrt-on .lrt-lorepop :is(.lrt-lp-x, .lrt-lp-open, .lrt-lp-body):focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
+html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-chip[aria-expanded="true"] { border-color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 22%, transparent); }
