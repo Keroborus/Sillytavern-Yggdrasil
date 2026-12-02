@@ -99,15 +99,69 @@ function swipeHtml(mes, m) {
     return `<div class="lrt-pcd-swipes" role="group" aria-label="Swipes">${parts.join('')}</div>`;
 }
 
+// 3.74.1: the Message Actions extension (settings key messageActions) decides, per button, whether
+// it sits on the message, goes in its ☰ menu or is hidden. The card has no room for SillyTavern's
+// row, so it follows those choices itself: "Shown" buttons stand on the card, "In menu" ones go in
+// "…", "Hidden" ones are left out. Message Actions hides tucked buttons with a stylesheet; while
+// html.mact-probe is set that stylesheet is lifted, so SillyTavern's own visibility can be read.
+function mactPlaces() {
+    const a = ctx().extensionSettings?.messageActions;
+    return a?.enabled && document.documentElement.classList.contains('mact-on') ? (a.place || {}) : null;
+}
+const placeOf = (b, places) => {
+    if (!places || !b) return null;
+    for (const c of b.classList) if (places[c]) return places[c];
+    return null;
+};
+function probing(fn) {
+    const root = document.documentElement, had = root.classList.contains('mact-probe');
+    if (!had) root.classList.add('mact-probe');
+    try { return fn(); } finally { if (!had) root.classList.remove('mact-probe'); }
+}
+
 function buttonsHtml(mes) {
-    const out = [];
-    for (const [sel, label, icon] of DIRECT) {
+    const out = [], places = mactPlaces();
+    const proxy = (sel, label, icons) => `<button type="button" class="lrt-pcd-btn" data-pcd="proxy" data-sel="${esc(sel)}" aria-label="${esc(label)}" title="${esc(label)}"><i class="${esc(icons)}" aria-hidden="true"></i></button>`;
+    // 3.74.2: every button Message Actions has as "Shown" stands on the card, with its own icon;
+    // 3.74.4: in Message Actions' order (Edit, Branch and Copy included)
+    if (places) for (const x of shownByMact(mes, places)) out.push(proxy(x.sel, x.label, x.icons));
+    else for (const [sel, label, icon] of DIRECT) {
         const b = mes.querySelector(`.mes_buttons ${sel}`);
         if (!b || b.style.display === 'none') continue;
-        out.push(`<button type="button" class="lrt-pcd-btn" data-pcd="proxy" data-sel="${sel}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i></button>`);
+        out.push(proxy(sel, label, `fa-solid ${icon}`));
     }
     out.push('<button type="button" class="lrt-pcd-btn" data-pcd="more" aria-label="More actions" aria-haspopup="true" title="More"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>');
     return `<div class="lrt-pcd-btns">${out.join('')}</div>`;
+}
+
+// 3.74.3: every button in the message's row and its extra-buttons drawer. Some extensions' buttons
+// (Memory Books' scene start/end) don't carry SillyTavern's .mes_button class, so it can't be the test.
+const ROW_BUTTONS = '.mes_buttons .mes_button, .mes_buttons .extraMesButtons > div';
+
+/** 3.74.2: the message's buttons (besides Edit, Branch, Copy) that Message Actions shows on the message.
+ *  Message Actions only hides tucked buttons, so a "Shown" one's computed display is SillyTavern's own. */
+function shownByMact(mes, places) {
+    const direct = new Map(DIRECT.map(([s, l, i]) => [s.slice(1), [l, i]]));
+    const rank = mactRank(), seen = new Set(), out = [];
+    for (const b of mes.querySelectorAll(ROW_BUTTONS)) {
+        if (b.classList.contains('extraMesButtonsHint')) continue;
+        const key = [...b.classList].find(c => places[c]) || [...b.classList].find(c => direct.has(c));
+        if (!key || seen.has(key)) continue;
+        // Edit, Branch and Copy stay on the card unless Message Actions says otherwise
+        if ((places[key] || (direct.has(key) ? 'inline' : null)) !== 'inline') continue;
+        if (b.style.display === 'none' || getComputedStyle(b).display === 'none') continue;
+        seen.add(key);
+        const d = direct.get(key);
+        const label = d ? d[0] : (b.getAttribute('title') || b.dataset.tooltip || b.getAttribute('aria-label') || key).split('\n')[0].trim();
+        out.push({ key, sel: '.' + CSS.escape(key), label, icons: d ? `fa-solid ${d[1]}` : (iconsOf(b) || 'fa-solid fa-circle') });
+    }
+    return out.sort((x, y) => rank(x.key) - rank(y.key));
+}
+/** 3.74.4: a button's place in Message Actions' order (messageActions.order); unknown ones go last. */
+function mactRank() {
+    const order = ctx().extensionSettings?.messageActions?.order;
+    const at = new Map((Array.isArray(order) ? order : []).map((k, i) => [k, i]));
+    return key => at.has(key) ? at.get(key) : 1e6;
 }
 
 /** 3.63.2: while a message is being edited, SillyTavern shows its edit buttons (inline display) */
@@ -291,17 +345,30 @@ function openPop(btn, html, cls) {
 
 /** Every other button the message has (SillyTavern's and extensions'), for the "…" list. */
 function moreButtons(mes) {
+    const places = mactPlaces();
+    return places ? probing(() => collectMore(mes, places)) : collectMore(mes, null);
+}
+function collectMore(mes, places) {
     const direct = new Set(DIRECT.map(([s]) => s.slice(1)));
     const out = [];
-    for (const b of mes.querySelectorAll('.mes_buttons .mes_button')) {
-        if (b.classList.contains('extraMesButtonsHint') || [...b.classList].some(c => direct.has(c))) continue;
+    for (const b of mes.querySelectorAll(ROW_BUTTONS)) {
+        if (b.classList.contains('extraMesButtonsHint')) continue;
+        const place = placeOf(b, places);
+        if (place === 'hidden') continue;
+        // Edit, Branch and Copy stand on the card, unless Message Actions put them in its menu;
+        // 3.74.2: so do the other buttons Message Actions has as "Shown"
+        const isDirect = [...b.classList].some(c => direct.has(c));
+        if (isDirect && place !== 'menu') continue;
+        if (!isDirect && place === 'inline') continue;
         // hidden by SillyTavern for this message (an element's own display, whatever its box does)
         if (b.style.display === 'none' || getComputedStyle(b).display === 'none') continue;
         const label = (b.getAttribute('title') || b.dataset.tooltip || b.getAttribute('aria-label') || b.textContent || '').split('\n')[0].trim();
         if (!label) continue;
         const icons = [...b.classList].filter(c => /^fa-/.test(c) || ['fa', 'fa-solid', 'fa-regular'].includes(c)).join(' ');
-        out.push({ b, label, icons });
+        out.push({ b, label, icons, key: places ? [...b.classList].find(c => places[c]) : null });
     }
+    // 3.74.4: in Message Actions' order
+    if (places) { const rank = mactRank(); out.sort((x, y) => rank(x.key) - rank(y.key)); }
     return out;
 }
 
@@ -459,6 +526,8 @@ function ensureCss() {
 export function initPcard() {
     const c = ctx(), ev = c.eventTypes;
     const one = id => { const mes = document.querySelector(`#chat > .mes[mesid="${id}"]`); if (mes) paint(mes); };
+    // 3.74.2: Message Actions announces a change of places, so the card's buttons follow at once
+    document.addEventListener('mact:changed', () => paintAll());
     for (const name of ['CHARACTER_MESSAGE_RENDERED', 'USER_MESSAGE_RENDERED', 'MESSAGE_UPDATED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED']) {
         if (ev[name]) c.eventSource.on(ev[name], id => queueMicrotask(() => (Number.isFinite(Number(id)) ? one(id) : paintAll())));
     }
