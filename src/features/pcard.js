@@ -369,8 +369,20 @@ function collectMore(mes, places) {
     }
     // 3.74.4: in Message Actions' order
     if (places) { const rank = mactRank(); out.sort((x, y) => rank(x.key) - rank(y.key)); }
+    // 3.75: the reasoning block's own buttons sit in its header, and only while it is open; on the card
+    // they are here instead (Edit opens the block first, so the box to type in shows)
+    const rd = mes.classList.contains('reasoning') && mes.querySelector('.mes_reasoning_details[data-has-content="true"]');
+    if (rd) for (const [sel, label, icons] of REASONING_BUTTONS) {
+        const b = rd.querySelector(sel);
+        if (b) out.push({ b, label, icons, open: sel === '.mes_reasoning_edit' ? rd : null });
+    }
     return out;
 }
+const REASONING_BUTTONS = [
+    ['.mes_reasoning_edit', 'Edit reasoning', 'fa-solid fa-pencil'],
+    ['.mes_reasoning_copy', 'Copy reasoning', 'fa-solid fa-copy'],
+    ['.mes_reasoning_close_all', 'Fold every reasoning block', 'fa-solid fa-minimize'],
+];
 
 /** Presses one of SillyTavern's buttons: some answer a click, Copy and Prompt answer pointerup. */
 function press(el) {
@@ -405,7 +417,7 @@ async function onClick(e) {
             openPop(btn, list.length ? list.map((x, i) => `<button type="button" role="menuitem" data-pcd="item" data-i="${i}"><i class="${esc(x.icons)}" aria-hidden="true"></i><span>${esc(x.label)}</span></button>`).join('')
                 : '<p class="lrt-pcd-none">No other actions</p>', 'lrt-pcd-menu');
         }
-        else if (kind === 'item') { const x = mes._lrtMore?.[Number(btn.dataset.i)]; closePop(); press(x?.b); }
+        else if (kind === 'item') { const x = mes._lrtMore?.[Number(btn.dataset.i)]; closePop(); if (x?.open) x.open.open = true; press(x?.b); }
         else if (kind === 'swipe') { closePop(); await toSwipe(mes, Number(btn.dataset.n) - 1); }
         else if (kind === 'prev') {
             closePop();

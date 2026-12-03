@@ -5,7 +5,7 @@
 // The grip is its own fixed element because the panels scroll their content.
 
 import { railOn } from '../settings/device.js';
-import { layout, store } from '../settings/store.js';
+import { layout, store, ui } from '../settings/store.js';
 import { save } from '../st.js';
 import { updatePins } from './pins.js';
 
@@ -21,6 +21,8 @@ function openSheet() {
 }
 // a pinned panel beside a top or bottom rail is docked on the left, not centred
 function sideOf(sheet) {
+    // 3.77: a panel in the Wide or Workspace frame grows from its centre too
+    if (sheet.classList.contains('lrt-wsp') && !sheet.classList.contains('pinnedOpen')) return 'top';
     // centred panels grow from their centre, like those beside a top or bottom rail
     if (layout().panelStyle === 'centre' && !sheet.classList.contains('pinnedOpen')) return 'top';
     const side = layout().railSide;
@@ -45,6 +47,9 @@ export function updateGrip() {
     if (!sheet) { g.classList.remove('is-on'); updatePins(); return; }
     const r = sheet.getBoundingClientRect();
     if (!r.width || !r.height) { g.classList.remove('is-on'); updatePins(); return; }
+    // 3.77: a framed panel at the Wide or Full width has no width of its own to drag
+    const framed = sheet.classList.contains('lrt-wsp') && !sheet.classList.contains('pinnedOpen');
+    if (framed && (ui()?.wsp?.width || 'wide') !== 'drawer') { g.classList.remove('is-on'); updatePins(sheet, r, sideOf(sheet)); return; }
     const side = sideOf(sheet);
     updatePins(sheet, r, side);
     g.classList.add('is-on');

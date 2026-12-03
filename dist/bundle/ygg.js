@@ -1713,7 +1713,7 @@ var LOOK_FONT_SET = { asgard: "book", moonlit: "noto", tavern: "inter", halcyon:
 
 // src/settings/defaults.js
 var MODULE = "yggdrasil";
-var VERSION = "3.74.4";
+var VERSION = "3.77.0";
 var FONTS = {
   asgard: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap",
   moonlit: "https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&display=swap",
@@ -1800,14 +1800,16 @@ var HALCYON_COLOR_FIELDS = [...MODERN_COLOR_FIELDS, ["warm", "Warm accent"]];
 var WARM_LOOKS = ["halcyon", "tva", "amber", "mystic", "quest", "cathedral", "stream", "arcade", "artdeco", "tome", ...PORT_LOOKS];
 var PAPER_LOOKS = ["typewriter", "grimoire", "thornfield"];
 var withPaper = (list2) => [list2[0], ["paper", "Paper"], ...list2.slice(1)];
-var OPTIONAL_COLOR_FIELDS = [["head", "Headings"], ["chatText", "Chat text"], ["userText", "Your text"], ["userQuote", "Your dialogue"], ["userEm", "Your italics"]];
+var OPTIONAL_COLOR_FIELDS = [["head", "Headings"], ["chatText", "Chat text"], ["userText", "Your text"], ["userQuote", "Your dialogue"], ["userEm", "Your italics"], ["userEdge", "Your messages' border"]];
 var baseFieldsFor = (look) => PAPER_LOOKS.includes(look) ? withPaper(HALCYON_COLOR_FIELDS) : WARM_LOOKS.includes(look) ? HALCYON_COLOR_FIELDS : isModern(look) ? MODERN_COLOR_FIELDS : COLOR_FIELDS;
 var colorFieldsFor = (look) => [...baseFieldsFor(look), ...OPTIONAL_COLOR_FIELDS];
-var AUTO_COLOR_KEYS = ["hint", "paper", "head", "chatText", "userText", "userQuote", "userEm"];
+var AUTO_COLOR_KEYS = ["hint", "paper", "head", "chatText", "userText", "userQuote", "userEm", "userEdge"];
 var COLOR_GROUPS = {
   page: ["bg", "paper", "surface", "stripe"],
   accents: ["gold", "accent2", "warm"],
-  messages: ["bubbleChar", "bubbleUser", "parch"],
+  messages: ["bubbleChar", "bubbleUser", "userEdge", "parch"],
+  seals: ["waxChar", "waxUser"],
+  // 3.75: All colours lists them too
   text: ["head", "chatText", "userText", "text", "muted", "hint", "ink"],
   inmsg: ["quote", "em", "inkQuote", "inkEm", "rule", "userQuote", "userEm"],
   // 3.34: the Customize window puts each text colour beside its other settings
@@ -1849,7 +1851,7 @@ var FONT_WEIGHTS = [["", "Theme default"], ["300", "Light"], ["400", "Regular"],
 var FONT_CASES = [["", "Theme default"], ["none", "As written"], ["uppercase", "UPPERCASE"], ["small-caps", "Small caps"], ["capitalize", "Capitalised"]];
 var FONT_STYLES = [["", "Theme default"], ["normal", "Upright"], ["italic", "Italic"]];
 var NAME_CASES = [["none", "As written"], ["uppercase", "UPPERCASE"], ["small-caps", "Small caps"], ["capitalize", "Capitalised"]];
-var BREAK_DEFAULTS = { style: "look", line: "solid", fade: false, orn: "none", glyph: "✦", color: "", width: 60, space: 1.4, thick: 1, size: 1 };
+var BREAK_DEFAULTS = { style: "look", line: "solid", fade: false, orn: "none", glyph: "✦", color: "", width: 60, space: 1.4, thick: 1, size: 1, dWidth: 0, dSpace: 0, dColor: "" };
 var BREAK_LINES = [["none", "None"], ["solid", "Solid"], ["double", "Double"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["steps", "Deco steps"], ["ticks", "HUD ticks"], ["taper", "Tapered"]];
 var BREAK_ORNS = [["none", "None"], ["one", "One in the middle"], ["three", "Three in a row"], ["dots", "With dots either side"]];
 var BREAK_STYLES = [
@@ -2083,7 +2085,7 @@ var SPEAKER_MARKS = [["look", "Theme default"], ["none", "Nothing extra"], ["rai
 var MES_EDGES = [["look", "Theme default"], ["none", "Clean"], ["parch", "Torn top and bottom"], ["torn", "Torn along the foot"], ["ragged", "Torn off a pad, top and foot"], ["punched", "Punched holes down the side"]];
 var MES_CORNERS = [["look", "Theme default"], ...CORNER_SHAPES];
 var STRIPES = [["on", "On"], ["off", "Off"]];
-var THINK_DEFAULTS = { show: "shown", header: "line", marker: "arrow", font: "message", caps: false, italic: false, soft: false, color: "faint", hex: "", line: "solid", lw: 1, tint: false, size: 0.9 };
+var THINK_DEFAULTS = { show: "shown", header: "line", marker: "arrow", font: "message", caps: false, italic: false, soft: false, color: "faint", hex: "", line: "solid", lw: 1, tint: false, size: 0.9, dSize: 0, dFont: "own", dItalic: "own", dHex: "" };
 var THINK_PRESETS = {
   quiet: {},
   box: { header: "box", size: 0.92 },
@@ -2462,8 +2464,13 @@ var UI_DEFAULTS = {
   // 3.35: details side|wide, filter sidebar
   frostMes: false,
   // 3.23: frosted glass behind each message (computers; Moonlit, Glass and Quest show it)
-  splash: { on: true, runes: "48", hold: "400", ghost: false }
+  splash: { on: true, runes: "48", hold: "400", ghost: false },
   // 3.67: the loading screen (features/splash.js)
+  auto: { mode: "off", light: "", dark: "", lightAt: "07:00", darkAt: "19:00" },
+  // 3.75: automatic light and dark
+  // 3.77: SillyTavern's own panels in the Wide or Workspace look (features/wsp.js). look: st|wide|ws;
+  // per: one panel's own look ('' follows look). Characters, World Info and Backgrounds start as SillyTavern's.
+  wsp: { look: "st", bar: "normal", title: "heading", width: "wide", side: "long", pad: 22, gap: 18, around: 18, per: { chars: "st", wi: "st", bg: "st" } }
 };
 var LAYOUT_DEFAULTS = {
   widthMode: "st",
@@ -2506,6 +2513,8 @@ var DRAW_PRESETS = {
   }
 };
 var DRAW_LEVELS = [["full", "Full: everything the theme draws"], ["balanced", "Balanced"], ["light", "Light: fastest"]];
+var THINK_DFONTS = [["own", "The design's own"], ["message", "Message font"], ["mono", "Typewriter"]];
+var THINK_DITALICS = [["own", "The design's own"], ["on", "Italic"], ["off", "Upright"]];
 
 // src/st.js
 var ctx = () => SillyTavern.getContext();
@@ -3310,8 +3319,19 @@ var OWN4 = {
   stream: { size: 0.98, weight: "700", case: "uppercase", spacing: 0.14, glow: "soft", glowColor: "accent", glowAlpha: 75, glowSize: 8 },
   arcade: { size: 0.78, weight: "400", spacing: 0.04 },
   artdeco: { size: 1.12, weight: "400", case: "uppercase", spacing: 0.18 },
-  tome: { size: 1.3, weight: "600", spacing: 0.01 }
+  tome: { size: 1.3, weight: "600", spacing: 0.01 },
   // 3.64: Cormorant Garamond runs small
+  // 3.76: the brought-in styles' names as values too, read from their sheets (css/pieces/names/<id>.css).
+  // Their sheet still draws what isn't a row (Comic's name plate, the foil and gilt text, Journal's ruled row);
+  // a row you change is written over it.
+  comic: { size: 1.15, weight: "400", spacing: 0.06 },
+  cyberdeck: { size: 1.07, weight: "600", case: "uppercase", spacing: 0.06, glow: "custom", glowCss: "0 0 10px var(--deck-voice-glow)" },
+  aphelion: { size: 0.9, weight: "400", case: "uppercase", spacing: 0.06 },
+  grimoire: { size: 1.27, weight: "400" },
+  thornfield: { size: 1.6, weight: "400" },
+  mosaic: { size: 1.3, weight: "700" },
+  journal: { size: 1.75, weight: "700" },
+  typewriter: { size: 1.07, weight: "400", case: "uppercase", spacing: 0.04 }
 };
 var myNameStyles = () => store().nameStyles || {};
 function presetOf3(id) {
@@ -3319,7 +3339,7 @@ function presetOf3(id) {
     const m = myNameStyles()[id.slice(3)];
     if (m?.preset) return { design: m.preset.design || "ygg", names: { ...NAMES_VALUES, ...m.preset.names } };
   }
-  if (PORT_LOOKS.includes(id)) return { design: "look", names: { ...NAMES_VALUES } };
+  if (PORT_LOOKS.includes(id)) return { design: "look", names: { ...NAMES_VALUES, ...OWN4[id] || {} } };
   return { design: "ygg", names: { ...NAMES_VALUES, ...OWN4[id] || OWN4.none } };
 }
 var lookNames = (look) => ({ ...NAMES_VALUES, ...OWN4[look] || OWN4.none });
@@ -3362,9 +3382,22 @@ function migrateNames(p) {
   delete out.on;
   return out;
 }
+function portOf(p) {
+  const v = p.pieces?.names;
+  if (PORT_LOOKS.includes(v)) return v;
+  return (!v || v === "look") && PORT_LOOKS.includes(p.look) ? p.look : "";
+}
+function migrateNames3(p) {
+  const port = portOf(p);
+  if (port) {
+    const base = lookNames(port);
+    for (const k of KEYS) p.names[k] = base[k];
+  }
+  p.names.v = 3;
+}
 function reasons3(p, pieceOf2) {
   const n = valuesOf3(p).names;
-  const fam2 = pieceOf2 && pieceOf2(p, "names") !== "ygg" ? "A brought-in style's name design draws the names (Characters → Details)" : "";
+  const fam2 = "";
   const r = {};
   for (const k of KEYS) r["names." + k] = fam2;
   const gWhy = fam2 || (n.glow === "none" ? "No glow" : n.glow === "custom" ? "Set by your custom glow" : "");
@@ -3403,8 +3436,14 @@ var COMP_DEFAULTS = {
   focus: "faint",
   font: "chat",
   prompt: "none",
-  promptText: ">"
+  promptText: ">",
+  // 3.76: over a brought-in style's design (it keeps its own look; these start as its own: own / -1 / empty)
+  dFont: "own",
+  dRadius: -1,
+  dFill: "",
+  dEdge: ""
 };
+var COMP_DFONTS = [["own", "The design's own"], ...[["chat", "Message font"], ["ui", "Interface font"], ["heading", "Heading font"], ["mono", "Typewriter (mono)"]]];
 var COMP_FILLS = [["own", "Style's own"], ["tint", "Blur tint"], ["surface", "Surface"], ["surface2", "Raised"], ["bg", "Page"], ["deep", "Deep"], ["clear", "See-through"], ["custom", "Your own"]];
 var COMP_BLURS = [["none", "None"], ["theme", "The theme's"], ["st", "SillyTavern's"], ["blur", "Set here"]];
 var COMP_ROUNDING = [["theme", "The style's"], ["set", "Set here"]];
@@ -3518,6 +3557,7 @@ function reasons4(p) {
   const art = v.design !== "values" ? v.design === "look" ? "The style's own design draws the typing box" : "A whole drawing from a style is on" : "";
   const r = {};
   for (const k of KEYS2) r["comp." + k] = art;
+  for (const k of ["dFont", "dRadius", "dFill", "dEdge"]) r["comp." + k] = "";
   if (art) return r;
   const bars = barsOn(p) ? "Ornate chat bars are on (Messages → Decorations): they draw this" : "";
   if (bars) {
@@ -3859,10 +3899,31 @@ function glyphFor(input) {
   return out;
 }
 var BREAK_SHAPES = { line: { line: "solid" }, double: { line: "double" }, fade: { line: "solid", fade: true }, ornament: { line: "solid", orn: "one" }, glyphs: { line: "none", orn: "three" }, space: { line: "none", orn: "none" } };
-function breakCss(p) {
+function breakCss(p, drawing = "") {
   const b = p.breaks || {};
-  if (b.style !== "values") return "";
-  return dividerCss(b, `${MES} hr`, "var(--lrt-break-look)");
+  if (b.style === "values") return dividerCss(b, `${MES} hr`, "var(--lrt-break-look)");
+  return drawing ? overDrawingCss(b, drawing) : "";
+}
+var DRAWING_COLOUR = {
+  comic: (c) => `--ht-ink: ${c} !important;`,
+  typewriter: (c) => `color: ${c} !important;`,
+  aphelion: (c) => `--aph-holo-beam: linear-gradient(90deg, transparent, ${c} 50%, transparent) !important; --aph-holo-glow: color-mix(in srgb, ${c} 30%, transparent) !important;`,
+  cyberdeck: (c) => `--deck-primary: ${c} !important; --deck-edge-voice: ${c} !important;`,
+  journal: (c) => `--journal-primary-ink: ${c} !important;`
+};
+var DRAWING_FIXED_SIZE = ["journal"];
+var drawingTakesColour = (id) => !!DRAWING_COLOUR[id];
+var drawingTakesSize = (id) => !DRAWING_FIXED_SIZE.includes(id);
+function overDrawingCss(b, id) {
+  const HR = "html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) :is(.mes_text, .mes_reasoning) hr";
+  const d = [];
+  const w = Number(b.dWidth) || 0, sp = Number(b.dSpace) || 0, c = okColor(b.dColor);
+  if (drawingTakesSize(id)) {
+    if (w) d.push(`width: ${num(w, 10, 100, 100)}% !important; margin-left: auto !important; margin-right: auto !important;`);
+    if (sp) d.push(`margin-top: ${num(sp, 0.2, 4, 1)}em !important; margin-bottom: ${num(sp, 0.2, 4, 1)}em !important;`);
+  }
+  if (c && DRAWING_COLOUR[id]) d.push(DRAWING_COLOUR[id](c));
+  return d.length ? `${HR} { ${d.join(" ")} }` : "";
 }
 function dividerCss(b, hr, fallback) {
   const c = okColor(b.color) || fallback;
@@ -4436,6 +4497,9 @@ function migrate(s) {
   const hadMotion = !!s.ui.motion;
   s.ui = { ...structuredClone(UI_DEFAULTS), ...s.ui, phone: { ...UI_DEFAULTS.phone, ...s.ui.phone || {} }, library: { ...UI_DEFAULTS.library, ...s.ui.library || {} }, icons: { ...ICON_DEFAULTS, ...UI_DEFAULTS.icons, ...s.ui.icons || {} }, splash: { ...UI_DEFAULTS.splash, ...s.ui.splash || {} } };
   migrateLore(s);
+  s.ui.auto = { ...UI_DEFAULTS.auto, ...s.ui.auto || {} };
+  s.ui.wsp = { ...UI_DEFAULTS.wsp, ...s.ui.wsp || {}, per: { ...UI_DEFAULTS.wsp.per, ...s.ui.wsp?.per || {} } };
+  s.ui.pins = { chats: {}, who: {}, ...s.ui.pins || {} };
   for (const k of ["motion", "phoneMotion"]) s.ui[k] = { ...structuredClone(UI_DEFAULTS[k]), ...s.ui[k], move: { ...s.ui[k].move || {} }, glow: { ...s.ui[k].glow || {} } };
   if (!hadMotion && s.profiles?.[s.active]?.fx === false) s.ui.motion.level = "still";
   if (!s.v323) {
@@ -4579,7 +4643,8 @@ function migrate(s) {
     p.av = { ...AV_DEFAULTS, ...p.av };
     if (!p.av.from) p.av.from = p.look || "asgard";
     if (p.decorV !== 1) migrateDecor(p);
-    if (p.names?.v !== 2) p.names = migrateNames(p);
+    if (p.names?.v !== 2 && p.names?.v !== 3) p.names = migrateNames(p);
+    if (p.names.v === 2) migrateNames3(p);
     if (!p.comp) p.comp = migrateComp(p);
     if (!p.pan) p.pan = migratePan(p);
     if (!p.bar) p.bar = migrateBar(p);
@@ -4636,10 +4701,57 @@ function remigrate() {
   migrate(s);
   return s;
 }
-var effectiveId = () => {
-  const s = store();
-  return isPhone() && s.phoneTheme && s.profiles[s.phoneTheme] ? s.phoneTheme : s.active;
-};
+function pinKeys() {
+  const c = ctx();
+  let chat = "";
+  try {
+    chat = c.getCurrentChatId?.() || "";
+  } catch {
+  }
+  const ch = c.characterId != null && c.characterId !== "" ? c.characters?.[c.characterId] : null;
+  const who = c.groupId ? "g:" + c.groupId : ch?.avatar ? "c:" + ch.avatar : "";
+  return { chat, who, group: !!c.groupId, name: c.groupId ? c.groups?.find((g) => g.id === c.groupId)?.name || "this group" : ch?.name || "" };
+}
+var shownMemo = null;
+function forgetShowing() {
+  shownMemo = null;
+}
+function showing() {
+  if (shownMemo) return shownMemo;
+  shownMemo = work();
+  if (typeof queueMicrotask === "function") queueMicrotask(() => {
+    shownMemo = null;
+  });
+  else shownMemo = null;
+  return shownMemo ?? work();
+}
+function work() {
+  const s = store(), pins = s.ui?.pins, k = pinKeys();
+  const has2 = (id) => !!(id && s.profiles[id]);
+  if (k.chat && has2(pins?.chats?.[k.chat])) return { why: "chat", id: pins.chats[k.chat] };
+  if (k.who && has2(pins?.who?.[k.who])) return { why: "who", id: pins.who[k.who] };
+  if (isPhone() && has2(s.phoneTheme)) return { why: "phone", id: s.phoneTheme };
+  const a = s.ui?.auto;
+  if (a && a.mode !== "off") {
+    const slot = isDark(a) ? "dark" : "light";
+    if (has2(a[slot])) return { why: "auto", slot, id: a[slot] };
+  }
+  return { why: "chosen", id: s.active };
+}
+var darkMq = null;
+function isDark(a = store().ui?.auto) {
+  if (a?.mode === "system") {
+    darkMq ??= typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+    return !!darkMq?.matches;
+  }
+  const mins = (t) => {
+    const [h, m] = String(t || "").split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+  };
+  const d = /* @__PURE__ */ new Date(), now = d.getHours() * 60 + d.getMinutes(), l = mins(a?.lightAt ?? "07:00"), k = mins(a?.darkAt ?? "19:00");
+  return l < k ? now < l || now >= k : now >= k && now < l;
+}
+var effectiveId = () => showing().id;
 var active = () => store().profiles[effectiveId()];
 var ui = () => store().ui;
 function layout() {
@@ -6248,6 +6360,8 @@ var cornerBox = (path, title, desc, { messages = false, extra = "" } = {}) => `
 var sub = (label2) => `<h5 class="lrt-subhead">${label2}</h5>`;
 var why = (path, row) => `<div class="lrt-why-row" data-why="${path}">${row}</div>`;
 var pSeg = (path, title, desc, list2, { grid = false, swatch = null } = {}) => item(title, desc, `<div class="lrt-seg${grid ? " lrt-seg-grid" : ""}${swatch ? " lrt-seg-sw" : ""}" role="radiogroup" aria-label="${esc2(title)}" data-seg="${path}">${list2.map(([v, l]) => `<button type="button" role="radio" aria-checked="false" data-v="${v}">${swatch ? `<i class="lrt-sw" style="background:${swatch(v)}"></i>` : ""}<span>${esc2(l)}</span></button>`).join("")}</div>`);
+var WSP_LOOKS = [["st", "SillyTavern's"], ["wide", "Wide"], ["ws", "Workspace"]];
+var WSP_PER = [["", "Same as all"], ...WSP_LOOKS];
 var gSeg = (path, title, desc, list2) => item(title, desc, `<div class="lrt-seg" role="radiogroup" aria-label="${esc2(title)}" data-gseg="${path}">${list2.map(([v, l]) => `<button type="button" role="radio" aria-checked="false" data-v="${v}"><span>${esc2(l)}</span></button>`).join("")}</div>`);
 var pCustom = (path, title, desc, kind, ph) => item(title, desc, `<div class="lrt-custom"><input type="text" class="text_pole lrt-custom-in" data-p="${path}" placeholder="${esc2(ph)}" spellcheck="false" autocomplete="off"><small class="lrt-parse" data-parse="${path}" data-parse-kind="${kind}"></small></div>`, { cls: "lrt-item-wide" });
 var SWATCH = { edge: "var(--lrt-line-strong, #777)", accent: "var(--lrt-accent)", warm: "var(--lrt-warm, var(--lrt-accent))", accent2: "var(--lrt-accent2, var(--lrt-accent))", text: "var(--lrt-text, #ddd)", line: "var(--lrt-line-strong, #777)", accentline: "var(--lrt-accent-line, var(--lrt-accent))", muted: "var(--lrt-muted, #999)", speaker: "conic-gradient(#e0705a, #e0c35a, #5ac38a, #5a8ae0, #b05ae0, #e0705a)", custom: "repeating-linear-gradient(45deg, #888 0 3px, #444 3px 6px)" };
@@ -6287,6 +6401,7 @@ var COLOUR_HINTS = {
   chatText: "The plain message text, not dialogue or italics. Empty: the theme's own",
   userText: "The plain text of your own messages, so it can differ from the character's. Empty: the same as theirs",
   userQuote: "Dialogue in your own messages. Empty: the same as the character's",
+  userEdge: "The border around your messages, where the box has one. Empty: the style's own",
   userEm: "Italics in your own messages. Empty: the same as the character's",
   parch: "The paper behind each message",
   ink: "Text on the parchment",
@@ -6325,14 +6440,20 @@ var ALL_COLOUR_GROUPS = [
   ["Dialogue", "dialogue", "fonts|speech|Fonts → Dialogue"],
   ["Italics", "actions", "fonts|actions|Fonts → Actions and thoughts"],
   ["Interface text", "uitext", "fonts|uitext|Fonts → SillyTavern UI"],
-  ["Decoration", "deco", "messages|decor|Messages → Decorations"]
+  ["Decoration", "deco", "messages|decor|Messages → Decorations"],
+  ["Wax seals", "seals", "messages|decor|Messages → Decorations"]
+  // 3.75
 ];
 function colorRowsHtml(look, group) {
   const hints = { ...COLOUR_HINTS, ...isModern(look) ? MODERN_HINTS : {}, ...PAPER_LOOKS.includes(look) ? PAPER_HINTS : {} };
   const fields = new Map(colorFieldsFor(look));
   if (group === "all") {
-    for (const [k, l] of [["accent2", "Second accent"], ["warm", "Warm accent"], ["stripe", "Stripe and rail"], ["hint", "Helper text"]]) if (!fields.has(k)) fields.set(k, l);
+    for (const [k, l] of [["accent2", "Second accent"], ["warm", "Warm accent"], ["stripe", "Stripe and rail"], ["hint", "Helper text"], ["waxChar", "The character's wax"], ["waxUser", "Your wax"]]) if (!fields.has(k)) fields.set(k, l);
     return ALL_COLOUR_GROUPS.map(([label2, g, home]) => {
+      if (g === "page") {
+        const keys2 = COLOR_GROUPS.page.filter((k) => fields.has(k));
+        return `<div class="lrt-allcol-head">${sub(label2)}</div>` + keys2.map((k) => colour(k, esc2(fields.get(k)), hints[k] || "")).join("") + pRange("colors.stripeA", "Stripe strength", "How solid the column behind the avatar is", 0, 1, 0.01);
+      }
       const keys = COLOR_GROUPS[g].filter((k) => fields.has(k));
       if (!keys.length) return "";
       const [pg, sec, where2] = home.split("|");
@@ -6372,11 +6493,25 @@ var startSelects = () => `
             <button type="button" class="menu_button menu_button_icon lrt-saveas" title="Save as new theme: make these choices a new theme; this one goes back to how it was saved"><i class="fa-solid fa-copy"></i></button>
             <button type="button" class="menu_button menu_button_icon lrt-lock" title="Lock this theme"><i class="fa-solid fa-lock-open"></i></button>
             <button type="button" class="menu_button menu_button_icon lrt-q-revert" title="Restore: go back to the last save of this theme"><i class="fa-solid fa-clock-rotate-left"></i></button>
+            <button type="button" class="menu_button menu_button_icon lrt-keepcopy" title="Keep a copy: a copy of this theme as it is now, saved; you stay on this one and keep editing"><i class="fa-solid fa-clone"></i></button>
             <button type="button" class="menu_button menu_button_icon lrt-newtheme" title="New theme: a theme of your own, made from a style"><i class="fa-solid fa-plus"></i></button>
           </div>
           <p class="lrt-start-state lrt-q-state"></p>
           <div class="lrt-start-row lrt-start-phone"><span class="lrt-start-lbl"><i class="fa-solid fa-mobile-screen"></i> On phones</span><select class="text_pole lrt-q-phonetheme" title="The theme phones and tablets show; the computer keeps its own"></select></div>
           <p class="lrt-start-state lrt-q-device"></p>
+        </div>
+        <div class="lrt-start-box lrt-which">
+          <h4 class="lrt-start-h"><i class="fa-solid fa-thumbtack"></i>Which theme shows</h4>
+          <p class="lrt-start-d">Pin a theme to this chat, or to its character or group, and it shows whenever that chat is open. Light and dark can switch by themselves. A pin comes first, then the phone's own theme, then light and dark.</p>
+          <div class="lrt-start-row"><label class="lrt-start-lbl" for="lrt-pin-chat"><i class="fa-solid fa-comment"></i> This chat</label><select id="lrt-pin-chat" class="text_pole lrt-pin" data-pin="chat"></select></div>
+          <div class="lrt-start-row"><label class="lrt-start-lbl lrt-pin-who-lbl" for="lrt-pin-who"><i class="fa-solid fa-user"></i> This character</label><select id="lrt-pin-who" class="text_pole lrt-pin" data-pin="who"></select></div>
+          <div class="lrt-start-row"><label class="lrt-start-lbl" for="lrt-auto-mode"><i class="fa-solid fa-circle-half-stroke"></i> Light and dark</label><select id="lrt-auto-mode" class="text_pole lrt-auto" data-auto="mode">
+            <option value="off">Off</option><option value="system">Follow the device's setting</option><option value="time">By the clock</option></select></div>
+          <div class="lrt-auto-more">
+            <div class="lrt-start-row"><label class="lrt-start-lbl" for="lrt-auto-light"><i class="fa-solid fa-sun"></i> Light</label><select id="lrt-auto-light" class="text_pole lrt-auto lrt-auto-theme" data-auto="light"></select><input type="time" class="text_pole lrt-auto lrt-auto-at" data-auto="lightAt" aria-label="Light from"></div>
+            <div class="lrt-start-row"><label class="lrt-start-lbl" for="lrt-auto-dark"><i class="fa-solid fa-moon"></i> Dark</label><select id="lrt-auto-dark" class="text_pole lrt-auto lrt-auto-theme" data-auto="dark"></select><input type="time" class="text_pole lrt-auto lrt-auto-at" data-auto="darkAt" aria-label="Dark from"></div>
+          </div>
+          <p class="lrt-start-state lrt-q-why"></p>
         </div>
         <div class="lrt-start-box">
           <h4 class="lrt-start-h"><i class="fa-solid fa-wand-magic-sparkles"></i>Style</h4>
@@ -6548,7 +6683,13 @@ function messagesPage() {
           ${pToggle("think.soft", "Pressed in", "Slightly soft, as typed through a carbon")}
           ${pToggle("think.tint", "Shaded behind", "A faint panel behind the thoughts")}
           ${pSeg("think.line", "Line beside them", "", THINK_LINES, { grid: true })}
-          ${when("think.line=solid,dashed,fade", pSeg("think.lw", "Thickness", "", [[1, "1px"], [2, "2px"]]))}`)}`, { icon: "fa-brain" })}
+          ${when("think.line=solid,dashed,fade", pSeg("think.lw", "Thickness", "", [[1, "1px"], [2, "2px"]]))}`)}
+        ${when("$thkdraw=yes", `
+          <p class="lrt-note">A brought-in design keeps its line, marks and frame. These change the thoughts inside it; each starts as the design's own.</p>
+          ${pRange("think.dSize", "Size", "Relative to the message text. 0: the design's own", 0, 1.4, 0.02)}
+          ${pSeg("think.dFont", "Font", "", THINK_DFONTS)}
+          ${pSeg("think.dItalic", "Slant", "", THINK_DITALICS)}
+          ${pColour("think.dHex", "Colour", "Empty: the design's own")}`)}`, { icon: "fa-brain" })}
       ${section("breaks", "Lines", `
         <p class="lrt-note">A line with only <code>---</code> or <code>***</code> in a message becomes a scene break.</p>
         ${pSelect("breaks.style", "Scene breaks", "The style's own, the rows below, or a drawing", BREAK_LIST)}
@@ -6565,6 +6706,13 @@ function messagesPage() {
           ${pRange("breaks.thick", "Line thickness", "In pixels", 1, 6, 1)}
           ${pRange("breaks.width", "Width", "Of the message", 10, 100, 5)}
           ${pRange("breaks.space", "Space around it", "Above and below, in lines", 0.2, 4, 0.1)}`)}
+        ${when("$hrdraw=yes", `
+          <p class="lrt-note">A brought-in drawing keeps its shape. At 0 (or empty) each of these is the drawing's own.</p>
+          ${when("$hrsize=yes", `
+            ${pRange("breaks.dWidth", "Width", "Of the message. 0: the drawing's own", 0, 100, 5)}
+            ${pRange("breaks.dSpace", "Space around it", "Above and below, in lines. 0: the drawing's own", 0, 4, 0.1)}`)}
+          ${when("$hrcol=yes", pColour("breaks.dColor", "Colour", "Empty: the drawing's own colours"))}
+          ${when("$hrcol=no", '<p class="lrt-note">This drawing is in colours of its own.</p>')}`)}
         ${sub("Context limit line")}
         ${pSelect("chat.ctxStyle", "Style", "The line above the oldest message still sent to the AI", CTX_STYLES)}
         ${when("chat.ctxStyle=solid,dashed,dotted,double", `
@@ -6573,6 +6721,12 @@ function messagesPage() {
       ${section("composer", "Typing box", `
         ${partFrom("comp", "typing box")}
         ${why("iface.composer", pSelect("iface.composer", "Drawn from", "The rows below, or a whole drawing from one of the styles (its buttons too)", COMPOSER_LIST))}
+        ${when("$compdraw=yes", `
+          <p class="lrt-note">A brought-in design keeps its own look and buttons. These change it; each starts as the design's own.</p>
+          ${pSeg("comp.dFont", "Font", "The letters you type", COMP_DFONTS, { grid: true })}
+          ${pRange("comp.dRadius", "Corners", "How round, in pixels. -1: the design's own", -1, 40, 1)}
+          ${pColour("comp.dFill", "Fill colour", "Empty: the design's own. A textured box keeps its texture")}
+          ${pColour("comp.dEdge", "Border colour", "Empty: the design's own")}`)}
         ${sub("Fill")}
         ${why("comp.fill", pSeg("comp.fill", "Fill", "Blur tint is SillyTavern's own (User Settings); Page is the page colour, Deep a shade darker", COMP_FILLS, { grid: true }))}
         ${when("comp.fill=custom", why("comp.fill", pColour("comp.fillHex", "Your own colour", "")))}
@@ -6966,6 +7120,28 @@ function generalPage() {
         ${toggle("lrt-sections", "Split long menus into sections", "AI Response (Chat Completion), User Settings and Formatting show one section at a time, with a row of section buttons at the top")}
         ${toggle("lrt-pin-push", "Move the chat aside", "Make room for a pinned panel instead of letting it cover the chat (wide screens)")}
         <div class="lrt-buttons"><div class="menu_button" id="lrt-sheet-reset"><i class="fa-solid fa-arrows-left-right-to-line"></i>Reset all panel widths</div></div>`, { icon: "fa-window-maximize" })}
+      ${section("panellooks", "Panel looks", `
+        <p class="lrt-note">SillyTavern's own panels in a wider frame. <b>Wide</b> keeps SillyTavern's drawers and columns and adds a title bar, the width and your spacing. <b>Workspace</b> adds a list down the side to move between sections, and puts the settings on cards. Pinned panels keep SillyTavern's look.</p>
+        ${gSeg("wsp.look", "Panel look", "For every panel below that is set to Same as all", WSP_LOOKS)}
+        ${when("$wsp=on", `
+          ${gSeg("wsp.bar", "Title bar", "", [["slim", "Slim"], ["normal", "Normal"], ["tall", "Tall"]])}
+          ${gSeg("wsp.title", "Title in", "", [["heading", "Heading font"], ["ui", "Interface font"]])}
+          ${gSeg("wsp.width", "Width", "Drawer keeps the width you dragged the panel to. Wide screens only; on phones panels fill the screen", [["drawer", "Drawer"], ["wide", "Wide"], ["full", "Full"]])}
+          ${gSeg("wsp.side", "Side list", "Workspace look: a list down the side, or a row of buttons along the top. Long panels: those with four sections or more", [["long", "Long panels"], ["always", "Always"], ["never", "Never"]])}
+          ${item("Space inside the edges", "In pixels", range('data-g="wsp.pad"', 4, 48, 1))}
+          ${item("Space between cards", "In pixels", range('data-g="wsp.gap"', 4, 40, 1))}
+          ${item("Space around the panel", "In pixels, wide screens", range('data-g="wsp.around"', 0, 80, 1))}`)}
+        ${sub("Each panel")}
+        ${gSelect("wsp.per.ext", "Extensions", "", WSP_PER)}
+        ${gSelect("wsp.per.user", "User Settings", "", WSP_PER)}
+        ${gSelect("wsp.per.presets", "Presets", "", WSP_PER)}
+        ${gSelect("wsp.per.conn", "Connections", "", WSP_PER)}
+        ${gSelect("wsp.per.fmt", "AI Response Formatting", "", WSP_PER)}
+        ${gSelect("wsp.per.persona", "Persona", "", WSP_PER)}
+        ${gSelect("wsp.per.wi", "World Info", "", WSP_PER)}
+        ${gSelect("wsp.per.chars", "Characters", "", WSP_PER)}
+        ${gSelect("wsp.per.bg", "Backgrounds", "", WSP_PER)}
+        <p class="lrt-note">Same as all follows Panel look above.</p>`, { icon: "fa-table-columns" })}
       ${section("controls", "Controls", `
         ${pSelect("iface.popups", "Dialogs, notices and menus", "Popups, toasts and drop-down lists. They follow the panel choices", IF_POPUPS)}
         ${pSelect("iface.lists", "Lists", "Characters, group members and lorebook entries", IF_LISTS)}
@@ -7215,7 +7391,8 @@ function panelHtml() {
         <div class="menu_button" id="lrt-import"><i class="fa-solid fa-file-import"></i>Import</div>
         <div class="menu_button" id="lrt-export"><i class="fa-solid fa-file-export"></i>Export</div>
         <div class="menu_button" id="lrt-recipe" title="Every choice, without your custom CSS, links or pictures"><i class="fa-solid fa-share-nodes"></i>Share recipe</div>
-        <div class="menu_button" id="lrt-dup"><i class="fa-solid fa-copy"></i>Duplicate</div>
+        <div class="menu_button" id="lrt-dup" title="A copy of this theme, and switch to it"><i class="fa-solid fa-copy"></i>Duplicate</div>
+        <div class="menu_button lrt-keepcopy" title="A copy of this theme as it is now; you stay on this one"><i class="fa-solid fa-clone"></i>Keep a copy</div>
         <div class="menu_button" id="lrt-rename"><i class="fa-solid fa-pen"></i>Rename</div>
         <div class="menu_button caution" id="lrt-del"><i class="fa-solid fa-trash"></i>Delete</div>
         <input type="file" id="lrt-file" accept=".json,application/json" hidden>
@@ -7546,6 +7723,8 @@ function textColourCss(p) {
   if (uq || ue) out.push(`${U}, ${U} .mes_text { ${uq ? `--lrt-quote: ${uq} !important; --SmartThemeQuoteColor: ${uq} !important;` : ""}${ue ? ` --lrt-em: ${ue} !important; --SmartThemeEmColor: ${ue} !important;` : ""} }`);
   if (ue) out.push(`${U} .mes_text :is(em, i) { color: ${ue} !important; }`);
   if (uq) out.push(`${U} .mes_text :is(q, .lrt-quote), ${U} .mes_text :is(q, .lrt-quote) :is(em, i) { color: ${uq} !important; }`);
+  const ug = okColor(c.userEdge);
+  if (ug) out.push(`html.lrt-on:not(.lrt-famlay):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes[is_user="true"] > .mes_block, html.lrt-on.lrt-famlay:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes[is_user="true"], html.lrt-on.lrt-pcd:not(.lrt-pcd-flat):not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes[is_user="true"] { border-color: ${ug} !important; }`);
   const cc = okColor(n.charColor), uc = okColor(n.userColor);
   if (cc) out.push(`html.lrt-on:not(#lrtx) #chat .mes[is_user="false"] .ch_name .name_text { color: ${cc} !important; -webkit-text-fill-color: currentColor; }`);
   if (uc) out.push(`html.lrt-on:not(#lrtx) #chat .mes[is_user="true"] .ch_name .name_text { color: ${uc} !important; -webkit-text-fill-color: currentColor; }`);
@@ -7574,9 +7753,10 @@ function nameDecls(n) {
 }
 var GROUPS = { font: ["font"], size: ["size"], weight: ["weight"], italic: ["italic"], case: ["case"], spacing: ["spacing"], glow: ["glow", "glowColor", "glowHex", "glowAlpha", "glowSize", "glowCss"], ul: ["ul", "ulThick", "ulColor", "ulHex", "ulAlpha"] };
 function namesTouched(p) {
-  if (pieceOf(p, "names") !== "ygg") return [];
+  const pc = pieceOf(p, "names");
+  if (pc !== "ygg" && !PORT_LOOKS.includes(pc)) return [];
   const n = { ...NAMES_VALUES, ...p.names }, area = partsOf(p).names;
-  const base = lookNames(OWN_LOOKS.includes(area) && !ROW_LOOKS.includes(area) ? area : "none");
+  const base = PORT_LOOKS.includes(pc) ? lookNames(pc) : lookNames(OWN_LOOKS.includes(area) && !ROW_LOOKS.includes(area) ? area : "none");
   return Object.keys(GROUPS).filter((g) => GROUPS[g].some((k) => String(n[k] ?? "") !== String(base[k] ?? "")));
 }
 function nameCss(p) {
@@ -7766,6 +7946,7 @@ function openSheet() {
   return document.querySelector("#top-settings-holder .drawer-content.openDrawer[id]:not(.pinnedOpen)") || document.querySelector("#top-settings-holder .drawer-content.openDrawer[id]");
 }
 function sideOf(sheet) {
+  if (sheet.classList.contains("lrt-wsp") && !sheet.classList.contains("pinnedOpen")) return "top";
   if (layout().panelStyle === "centre" && !sheet.classList.contains("pinnedOpen")) return "top";
   const side = layout().railSide;
   return (side === "top" || side === "bottom") && sheet.classList.contains("pinnedOpen") ? "left" : side;
@@ -7793,6 +7974,12 @@ function updateGrip() {
   if (!r.width || !r.height) {
     g.classList.remove("is-on");
     updatePins();
+    return;
+  }
+  const framed = sheet.classList.contains("lrt-wsp") && !sheet.classList.contains("pinnedOpen");
+  if (framed && (ui()?.wsp?.width || "wide") !== "drawer") {
+    g.classList.remove("is-on");
+    updatePins(sheet, r, sideOf(sheet));
     return;
   }
   const side = sideOf(sheet);
@@ -8064,6 +8251,158 @@ function watchArt() {
   scheduleArt();
 }
 
+// src/features/wsp.js
+var WSP_PANELS = {
+  ext: { id: "rm_extensions_block", title: "Extensions", tools: [["extensions_details", "Manage extensions", "fa-cubes"], ["third_party_extension_button", "Install extension", "fa-plus", true]] },
+  user: { id: "user-settings-block", title: "User Settings" },
+  presets: { id: "left-nav-panel", title: "Presets", label: "preset" },
+  conn: { id: "rm_api_block", title: "Connections", label: "status" },
+  fmt: { id: "AdvancedFormatting", title: "AI Response Formatting", tools: [["af_master_import", "Import", "fa-file-import"], ["af_master_export", "Export", "fa-file-export"]] },
+  persona: { id: "PersonaManagement", title: "Persona" },
+  wi: { id: "WorldInfo", title: "World Info" },
+  bg: { id: "Backgrounds", title: "Backgrounds" },
+  chars: { id: "right-nav-panel", title: "Characters" }
+};
+var KEY_OF = Object.fromEntries(Object.entries(WSP_PANELS).map(([k, v]) => [v.id, k]));
+var cfg = () => ui()?.wsp || {};
+var okLook = (v) => ["st", "wide", "ws"].includes(v) ? v : "";
+function lookOf(id) {
+  const key2 = KEY_OF[id];
+  if (!key2 || !store()?.enabled || !document.documentElement.classList.contains("lrt-on")) return "st";
+  const c = cfg();
+  return okLook(c.per?.[key2]) || okLook(c.look) || "st";
+}
+var anyWsp = () => Object.values(WSP_PANELS).some((p) => lookOf(p.id) !== "st");
+var num2 = (v, lo, hi, d) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
+};
+var BAR_H = { slim: 44, normal: 56, tall: 70 };
+function wspCss() {
+  const c = cfg();
+  const w = c.width === "full" ? "100vw" : "1280px";
+  return `:root:root { --lrt-ws-pad: ${num2(c.pad, 4, 48, 22)}px; --lrt-ws-gap: ${num2(c.gap, 4, 40, 18)}px; --lrt-ws-around: ${num2(c.around, 0, 80, 18)}px; --lrt-ws-bar: ${BAR_H[c.bar] || 56}px; --lrt-ws-w: ${w}; }`;
+}
+var iconOf2 = (panel) => {
+  const ic = panel.closest(".drawer")?.querySelector(".drawer-icon");
+  const keep = [...ic?.classList || []].filter((c) => /^fa-/.test(c));
+  return keep.length ? keep.join(" ") : "fa-solid fa-window-maximize";
+};
+var visible2 = (el2) => !!el2 && getComputedStyle(el2).display !== "none" && !el2.closest(".displayNone");
+function makeBar(panel, def) {
+  const bar2 = document.createElement("header");
+  bar2.className = "lrt-wsbar";
+  const tools = (def.tools || []).map(([id, label2, icon, main]) => `<button type="button" class="lrt-wsbar-btn${main ? " is-main" : ""}" data-press="${id}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label2}</span></button>`).join("");
+  bar2.innerHTML = `<i class="lrt-wsbar-icon ${iconOf2(panel)}" aria-hidden="true"></i><h2 class="lrt-wsbar-title"></h2><span class="lrt-wsbar-sub"></span><span class="lrt-wsbar-fill"></span>` + (def.label ? '<button type="button" class="lrt-wsbar-label"></button>' : "") + tools + '<button type="button" class="lrt-wsbar-close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>';
+  bar2.querySelector(".lrt-wsbar-title").textContent = def.title;
+  bar2.querySelector(".lrt-wsbar-close").setAttribute("aria-label", "Close " + def.title);
+  bar2.querySelector(".lrt-wsbar-close").title = "Close";
+  bar2.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.classList.contains("lrt-wsbar-close")) {
+      panel.closest(".drawer")?.querySelector(".drawer-toggle")?.click();
+      return;
+    }
+    if (b.dataset.press) {
+      document.getElementById(b.dataset.press)?.click();
+      return;
+    }
+    if (b.classList.contains("lrt-wsbar-label")) {
+      const target2 = def.label === "preset" ? presetSelect() : document.getElementById("main_api");
+      if (!target2) return;
+      target2.scrollIntoView({ block: "center", behavior: "smooth" });
+      target2.focus({ preventScroll: true });
+      try {
+        target2.showPicker?.();
+      } catch {
+      }
+    }
+  });
+  panel.prepend(bar2);
+  return bar2;
+}
+var PRESET_LISTS = { openai: "settings_preset_openai", novel: "settings_preset_novel", textgenerationwebui: "settings_preset_textgenerationwebui", kobold: "settings_preset", koboldhorde: "settings_preset" };
+var presetSelect = () => document.getElementById(PRESET_LISTS[document.getElementById("main_api")?.value] || "") || [...document.querySelectorAll("#respective-presets-block select")].find(visible2);
+function labelText(def) {
+  if (def.label === "preset") {
+    const sel2 = presetSelect();
+    return sel2?.selectedOptions?.[0]?.textContent?.trim() || "";
+  }
+  if (def.label === "status") {
+    const st = [...document.querySelectorAll("#rm_api_block .online_status")].find(visible2);
+    const txt = st?.querySelector(".online_status_text")?.textContent?.trim() || "";
+    const ok = !!st?.querySelector(".online_status_indicator.success");
+    return txt ? { txt, ok } : "";
+  }
+  return "";
+}
+function refreshBar(id) {
+  const panel = document.getElementById(id);
+  const bar2 = panel?.querySelector(":scope > .lrt-wsbar");
+  if (!bar2) return;
+  const def = WSP_PANELS[KEY_OF[id]];
+  const cur2 = panel.querySelector(".lrt-secnav-btn.is-on");
+  bar2.querySelector(".lrt-wsbar-sub").textContent = cur2 ? cur2.dataset.label || cur2.textContent.trim() : "";
+  const lab = bar2.querySelector(".lrt-wsbar-label");
+  if (lab) {
+    const v = labelText(def);
+    const txt = typeof v === "string" ? v : v.txt;
+    lab.hidden = !txt;
+    lab.classList.toggle("is-ok", typeof v === "object" && v.ok);
+    lab.classList.toggle("is-status", def.label === "status");
+    lab.textContent = txt;
+  }
+}
+function updateWsp() {
+  const root2 = document.documentElement;
+  const on2 = root2.classList.contains("lrt-on") && store()?.enabled;
+  const c = cfg();
+  for (const [key2, def] of Object.entries(WSP_PANELS)) {
+    const panel = document.getElementById(def.id);
+    if (!panel) continue;
+    const look = on2 ? lookOf(def.id) : "st";
+    panel.classList.toggle("lrt-wsp", look !== "st");
+    panel.classList.toggle("lrt-wsp-wide", look === "wide");
+    panel.classList.toggle("lrt-wsp-ws", look === "ws");
+    let bar2 = panel.querySelector(":scope > .lrt-wsbar");
+    if (look === "st") {
+      bar2?.remove();
+      continue;
+    }
+    if (!bar2) bar2 = makeBar(panel, def);
+    panel.dataset.lrtWsp = key2;
+    refreshBar(def.id);
+  }
+  const any = on2 && anyWsp();
+  root2.classList.toggle("lrt-wsp-any", any);
+  for (const k of ["slim", "tall"]) root2.classList.toggle("lrt-ws-bar-" + k, any && c.bar === k);
+  root2.classList.toggle("lrt-ws-title-ui", any && c.title === "ui");
+  for (const k of ["drawer", "wide", "full"]) root2.classList.toggle("lrt-ws-w-" + k, any && (c.width || "wide") === k);
+  updateSections();
+}
+var WSP_STATE_CLASSES = ["lrt-wsp-any", "lrt-ws-bar-slim", "lrt-ws-bar-tall", "lrt-ws-title-ui", "lrt-ws-w-drawer", "lrt-ws-w-wide", "lrt-ws-w-full"];
+function watchWsp() {
+  let t = 0;
+  const later3 = () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      for (const p of Object.values(WSP_PANELS)) refreshBar(p.id);
+    }, 150);
+  };
+  document.addEventListener("change", (e) => {
+    if (e.target?.closest?.("#left-nav-panel, #rm_api_block")) later3();
+  }, true);
+  document.addEventListener("lrt-sec-shown", (e) => refreshBar(e.detail?.id));
+  const status = document.querySelectorAll("#rm_api_block .online_status_text");
+  for (const el2 of status) new MutationObserver(later3).observe(el2, { childList: true, characterData: true, subtree: true });
+  window.addEventListener("resize", () => {
+    clearTimeout(t);
+    t = setTimeout(updateWsp, 200);
+  });
+  updateWsp();
+}
+
 // src/features/sections.js
 var $id = (id) => document.getElementById(id);
 var text3 = (el2) => (el2?.textContent || "").replace(/\s+/g, " ").trim();
@@ -8125,14 +8464,83 @@ var MENUS = {
         { key: "bias", label: text3(bias?.querySelector(".range-block-title")) || "Logit Bias", els: [bias] }
       ];
     }
+  },
+  // 3.77: Workspace look only. Each extension's settings (anything with a drawer header) is a section.
+  "rm_extensions_block": {
+    onlyWs: true,
+    fresh: true,
+    // extensions add their settings late, so the list is made again each time it opens
+    mountBefore: () => $id("extensions_settings")?.parentElement,
+    columns: () => ["extensions_settings", "extensions_settings2"].map($id).filter(Boolean),
+    sections: () => extSections()
   }
 };
+function extSections() {
+  const out = [], seen = /* @__PURE__ */ new Set();
+  for (const col of ["extensions_settings", "extensions_settings2"].map($id).filter(Boolean)) {
+    for (const el2 of col.children) {
+      const head = el2.querySelector(".inline-drawer-header");
+      if (!head || getComputedStyle(el2).display === "none") continue;
+      const label2 = text3(head.querySelector("b")) || text3(head);
+      if (!label2) continue;
+      let key2 = "x-" + (el2.id || label2).replace(/[^\w]+/g, "-").toLowerCase();
+      while (seen.has(key2)) key2 += "-";
+      seen.add(key2);
+      out.push({ key: key2, label: label2, group: el2.classList.contains("extension_container") ? "Built in" : "Installed", els: [el2], open: el2.matches(".inline-drawer") ? el2 : el2.querySelector(".inline-drawer") });
+    }
+  }
+  return out.sort((a, b) => a.group === b.group ? a.label.localeCompare(b.label) : a.group === "Installed" ? -1 : 1);
+}
 var built = /* @__PURE__ */ new Map();
 var storeKey = (id) => "lrt-sec-" + id;
-function enabled() {
-  const html = document.documentElement;
-  return html.classList.contains("lrt-on") && layout().sections !== false;
+var wsOn = (id) => lookOf(id) === "ws" && !$id(id)?.classList.contains("pinnedOpen");
+function enabled(id) {
+  if (!document.documentElement.classList.contains("lrt-on")) return false;
+  if (wsOn(id)) return true;
+  return !MENUS[id]?.onlyWs && layout().sections !== false;
 }
+function modeOf(id, n) {
+  if (!wsOn(id) || isPhone()) return "top";
+  const side = ui()?.wsp?.side || "long";
+  return side === "never" ? "top" : side === "always" ? "side" : n >= 4 ? "side" : "top";
+}
+var CARD_CLS = ["lrt-ws-card", "lrt-ws-span", "lrt-ws-cardgrid", "lrt-ws-head", "lrt-ws-open"];
+var isHeading = (el2) => /^H[1-6]$/.test(el2.tagName) || el2.classList.contains("standoutHeader");
+var wideContent = (el2) => !!el2.querySelector("textarea, #completion_prompt_manager, table");
+function clearCards(b) {
+  for (const el2 of b.carded || []) el2.classList.remove(...CARD_CLS, "lrt-ws-grid");
+  b.carded = [];
+}
+function cardsFor(b, sec) {
+  clearCards(b);
+  if (!b.ws || !sec) return;
+  const mark3 = (el2, ...c) => {
+    el2.classList.add(...c);
+    b.carded.push(el2);
+  };
+  if (sec.open) mark3(sec.open, "lrt-ws-open");
+  const els = sec.els;
+  const parents = new Set(els.map((el2) => el2.parentElement));
+  if (els.length > 6 && parents.size === 1) {
+    const parent = [...parents][0];
+    if (parent && !parent.classList.contains("drawer-content")) {
+      mark3(parent, "lrt-ws-card", "lrt-ws-cardgrid", "lrt-ws-span");
+      if (parent.parentElement) mark3(parent.parentElement, "lrt-ws-grid");
+      return;
+    }
+  }
+  for (const p of parents) if (p && !p.classList.contains("drawer-content")) mark3(p, "lrt-ws-grid");
+  const cards = els.filter((el2) => !isHeading(el2));
+  for (const el2 of els) {
+    if (isHeading(el2)) {
+      mark3(el2, "lrt-ws-head");
+      continue;
+    }
+    mark3(el2, "lrt-ws-card");
+    if (cards.length === 1 || wideContent(el2)) el2.classList.add("lrt-ws-span");
+  }
+}
+var wordsOf = (s) => s._words ??= (s.label + " " + s.els.map((el2) => el2.textContent).join(" ")).replace(/\s+/g, " ").toLowerCase().slice(0, 2e4);
 function show(id, key2) {
   const b = built.get(id);
   if (!b) return;
@@ -8145,26 +8553,30 @@ function show(id, key2) {
   for (const s of b.sections) for (const el2 of s.els) el2.classList.toggle("lrt-sec-off", s.key !== key2);
   const cur2 = b.sections.find((s) => s.key === key2);
   for (const col of b.columns) col.classList.toggle("lrt-sec-empty", !cur2.els.some((el2) => col === el2 || col.contains(el2)));
-  b.nav.querySelectorAll("button").forEach((btn3) => {
+  b.nav.querySelectorAll("button[data-sec]").forEach((btn3) => {
     const on2 = btn3.dataset.sec === key2;
     btn3.classList.toggle("is-on", on2);
     btn3.setAttribute("aria-selected", String(on2));
   });
+  cardsFor(b, cur2);
+  document.dispatchEvent(new CustomEvent("lrt-sec-shown", { detail: { id } }));
 }
 function teardown(id) {
   const b = built.get(id);
   if (!b) return;
   for (const s of b.sections) for (const el2 of s.els) el2.classList.remove("lrt-sec-off");
   for (const col of b.columns) col.classList.remove("lrt-sec-empty");
+  clearCards(b);
   b.nav.remove();
-  $id(id)?.classList.remove("lrt-sectioned", "lrt-sec-search");
+  $id(id)?.classList.remove("lrt-sectioned", "lrt-sec-search", "lrt-ws-side");
   built.delete(id);
+  document.dispatchEvent(new CustomEvent("lrt-sec-shown", { detail: { id } }));
 }
 function build2(id) {
   const def = MENUS[id];
   const panel = $id(id);
   if (!def || !panel) return;
-  const want = enabled() && (!def.when || def.when());
+  const want = enabled(id) && (!def.when || def.when());
   if (!want) {
     teardown(id);
     return;
@@ -8173,28 +8585,65 @@ function build2(id) {
   const mount = def.mountBefore();
   if (!mount) return;
   const sections = def.sections().map((s) => ({ ...s, els: (s.els || []).filter(Boolean) })).filter((s) => s.els.length);
-  if (sections.length < 2) return;
-  const nav = document.createElement("div");
-  nav.className = "lrt-secnav";
-  nav.setAttribute("role", "tablist");
+  if (sections.length < (wsOn(id) ? 1 : 2)) return;
+  const mode = modeOf(id, sections.length), ws = wsOn(id);
+  const nav = document.createElement(mode === "side" ? "nav" : "div");
+  nav.className = mode === "side" ? "lrt-wsside" : "lrt-secnav";
+  let list2 = nav;
+  if (mode === "side") {
+    nav.setAttribute("aria-label", "Sections");
+    nav.innerHTML = '<label class="lrt-wsside-find"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Find a setting" aria-label="Find a section or setting"></label><div class="lrt-wsside-list" role="tablist" aria-orientation="vertical"></div>';
+    list2 = nav.querySelector(".lrt-wsside-list");
+  } else nav.setAttribute("role", "tablist");
+  let group = "";
   for (const s of sections) {
+    if (mode === "side" && s.group && s.group !== group) {
+      group = s.group;
+      const g = document.createElement("div");
+      g.className = "lrt-wsside-grp";
+      g.textContent = group;
+      list2.appendChild(g);
+    }
     const btn3 = document.createElement("button");
     btn3.type = "button";
     btn3.className = "lrt-secnav-btn";
     btn3.dataset.sec = s.key;
+    btn3.dataset.label = s.label;
     btn3.setAttribute("role", "tab");
     btn3.textContent = s.label;
-    nav.appendChild(btn3);
+    list2.appendChild(btn3);
   }
   nav.addEventListener("click", (e) => {
     const btn3 = e.target.closest(".lrt-secnav-btn");
     if (!btn3) return;
     show(id, btn3.dataset.sec);
-    nav.closest(".drawer-content, .scrollableInner")?.scrollTo({ top: 0 });
+    const scroller = nav.closest(".scrollableInner") || nav.closest(".drawer-content");
+    scroller?.scrollTo({ top: 0 });
   });
-  mount.before(nav);
+  if (mode === "side") {
+    nav.querySelector("input").addEventListener("input", function() {
+      const q = this.value.trim().toLowerCase();
+      for (const btn3 of list2.querySelectorAll(".lrt-secnav-btn")) {
+        const s = sections.find((x) => x.key === btn3.dataset.sec);
+        btn3.hidden = !!q && !q.split(/\s+/).every((w) => wordsOf(s).includes(w));
+      }
+      for (const g of list2.querySelectorAll(".lrt-wsside-grp")) {
+        let n = g.nextElementSibling, any = false;
+        while (n && !n.classList.contains("lrt-wsside-grp")) {
+          if (!n.hidden) any = true;
+          n = n.nextElementSibling;
+        }
+        g.hidden = !any;
+      }
+    });
+    const scroller = panel.querySelector(":scope > .scrollableInner") || panel;
+    const bar2 = scroller.querySelector(":scope > .lrt-wsbar");
+    if (bar2) bar2.after(nav);
+    else scroller.prepend(nav);
+    panel.classList.add("lrt-ws-side");
+  } else mount.before(nav);
   panel.classList.add("lrt-sectioned");
-  built.set(id, { nav, sections, columns: (def.columns?.() || []).filter(Boolean), current: null });
+  built.set(id, { nav, sections, columns: (def.columns?.() || []).filter(Boolean), current: null, mode, ws, carded: [] });
   let saved2 = null;
   try {
     saved2 = localStorage.getItem(storeKey(id));
@@ -8211,11 +8660,13 @@ function updateSections() {
   for (const id of Object.keys(MENUS)) {
     const panel = $id(id);
     if (!panel) continue;
-    if (!enabled()) {
+    if (!enabled(id)) {
       teardown(id);
       continue;
     }
-    if (panel.classList.contains("openDrawer") || built.has(id)) build2(id);
+    const b = built.get(id), open4 = panel.classList.contains("openDrawer");
+    if (b && (b.ws !== wsOn(id) || b.mode !== modeOf(id, b.sections.length) || MENUS[id].fresh && !open4)) teardown(id);
+    if (open4 || built.has(id)) build2(id);
   }
 }
 function watchSections() {
@@ -8339,10 +8790,11 @@ function restoreInto(p, t) {
   p.av = { ...AV_DEFAULTS, ...p.av };
   if (!p.av.from) p.av.from = p.look || "asgard";
   if (t.decorV !== 1) migrateDecor(p);
-  if (t.names?.v !== 2) {
+  if (t.names?.v !== 2 && t.names?.v !== 3) {
     p.names = { ...t.names || {} };
     p.names = migrateNames(p);
   }
+  if (p.names?.v === 2) migrateNames3(p);
   if (!t.comp) p.comp = migrateComp(p);
   if (!t.pan) p.pan = migratePan(p);
   if (!t.bar) p.bar = migrateBar(p);
@@ -8966,9 +9418,9 @@ function syncPanel() {
   for (const [k] of [...colorFieldsFor(look), ...extra, ...COLOR_FIELDS.filter(([key2]) => SEAL_COLOR_KEYS.includes(key2))]) {
     const auto = AUTO_COLOR_KEYS.includes(k) && !p.colors[k];
     const v = auto ? "" : p.colors[k];
-    $(`[data-colortext="${k}"]`).val(v).attr("placeholder", { hint: "Automatic", paper: "Same as Background", head: "theme default", chatText: "theme default", userText: "same as the character's", userQuote: "same as the character's", userEm: "same as the character's" }[k] ?? null);
+    $(`[data-colortext="${k}"]`).val(v).attr("placeholder", { hint: "Automatic", paper: "Same as Background", head: "theme default", chatText: "theme default", userText: "same as the character's", userQuote: "same as the character's", userEm: "same as the character's", userEdge: "the style's own" }[k] ?? null);
     const twin = { userText: "chatText", userQuote: "quote", userEm: "em" }[k];
-    const shown2 = !auto ? v : k === "hint" ? helperColor(p, profileHex) : k === "paper" ? rawHex("bg") : twin ? p.colors[twin] && /^#|^rgb/.test(p.colors[twin]) ? p.colors[twin] : themeColour(twin) || rawHex(twin === "chatText" ? "text" : twin) : themeColour(k) || rawHex("text");
+    const shown2 = !auto ? v : k === "hint" ? helperColor(p, profileHex) : k === "paper" ? rawHex("bg") : twin ? p.colors[twin] && /^#|^rgb/.test(p.colors[twin]) ? p.colors[twin] : themeColour(twin) || rawHex(twin === "chatText" ? "text" : twin) : k === "userEdge" ? rawHex("stripe") : themeColour(k) || rawHex("text");
     const hex3 = /^#[0-9a-f]{6}$/i.test(shown2) ? shown2 : "#" + parseHex(shown2).map((n2) => n2.toString(16).padStart(2, "0")).join("");
     $(`[data-color="${k}"]`).val(hex3);
   }
@@ -9070,11 +9522,70 @@ function syncDrawer() {
     for (const [id, pr] of Object.entries(s.profiles)) psel.append(new Option(pr.name, id, false, id === s.phoneTheme));
     psel.val(s.phoneTheme && s.profiles[s.phoneTheme] ? s.phoneTheme : "");
   });
+  syncWhich();
   $("#lrt-phone-note").prop("hidden", shown2 === s.active).text(shown2 === s.active ? "" : "This phone shows its own theme; the list and every setting work on it.");
   $(".lrt-q-look").val(active().look || "asgard");
   $(".lrt-start-name").text(active().name || "");
   syncSaved();
   syncLock();
+}
+var WHY_TEXT = {
+  chat: () => "pinned to this chat",
+  who: (k) => `pinned to ${k.group ? "this group" : `"${k.name || "this character"}"`}`,
+  phone: () => "this phone's own theme",
+  auto: (sh) => `automatic: ${sh.slot === "dark" ? "dark" : "light"} for now`,
+  chosen: () => "the theme you chose"
+};
+function syncWhich() {
+  const s = store(), k = pinKeys(), sh = showing(), pins = s.ui.pins, a = s.ui.auto;
+  const fill = (sel2, cur2, none) => {
+    sel2.innerHTML = "";
+    sel2.append(new Option(none, "", false, !cur2));
+    for (const [id, pr] of Object.entries(s.profiles)) sel2.append(new Option(pr.name, id, false, id === cur2));
+    sel2.value = cur2 && s.profiles[cur2] ? cur2 : "";
+  };
+  const chat = document.getElementById("lrt-pin-chat"), who = document.getElementById("lrt-pin-who");
+  if (chat) {
+    fill(chat, pins.chats[k.chat], k.chat ? "Not pinned" : "No chat open");
+    chat.disabled = !k.chat;
+  }
+  if (who) {
+    fill(who, pins.who[k.who], k.who ? "Not pinned" : "No character open");
+    who.disabled = !k.who;
+  }
+  $(".lrt-pin-who-lbl").html(k.group ? '<i class="fa-solid fa-users"></i> This group' : `<i class="fa-solid fa-user"></i> ${k.name ? esc2(k.name) : "This character"}`);
+  $('.lrt-auto[data-auto="mode"]').val(a.mode);
+  $(".lrt-auto-theme").each(function() {
+    fill(this, a[this.dataset.auto], "Choose a theme");
+  });
+  $(".lrt-auto-at").each(function() {
+    this.value = a[this.dataset.auto] || "";
+    this.hidden = a.mode !== "time";
+  });
+  $(".lrt-auto-more").prop("hidden", a.mode === "off");
+  const name2 = s.profiles[sh.id]?.name || "";
+  $(".lrt-q-why").text(`Showing "${name2}": ${WHY_TEXT[sh.why](sh.why === "auto" ? sh : k)}.` + (sh.why === "chat" || sh.why === "who" ? " Picking a theme in the list changes the pin." : sh.why === "auto" ? ` Picking a theme in the list changes the ${sh.slot} one.` : ""));
+}
+function bindWhich() {
+  $(document).on("change", ".lrt-pin", function() {
+    const s = store(), k = pinKeys(), map3 = this.dataset.pin === "chat" ? s.ui.pins.chats : s.ui.pins.who, key2 = this.dataset.pin === "chat" ? k.chat : k.who;
+    if (!key2) return;
+    if (this.value) map3[key2] = this.value;
+    else delete map3[key2];
+    commit();
+    syncPanel();
+  });
+  $(document).on("change", ".lrt-auto", function() {
+    const a = store().ui.auto;
+    a[this.dataset.auto] = this.value;
+    if (this.dataset.auto === "mode" && this.value !== "off") {
+      const cur2 = effectiveId();
+      a.light ||= cur2;
+      a.dark ||= cur2;
+    }
+    commit();
+    syncPanel();
+  });
 }
 function syncPieceSelects(p) {
   $("#lrt-body select[data-pc]").each(function() {
@@ -9135,7 +9646,7 @@ window.addEventListener("lrt-icons-ready", () => {
   }
 });
 var NOT_ICON2 = /* @__PURE__ */ new Set(["fa-solid", "fa-regular", "fa-brands", "fa-fw", "fa-xs", "fa-sm", "fa-lg", "fa-xl", "fa-2xl", "fa-1x", "fa-2x", "fa-3x", "fa-spin", "fa-beat", "fa-fade", "fa-flip", "fa-shake", "fa-bounce", "fa-rotate-90", "fa-rotate-180", "fa-rotate-270", "fa-flip-horizontal", "fa-flip-vertical", "fa-stack", "fa-inverse"]);
-var iconOf2 = (el2) => [...el2.classList].find((c) => c.startsWith("fa-") && !NOT_ICON2.has(c))?.slice(3) || "";
+var iconOf3 = (el2) => [...el2.classList].find((c) => c.startsWith("fa-") && !NOT_ICON2.has(c))?.slice(3) || "";
 function drawPreview(el2, set2, raw) {
   if (!el2) return true;
   const name2 = iconName(raw);
@@ -9184,7 +9695,7 @@ function syncSwaps() {
     const groups = [["Top bar", "#top-settings-holder .drawer-icon, #top-settings-holder .drawer-toggle > i"], ["Typing box", "#leftSendForm i, #rightSendForm i, #options_button, #extensionsMenuButton"], ["Message buttons", "#chat .mes:last-child .mes_button, #chat .mes:last-child .mes_edit, #chat .mes:last-child .swipe_left, #chat .mes:last-child .swipe_right"]];
     const seen = /* @__PURE__ */ new Set();
     const html = groups.map(([g, sel2]) => {
-      const names = [...document.querySelectorAll(sel2)].map(iconOf2).filter((n) => n && !seen.has(n) && seen.add(n));
+      const names = [...document.querySelectorAll(sel2)].map(iconOf3).filter((n) => n && !seen.has(n) && seen.add(n));
       return names.length ? `<div class="lrt-isw-group"><span>${g}</span>${names.map((n) => `<button type="button" class="lrt-isw-pick" data-isw-pick="${n}" title="${n}"><i class="fa-solid fa-${n}"></i></button>`).join("")}</div>` : "";
     }).join("");
     if (picks.dataset.html !== html) {
@@ -9400,6 +9911,7 @@ var queueConflicts = () => {
   conflictTimer = setTimeout(() => checkConflicts(), 400);
 };
 function commit() {
+  forgetShowing();
   forgetUnsaved();
   guardLocks();
   guardPhoneShared();
@@ -9601,6 +10113,11 @@ var P_UNITS = {
   "pcard.width": "px",
   "pcard.fade": "%",
   "pcard.loreMax": "",
+  "colors.stripeA": "",
+  "breaks.dWidth": "%",
+  "breaks.dSpace": "em",
+  "think.dSize": "em",
+  "comp.dRadius": "px",
   "swc.size": "px",
   "swc.aSize": "px",
   "swc.gap": "px",
@@ -9625,10 +10142,20 @@ function pLabel(path, v) {
   if (/^fonts\.\w+Spacing$/.test(path)) return n ? +n.toFixed(2) + "em" : "own";
   return String(+n.toFixed(2)) + (P_UNITS[path] ?? "");
 }
+var anyWspSet = () => {
+  const w = ui().wsp || {};
+  return ["ext", "user", "presets", "conn", "fmt", "persona", "wi", "chars", "bg"].some((k) => ((["st", "wide", "ws"].includes(w.per?.[k]) ? w.per[k] : w.look) || "st") !== "st");
+};
 var VIRTUAL = {
   $av: (p) => avatarLook(p),
   $avd: (p) => isFamily("avatar", pieceOf(p, "avatar")) ? "fam" : "ygg",
   $nmd: (p) => isFamily("names", pieceOf(p, "names")) ? "fam" : "ygg",
+  // 3.76: a brought-in scene-break drawing, and which rows fit over it
+  $hrdraw: (p) => PORT_LOOKS.includes(pieceOf(p, "hr")) ? "yes" : "no",
+  $hrsize: (p) => PORT_LOOKS.includes(pieceOf(p, "hr")) && drawingTakesSize(pieceOf(p, "hr")) ? "yes" : "no",
+  $hrcol: (p) => drawingTakesColour(pieceOf(p, "hr")) ? "yes" : "no",
+  $compdraw: (p) => isFamily("composer", pieceOf(p, "composer")) && p.iface?.composer !== "values" ? "yes" : "no",
+  $thkdraw: (p) => isFamily("thinking", pieceOf(p, "thinking")) && p.chat?.thinking !== "values" ? "yes" : "no",
   $boxed: (p) => ["card", "bubble", "vn"].includes(messageLook(p)) ? "yes" : "no",
   $box: (p) => ["card", "bubble", "vn"].includes(messageLook(p)) || isFamily("layout", pieceOf(p, "layout")) ? "yes" : "no",
   $avn: (p) => avatarLook(p) === "none" ? "no" : "yes",
@@ -9639,7 +10166,8 @@ var VIRTUAL = {
   // 3.17
   $stripe: (p) => p.chat?.stripe === "on" || p.chat?.stripe === true ? "on" : "off",
   $lore: () => ui().lore?.lore ? "on" : "off",
-  // 3.74: Lore used, the same for every theme
+  $wsp: () => anyWspSet() ? "on" : "off",
+  // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
   $icons: () => ["lucide", "tabler", "phosphor", "phosphor-bold", "phosphor-duotone", "phosphor-fill"].includes(ui().icons?.set) ? "on" : "off",
   // 3.15: global, not the theme's
   $pics: (p) => avatarLook(p) === "portrait" && !!p.chat?.portraitArt || ["top", "echo", "whisper", "watermark"].includes(p.chat?.art) ? "yes" : "no"
@@ -9891,7 +10419,11 @@ function bindDrawer() {
   });
   $("#lrt-profile").on("change", function() {
     const s = store();
-    if (isPhone()) s.phoneTheme = this.value === s.active ? "" : this.value;
+    const sh = showing(), k = pinKeys();
+    if (sh.why === "chat") s.ui.pins.chats[k.chat] = this.value;
+    else if (sh.why === "who") s.ui.pins.who[k.who] = this.value;
+    else if (sh.why === "auto") s.ui.auto[sh.slot] = this.value;
+    else if (isPhone()) s.phoneTheme = this.value === s.active ? "" : this.value;
     else s.active = this.value;
     commit();
     syncPanel();
@@ -9903,6 +10435,7 @@ function bindDrawer() {
   $(document).on("click", ".lrt-q-revert", function() {
     if (!this.classList.contains("disabled")) $("#lrt-revert").trigger("click");
   });
+  bindWhich();
   $(document).on("change", ".lrt-q-phonetheme", function() {
     store().phoneTheme = this.value;
     commit();
@@ -9940,6 +10473,19 @@ function bindDrawer() {
     s.active = id;
     commit();
     syncPanel();
+  });
+  $(document).on("click", ".lrt-keepcopy", async () => {
+    const s = store(), cur2 = active();
+    const names = new Set(Object.values(s.profiles).map((t) => t.name));
+    let name2 = `${String(cur2.name).slice(0, 34)} copy`;
+    for (let n = 2; names.has(name2); n++) name2 = `${String(cur2.name).slice(0, 32)} copy ${n}`;
+    const id = uid(), copy = structuredClone(cur2);
+    Object.assign(copy, { name: name2, builtin: false, locked: false });
+    s.profiles[id] = copy;
+    await saveTheme(id);
+    commit();
+    syncPanel();
+    toastr.success(`Kept a copy as "${name2}". You're still editing "${cur2.name}".`);
   });
   $("#lrt-rename").on("click", async () => {
     const name2 = await ctx().Popup.show.input("Rename theme", "New name", active().name);
@@ -10076,7 +10622,7 @@ function bindWindow() {
     }
     commit();
     if (/Motion\.level$|^motion\.level$/.test(this.dataset.g)) syncMotion();
-    if (this.dataset.g === "icons.set" || this.dataset.g === "lore.lore") refreshConditions();
+    if (this.dataset.g === "icons.set" || this.dataset.g === "lore.lore" || this.dataset.g.startsWith("wsp.")) refreshConditions();
   });
   $("#lrt-body").on("click", "[data-gseg] button[data-v]", function() {
     const box = this.closest("[data-gseg]");
@@ -10087,6 +10633,7 @@ function bindWindow() {
       b.classList.toggle("is-active", on2);
       b.setAttribute("aria-checked", String(on2));
     }
+    if (box.dataset.gseg.startsWith("wsp.")) refreshConditions();
   });
   $("#lrt-body").on("click", "#lrt-splash-try", () => playSplash());
   $("#lrt-tidy").on("change", function() {
@@ -10760,12 +11307,12 @@ var PLACES = ["avatar", "name", "under", "footer", "fade"];
 var LABEL = { num: "Message", time: "Sent", gen: "Reply took", tok: "Tokens" };
 var ICON = { num: "fa-hashtag", time: "fa-clock", gen: "fa-stopwatch", tok: "fa-coins" };
 var esc3 = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
-var cfg = null;
+var cfg2 = null;
 var sig = "";
 var watcher = null;
 var relTimer = 0;
 function placeNow() {
-  if (cfg?.place !== "fade") return cfg?.place;
+  if (cfg2?.place !== "fade") return cfg2?.place;
   const h = document.documentElement.classList;
   return h.contains("lrt-pcd") && h.contains("lrt-pcd-flat") ? "flat" : "fade";
 }
@@ -10793,7 +11340,7 @@ function tokCount(m, mes) {
 function stripHtml(mes) {
   const id = Number(mes.getAttribute("mesid"));
   const m = ctx().chat?.[id];
-  const c = cfg, parts = [];
+  const c = cfg2, parts = [];
   const add2 = (k, text4, title, extra = "") => {
     if (text4) parts.push(`<span class="lrt-md-i lrt-md-${k}" title="${esc3(title)}"${extra}><i class="fa-solid ${ICON[k]}" aria-hidden="true"></i><span class="lrt-md-l">${LABEL[k]}</span><span class="lrt-md-v">${esc3(text4)}</span></span>`);
   };
@@ -10810,7 +11357,7 @@ function stripHtml(mes) {
   return parts.join("");
 }
 function paint(mes) {
-  if (!cfg || !mes || mes.getAttribute("is_system") === "true") return;
+  if (!cfg2 || !mes || mes.getAttribute("is_system") === "true") return;
   let el2 = mes.querySelector(":scope .lrt-md");
   const place4 = placeNow();
   const host = place4 === "avatar" ? mes.querySelector(".mesAvatarWrapper") : place4 === "fade" ? mes.querySelector(".mesAvatarWrapper .lrt-pcd-foot") || mes.querySelector(".mesAvatarWrapper") : place4 === "name" ? mes.querySelector(".ch_name .alignItemsBaseline") || mes.querySelector(".ch_name") : place4 === "flat" ? mes.querySelector(".ch_name > .flex1") || mes.querySelector(".ch_name") : mes.querySelector(".mes_block");
@@ -10853,10 +11400,10 @@ function watch(mes) {
   }
 }
 function paintMeta(mes) {
-  if (cfg) paint(mes);
+  if (cfg2) paint(mes);
 }
 function paintAll() {
-  if (!cfg) return;
+  if (!cfg2) return;
   document.querySelectorAll("#chat > .mes").forEach(paint);
 }
 function clearAll() {
@@ -10901,7 +11448,7 @@ function updateMeta(p) {
   const next = on2 ? JSON.stringify(m) : "";
   if (next === sig) return;
   sig = next;
-  cfg = on2 ? { ...m } : null;
+  cfg2 = on2 ? { ...m } : null;
   clearAll();
   if (on2) {
     ensureCss();
@@ -10937,7 +11484,7 @@ function initMeta() {
   }
   const chat = document.getElementById("chat");
   if (chat) new MutationObserver((recs) => {
-    if (!cfg) return;
+    if (!cfg2) return;
     for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("mes")) paint(n);
   }).observe(chat, { childList: true });
 }
@@ -11094,7 +11641,7 @@ var fullSize2 = (src) => {
   const m = String(src).match(/\/thumbnail\?type=(avatar|persona)&file=([^&]+)/);
   return m ? (m[1] === "avatar" ? "/characters/" : "/User Avatars/") + m[2] : src;
 };
-var cfg2 = null;
+var cfg3 = null;
 var sig2 = "";
 var watcher2 = null;
 var phoneMq = null;
@@ -11124,7 +11671,7 @@ function footOf(mes) {
   return foot;
 }
 function swipeHtml(mes, m) {
-  if (cfg2.swipes !== "numbers" || !m || m.is_user || m.is_system) return "";
+  if (cfg3.swipes !== "numbers" || !m || m.is_user || m.is_system) return "";
   const shown2 = mes.classList.contains("swipes_visible") || mes.classList.contains("last_swipe");
   if (!shown2 || document.body.classList.contains("hideAllSwipeButtons")) return "";
   const n = Math.max(1, Array.isArray(m.swipes) ? m.swipes.length : 1);
@@ -11161,12 +11708,12 @@ var placeOf = (b, places) => {
   return null;
 };
 function probing(fn) {
-  const root = document.documentElement, had = root.classList.contains("mact-probe");
-  if (!had) root.classList.add("mact-probe");
+  const root2 = document.documentElement, had = root2.classList.contains("mact-probe");
+  if (!had) root2.classList.add("mact-probe");
   try {
     return fn();
   } finally {
-    if (!had) root.classList.remove("mact-probe");
+    if (!had) root2.classList.remove("mact-probe");
   }
 }
 function buttonsHtml(mes) {
@@ -11187,21 +11734,21 @@ function shownByMact(mes, places) {
   const rank = mactRank(), seen = /* @__PURE__ */ new Set(), out = [];
   for (const b of mes.querySelectorAll(ROW_BUTTONS)) {
     if (b.classList.contains("extraMesButtonsHint")) continue;
-    const key = [...b.classList].find((c) => places[c]) || [...b.classList].find((c) => direct.has(c));
-    if (!key || seen.has(key)) continue;
-    if ((places[key] || (direct.has(key) ? "inline" : null)) !== "inline") continue;
+    const key2 = [...b.classList].find((c) => places[c]) || [...b.classList].find((c) => direct.has(c));
+    if (!key2 || seen.has(key2)) continue;
+    if ((places[key2] || (direct.has(key2) ? "inline" : null)) !== "inline") continue;
     if (b.style.display === "none" || getComputedStyle(b).display === "none") continue;
-    seen.add(key);
-    const d = direct.get(key);
-    const label2 = d ? d[0] : (b.getAttribute("title") || b.dataset.tooltip || b.getAttribute("aria-label") || key).split("\n")[0].trim();
-    out.push({ key, sel: "." + CSS.escape(key), label: label2, icons: d ? `fa-solid ${d[1]}` : iconsOf(b) || "fa-solid fa-circle" });
+    seen.add(key2);
+    const d = direct.get(key2);
+    const label2 = d ? d[0] : (b.getAttribute("title") || b.dataset.tooltip || b.getAttribute("aria-label") || key2).split("\n")[0].trim();
+    out.push({ key: key2, sel: "." + CSS.escape(key2), label: label2, icons: d ? `fa-solid ${d[1]}` : iconsOf(b) || "fa-solid fa-circle" });
   }
   return out.sort((x, y) => rank(x.key) - rank(y.key));
 }
 function mactRank() {
   const order = ctx().extensionSettings?.messageActions?.order;
   const at = new Map((Array.isArray(order) ? order : []).map((k, i) => [k, i]));
-  return (key) => at.has(key) ? at.get(key) : 1e6;
+  return (key2) => at.has(key2) ? at.get(key2) : 1e6;
 }
 function editing(mes) {
   const eb = mes.querySelector(".mes_edit_buttons");
@@ -11222,7 +11769,7 @@ function editHtml(mes) {
 }
 function actsOf(mes, m) {
   let acts = mes.querySelector(":scope > .lrt-pcd-acts");
-  if (cfg2.actions === "st") {
+  if (cfg3.actions === "st") {
     acts?.remove();
     return;
   }
@@ -11244,7 +11791,7 @@ function actsOf(mes, m) {
 }
 function artOf(mes) {
   const src = mes.querySelector(".mesAvatarWrapper .avatar img")?.src;
-  if (!cfg2.art || !src) {
+  if (!cfg3.art || !src) {
     mes.style.removeProperty("--lrt-pcd-art");
     return;
   }
@@ -11255,26 +11802,26 @@ var whyText = (x) => x.constant ? "always on" : x.why?.by ? `“${x.why.key}” 
 function loreOf(mes, m) {
   const block = mes.querySelector(":scope > .mes_block");
   let row = block?.querySelector(":scope > .lrt-lore");
-  const raw = cfg2.lore && m && !m.is_user && Array.isArray(m.extra?.lore_used) ? m.extra.lore_used : null;
-  const list2 = raw ? raw.filter((x) => !cfg2.loreHide.has(x.world)) : null;
+  const raw = cfg3.lore && m && !m.is_user && Array.isArray(m.extra?.lore_used) ? m.extra.lore_used : null;
+  const list2 = raw ? raw.filter((x) => !cfg3.loreHide.has(x.world)) : null;
   const always = list2 ? list2.filter((x) => x.constant) : [];
   const picked = list2 ? list2.filter((x) => !x.constant) : [];
   const chip = (x) => {
     const why2 = whyText(x), tip = `${x.world} · ${x.title}${why2 ? `
 Brought in by ${why2}` : ""}`;
-    const small = cfg2.loreWhy === "chip" && x.why?.key ? `<small class="lrt-lore-why">${esc4(x.why.by ? `via ${x.why.by}` : x.why.key)}</small>` : "";
-    return `<button type="button" class="lrt-lore-chip" data-pcd="lore"${cfg2.loreClick === "card" ? ' aria-haspopup="dialog" aria-expanded="false"' : ""} data-book="${esc4(x.world)}" data-uid="${esc4(x.uid)}" title="${esc4(cfg2.loreWhy === "off" ? `${x.world} · ${x.title}` : tip)}">${esc4(x.title)}${small}</button>`;
+    const small = cfg3.loreWhy === "chip" && x.why?.key ? `<small class="lrt-lore-why">${esc4(x.why.by ? `via ${x.why.by}` : x.why.key)}</small>` : "";
+    return `<button type="button" class="lrt-lore-chip" data-pcd="lore"${cfg3.loreClick === "card" ? ' aria-haspopup="dialog" aria-expanded="false"' : ""} data-book="${esc4(x.world)}" data-uid="${esc4(x.uid)}" title="${esc4(cfg3.loreWhy === "off" ? `${x.world} · ${x.title}` : tip)}">${esc4(x.title)}${small}</button>`;
   };
-  let all2 = cfg2.loreAlways === "show" ? picked.concat(always) : picked;
-  if (cfg2.loreGroup === "book") {
+  let all2 = cfg3.loreAlways === "show" ? picked.concat(always) : picked;
+  if (cfg3.loreGroup === "book") {
     const order = [...new Set(all2.map((x) => x.world))];
     all2 = order.flatMap((w) => all2.filter((x) => x.world === w));
   }
   const open4 = mes.dataset.lrtLoreOpen === "1";
-  const cut = cfg2.loreMax > 0 && all2.length > cfg2.loreMax && !open4 ? cfg2.loreMax : all2.length;
+  const cut = cfg3.loreMax > 0 && all2.length > cfg3.loreMax && !open4 ? cfg3.loreMax : all2.length;
   let chips = [], book = null;
   for (const x of all2.slice(0, cut)) {
-    if (cfg2.loreGroup === "book" && x.world !== book) {
+    if (cfg3.loreGroup === "book" && x.world !== book) {
       if (book !== null) chips.push('<span class="lrt-lore-br" aria-hidden="true"></span>');
       book = x.world;
       chips.push(`<span class="lrt-lore-book">${esc4(book)}</span>`);
@@ -11282,8 +11829,8 @@ Brought in by ${why2}` : ""}`;
     chips.push(chip(x));
   }
   if (cut < all2.length) chips.push(`<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="false" title="${esc4(all2.slice(cut).map((x) => x.title).join(", "))}">+${all2.length - cut} more</button>`);
-  else if (open4 && cfg2.loreMax > 0 && all2.length > cfg2.loreMax) chips.push('<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="true">Show fewer</button>');
-  if (cfg2.loreAlways === "fold" && always.length) chips.push(`<span class="lrt-lore-chip lrt-lore-fold" tabindex="0" title="${esc4(always.map((x) => `${x.world} · ${x.title}`).join("\n"))}">+${always.length} always on</span>`);
+  else if (open4 && cfg3.loreMax > 0 && all2.length > cfg3.loreMax) chips.push('<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="true">Show fewer</button>');
+  if (cfg3.loreAlways === "fold" && always.length) chips.push(`<span class="lrt-lore-chip lrt-lore-fold" tabindex="0" title="${esc4(always.map((x) => `${x.world} · ${x.title}`).join("\n"))}">+${always.length} always on</span>`);
   if (!chips.length) {
     row?.remove();
     return;
@@ -11295,7 +11842,7 @@ Brought in by ${why2}` : ""}`;
     const after = block.querySelector(":scope > .mes_text");
     after ? after.after(row) : block.append(row);
   }
-  row.classList.toggle("is-grouped", cfg2.loreGroup === "book");
+  row.classList.toggle("is-grouped", cfg3.loreGroup === "book");
   const html = `<span class="lrt-lore-h"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Lore used</span>${chips.join("")}`;
   if (row.dataset.html !== html) {
     row.dataset.html = html;
@@ -11303,10 +11850,10 @@ Brought in by ${why2}` : ""}`;
   }
 }
 function paint2(mes) {
-  if (!cfg2 || !mes?.classList?.contains("mes")) return;
+  if (!cfg3 || !mes?.classList?.contains("mes")) return;
   const id = Number(mes.getAttribute("mesid"));
   const m = Number.isFinite(id) ? ctx().chat?.[id] : null;
-  if (cfg2.card) {
+  if (cfg3.card) {
     const had = !!mes.querySelector(":scope > .mesAvatarWrapper .lrt-pcd-foot");
     footOf(mes);
     if (!had) paintMeta(mes);
@@ -11318,20 +11865,20 @@ function paint2(mes) {
 }
 function previewParts(el2, m) {
   if (!el2) return;
-  if (!cfg2) {
+  if (!cfg3) {
     el2.querySelectorAll(":scope .lrt-pcd-foot, :scope > .lrt-pcd-acts, :scope .lrt-lore").forEach((x) => x.remove());
     return;
   }
-  if (cfg2.card) {
+  if (cfg3.card) {
     footOf(el2);
     actsOf(el2, m);
     artOf(el2);
   } else el2.querySelectorAll(":scope .lrt-pcd-foot, :scope > .lrt-pcd-acts").forEach((x) => x.remove());
-  if (cfg2.lore) loreOf(el2, m);
+  if (cfg3.lore) loreOf(el2, m);
   else el2.querySelector(":scope > .mes_block > .lrt-lore")?.remove();
 }
 function paintAll2() {
-  if (!cfg2) return;
+  if (!cfg3) return;
   document.querySelectorAll("#chat > .mes").forEach(paint2);
 }
 function clearAll2() {
@@ -11407,11 +11954,11 @@ function collectMore(mes, places) {
   const out = [];
   for (const b of mes.querySelectorAll(ROW_BUTTONS)) {
     if (b.classList.contains("extraMesButtonsHint")) continue;
-    const place = placeOf(b, places);
-    if (place === "hidden") continue;
+    const place4 = placeOf(b, places);
+    if (place4 === "hidden") continue;
     const isDirect = [...b.classList].some((c) => direct.has(c));
-    if (isDirect && place !== "menu") continue;
-    if (!isDirect && place === "inline") continue;
+    if (isDirect && place4 !== "menu") continue;
+    if (!isDirect && place4 === "inline") continue;
     if (b.style.display === "none" || getComputedStyle(b).display === "none") continue;
     const label2 = (b.getAttribute("title") || b.dataset.tooltip || b.getAttribute("aria-label") || b.textContent || "").split("\n")[0].trim();
     if (!label2) continue;
@@ -11422,8 +11969,18 @@ function collectMore(mes, places) {
     const rank = mactRank();
     out.sort((x, y) => rank(x.key) - rank(y.key));
   }
+  const rd = mes.classList.contains("reasoning") && mes.querySelector('.mes_reasoning_details[data-has-content="true"]');
+  if (rd) for (const [sel2, label2, icons] of REASONING_BUTTONS) {
+    const b = rd.querySelector(sel2);
+    if (b) out.push({ b, label: label2, icons, open: sel2 === ".mes_reasoning_edit" ? rd : null });
+  }
   return out;
 }
+var REASONING_BUTTONS = [
+  [".mes_reasoning_edit", "Edit reasoning", "fa-solid fa-pencil"],
+  [".mes_reasoning_copy", "Copy reasoning", "fa-solid fa-copy"],
+  [".mes_reasoning_close_all", "Fold every reasoning block", "fa-solid fa-minimize"]
+];
 function press(el2) {
   if (!el2) return;
   try {
@@ -11441,7 +11998,7 @@ async function toSwipe(mes, target2) {
 }
 async function onClick(e) {
   const btn3 = e.target.closest?.("[data-pcd]");
-  if (!btn3 || !cfg2) return;
+  if (!btn3 || !cfg3) return;
   const mes = btn3.closest(".mes");
   if (!mes) return;
   e.preventDefault();
@@ -11462,6 +12019,7 @@ async function onClick(e) {
     } else if (kind === "item") {
       const x = mes._lrtMore?.[Number(btn3.dataset.i)];
       closePop2();
+      if (x?.open) x.open.open = true;
       press(x?.b);
     } else if (kind === "swipe") {
       closePop2();
@@ -11492,7 +12050,7 @@ async function onClick(e) {
     } else if (kind === "lore") {
       const book = btn3.dataset.book, uid2 = Number(btn3.dataset.uid);
       const lk = window.Lorekeeper;
-      if (cfg2.loreClick === "card") {
+      if (cfg3.loreClick === "card") {
         const m3 = ctx().chat?.[Number(mes.getAttribute("mesid"))];
         const x = (m3?.extra?.lore_used || []).find((i) => i.world === book && Number(i.uid) === uid2) || { world: book, uid: uid2, title: btn3.firstChild?.textContent || "" };
         await openLoreCard(btn3, x);
@@ -11508,7 +12066,7 @@ async function onClick(e) {
 }
 var ROOT = () => [...document.documentElement.classList].filter((c) => c === "lrt-pcd" || c.startsWith("lrt-pcd-") || c === "lrt-lore-on");
 function flatNow() {
-  return !!cfg2?.card && cfg2.phone === "flat" && !!phoneMq?.matches;
+  return !!cfg3?.card && cfg3.phone === "flat" && !!phoneMq?.matches;
 }
 function updatePcard(p, famLayout = false, shared = null) {
   const v = p ? { ...p.pcard || {}, ...shared || {} } : null;
@@ -11536,11 +12094,11 @@ function updatePcard(p, famLayout = false, shared = null) {
     fade: Math.max(10, Math.min(90, Number(v.fade) || 42)),
     shapeK: PCARD_SHAPE_K[v.shape] || 1.5
   } : null;
-  cfg2 = next;
+  cfg3 = next;
   if (!phoneMq) {
     phoneMq = matchMedia(`(max-width: ${PHONE_MAX}px)`);
     phoneMq.addEventListener?.("change", () => {
-      if (!cfg2) return;
+      if (!cfg3) return;
       setRoot();
       paintAll();
     });
@@ -11565,7 +12123,7 @@ function updatePcard(p, famLayout = false, shared = null) {
   }
 }
 function setRoot() {
-  const root2 = document.documentElement, c = cfg2;
+  const root2 = document.documentElement, c = cfg3;
   const want = c ? [
     c.card ? "lrt-pcd" : "",
     c.card ? `lrt-pcd-act-${c.actions}` : "",
@@ -11610,7 +12168,7 @@ function initPcard() {
   if (!chat) return;
   chat.addEventListener("click", onClick, true);
   new MutationObserver((recs) => {
-    if (!cfg2) return;
+    if (!cfg3) return;
     for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("mes")) paint2(n);
   }).observe(chat, { childList: true });
 }
@@ -13061,7 +13619,7 @@ function decls(c, area, modern) {
 var bang = (list2) => list2.map((d) => d + " !important").join("; ");
 function compCss(p) {
   const v = valuesOf4(p);
-  if (v.design !== "values") return "";
+  if (v.design !== "values") return overDesignCss(p, v);
   const c = { ...COMP_DEFAULTS, ...v.comp }, area = compArea(p), own = lookComp(ROW_LOOKS.includes(area) ? "none" : area, p);
   const S4 = "html.lrt-on:not(#lrtx):not(#lrty) #form_sheld #send_form";
   const PV2 = "#lrt-body .lrt-pv-comp";
@@ -13106,6 +13664,18 @@ function compCss(p) {
   write(S4, touched2, false);
   if (modern && touched2.some((g) => g === "border" || g === "shape")) out.push(`@media (max-width: 1000px) { ${S4} { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; } }`);
   write(PV2, Object.keys(GROUPS2), true);
+  return out.join("\n");
+}
+function overDesignCss(p, v) {
+  if (!isFamily("composer", pieceOf(p, "composer"))) return "";
+  const c = { ...COMP_DEFAULTS, ...v.comp }, S4 = "html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) #form_sheld #send_form", d = [], out = [];
+  const r = Number(c.dRadius);
+  if (Number.isFinite(r) && r >= 0) d.push(`border-radius: ${Math.min(r, 999)}px !important;`);
+  const fill = okColor(c.dFill), edge = okColor(c.dEdge);
+  if (fill) d.push(`background-color: ${fill} !important;`);
+  if (edge) d.push(`border-color: ${edge} !important;`);
+  if (d.length) out.push(`${S4} { ${d.join(" ")} }`);
+  if (FONTS2[c.dFont]) out.push(`${S4} #send_textarea { font-family: ${FONTS2[c.dFont]} !important; }`);
   return out.join("\n");
 }
 
@@ -14088,6 +14658,16 @@ function extrasCss(p) {
     if (t.color === "custom" && hex3) v2.push(`--lrt-think-ink: ${hex3}`, `--lrt-think-line: color-mix(in srgb, ${hex3} 45%, transparent)`, `--lrt-think-hi: ${hex3}`);
     out.push(`html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) { ${v2.join("; ")}; }`);
   }
+  if (isFamily("thinking", pieceOf(p, "thinking")) && p.chat?.thinking !== "values") {
+    const t = { ...THINK_DEFAULTS, ...p.think || {} }, d = [];
+    if (Number(t.dSize)) d.push(`font-size: calc(${num(t.dSize, 0.6, 1.4, 0.9)}em * var(--lrt-text-k, 1)) !important;`);
+    if (t.dFont === "message") d.push("font-family: var(--lrt-font-chat, inherit) !important;");
+    if (t.dFont === "mono") d.push("font-family: var(--lrt-font-mono, 'Courier Prime', 'Courier New', monospace) !important;");
+    if (t.dItalic === "on" || t.dItalic === "off") d.push(`font-style: ${t.dItalic === "on" ? "italic" : "normal"} !important;`);
+    const hex3 = okColor(t.dHex);
+    if (hex3) d.push(`color: ${hex3} !important;`);
+    if (d.length) out.push(`html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes .mes_reasoning { ${d.join(" ")} }`);
+  }
   {
     const css3 = compCss(p);
     if (css3) out.push(css3);
@@ -14142,7 +14722,7 @@ function labelOf2(drawer) {
   const el2 = drawer.querySelector(".drawer-toggle [title], .drawer-toggle[title]");
   return el2?.getAttribute("title") || drawer.id.replace(/-button$|Holder$/, "").replace(/[-_]/g, " ");
 }
-function iconOf3(drawer) {
+function iconOf4(drawer) {
   const icon = drawer.querySelector(".drawer-icon");
   return icon ? [...icon.classList].filter((c) => /^fa-/.test(c)).join(" ") : "fa-solid fa-circle";
 }
@@ -14198,7 +14778,7 @@ function render2() {
   const rows = drawers2().map((d) => {
     const isOpen = !!d.querySelector(".drawer-content.openDrawer");
     return `<button type="button" class="lrt-mlist-item${isOpen ? " is-open" : ""}" role="menuitem" data-drawer="${d.id}">
-            <i class="${iconOf3(d)}" aria-hidden="true"></i><span>${labelOf2(d).replace(/[<>&"]/g, "")}</span></button>`;
+            <i class="${iconOf4(d)}" aria-hidden="true"></i><span>${labelOf2(d).replace(/[<>&"]/g, "")}</span></button>`;
   });
   (store().ui?.shortcuts || []).forEach((sc, i) => {
     if (sc.kind === "ygg") return;
@@ -14681,11 +15261,13 @@ var CSS_FILES = [
   ["lrt-css-avsize", "css/avsize.css"],
   // 3.19: one avatar size for every kind and design   // 3.16: wallpaper treatment and moving-effect layers         // 3.15: interface pieces (composer, controls, panels, lists, small details)       // 3.12: Yggdrasil's own piece options, and motion and glow by section
   ["lrt-css-integrations", "css/integrations.css"],
-  ["lrt-css-rail", "css/rail.css"]
-  // last: settles the rail's side and the panels
+  ["lrt-css-rail", "css/rail.css"],
+  // settles the rail's side and the panels
+  ["lrt-css-wsp", "css/wsp.css"]
+  // 3.77: panel looks (Wide, Workspace), after the rail's placing
 ];
 var LOOK_CLASSES = [...LOOKS.map(([id]) => "lrt-look-" + id), ...OWN_LOOKS.flatMap((id) => ["lrt-own-" + id, ...FINISH_AREAS.map(([a]) => `lrt-fin-${a}-${id}`)]), ...PORT_LOOKS.flatMap((id) => ["lrt-own-" + id, "lrt-fin-chrome-" + id])];
-var STATE_CLASSES = ["lrt-noblur", "lrt-frost-mes", "lrt-drawer-cards", "lrt-panel-cards", ...MOTION_SECTIONS.flatMap(([k]) => ["lrt-still-" + k, "lrt-noglow-" + k]), "lrt-port", "lrt-port-chrome", "lrt-still", "lrt-on", "lrt-modern", "lrt-panels", "lrt-has-bg", "lrt-hide-stbg", "lrt-ornate", "lrt-bars", "lrt-no-torn", "lrt-no-seals", "lrt-dec-corners", "lrt-dec-names", "lrt-dec-seals", "lrt-fx", "lrt-pcenter", "lrt-panel-open", "lrt-roomy", "lrt-split-bg"];
+var STATE_CLASSES = ["lrt-noblur", "lrt-frost-mes", "lrt-drawer-cards", "lrt-panel-cards", ...MOTION_SECTIONS.flatMap(([k]) => ["lrt-still-" + k, "lrt-noglow-" + k]), "lrt-port", "lrt-port-chrome", "lrt-still", "lrt-on", "lrt-modern", "lrt-panels", "lrt-has-bg", "lrt-hide-stbg", "lrt-ornate", "lrt-bars", "lrt-no-torn", "lrt-no-seals", "lrt-dec-corners", "lrt-dec-names", "lrt-dec-seals", "lrt-fx", "lrt-pcenter", "lrt-panel-open", "lrt-roomy", "lrt-split-bg", ...WSP_STATE_CLASSES];
 function ensureStylesheets() {
   for (const [id, path] of CSS_FILES) {
     if (document.getElementById(id)) continue;
@@ -14869,6 +15451,7 @@ function measureOutside() {
 }
 var iconsHooked = false;
 function apply() {
+  forgetShowing();
   if (!iconsHooked) {
     iconsHooked = true;
     window.addEventListener("lrt-icons-ready", () => apply());
@@ -14886,6 +15469,7 @@ function apply() {
     placeSwipes();
     updateBoxDeco(null);
     updatePcard(null);
+    updateWsp();
     return;
   }
   const theme = active();
@@ -14915,7 +15499,7 @@ function apply() {
   } else removeEl("lrt-font");
   for (const fam2 of [p.urls.headingFont, p.urls.chatFont, p.urls.uiFont, p.names?.font]) loadFont(findFont(fam2));
   const vars = el("lrt-style-vars", "style");
-  vars.textContent = [buildVars(p), buildLayoutCss(), sheetWidthCss(), nameCss(p), fontCss(p), breakCss(p), speechCss(p), extrasCss(p), textColourCss(p)].join("\n");
+  vars.textContent = [buildVars(p), buildLayoutCss(), sheetWidthCss(), wspCss(), nameCss(p), fontCss(p), breakCss(p, PORT_LOOKS.includes(pieceOf(p, "hr")) ? pieceOf(p, "hr") : ""), speechCss(p), extrasCss(p), textColourCss(p)].join("\n");
   document.head.appendChild(vars);
   const user = el("lrt-style-user", "style");
   user.textContent = p.css || "";
@@ -14995,6 +15579,7 @@ function apply() {
   measureOutside();
   schedulePaint();
   scheduleArt();
+  updateWsp();
   requestAnimationFrame(() => {
     updatePortrait();
     updateGrip();
@@ -15410,6 +15995,7 @@ function init() {
   watchMobilePanels();
   watchPanelMode();
   watchSections();
+  watchWsp();
   watchBreaks();
   watchThinking();
   setTimeout(checkFresh, 1500);
@@ -15442,6 +16028,26 @@ jQuery(() => {
       syncIfShowing();
       setTimeout(syncIfShowing, 900);
     }
+  });
+  let lastShown = "";
+  const recheck = () => {
+    if (!started2) return;
+    forgetShowing();
+    const id = effectiveId();
+    if (lastShown && id !== lastShown) {
+      apply();
+      syncIfShowing();
+    }
+    lastShown = id;
+  };
+  try {
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recheck);
+  } catch {
+  }
+  setInterval(recheck, 6e4);
+  if (event_types.CHAT_CHANGED) eventSource.on(event_types.CHAT_CHANGED, () => {
+    lastShown = "";
+    setTimeout(recheck, 0);
   });
   $(document).on("click", "#lrt-panel > .inline-drawer-toggle, #extensions-settings-button", () => setTimeout(syncIfShowing, 60));
 });

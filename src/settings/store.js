@@ -6,7 +6,7 @@ import { ICON_DEFAULTS, migrateMeta, VERSION, THINK_DEFAULTS, THINK_PRESETS, COR
 import { ctx } from '../st.js';
 import { AV_DEFAULTS, migrateAv } from './avatar.js';
 import { BOX_DEFAULTS, migrateBox } from './box.js';
-import { migrateNames } from './names.js';
+import { migrateNames, migrateNames3 } from './names.js';
 import { migrateComp } from './comp.js';
 import { migratePan } from './pan.js';
 import { BREAK_SHAPES } from '../theme/text.js';
@@ -179,6 +179,9 @@ export function migrate(s) {
     const hadMotion = !!s.ui.motion;
     s.ui = { ...structuredClone(UI_DEFAULTS), ...s.ui, phone: { ...UI_DEFAULTS.phone, ...(s.ui.phone || {}) }, library: { ...UI_DEFAULTS.library, ...(s.ui.library || {}) }, icons: { ...ICON_DEFAULTS, ...UI_DEFAULTS.icons, ...(s.ui.icons || {}) }, splash: { ...UI_DEFAULTS.splash, ...(s.ui.splash || {}) } };
     migrateLore(s);   // 3.74: Lore used, the same for every theme
+    s.ui.auto = { ...UI_DEFAULTS.auto, ...(s.ui.auto || {}) };   // 3.75
+    s.ui.wsp = { ...UI_DEFAULTS.wsp, ...(s.ui.wsp || {}), per: { ...UI_DEFAULTS.wsp.per, ...(s.ui.wsp?.per || {}) } };   // 3.77
+    s.ui.pins = { chats: {}, who: {}, ...(s.ui.pins || {}) };   // 3.75: themes pinned to a chat, a character or a group
     for (const k of ['motion', 'phoneMotion']) s.ui[k] = { ...structuredClone(UI_DEFAULTS[k]), ...s.ui[k], move: { ...(s.ui[k].move || {}) }, glow: { ...(s.ui[k].glow || {}) } };
     if (!hadMotion && s.profiles?.[s.active]?.fx === false) s.ui.motion.level = 'still';
     // 3.23: phones draw no blur by default (the other lighter-drawing switches are new, so they start on by themselves)
@@ -302,7 +305,8 @@ export function migrate(s) {
         // 3.40.1: decorations work with every style now; on the others they were never shown, so start them off
         if (p.decorV !== 1) migrateDecor(p);
         // 3.41: the names as plain values ("Custom name style" off: the rows take the style's own)
-        if (p.names?.v !== 2) p.names = migrateNames(p);
+        if (p.names?.v !== 2 && p.names?.v !== 3) p.names = migrateNames(p);
+        if (p.names.v === 2) migrateNames3(p);   // 3.76: a brought-in name design's rows take its values
         // 3.42: the typing box as plain values
         if (!p.comp) p.comp = migrateComp(p);
         // 3.43: the panels and their headings as plain values
@@ -369,7 +373,50 @@ export function remigrate() { const s = store(); migrate(s); return s; }
 // (3.0: one theme everywhere, switched by hand)
 // 3.24: phones can show a theme of their own (s.phoneTheme, '' = the same one). Everything that
 // reads or edits "the theme" goes through these two, so on a phone the panel edits the phone's theme.
-export const effectiveId = () => { const s = store(); return isPhone() && s.phoneTheme && s.profiles[s.phoneTheme] ? s.phoneTheme : s.active; };
+// 3.75: and which shows can depend on the chat. In order: a theme pinned to this chat, one pinned to its
+// character (or group), the phone's own theme, automatic light and dark, then the chosen one.
+/** The keys the pins are kept under: the chat's file name, and "c:<avatar file>" or "g:<group id>". */
+export function pinKeys() {
+    const c = ctx();
+    let chat = '';
+    try { chat = c.getCurrentChatId?.() || ''; } catch { /* no chat */ }
+    const ch = c.characterId != null && c.characterId !== '' ? c.characters?.[c.characterId] : null;
+    const who = c.groupId ? 'g:' + c.groupId : ch?.avatar ? 'c:' + ch.avatar : '';
+    return { chat, who, group: !!c.groupId, name: c.groupId ? (c.groups?.find(g => g.id === c.groupId)?.name || 'this group') : (ch?.name || '') };
+}
+/** Why a theme is showing: 'chat' | 'who' | 'phone' | 'auto' | 'chosen', with its id.
+ *  Worked out once per task: active() is read very often, and getContext() builds a large object. */
+let shownMemo = null;
+/** Call after changing which theme shows (a pin, the chosen theme, automatic light and dark). */
+export function forgetShowing() { shownMemo = null; }
+export function showing() {
+    if (shownMemo) return shownMemo;
+    shownMemo = work();
+    if (typeof queueMicrotask === 'function') queueMicrotask(() => { shownMemo = null; }); else shownMemo = null;
+    return shownMemo ?? work();
+}
+function work() {
+    const s = store(), pins = s.ui?.pins, k = pinKeys();
+    const has = id => !!(id && s.profiles[id]);
+    if (k.chat && has(pins?.chats?.[k.chat])) return { why: 'chat', id: pins.chats[k.chat] };
+    if (k.who && has(pins?.who?.[k.who])) return { why: 'who', id: pins.who[k.who] };
+    if (isPhone() && has(s.phoneTheme)) return { why: 'phone', id: s.phoneTheme };
+    const a = s.ui?.auto;
+    if (a && a.mode !== 'off') {
+        const slot = isDark(a) ? 'dark' : 'light';
+        if (has(a[slot])) return { why: 'auto', slot, id: a[slot] };
+    }
+    return { why: 'chosen', id: s.active };
+}
+let darkMq = null;
+/** Automatic light and dark: is it the dark part now? (the device's own setting, or the clock) */
+export function isDark(a = store().ui?.auto) {
+    if (a?.mode === 'system') { darkMq ??= typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null; return !!darkMq?.matches; }
+    const mins = t => { const [h, m] = String(t || '').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+    const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), l = mins(a?.lightAt ?? '07:00'), k = mins(a?.darkAt ?? '19:00');
+    return l < k ? (now < l || now >= k) : (now >= k && now < l);
+}
+export const effectiveId = () => showing().id;
 export const active = () => store().profiles[effectiveId()];
 /** Interface settings shared by every theme. */
 export const ui = () => store().ui;

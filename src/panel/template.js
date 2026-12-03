@@ -8,7 +8,7 @@ import { PCARD_ACTIONS, PCARD_SHAPES, PCARD_SWIPES, PCARD_PHONES, LORE_ALWAYS, L
 import { SWC_LAYOUTS, SWC_SIDES, SWC_ASHAPES, SWC_GLYPHS, SWC_SHAPES, SWC_FILLS, SWC_BORDERS, SWC_INKS, SWC_FONTS, SWC_BOLDS, SWC_FORMATS } from '../settings/swc.js';
 import { CTL_FILLS, CTL_BORDERS, CTL_COLORS, CTL_CORNERS, CTL_SHADOWS, CTL_INKS, CTL_FONTS, CTL_CASES, CTL_BSHAPES, CTL_HOVERS, CTL_FOCUS, CTL_TICKS, SCR_SHOWS, SCR_WIDTHS, SCR_COLORS, SCR_TRACKS, SCR_CORNERS, TYP_SHAPES, TYP_COLORS, TYP_FONTS, TYP_TYPES, TYP_SIZES, TYP_CURSORS } from '../settings/ctl.js';
 import { SEAL_ICONS } from '../ornaments.js';
-import { USER_SIDES, ALIGNS, AVATAR_STYLES, AVATAR_SHAPES, ART_STYLES, AV_FRAMES, AV_RINGS, STRIPE_EDGES, BG_PATTERNS, BG_SCENES, THINKING_STYLES, WALL_FX, AMBIENTS, ICON_SETS, ICON_AREAS, DRAW_LEVELS, IF_COMPOSERS, IF_PANELS, IF_CORNERS, IF_HEADERS, IF_POPUPS, IF_LISTS, IF_SELECT, IF_FOCUS, SWIPE_STYLES, MES_BUTTONS, SPEAKER_MARKS, MES_SURFACES, MES_EDGES, AV_CORNERS, DROP_CAPS, INDENTS, INKS, MES_IMAGES, MOTION_LEVELS, MOTION_SECTIONS, CORNER_SHAPES, CORNER_WHICH, MES_BORDERS, MES_CORNERS, MES_SHADOWS, STRIPES, BREAK_GLYPHS, BREAK_STYLES, BREAK_LINES, BREAK_ORNS, THINK_SHOWS, THINK_HEADERS, THINK_MARKERS, THINK_FONTS, THINK_COLORS, THINK_LINES, CHAT_STYLES, CTX_STYLES, LOOKS, QR_ROWS, FONT_CASES, FONT_STYLES, FONT_WEIGHTS, NAME_CASES, NAME_WEIGHTS, SEAL_COLOR_KEYS, SEAL_POSITIONS, SPEECH_MARKS, THOUGHT_MARKS, THOUGHT_SOURCES, URL_FIELDS, VERSION, colorFieldsFor, PAPER_LOOKS, COLOR_GROUPS, isModern, FINISH_AREAS, OWN_LOOKS, GLASS_SEES, GLASS_BLURS, ROOMY, AV_FOCUS_Y, AV_FOCUS_X, AV_TILT_ALTS, PT_TOPS, META_PLACES, META_ARRANGES, META_SHAPES, META_SEPS, META_FILLS, META_BORDERS, META_FONTS, META_ALIGNS, META_NUM_FMTS, META_TIME_FMTS, META_TOK_FMTS } from '../settings/defaults.js';
+import { USER_SIDES, ALIGNS, AVATAR_STYLES, AVATAR_SHAPES, ART_STYLES, AV_FRAMES, AV_RINGS, STRIPE_EDGES, BG_PATTERNS, BG_SCENES, THINKING_STYLES, WALL_FX, AMBIENTS, ICON_SETS, ICON_AREAS, DRAW_LEVELS, IF_COMPOSERS, IF_PANELS, IF_CORNERS, IF_HEADERS, IF_POPUPS, IF_LISTS, IF_SELECT, IF_FOCUS, SWIPE_STYLES, MES_BUTTONS, SPEAKER_MARKS, MES_SURFACES, MES_EDGES, AV_CORNERS, DROP_CAPS, INDENTS, INKS, MES_IMAGES, MOTION_LEVELS, MOTION_SECTIONS, CORNER_SHAPES, CORNER_WHICH, MES_BORDERS, MES_CORNERS, MES_SHADOWS, STRIPES, BREAK_GLYPHS, BREAK_STYLES, BREAK_LINES, BREAK_ORNS, THINK_SHOWS, THINK_HEADERS, THINK_MARKERS, THINK_FONTS, THINK_COLORS, THINK_LINES, THINK_DFONTS, THINK_DITALICS, CHAT_STYLES, CTX_STYLES, LOOKS, QR_ROWS, FONT_CASES, FONT_STYLES, FONT_WEIGHTS, NAME_CASES, NAME_WEIGHTS, SEAL_COLOR_KEYS, SEAL_POSITIONS, SPEECH_MARKS, THOUGHT_MARKS, THOUGHT_SOURCES, URL_FIELDS, VERSION, colorFieldsFor, PAPER_LOOKS, COLOR_GROUPS, isModern, FINISH_AREAS, OWN_LOOKS, GLASS_SEES, GLASS_BLURS, ROOMY, AV_FOCUS_Y, AV_FOCUS_X, AV_TILT_ALTS, PT_TOPS, META_PLACES, META_ARRANGES, META_SHAPES, META_SEPS, META_FILLS, META_BORDERS, META_FONTS, META_ALIGNS, META_NUM_FMTS, META_TIME_FMTS, META_TOK_FMTS } from '../settings/defaults.js';
 import { PORT_LOOKS } from '../settings/ports.js';
 import { esc } from '../util/dom.js';
 import { fontPicker } from './fontpicker.js';
@@ -20,7 +20,7 @@ import { AV_COLORS, AV_GLOWS, AV_KINDS, AV_LINES, AV_LINES_PLAIN } from '../sett
 import { NAME_GLOWS, NAME_ULS } from '../settings/names.js';
 import { BAR_COLORS, BAR_EDGES, BAR_FILLS, BAR_ICONS, BAR_HOVERS, BAR_HOVER_ICONS, BAR_HOVER_SHAPES, BAR_SHADOWS } from '../settings/bar.js';
 import { PAN_BLURS, PAN_BORDERS, PAN_COLORS, PAN_FILLS, PAN_HSIZES, PAN_HCASES, PAN_HCOLORS, PAN_HFONTS, PAN_HRULES, PAN_HSPACES, PAN_LINES, PAN_SHADOWS, PAN_TEXTURES } from '../settings/pan.js';
-import { COMP_ART, COMP_ROUNDING, COMP_BLURS, COMP_COLORS, COMP_FILLS, COMP_FOCUS, COMP_FONTS, COMP_LINES, COMP_PROMPTS, COMP_ROUND, COMP_SHADOWS, COMP_SIDES } from '../settings/comp.js';
+import { COMP_ART, COMP_ROUNDING, COMP_BLURS, COMP_COLORS, COMP_FILLS, COMP_FOCUS, COMP_FONTS, COMP_DFONTS, COMP_LINES, COMP_PROMPTS, COMP_ROUND, COMP_SHADOWS, COMP_SIDES } from '../settings/comp.js';
 import { BOX_BORDER_ART, BOX_COLORS, BOX_LINES, BOX_SHADOWS, BOX_SHADOW_ART, BOX_SIDES } from '../settings/box.js';
 
 // 3.47: a third item 'hidden' keeps an earlier choice showing when it is set, without offering it
@@ -100,6 +100,9 @@ const why = (path, row) => `<div class="lrt-why-row" data-why="${path}">${row}</
 // a short row of choices as buttons; grid: they wrap into columns
 const pSeg = (path, title, desc, list, { grid = false, swatch = null } = {}) => item(title, desc, `<div class="lrt-seg${grid ? ' lrt-seg-grid' : ''}${swatch ? ' lrt-seg-sw' : ''}" role="radiogroup" aria-label="${esc(title)}" data-seg="${path}">${list.map(([v, l]) => `<button type="button" role="radio" aria-checked="false" data-v="${v}">${swatch ? `<i class="lrt-sw" style="background:${swatch(v)}"></i>` : ''}<span>${esc(l)}</span></button>`).join('')}</div>`);
 // 3.74: the same, for a setting shared by every theme (data-gseg="lore.loreWhy" is ui().lore.loreWhy)
+// 3.77: panel looks
+const WSP_LOOKS = [['st', "SillyTavern's"], ['wide', 'Wide'], ['ws', 'Workspace']];
+const WSP_PER = [['', 'Same as all'], ...WSP_LOOKS];
 const gSeg = (path, title, desc, list) => item(title, desc, `<div class="lrt-seg" role="radiogroup" aria-label="${esc(title)}" data-gseg="${path}">${list.map(([v, l]) => `<button type="button" role="radio" aria-checked="false" data-v="${v}"><span>${esc(l)}</span></button>`).join('')}</div>`);
 // a field typed by hand, with what it reads as under it
 const pCustom = (path, title, desc, kind, ph) => item(title, desc, `<div class="lrt-custom"><input type="text" class="text_pole lrt-custom-in" data-p="${path}" placeholder="${esc(ph)}" spellcheck="false" autocomplete="off"><small class="lrt-parse" data-parse="${path}" data-parse-kind="${kind}"></small></div>`, { cls: 'lrt-item-wide' });
@@ -148,6 +151,7 @@ const COLOUR_HINTS = {
     chatText: 'The plain message text, not dialogue or italics. Empty: the theme\'s own',
     userText: 'The plain text of your own messages, so it can differ from the character\'s. Empty: the same as theirs',
     userQuote: 'Dialogue in your own messages. Empty: the same as the character\'s',
+    userEdge: 'The border around your messages, where the box has one. Empty: the style\'s own',
     userEm: 'Italics in your own messages. Empty: the same as the character\'s',
     parch: 'The paper behind each message',
     ink: 'Text on the parchment',
@@ -198,6 +202,7 @@ const ALL_COLOUR_GROUPS = [
     ['Italics', 'actions', 'fonts|actions|Fonts → Actions and thoughts'],
     ['Interface text', 'uitext', 'fonts|uitext|Fonts → SillyTavern UI'],
     ['Decoration', 'deco', 'messages|decor|Messages → Decorations'],
+    ['Wax seals', 'seals', 'messages|decor|Messages → Decorations'],   // 3.75
 ];
 export function colorRowsHtml(look, group) {
     const hints = { ...COLOUR_HINTS, ...(isModern(look) ? MODERN_HINTS : {}), ...(PAPER_LOOKS.includes(look) ? PAPER_HINTS : {}) };
@@ -205,8 +210,14 @@ export function colorRowsHtml(look, group) {
     if (group === 'all') {
         // every style uses these too (your name and tags, the scenes' warm light, the avatar stripe and the
         // rail, helper text), even where its own rows leave them out
-        for (const [k, l] of [['accent2', 'Second accent'], ['warm', 'Warm accent'], ['stripe', 'Stripe and rail'], ['hint', 'Helper text']]) if (!fields.has(k)) fields.set(k, l);
+        for (const [k, l] of [['accent2', 'Second accent'], ['warm', 'Warm accent'], ['stripe', 'Stripe and rail'], ['hint', 'Helper text'], ['waxChar', 'The character\'s wax'], ['waxUser', 'Your wax']]) if (!fields.has(k)) fields.set(k, l);
         return ALL_COLOUR_GROUPS.map(([label, g, home]) => {
+            // 3.75: the stripe's strength goes with the page colours (a slider, not a colour)
+            if (g === 'page') {
+                const keys = COLOR_GROUPS.page.filter(k => fields.has(k));
+                return `<div class="lrt-allcol-head">${sub(label)}</div>` + keys.map(k => colour(k, esc(fields.get(k)), hints[k] || '')).join('')
+                    + pRange('colors.stripeA', 'Stripe strength', 'How solid the column behind the avatar is', 0, 1, .01);
+            }
             const keys = COLOR_GROUPS[g].filter(k => fields.has(k));
             if (!keys.length) return '';
             const [pg, sec, where] = home.split('|');
@@ -256,11 +267,25 @@ const startSelects = () => `
             <button type="button" class="menu_button menu_button_icon lrt-saveas" title="Save as new theme: make these choices a new theme; this one goes back to how it was saved"><i class="fa-solid fa-copy"></i></button>
             <button type="button" class="menu_button menu_button_icon lrt-lock" title="Lock this theme"><i class="fa-solid fa-lock-open"></i></button>
             <button type="button" class="menu_button menu_button_icon lrt-q-revert" title="Restore: go back to the last save of this theme"><i class="fa-solid fa-clock-rotate-left"></i></button>
+            <button type="button" class="menu_button menu_button_icon lrt-keepcopy" title="Keep a copy: a copy of this theme as it is now, saved; you stay on this one and keep editing"><i class="fa-solid fa-clone"></i></button>
             <button type="button" class="menu_button menu_button_icon lrt-newtheme" title="New theme: a theme of your own, made from a style"><i class="fa-solid fa-plus"></i></button>
           </div>
           <p class="lrt-start-state lrt-q-state"></p>
           <div class="lrt-start-row lrt-start-phone"><span class="lrt-start-lbl"><i class="fa-solid fa-mobile-screen"></i> On phones</span><select class="text_pole lrt-q-phonetheme" title="The theme phones and tablets show; the computer keeps its own"></select></div>
           <p class="lrt-start-state lrt-q-device"></p>
+        </div>
+        <div class="lrt-start-box lrt-which">
+          <h4 class="lrt-start-h"><i class="fa-solid fa-thumbtack"></i>Which theme shows</h4>
+          <p class="lrt-start-d">Pin a theme to this chat, or to its character or group, and it shows whenever that chat is open. Light and dark can switch by themselves. A pin comes first, then the phone's own theme, then light and dark.</p>
+          <div class="lrt-start-row"><label class="lrt-start-lbl" for="lrt-pin-chat"><i class="fa-solid fa-comment"></i> This chat</label><select id="lrt-pin-chat" class="text_pole lrt-pin" data-pin="chat"></select></div>
+          <div class="lrt-start-row"><label class="lrt-start-lbl lrt-pin-who-lbl" for="lrt-pin-who"><i class="fa-solid fa-user"></i> This character</label><select id="lrt-pin-who" class="text_pole lrt-pin" data-pin="who"></select></div>
+          <div class="lrt-start-row"><label class="lrt-start-lbl" for="lrt-auto-mode"><i class="fa-solid fa-circle-half-stroke"></i> Light and dark</label><select id="lrt-auto-mode" class="text_pole lrt-auto" data-auto="mode">
+            <option value="off">Off</option><option value="system">Follow the device's setting</option><option value="time">By the clock</option></select></div>
+          <div class="lrt-auto-more">
+            <div class="lrt-start-row"><label class="lrt-start-lbl" for="lrt-auto-light"><i class="fa-solid fa-sun"></i> Light</label><select id="lrt-auto-light" class="text_pole lrt-auto lrt-auto-theme" data-auto="light"></select><input type="time" class="text_pole lrt-auto lrt-auto-at" data-auto="lightAt" aria-label="Light from"></div>
+            <div class="lrt-start-row"><label class="lrt-start-lbl" for="lrt-auto-dark"><i class="fa-solid fa-moon"></i> Dark</label><select id="lrt-auto-dark" class="text_pole lrt-auto lrt-auto-theme" data-auto="dark"></select><input type="time" class="text_pole lrt-auto lrt-auto-at" data-auto="darkAt" aria-label="Dark from"></div>
+          </div>
+          <p class="lrt-start-state lrt-q-why"></p>
         </div>
         <div class="lrt-start-box">
           <h4 class="lrt-start-h"><i class="fa-solid fa-wand-magic-sparkles"></i>Style</h4>
@@ -434,7 +459,13 @@ function messagesPage() {
           ${pToggle('think.soft', 'Pressed in', 'Slightly soft, as typed through a carbon')}
           ${pToggle('think.tint', 'Shaded behind', 'A faint panel behind the thoughts')}
           ${pSeg('think.line', 'Line beside them', '', THINK_LINES, { grid: true })}
-          ${when('think.line=solid,dashed,fade', pSeg('think.lw', 'Thickness', '', [[1, '1px'], [2, '2px']]))}`)}`, { icon: 'fa-brain' })}
+          ${when('think.line=solid,dashed,fade', pSeg('think.lw', 'Thickness', '', [[1, '1px'], [2, '2px']]))}`)}
+        ${when('$thkdraw=yes', `
+          <p class="lrt-note">A brought-in design keeps its line, marks and frame. These change the thoughts inside it; each starts as the design's own.</p>
+          ${pRange('think.dSize', 'Size', 'Relative to the message text. 0: the design\'s own', 0, 1.4, .02)}
+          ${pSeg('think.dFont', 'Font', '', THINK_DFONTS)}
+          ${pSeg('think.dItalic', 'Slant', '', THINK_DITALICS)}
+          ${pColour('think.dHex', 'Colour', 'Empty: the design\'s own')}`)}`, { icon: 'fa-brain' })}
       ${section('breaks', 'Lines', `
         <p class="lrt-note">A line with only <code>---</code> or <code>***</code> in a message becomes a scene break.</p>
         ${pSelect('breaks.style', 'Scene breaks', 'The style\'s own, the rows below, or a drawing', BREAK_LIST)}
@@ -451,6 +482,13 @@ function messagesPage() {
           ${pRange('breaks.thick', 'Line thickness', 'In pixels', 1, 6, 1)}
           ${pRange('breaks.width', 'Width', 'Of the message', 10, 100, 5)}
           ${pRange('breaks.space', 'Space around it', 'Above and below, in lines', .2, 4, .1)}`)}
+        ${when('$hrdraw=yes', `
+          <p class="lrt-note">A brought-in drawing keeps its shape. At 0 (or empty) each of these is the drawing's own.</p>
+          ${when('$hrsize=yes', `
+            ${pRange('breaks.dWidth', 'Width', 'Of the message. 0: the drawing\'s own', 0, 100, 5)}
+            ${pRange('breaks.dSpace', 'Space around it', 'Above and below, in lines. 0: the drawing\'s own', 0, 4, .1)}`)}
+          ${when('$hrcol=yes', pColour('breaks.dColor', 'Colour', 'Empty: the drawing\'s own colours'))}
+          ${when('$hrcol=no', '<p class="lrt-note">This drawing is in colours of its own.</p>')}`)}
         ${sub('Context limit line')}
         ${pSelect('chat.ctxStyle', 'Style', 'The line above the oldest message still sent to the AI', CTX_STYLES)}
         ${when('chat.ctxStyle=solid,dashed,dotted,double', `
@@ -459,6 +497,12 @@ function messagesPage() {
       ${section('composer', 'Typing box', `
         ${partFrom('comp', 'typing box')}
         ${why('iface.composer', pSelect('iface.composer', 'Drawn from', 'The rows below, or a whole drawing from one of the styles (its buttons too)', COMPOSER_LIST))}
+        ${when('$compdraw=yes', `
+          <p class="lrt-note">A brought-in design keeps its own look and buttons. These change it; each starts as the design's own.</p>
+          ${pSeg('comp.dFont', 'Font', 'The letters you type', COMP_DFONTS, { grid: true })}
+          ${pRange('comp.dRadius', 'Corners', 'How round, in pixels. -1: the design\'s own', -1, 40, 1)}
+          ${pColour('comp.dFill', 'Fill colour', 'Empty: the design\'s own. A textured box keeps its texture')}
+          ${pColour('comp.dEdge', 'Border colour', 'Empty: the design\'s own')}`)}
         ${sub('Fill')}
         ${why('comp.fill', pSeg('comp.fill', 'Fill', "Blur tint is SillyTavern's own (User Settings); Page is the page colour, Deep a shade darker", COMP_FILLS, { grid: true }))}
         ${when('comp.fill=custom', why('comp.fill', pColour('comp.fillHex', 'Your own colour', '')))}
@@ -847,6 +891,28 @@ function generalPage() {
         ${toggle('lrt-sections', 'Split long menus into sections', 'AI Response (Chat Completion), User Settings and Formatting show one section at a time, with a row of section buttons at the top')}
         ${toggle('lrt-pin-push', 'Move the chat aside', 'Make room for a pinned panel instead of letting it cover the chat (wide screens)')}
         <div class="lrt-buttons"><div class="menu_button" id="lrt-sheet-reset"><i class="fa-solid fa-arrows-left-right-to-line"></i>Reset all panel widths</div></div>`, { icon: 'fa-window-maximize' })}
+      ${section('panellooks', 'Panel looks', `
+        <p class="lrt-note">SillyTavern's own panels in a wider frame. <b>Wide</b> keeps SillyTavern's drawers and columns and adds a title bar, the width and your spacing. <b>Workspace</b> adds a list down the side to move between sections, and puts the settings on cards. Pinned panels keep SillyTavern's look.</p>
+        ${gSeg('wsp.look', 'Panel look', 'For every panel below that is set to Same as all', WSP_LOOKS)}
+        ${when('$wsp=on', `
+          ${gSeg('wsp.bar', 'Title bar', '', [['slim', 'Slim'], ['normal', 'Normal'], ['tall', 'Tall']])}
+          ${gSeg('wsp.title', 'Title in', '', [['heading', 'Heading font'], ['ui', 'Interface font']])}
+          ${gSeg('wsp.width', 'Width', 'Drawer keeps the width you dragged the panel to. Wide screens only; on phones panels fill the screen', [['drawer', 'Drawer'], ['wide', 'Wide'], ['full', 'Full']])}
+          ${gSeg('wsp.side', 'Side list', 'Workspace look: a list down the side, or a row of buttons along the top. Long panels: those with four sections or more', [['long', 'Long panels'], ['always', 'Always'], ['never', 'Never']])}
+          ${item('Space inside the edges', 'In pixels', range('data-g="wsp.pad"', 4, 48, 1))}
+          ${item('Space between cards', 'In pixels', range('data-g="wsp.gap"', 4, 40, 1))}
+          ${item('Space around the panel', 'In pixels, wide screens', range('data-g="wsp.around"', 0, 80, 1))}`)}
+        ${sub('Each panel')}
+        ${gSelect('wsp.per.ext', 'Extensions', '', WSP_PER)}
+        ${gSelect('wsp.per.user', 'User Settings', '', WSP_PER)}
+        ${gSelect('wsp.per.presets', 'Presets', '', WSP_PER)}
+        ${gSelect('wsp.per.conn', 'Connections', '', WSP_PER)}
+        ${gSelect('wsp.per.fmt', 'AI Response Formatting', '', WSP_PER)}
+        ${gSelect('wsp.per.persona', 'Persona', '', WSP_PER)}
+        ${gSelect('wsp.per.wi', 'World Info', '', WSP_PER)}
+        ${gSelect('wsp.per.chars', 'Characters', '', WSP_PER)}
+        ${gSelect('wsp.per.bg', 'Backgrounds', '', WSP_PER)}
+        <p class="lrt-note">Same as all follows Panel look above.</p>`, { icon: 'fa-table-columns' })}
       ${section('controls', 'Controls', `
         ${pSelect('iface.popups', 'Dialogs, notices and menus', 'Popups, toasts and drop-down lists. They follow the panel choices', IF_POPUPS)}
         ${pSelect('iface.lists', 'Lists', 'Characters, group members and lorebook entries', IF_LISTS)}
@@ -1101,7 +1167,8 @@ export function panelHtml() {
         <div class="menu_button" id="lrt-import"><i class="fa-solid fa-file-import"></i>Import</div>
         <div class="menu_button" id="lrt-export"><i class="fa-solid fa-file-export"></i>Export</div>
         <div class="menu_button" id="lrt-recipe" title="Every choice, without your custom CSS, links or pictures"><i class="fa-solid fa-share-nodes"></i>Share recipe</div>
-        <div class="menu_button" id="lrt-dup"><i class="fa-solid fa-copy"></i>Duplicate</div>
+        <div class="menu_button" id="lrt-dup" title="A copy of this theme, and switch to it"><i class="fa-solid fa-copy"></i>Duplicate</div>
+        <div class="menu_button lrt-keepcopy" title="A copy of this theme as it is now; you stay on this one"><i class="fa-solid fa-clone"></i>Keep a copy</div>
         <div class="menu_button" id="lrt-rename"><i class="fa-solid fa-pen"></i>Rename</div>
         <div class="menu_button caution" id="lrt-del"><i class="fa-solid fa-trash"></i>Delete</div>
         <input type="file" id="lrt-file" accept=".json,application/json" hidden>

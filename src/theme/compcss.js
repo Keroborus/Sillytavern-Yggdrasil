@@ -6,6 +6,7 @@ import { COMP_DEFAULTS, RADIUS_VAR, barsOn, compArea, lookComp, valuesOf } from 
 import { ROW_LOOKS, isModern } from '../settings/defaults.js';
 import { parseLine, parseShadow } from '../settings/avatar.js';
 import { num, okColor } from '../util/sanitize.js';
+import { isFamily, pieceOf } from '../settings/registry.js';
 
 const ST_EDGE = 'var(--SmartThemeBorderColor)', MODERN_EDGE = 'var(--lrt-line)';
 const EDGE = { halcyon: 'var(--hc-edge)', ink: 'var(--lrt-ink-rule)', tva: 'var(--tva-line)', amber: 'var(--amb-bezel)', mystic: 'var(--my-line-strong)', quest: 'var(--q-edge-gold)', cathedral: 'var(--gg-line)', stream: 'var(--ns-line)', arcade: 'var(--px-line)', artdeco: 'var(--ad-line)', tome: 'var(--lib-line)', glass: 'rgb(255 255 255 / .08)' };
@@ -85,7 +86,7 @@ const bang = list => list.map(d => d + ' !important').join('; ');
 
 export function compCss(p) {
     const v = valuesOf(p);
-    if (v.design !== 'values') return '';
+    if (v.design !== 'values') return overDesignCss(p, v);
     const c = { ...COMP_DEFAULTS, ...v.comp }, area = compArea(p), own = lookComp(ROW_LOOKS.includes(area) ? 'none' : area, p);   // 3.59: the row-only styles are written out
     const S = 'html.lrt-on:not(#lrtx):not(#lrty) #form_sheld #send_form';
     const PV = '#lrt-body .lrt-pv-comp';
@@ -134,5 +135,20 @@ export function compCss(p) {
     // the modern styles' phone layout: a full-width bar with square corners and only a top line
     if (modern && touched.some(g => g === 'border' || g === 'shape')) out.push(`@media (max-width: 1000px) { ${S} { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; } }`);
     write(PV, Object.keys(GROUPS), true);
+    return out.join('\n');
+}
+
+// 3.76: over a brought-in style's typing box: its font, corners, fill colour and border colour, where changed.
+// Its own drawing stays (a texture keeps its picture; only the colour under it changes).
+function overDesignCss(p, v) {
+    if (!isFamily('composer', pieceOf(p, 'composer'))) return '';
+    const c = { ...COMP_DEFAULTS, ...v.comp }, S = 'html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) #form_sheld #send_form', d = [], out = [];
+    const r = Number(c.dRadius);
+    if (Number.isFinite(r) && r >= 0) d.push(`border-radius: ${Math.min(r, 999)}px !important;`);
+    const fill = okColor(c.dFill), edge = okColor(c.dEdge);
+    if (fill) d.push(`background-color: ${fill} !important;`);
+    if (edge) d.push(`border-color: ${edge} !important;`);
+    if (d.length) out.push(`${S} { ${d.join(' ')} }`);
+    if (FONTS[c.dFont]) out.push(`${S} #send_textarea { font-family: ${FONTS[c.dFont]} !important; }`);
     return out.join('\n');
 }

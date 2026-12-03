@@ -35,11 +35,22 @@ const OWN = {
     arcade: { size: .78, weight: '400', spacing: .04 },
     artdeco: { size: 1.12, weight: '400', case: 'uppercase', spacing: .18 },
     tome: { size: 1.3, weight: '600', spacing: .01 },   // 3.64: Cormorant Garamond runs small
+    // 3.76: the brought-in styles' names as values too, read from their sheets (css/pieces/names/<id>.css).
+    // Their sheet still draws what isn't a row (Comic's name plate, the foil and gilt text, Journal's ruled row);
+    // a row you change is written over it.
+    comic: { size: 1.15, weight: '400', spacing: .06 },
+    cyberdeck: { size: 1.07, weight: '600', case: 'uppercase', spacing: .06, glow: 'custom', glowCss: '0 0 10px var(--deck-voice-glow)' },
+    aphelion: { size: .9, weight: '400', case: 'uppercase', spacing: .06 },
+    grimoire: { size: 1.27, weight: '400' },
+    thornfield: { size: 1.6, weight: '400' },
+    mosaic: { size: 1.3, weight: '700' },
+    journal: { size: 1.75, weight: '700' },
+    typewriter: { size: 1.07, weight: '400', case: 'uppercase', spacing: .04 },
 };
 export const myNameStyles = () => store().nameStyles || {};
 export function presetOf(id) {
     if (id && id.startsWith('my:')) { const m = myNameStyles()[id.slice(3)]; if (m?.preset) return { design: m.preset.design || 'ygg', names: { ...NAMES_VALUES, ...m.preset.names } }; }
-    if (PORT_LOOKS.includes(id)) return { design: 'look', names: { ...NAMES_VALUES } };
+    if (PORT_LOOKS.includes(id)) return { design: 'look', names: { ...NAMES_VALUES, ...(OWN[id] || {}) } };   // 3.76: its values, not blank
     return { design: 'ygg', names: { ...NAMES_VALUES, ...(OWN[id] || OWN.none) } };
 }
 /** What the style's own sheet draws, for the look in use */
@@ -82,9 +93,22 @@ export function migrateNames(p) {
     delete out.on;
     return out;
 }
+/** 3.76: the brought-in style whose name design is in use, if any */
+export function portOf(p) {
+    const v = p.pieces?.names;
+    if (PORT_LOOKS.includes(v)) return v;
+    return (!v || v === 'look') && PORT_LOOKS.includes(p.look) ? p.look : '';
+}
+/** 3.76: once. A brought-in name design used to ignore the rows, so they take its values: nothing changes on screen,
+ *  and from now on the rows start from what you see. */
+export function migrateNames3(p) {
+    const port = portOf(p);
+    if (port) { const base = lookNames(port); for (const k of KEYS) p.names[k] = base[k]; }
+    p.names.v = 3;
+}
 export function reasons(p, pieceOf) {
     const n = valuesOf(p).names;
-    const fam = pieceOf && pieceOf(p, 'names') !== 'ygg' ? "A brought-in style's name design draws the names (Characters → Details)" : '';
+    const fam = '';   // 3.76: the rows work over a brought-in style's name design too
     const r = {};
     for (const k of KEYS) r['names.' + k] = fam;
     const gWhy = fam || (n.glow === 'none' ? 'No glow' : n.glow === 'custom' ? 'Set by your custom glow' : '');

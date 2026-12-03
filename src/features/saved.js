@@ -12,7 +12,7 @@
 import { migrateDecor, migrate353, store } from '../settings/store.js';
 import { AV_DEFAULTS, migrateAv } from '../settings/avatar.js';
 import { BOX_DEFAULTS, migrateBox } from '../settings/box.js';
-import { migrateNames } from '../settings/names.js';
+import { migrateNames, migrateNames3 } from '../settings/names.js';
 import { migrateComp } from '../settings/comp.js';
 import { migratePan } from '../settings/pan.js';
 import { migrateBar } from '../settings/bar.js';
@@ -137,7 +137,8 @@ function restoreInto(p, t) {
     p.av = { ...AV_DEFAULTS, ...p.av };
     if (!p.av.from) p.av.from = p.look || 'asgard';
     if (t.decorV !== 1) migrateDecor(p);
-    if (t.names?.v !== 2) { p.names = { ...(t.names || {}) }; p.names = migrateNames(p); }
+    if (t.names?.v !== 2 && t.names?.v !== 3) { p.names = { ...(t.names || {}) }; p.names = migrateNames(p); }
+    if (p.names?.v === 2) migrateNames3(p);   // 3.76
     if (!t.comp) p.comp = migrateComp(p);
     if (!t.pan) p.pan = migratePan(p);
     if (!t.bar) p.bar = migrateBar(p);

@@ -1,0 +1,337 @@
+/* =================== 3.77: panel looks (Interface → Panel looks) ===================
+   SillyTavern's own panels in a wider frame (features/wsp.js). .lrt-wsp is on a panel in the
+   Wide or Workspace look; .lrt-wsp-ws on one in the Workspace look (sections.js adds the side
+   list, .lrt-ws-side, and the cards). Pinned panels keep SillyTavern's look. Loaded last.
+
+   Spacing: --lrt-ws-pad (inside the edges), --lrt-ws-gap (between cards), --lrt-ws-around
+   (around the panel), --lrt-ws-bar (title bar height), --lrt-ws-w (width). */
+
+#lrt-none, #lrt-none2 { display: none; }
+.lrt-wsbar { display: none; }
+
+html.lrt-on {
+  --lrt-ws-side-w: 236px;
+}
+html.lrt-on.lrt-ws-w-drawer .lrt-wsp { --lrt-ws-w: var(--lrt-sheet-w, 680px); }
+html.lrt-on .lrt-wsp:not(.pinnedOpen) {
+  --lrt-ws-line: var(--lrt-line, var(--SmartThemeBorderColor, rgb(255 255 255 / .12)));
+  --lrt-ws-card-bg: color-mix(in srgb, var(--lrt-text, #fff) 4%, transparent);
+}
+
+/* ---------- the frame (wide screens) ---------- */
+@media (min-width: 1001px) {
+  html.lrt-on.lrt-wsp-any {
+    --lrt-w-top: calc(var(--topBarBlockSize, 50px) + var(--lrt-ws-around, 18px));
+    --lrt-w-bottom: var(--lrt-ws-around, 18px);
+    --lrt-w-left: var(--lrt-ws-around, 18px);
+    --lrt-w-right: var(--lrt-ws-around, 18px);
+  }
+  /* keep clear of the rail, or of SillyTavern's top bar */
+  html.lrt-on.lrt-wsp-any.lrt-menu-rail { --lrt-w-top: var(--lrt-ws-around, 18px); }
+  html.lrt-on.lrt-wsp-any.lrt-menu-button { --lrt-w-top: var(--lrt-ws-around, 18px); }
+  html.lrt-on.lrt-wsp-any.lrt-menu-rail:not(.lrt-rail-h, .lrt-rail-right) { --lrt-w-left: calc(var(--lrt-rail-space, 0px) + var(--lrt-ws-around, 18px)); }
+  html.lrt-on.lrt-wsp-any.lrt-menu-rail.lrt-rail-right { --lrt-w-right: calc(var(--lrt-rail-space, 0px) + var(--lrt-ws-around, 18px)); }
+  html.lrt-on.lrt-wsp-any.lrt-menu-rail.lrt-rail-top.lrt-rail-always:not(.lrt-rail-flip) { --lrt-w-top: calc(var(--lrt-rail-h, 0px) + var(--lrt-ws-around, 18px)); }
+  html.lrt-on.lrt-wsp-any.lrt-menu-rail.lrt-rail-bottom.lrt-rail-always:not(.lrt-rail-flip) { --lrt-w-bottom: calc(var(--lrt-rail-h, 0px) + var(--lrt-ws-around, 18px)); }
+
+  html.lrt-on #top-settings-holder .drawer-content.lrt-wsp.openDrawer:not(.pinnedOpen):not(#lrt-none):not(#lrt-none2) {
+    position: fixed !important;
+    inset: var(--lrt-w-top) var(--lrt-w-right) var(--lrt-w-bottom) var(--lrt-w-left) !important;
+    margin: 0 auto !important;
+    width: min(var(--lrt-ws-w, 1280px), calc(100vw - var(--lrt-w-left) - var(--lrt-w-right))) !important;
+    min-width: 300px !important;
+    max-width: calc(100vw - var(--lrt-w-left) - var(--lrt-w-right)) !important;
+    height: calc(100dvh - var(--lrt-w-top) - var(--lrt-w-bottom)) !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 0 var(--lrt-ws-pad, 22px) var(--lrt-ws-pad, 22px) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border-radius: var(--lrt-radius-xl, 16px) !important;
+    border: 1px solid var(--lrt-line-strong, var(--SmartThemeBorderColor)) !important;
+    box-shadow: 0 24px 60px rgb(0 0 0 / .5) !important;
+    z-index: 3003 !important;
+  }
+  /* the AI Response panel scrolls inside its own box: the title bar sits above it */
+  html.lrt-on #top-settings-holder #left-nav-panel.lrt-wsp.openDrawer:not(.pinnedOpen):not(#lrt-none):not(#lrt-none2) {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  html.lrt-on #left-nav-panel.lrt-wsp.openDrawer:not(.pinnedOpen) > .scrollableInner {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    overflow-y: auto;
+    padding: var(--lrt-ws-pad, 22px) !important;
+    padding-top: calc(var(--lrt-ws-pad, 22px) * .6) !important;
+    box-sizing: border-box;
+  }
+  /* dragging a framed panel around makes no sense */
+  html.lrt-on .lrt-wsp.openDrawer:not(.pinnedOpen) > .drag-grabber,
+  /* the AI Response panel's lock and help link sat in the corner the title bar now fills */
+  html.lrt-on #left-nav-panel.lrt-wsp.openDrawer:not(.pinnedOpen) > #lm_button_panel_pin_div,
+  html.lrt-on #left-nav-panel.lrt-wsp.openDrawer:not(.pinnedOpen) > .topRightInset { display: none !important; }
+}
+
+/* ---------- the title bar (wide screens: on phones each panel already has its Back bar) ---------- */
+@media (min-width: 1001px) {
+html.lrt-on .lrt-wsp:not(.pinnedOpen) > .lrt-wsbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--lrt-ws-bar, 56px);
+  margin: 0 calc(-1 * var(--lrt-ws-pad, 22px)) calc(var(--lrt-ws-pad, 22px) * .8);
+  padding: 0 14px 0 calc(var(--lrt-ws-pad, 22px) - 2px);
+  box-sizing: border-box;
+  background: var(--lrt-surface2, var(--lrt-surface, var(--SmartThemeBlurTintColor)));
+  border-bottom: 1px solid var(--lrt-ws-line);
+  flex: none;
+}
+html.lrt-on #left-nav-panel.lrt-wsp:not(.pinnedOpen) > .lrt-wsbar { margin: 0; padding-left: calc(var(--lrt-ws-pad, 22px) - 2px); }
+}
+html.lrt-on .lrt-wsbar-icon { color: var(--lrt-accent, var(--SmartThemeQuoteColor)); font-size: 1.1em; flex: none; }
+html.lrt-on .lrt-wsbar-title {
+  margin: 0;
+  font-family: var(--lrt-font-head, inherit);
+  font-size: 1.45em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--lrt-text, var(--SmartThemeBodyColor));
+  border: 0;
+  padding: 0;
+  background: none;
+}
+html.lrt-on.lrt-ws-bar-slim .lrt-wsbar-title { font-size: 1.2em; }
+html.lrt-on.lrt-ws-bar-tall .lrt-wsbar-title { font-size: 1.7em; }
+html.lrt-on.lrt-ws-title-ui .lrt-wsbar-title { font-family: var(--lrt-font-ui, inherit); font-size: 1.15em; }
+html.lrt-on .lrt-wsbar-title::before, html.lrt-on .lrt-wsbar-title::after { content: none !important; }
+html.lrt-on .lrt-wsbar-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88em; color: var(--lrt-muted, var(--SmartThemeEmColor)); }
+html.lrt-on .lrt-wsbar-fill { flex: 1; }
+html.lrt-on .lrt-wsbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 13px;
+  margin: 0;
+  flex: none;
+  font: inherit;
+  font-size: .9em;
+  color: var(--lrt-text, var(--SmartThemeBodyColor));
+  background: var(--lrt-surface, transparent);
+  border: 1px solid var(--lrt-ws-line);
+  border-radius: var(--lrt-radius-sm, 9px);
+  cursor: pointer;
+  white-space: nowrap;
+}
+html.lrt-on .lrt-wsbar button:hover { border-color: var(--lrt-accent-line, var(--lrt-accent)); }
+html.lrt-on .lrt-wsbar button:focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
+html.lrt-on .lrt-wsbar .lrt-wsbar-btn.is-main { color: var(--lrt-accent, var(--SmartThemeQuoteColor)); border-color: var(--lrt-accent, var(--SmartThemeQuoteColor)); background: transparent; }
+html.lrt-on .lrt-wsbar .lrt-wsbar-close { width: 34px; padding: 0; justify-content: center; }
+html.lrt-on .lrt-wsbar .lrt-wsbar-label { max-width: 34%; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 32px; }
+html.lrt-on .lrt-wsbar .lrt-wsbar-label:not(.is-status)::after { content: ' ▾'; color: var(--lrt-muted); }
+html.lrt-on .lrt-wsbar .lrt-wsbar-label.is-status { border-radius: 999px; color: var(--lrt-muted); }
+html.lrt-on .lrt-wsbar .lrt-wsbar-label.is-status::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+html.lrt-on .lrt-wsbar .lrt-wsbar-label.is-status.is-ok { color: #6fd3a8; border-color: color-mix(in srgb, #6fd3a8 40%, transparent); }
+html.lrt-on .lrt-wsbar .lrt-wsbar-label[hidden] { display: none; }
+
+/* what the title bar stands in for (wide screens) */
+@media (min-width: 1001px) {
+html.lrt-on #rm_extensions_block.lrt-wsp:not(.pinnedOpen) .extensions_block > .alignitemscenter:first-child > h3,
+html.lrt-on #rm_extensions_block.lrt-wsp:not(.pinnedOpen) #extensions_details,
+html.lrt-on #rm_extensions_block.lrt-wsp:not(.pinnedOpen) #third_party_extension_button,
+html.lrt-on #rm_api_block.lrt-wsp:not(.pinnedOpen) > #title_api,
+html.lrt-on #AdvancedFormatting.lrt-wsp:not(.pinnedOpen) > .flex-container.alignItemsBaseline:first-of-type { display: none !important; }
+html.lrt-on #rm_extensions_block.lrt-wsp:not(.pinnedOpen) .extensions_block > .alignitemscenter:first-child { justify-content: flex-end; }
+
+}
+
+/* ---------- Wide: SillyTavern's own drawers and columns, with room ---------- */
+html.lrt-on .lrt-wsp:not(.pinnedOpen) #extensions_settings,
+html.lrt-on .lrt-wsp:not(.pinnedOpen) #extensions_settings2 { gap: calc(var(--lrt-ws-gap, 18px) * .55); }
+html.lrt-on .lrt-wsp:not(.pinnedOpen) .extensions_block { gap: var(--lrt-ws-gap, 18px); }
+html.lrt-on .lrt-wsp:not(.pinnedOpen) #user-settings-block-content,
+html.lrt-on #AdvancedFormatting.lrt-wsp:not(.pinnedOpen) > .spaceEvenly { gap: var(--lrt-ws-gap, 18px); }
+@media (min-width: 1001px) {
+  html.lrt-on .lrt-wsp:not(.pinnedOpen) .lrt-secnav { top: var(--lrt-ws-bar, 56px); margin-top: 0; }
+  html.lrt-on #left-nav-panel.lrt-wsp:not(.pinnedOpen) .lrt-secnav { top: calc(-1 * var(--lrt-ws-pad, 22px) * .6); }
+}
+
+/* ---------- Workspace: the side list ---------- */
+html.lrt-on .lrt-wsp-ws.lrt-ws-side:not(.pinnedOpen) {
+  /* the list's height: the panel's, less the title bar and the space around it */
+  --lrt-ws-side-h: calc(100dvh - var(--lrt-w-top, 0px) - var(--lrt-w-bottom, 0px) - var(--lrt-ws-bar, 56px) - var(--lrt-ws-pad, 22px) * 1.8 - 4px);
+}
+/* it sticks under the title bar and takes no room of its own (its negative margins): the rest is
+   moved over by the panel's padding instead */
+html.lrt-on .lrt-wsp-ws.lrt-ws-side:not(.pinnedOpen) .lrt-wsside {
+  position: sticky;
+  top: calc(var(--lrt-ws-bar, 56px) + var(--lrt-ws-pad, 22px) * .8);
+  z-index: 6;
+  width: var(--lrt-ws-side-w);
+  height: var(--lrt-ws-side-h);
+  margin: 0 0 calc(-1 * var(--lrt-ws-side-h)) calc(-1 * var(--lrt-ws-side-w) - var(--lrt-ws-pad, 22px) - 1px);
+  padding: 0 12px 12px 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+html.lrt-on #left-nav-panel.lrt-wsp-ws.lrt-ws-side:not(.pinnedOpen) .lrt-wsside { top: 0; }
+@media (max-width: 1000px) {
+  html.lrt-on .lrt-wsp-ws.lrt-ws-side:not(.pinnedOpen) { --lrt-ws-side-h: 60vh; }
+}
+/* everything else moves over to make room for it; a line runs down between them */
+html.lrt-on .lrt-wsp-ws.lrt-ws-side:not(.pinnedOpen) {
+  --lrt-ws-shift: calc(var(--lrt-ws-side-w) + var(--lrt-ws-pad, 22px));
+}
+html.lrt-on #top-settings-holder .drawer-content.lrt-wsp-ws.lrt-ws-side.openDrawer:not(.pinnedOpen):not(#left-nav-panel):not(#lrt-none):not(#lrt-none2),
+html.lrt-on #left-nav-panel.lrt-wsp-ws.lrt-ws-side:not(.pinnedOpen) > .scrollableInner {
+  padding-left: calc(var(--lrt-ws-shift) + var(--lrt-ws-pad, 22px)) !important;
+  background-image: linear-gradient(var(--lrt-ws-line), var(--lrt-ws-line)) !important;
+  background-size: 1px 100% !important;
+  background-position: calc(var(--lrt-ws-shift) + 1px) 0 !important;
+  background-repeat: no-repeat !important;
+  background-attachment: local !important;
+}
+/* the title bar still runs across the whole top */
+html.lrt-on .lrt-wsp-ws.lrt-ws-side:not(.pinnedOpen):not(#left-nav-panel) > .lrt-wsbar {
+  margin-left: calc(-1 * (var(--lrt-ws-shift) + var(--lrt-ws-pad, 22px)));
+  padding-left: calc(var(--lrt-ws-pad, 22px) - 2px);
+}
+html.lrt-on .lrt-wsside-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  flex: none;
+  border: 1px solid var(--lrt-ws-line);
+  border-radius: var(--lrt-radius-sm, 9px);
+  background: var(--lrt-ws-card-bg);
+  color: var(--lrt-muted);
+  cursor: text;
+}
+html.lrt-on .lrt-wsside-find input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: 0;
+  color: var(--lrt-text, var(--SmartThemeBodyColor));
+  font: inherit;
+  font-size: .92em;
+}
+html.lrt-on .lrt-wsside-find:focus-within { border-color: var(--lrt-accent, var(--SmartThemeQuoteColor)); }
+html.lrt-on .lrt-wsside-list { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+html.lrt-on .lrt-wsside-grp { padding: 12px 10px 4px; font-size: .72em; letter-spacing: .14em; text-transform: uppercase; color: var(--lrt-accent2, var(--lrt-accent)); }
+html.lrt-on .lrt-wsside-grp:first-child { padding-top: 4px; }
+html.lrt-on .lrt-wsside-grp[hidden] { display: none; }
+html.lrt-on .lrt-wsside .lrt-secnav-btn {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  font: inherit;
+  font-size: .92em;
+  color: var(--lrt-muted, var(--SmartThemeBodyColor));
+  background: transparent;
+  border: 0;
+  border-radius: var(--lrt-radius-sm, 8px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+html.lrt-on .lrt-wsside .lrt-secnav-btn[hidden] { display: none; }
+html.lrt-on .lrt-wsside .lrt-secnav-btn:hover { color: var(--lrt-text); background: color-mix(in srgb, var(--lrt-text, #fff) 6%, transparent); }
+html.lrt-on .lrt-wsside .lrt-secnav-btn.is-on {
+  color: var(--lrt-text, var(--SmartThemeBodyColor));
+  background: color-mix(in srgb, var(--lrt-accent, #888) 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--lrt-accent, var(--SmartThemeQuoteColor));
+}
+html.lrt-on .lrt-wsside .lrt-secnav-btn:focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: -2px; }
+
+/* ---------- Workspace: cards ---------- */
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--lrt-ws-gap, 18px) !important;
+  align-items: start;
+  flex-direction: unset;
+}
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-grid > :not(.lrt-ws-card) { grid-column: 1 / -1; }
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-grid > .lrt-sec-off,
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-grid > .lrt-sec-empty { display: none !important; }
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-card {
+  box-sizing: border-box;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: calc(var(--lrt-ws-pad, 22px) * .75) !important;
+  background: var(--lrt-ws-card-bg) !important;
+  border: 1px solid var(--lrt-ws-line) !important;
+  border-radius: var(--lrt-radius-lg, 14px) !important;
+}
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-span { grid-column: 1 / -1; }
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-cardgrid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: calc(var(--lrt-ws-gap, 18px) * .7) calc(var(--lrt-ws-gap, 18px) * 1.4) !important;
+  align-items: start;
+}
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-cardgrid > .lrt-sec-off { display: none !important; }
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-head { margin: 0 !important; }
+/* the columns a section sits in take the whole width */
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) #extensions_settings:not(.lrt-sec-empty),
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) #extensions_settings2:not(.lrt-sec-empty) { flex: 1 1 100% !important; width: 100% !important; max-width: none !important; }
+/* one extension: its drawer stays open, and its header becomes the card's title */
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-open > .inline-drawer-content { display: block !important; }
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-open > .inline-drawer-header {
+  pointer-events: none;
+  padding: 0 0 10px !important;
+  margin: 0 0 12px !important;
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--lrt-ws-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-open > .inline-drawer-header .inline-drawer-icon { display: none !important; }
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-open > .inline-drawer-header :is(b, .inline-drawer-title) {
+  font-size: .78em;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--lrt-accent2, var(--lrt-accent));
+}
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-open,
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-card .inline-drawer.lrt-ws-open { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-card.lrt-ws-open { background: var(--lrt-ws-card-bg) !important; border: 1px solid var(--lrt-ws-line) !important; padding: calc(var(--lrt-ws-pad, 22px) * .75) !important; }
+
+/* the Workspace look without a side list (short panels): its top level on cards */
+html.lrt-on .lrt-wsp-ws:where(:not(.lrt-sectioned, .pinnedOpen, #left-nav-panel, #rm_api_block)) > :where(:not(.lrt-wsbar, .lrt-wsside, script, style, input, form, button, .displayNone, .drag-grabber)),
+html.lrt-on #rm_api_block.lrt-wsp-ws:not(.pinnedOpen) > .flex-container > :not(.displayNone) {
+  box-sizing: border-box;
+  margin-bottom: var(--lrt-ws-gap, 18px);
+  padding: calc(var(--lrt-ws-pad, 22px) * .75);
+  background: var(--lrt-ws-card-bg);
+  border: 1px solid var(--lrt-ws-line);
+  border-radius: var(--lrt-radius-lg, 14px);
+}
+html.lrt-on #rm_api_block.lrt-wsp-ws:not(.pinnedOpen) > .flex-container { background: none; border: 0; padding: 0; margin: 0; gap: 0; }
+html.lrt-on #rm_api_block.lrt-wsp-ws:not(.pinnedOpen) > .flex-container > :empty { display: none; }

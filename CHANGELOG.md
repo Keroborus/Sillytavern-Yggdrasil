@@ -2,6 +2,53 @@
 
 Newest first. The README describes the extension as it is now.
 
+## 3.77.0: panel looks (Wide and Workspace)
+
+SillyTavern's own panels can sit in a wider frame, like Character Dossier, Lorekeeper and the landing page. **General UI → Panel looks.** Everything starts as SillyTavern's, so nothing changes until you pick a look.
+
+- **Three looks:**
+  - **SillyTavern's:** as before.
+  - **Wide:** SillyTavern's own drawers and columns, kept as they are, in a wide frame with a title bar and a close button. Long menus still split into sections if "Split long menus into sections" is on.
+  - **Workspace:** the wide frame, a list down the side to move between sections (with a search box that finds settings too), and each section's settings on cards. Extensions shows one extension at a time, listed as Installed and Built in.
+- **Title bar:** the panel's icon and name, which section you're on, and the panel's own buttons:
+  - Manage and Install extension on Extensions.
+  - Import and Export on AI Response Formatting.
+  - The preset in use on Presets, which takes you to the preset list.
+  - The connection status on Connections.
+- **Settings:**
+  - Panel look.
+  - Title bar Slim, Normal or Tall, in the heading or interface font.
+  - Width: Drawer (the width you dragged), Wide or Full.
+  - Side list for long panels (four sections or more), always, or never (a row along the top instead).
+  - Space inside the edges, between cards, and around the panel.
+- **Each panel** can have its own look, or follow Panel look. The panels are Extensions, User Settings, Presets, Connections, AI Response Formatting, Persona, World Info, Characters and Backgrounds. Characters, World Info and Backgrounds start as SillyTavern's.
+- Phones keep their full-page panels with the Back bar. The Workspace look there puts the sections in a row along the top, on cards.
+- Pinned panels keep SillyTavern's look.
+- SillyTavern's elements stay where they are. The title bar's buttons press SillyTavern's own buttons, and the cards are only styling.
+
+## 3.76.0: the brought-in styles' parts, broken up (names, scene breaks, thinking, typing box)
+
+The brought-in styles (Comic, Cyberdeck, Aphelion, Grimoire, Thornfield, Mosaic, Journal, Typewriter) keep their designs, and now the rows work over them instead of being greyed out. Untouched themes look exactly as before.
+
+- **Names:** every row works over a brought-in name design, and the rows show its real values (Thornfield's 1.6 size, Cyberdeck's capitals and glow…). What isn't a row stays the design's: Comic's name plate, the foil and gilt lettering, Journal's ruled line.
+- **Scene breaks:** over a brought-in drawing, Width, Space around it and Colour. Each starts as the drawing's own. Colour is offered where the drawing takes one colour (Comic, Cyberdeck, Aphelion, Typewriter, Journal); Journal's width and space stay on its ruled lines.
+- **Thinking:** over a brought-in design, the thoughts' Size, Font, Slant and Colour.
+- **Typing box:** over a brought-in design, Font, Corners, Fill colour (a textured box keeps its texture) and Border colour.
+- A theme already using a brought-in name design has its name rows set to that design's values once, so nothing changes on screen.
+
+## 3.75.0: which theme shows, keep a copy, more colours
+
+- **Which theme shows** (Overview → a new box):
+  - **Pin a theme to this chat**, or to its **character** (or **group**). Opening that chat shows it; other chats keep theirs.
+  - **Light and dark**: off, follow the device's setting, or by the clock (light from / dark from). Pick a light theme and a dark theme; it switches by itself.
+  - In order: a chat pin, then a character or group pin, then the phone's own theme, then light and dark, then the theme you chose.
+  - A line says which theme is showing and why. While a pin or light and dark decides, picking a theme in the list changes that pin (or the light or dark theme) instead.
+  - Customize always edits the theme that is showing.
+- **Keep a copy** (Overview, and … in the drawer): saves a copy of the theme as it is now and keeps you on this one, so you can try things and still have the copy. Duplicate still switches to the copy.
+- **Your messages' border** colour (Colours → All colours → Message backgrounds; empty is the style's own).
+- **All colours** now lists the wax seal colours and the stripe's strength too.
+- **Portrait card:** the reasoning block's Edit, Copy and Fold-all buttons are in the card's "…" list (Edit opens the block), instead of in the block's header.
+
 ## 3.74.0: Lore used for every theme, and the version in Customize
 
 - **Lore used is one setting for every theme** (Messages → Portrait card → Lore used). It was saved with each theme, so the chips only showed in the themes where it had been switched on (the Library style has it on by default). Switching themes now keeps the chips as they are. It starts from the theme you're on, or from any theme that had the chips on.

@@ -6,7 +6,14 @@
 // first opens, and section names come from SillyTavern's own headings (so a
 // translated interface gets translated names). Nothing watches the page.
 
-import { layout } from '../settings/store.js';
+// 3.77: in the Workspace panel look (wsp.js) every one of these menus is in sections, Extensions
+// too (one extension at a time), the row of buttons can be a list down the side with a search box,
+// and the section showing is laid out on cards. Elements still stay where SillyTavern put them:
+// the cards are classes on them, and only the list and the search box are new.
+
+import { layout, ui } from '../settings/store.js';
+import { isPhone } from '../settings/device.js';
+import { lookOf } from './wsp.js';
 
 const $id = id => document.getElementById(id);
 const text = el => (el?.textContent || '').replace(/\s+/g, ' ').trim();
@@ -73,15 +80,82 @@ const MENUS = {
             ];
         },
     },
+    // 3.77: Workspace look only. Each extension's settings (anything with a drawer header) is a section.
+    'rm_extensions_block': {
+        onlyWs: true,
+        fresh: true,   // extensions add their settings late, so the list is made again each time it opens
+        mountBefore: () => $id('extensions_settings')?.parentElement,
+        columns: () => ['extensions_settings', 'extensions_settings2'].map($id).filter(Boolean),
+        sections: () => extSections(),
+    },
 };
+
+// SillyTavern's own extensions sit in the .extension_container boxes of its page; the rest were installed
+function extSections() {
+    const out = [], seen = new Set();
+    for (const col of ['extensions_settings', 'extensions_settings2'].map($id).filter(Boolean)) {
+        for (const el of col.children) {
+            const head = el.querySelector('.inline-drawer-header');
+            if (!head || getComputedStyle(el).display === 'none') continue;
+            const label = text(head.querySelector('b')) || text(head);
+            if (!label) continue;
+            let key = 'x-' + (el.id || label).replace(/[^\w]+/g, '-').toLowerCase();
+            while (seen.has(key)) key += '-';
+            seen.add(key);
+            out.push({ key, label, group: el.classList.contains('extension_container') ? 'Built in' : 'Installed', els: [el], open: el.matches('.inline-drawer') ? el : el.querySelector('.inline-drawer') });
+        }
+    }
+    return out.sort((a, b) => (a.group === b.group ? a.label.localeCompare(b.label) : a.group === 'Installed' ? -1 : 1));
+}
 
 const built = new Map();   // panel id -> { nav, sections, current }
 const storeKey = id => 'lrt-sec-' + id;
 
-function enabled() {
-    const html = document.documentElement;
-    return html.classList.contains('lrt-on') && layout().sections !== false;
+// 3.77: the Workspace look, unless the panel is pinned (pinned panels keep SillyTavern's look)
+const wsOn = id => lookOf(id) === 'ws' && !$id(id)?.classList.contains('pinnedOpen');
+function enabled(id) {
+    if (!document.documentElement.classList.contains('lrt-on')) return false;
+    if (wsOn(id)) return true;   // 3.77: the Workspace look is always in sections
+    return !MENUS[id]?.onlyWs && layout().sections !== false;
 }
+// 3.77: the section buttons as a row along the top, or a list down the side (Workspace look)
+function modeOf(id, n) {
+    if (!wsOn(id) || isPhone()) return 'top';
+    const side = ui()?.wsp?.side || 'long';
+    return side === 'never' ? 'top' : side === 'always' ? 'side' : n >= 4 ? 'side' : 'top';
+}
+
+// ------------------------------------------------------------ 3.77: cards ---
+const CARD_CLS = ['lrt-ws-card', 'lrt-ws-span', 'lrt-ws-cardgrid', 'lrt-ws-head', 'lrt-ws-open'];
+const isHeading = el => /^H[1-6]$/.test(el.tagName) || el.classList.contains('standoutHeader');
+const wideContent = el => !!el.querySelector('textarea, #completion_prompt_manager, table');
+function clearCards(b) {
+    for (const el of b.carded || []) el.classList.remove(...CARD_CLS, 'lrt-ws-grid');
+    b.carded = [];
+}
+function cardsFor(b, sec) {
+    clearCards(b);
+    if (!b.ws || !sec) return;
+    const mark = (el, ...c) => { el.classList.add(...c); b.carded.push(el); };
+    if (sec.open) mark(sec.open, 'lrt-ws-open');
+    const els = sec.els;
+    const parents = new Set(els.map(el => el.parentElement));
+    // many small rows under one parent (all the samplers, say): the parent is one card, laid out in a grid
+    if (els.length > 6 && parents.size === 1) {
+        const parent = [...parents][0];
+        if (parent && !parent.classList.contains('drawer-content')) { mark(parent, 'lrt-ws-card', 'lrt-ws-cardgrid', 'lrt-ws-span'); if (parent.parentElement) mark(parent.parentElement, 'lrt-ws-grid'); return; }
+    }
+    for (const p of parents) if (p && !p.classList.contains('drawer-content')) mark(p, 'lrt-ws-grid');
+    const cards = els.filter(el => !isHeading(el));
+    for (const el of els) {
+        if (isHeading(el)) { mark(el, 'lrt-ws-head'); continue; }
+        mark(el, 'lrt-ws-card');
+        if (cards.length === 1 || wideContent(el)) el.classList.add('lrt-ws-span');
+    }
+}
+
+// a section's words, for the side list's search box
+const wordsOf = s => (s._words ??= (s.label + ' ' + s.els.map(el => el.textContent).join(' ')).replace(/\s+/g, ' ').toLowerCase().slice(0, 20000));
 
 function show(id, key) {
     const b = built.get(id);
@@ -93,11 +167,13 @@ function show(id, key) {
     // a column holding nothing of this section folds away
     const cur = b.sections.find(s => s.key === key);
     for (const col of b.columns) col.classList.toggle('lrt-sec-empty', !cur.els.some(el => col === el || col.contains(el)));
-    b.nav.querySelectorAll('button').forEach(btn => {
+    b.nav.querySelectorAll('button[data-sec]').forEach(btn => {
         const on = btn.dataset.sec === key;
         btn.classList.toggle('is-on', on);
         btn.setAttribute('aria-selected', String(on));
     });
+    cardsFor(b, cur);
+    document.dispatchEvent(new CustomEvent('lrt-sec-shown', { detail: { id } }));
 }
 
 function teardown(id) {
@@ -105,16 +181,18 @@ function teardown(id) {
     if (!b) return;
     for (const s of b.sections) for (const el of s.els) el.classList.remove('lrt-sec-off');
     for (const col of b.columns) col.classList.remove('lrt-sec-empty');
+    clearCards(b);
     b.nav.remove();
-    $id(id)?.classList.remove('lrt-sectioned', 'lrt-sec-search');
+    $id(id)?.classList.remove('lrt-sectioned', 'lrt-sec-search', 'lrt-ws-side');
     built.delete(id);
+    document.dispatchEvent(new CustomEvent('lrt-sec-shown', { detail: { id } }));
 }
 
 function build(id) {
     const def = MENUS[id];
     const panel = $id(id);
     if (!def || !panel) return;
-    const want = enabled() && (!def.when || def.when());
+    const want = enabled(id) && (!def.when || def.when());
     if (!want) { teardown(id); return; }
     if (built.has(id)) return;
     const mount = def.mountBefore();
@@ -122,28 +200,63 @@ function build(id) {
     const sections = def.sections()
         .map(s => ({ ...s, els: (s.els || []).filter(Boolean) }))
         .filter(s => s.els.length);
-    if (sections.length < 2) return;
-    const nav = document.createElement('div');
-    nav.className = 'lrt-secnav';
-    nav.setAttribute('role', 'tablist');
+    if (sections.length < (wsOn(id) ? 1 : 2)) return;
+    const mode = modeOf(id, sections.length), ws = wsOn(id);
+    const nav = document.createElement(mode === 'side' ? 'nav' : 'div');
+    nav.className = mode === 'side' ? 'lrt-wsside' : 'lrt-secnav';
+    let list = nav;
+    if (mode === 'side') {
+        nav.setAttribute('aria-label', 'Sections');
+        nav.innerHTML = '<label class="lrt-wsside-find"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Find a setting" aria-label="Find a section or setting"></label><div class="lrt-wsside-list" role="tablist" aria-orientation="vertical"></div>';
+        list = nav.querySelector('.lrt-wsside-list');
+    } else nav.setAttribute('role', 'tablist');
+    let group = '';
     for (const s of sections) {
+        if (mode === 'side' && s.group && s.group !== group) {
+            group = s.group;
+            const g = document.createElement('div');
+            g.className = 'lrt-wsside-grp';
+            g.textContent = group;
+            list.appendChild(g);
+        }
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'lrt-secnav-btn';
         btn.dataset.sec = s.key;
+        btn.dataset.label = s.label;
         btn.setAttribute('role', 'tab');
         btn.textContent = s.label;
-        nav.appendChild(btn);
+        list.appendChild(btn);
     }
     nav.addEventListener('click', e => {
         const btn = e.target.closest('.lrt-secnav-btn');
         if (!btn) return;
         show(id, btn.dataset.sec);
-        nav.closest('.drawer-content, .scrollableInner')?.scrollTo({ top: 0 });
+        const scroller = nav.closest('.scrollableInner') || nav.closest('.drawer-content');
+        scroller?.scrollTo({ top: 0 });
     });
-    mount.before(nav);
+    if (mode === 'side') {
+        // the search box: sections whose name or settings have the words
+        nav.querySelector('input').addEventListener('input', function () {
+            const q = this.value.trim().toLowerCase();
+            for (const btn of list.querySelectorAll('.lrt-secnav-btn')) {
+                const s = sections.find(x => x.key === btn.dataset.sec);
+                btn.hidden = !!q && !q.split(/\s+/).every(w => wordsOf(s).includes(w));
+            }
+            for (const g of list.querySelectorAll('.lrt-wsside-grp')) {
+                let n = g.nextElementSibling, any = false;
+                while (n && !n.classList.contains('lrt-wsside-grp')) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+                g.hidden = !any;
+            }
+        });
+        // in the panel's scrolling box, under the title bar
+        const scroller = panel.querySelector(':scope > .scrollableInner') || panel;
+        const bar = scroller.querySelector(':scope > .lrt-wsbar');
+        if (bar) bar.after(nav); else scroller.prepend(nav);
+        panel.classList.add('lrt-ws-side');
+    } else mount.before(nav);
     panel.classList.add('lrt-sectioned');
-    built.set(id, { nav, sections, columns: (def.columns?.() || []).filter(Boolean), current: null });
+    built.set(id, { nav, sections, columns: (def.columns?.() || []).filter(Boolean), current: null, mode, ws, carded: [] });
     let saved = null;
     try { saved = localStorage.getItem(storeKey(id)); } catch { /* not available */ }
     show(id, saved || sections[0].key);
@@ -160,8 +273,11 @@ export function updateSections() {
     for (const id of Object.keys(MENUS)) {
         const panel = $id(id);
         if (!panel) continue;
-        if (!enabled()) { teardown(id); continue; }
-        if (panel.classList.contains('openDrawer') || built.has(id)) build(id);
+        if (!enabled(id)) { teardown(id); continue; }
+        const b = built.get(id), open = panel.classList.contains('openDrawer');
+        // 3.77: the look or the list's place changed, or a menu made fresh each time was closed
+        if (b && (b.ws !== wsOn(id) || b.mode !== modeOf(id, b.sections.length) || (MENUS[id].fresh && !open))) teardown(id);
+        if (open || built.has(id)) build(id);
     }
 }
 

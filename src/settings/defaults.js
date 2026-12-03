@@ -6,7 +6,7 @@ import { BUILTIN_FONT_SETS, BUILTIN_PALETTES, FONT_CSS, LOOK_FONT_SET, SCENES, c
 import { PORT_FINISHES, PORT_LOOKS, PORT_THEMES } from './ports.js';
 
 export const MODULE = 'yggdrasil';
-export const VERSION = '3.74.4';
+export const VERSION = '3.77.0';
 
 export const FONTS = {
     asgard: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap',
@@ -102,17 +102,19 @@ export const PAPER_LOOKS = ['typewriter', 'grimoire', 'thornfield'];
 const withPaper = list => [list[0], ['paper', 'Paper'], ...list.slice(1)];
 // 3.21: Headings and Chat text, on every look; empty is the theme's own
 // 3.64.4: your own messages' text, dialogue and italics (empty: the same as the character's)
-export const OPTIONAL_COLOR_FIELDS = [['head', 'Headings'], ['chatText', 'Chat text'], ['userText', 'Your text'], ['userQuote', 'Your dialogue'], ['userEm', 'Your italics']];
+// 3.75: and the border of your messages' box
+export const OPTIONAL_COLOR_FIELDS = [['head', 'Headings'], ['chatText', 'Chat text'], ['userText', 'Your text'], ['userQuote', 'Your dialogue'], ['userEm', 'Your italics'], ['userEdge', 'Your messages\' border']];
 const baseFieldsFor = look => PAPER_LOOKS.includes(look) ? withPaper(HALCYON_COLOR_FIELDS)
     : (WARM_LOOKS.includes(look) ? HALCYON_COLOR_FIELDS : isModern(look) ? MODERN_COLOR_FIELDS : COLOR_FIELDS);
 export const colorFieldsFor = look => [...baseFieldsFor(look), ...OPTIONAL_COLOR_FIELDS];
 // colours left empty until you set one (the swatch shows what the theme uses)
-export const AUTO_COLOR_KEYS = ['hint', 'paper', 'head', 'chatText', 'userText', 'userQuote', 'userEm'];
+export const AUTO_COLOR_KEYS = ['hint', 'paper', 'head', 'chatText', 'userText', 'userQuote', 'userEm', 'userEdge'];
 // 3.21: the Colours tab, in groups (seal colours stay with the seals)
 export const COLOR_GROUPS = {
     page: ['bg', 'paper', 'surface', 'stripe'],
     accents: ['gold', 'accent2', 'warm'],
-    messages: ['bubbleChar', 'bubbleUser', 'parch'],
+    messages: ['bubbleChar', 'bubbleUser', 'userEdge', 'parch'],
+    seals: ['waxChar', 'waxUser'],   // 3.75: All colours lists them too
     text: ['head', 'chatText', 'userText', 'text', 'muted', 'hint', 'ink'],
     inmsg: ['quote', 'em', 'inkQuote', 'inkEm', 'rule', 'userQuote', 'userEm'],
     // 3.34: the Customize window puts each text colour beside its other settings
@@ -148,7 +150,7 @@ export const FONT_STYLES = [['', 'Theme default'], ['normal', 'Upright'], ['ital
 export const NAME_CASES = [['none', 'As written'], ['uppercase', 'UPPERCASE'], ['small-caps', 'Small caps'], ['capitalize', 'Capitalised']];
 
 // Scene breaks (--- or *** in a message). 'look' keeps each look's own divider.
-export const BREAK_DEFAULTS = { style: 'look', line: 'solid', fade: false, orn: 'none', glyph: '✦', color: '', width: 60, space: 1.4, thick: 1, size: 1 };
+export const BREAK_DEFAULTS = { style: 'look', line: 'solid', fade: false, orn: 'none', glyph: '✦', color: '', width: 60, space: 1.4, thick: 1, size: 1, dWidth: 0, dSpace: 0, dColor: '' };   // 3.76: d*: over a brought-in drawing (0 / empty: its own)
 // 3.48: the rows of a scene break
 export const BREAK_LINES = [['none', 'None'], ['solid', 'Solid'], ['double', 'Double'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['steps', 'Deco steps'], ['ticks', 'HUD ticks'], ['taper', 'Tapered']];   // 3.56: steps, ticks, taper
 export const BREAK_ORNS = [['none', 'None'], ['one', 'One in the middle'], ['three', 'Three in a row'], ['dots', 'With dots either side']];
@@ -324,7 +326,7 @@ export const CORNER_WHICH = [
 export const AV_FRAMES = [['none', 'None'], ['line', 'A thin inner line'], ['double', 'A double inner line'], ['ornate', 'Ornate: double line with filigree corners']];
 export const STRIPES = [['on', 'On'], ['off', 'Off']];
 // 3.48: the thinking as rows (p.think); the old designs are sets of them
-export const THINK_DEFAULTS = { show: 'shown', header: 'line', marker: 'arrow', font: 'message', caps: false, italic: false, soft: false, color: 'faint', hex: '', line: 'solid', lw: 1, tint: false, size: .9 };
+export const THINK_DEFAULTS = { show: 'shown', header: 'line', marker: 'arrow', font: 'message', caps: false, italic: false, soft: false, color: 'faint', hex: '', line: 'solid', lw: 1, tint: false, size: .9, dSize: 0, dFont: 'own', dItalic: 'own', dHex: '' };   // 3.76: d*: over a brought-in design (0 / own / empty: its own)
 export const THINK_PRESETS = {
     quiet: {}, box: { header: 'box', size: .92 }, hidden: { show: 'hidden' },
     carbon: { font: 'mono', caps: true, color: 'carbon', line: 'dashed', soft: true },
@@ -664,6 +666,10 @@ export const UI_DEFAULTS = {
     library: { on: true, drawerCards: true, panelCards: true, versions: true, followChat: true, sort: 'chatted', view: 'all', tag: '', perPage: 'auto', details: 'side', sidebar: false },   // 3.35: details side|wide, filter sidebar
     frostMes: false,   // 3.23: frosted glass behind each message (computers; Moonlit, Glass and Quest show it)
     splash: { on: true, runes: '48', hold: '400', ghost: false },   // 3.67: the loading screen (features/splash.js)
+    auto: { mode: 'off', light: '', dark: '', lightAt: '07:00', darkAt: '19:00' },   // 3.75: automatic light and dark
+    // 3.77: SillyTavern's own panels in the Wide or Workspace look (features/wsp.js). look: st|wide|ws;
+    // per: one panel's own look ('' follows look). Characters, World Info and Backgrounds start as SillyTavern's.
+    wsp: { look: 'st', bar: 'normal', title: 'heading', width: 'wide', side: 'long', pad: 22, gap: 18, around: 18, per: { chars: 'st', wi: 'st', bg: 'st' } },
 };
 
 export const LAYOUT_DEFAULTS = {
@@ -695,3 +701,7 @@ export const DRAW_PRESETS = {
     },
 };
 export const DRAW_LEVELS = [['full', 'Full: everything the theme draws'], ['balanced', 'Balanced'], ['light', 'Light: fastest']];
+
+// 3.76: over a brought-in thinking design
+export const THINK_DFONTS = [['own', "The design's own"], ['message', 'Message font'], ['mono', 'Typewriter']];
+export const THINK_DITALICS = [['own', "The design's own"], ['on', 'Italic'], ['off', 'Upright']];

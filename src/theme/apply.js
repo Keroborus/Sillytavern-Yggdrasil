@@ -11,11 +11,12 @@ import { paperSplit } from '../settings/paper.js';
 import { updatePortrait } from '../features/portrait.js';
 import { LAYOUT_CLASSES, ensureRailTab, railFlip } from '../features/rail.js';
 import { sheetWidthCss, updateGrip } from '../features/sheets.js';
+import { wspCss, updateWsp, WSP_STATE_CLASSES } from '../features/wsp.js';
 import { schedulePaint } from '../features/speakers.js';
 import { scheduleArt } from '../features/art.js';
 import { FINISH_AREAS, ICON_DEFAULTS, ICON_SETS, LOOKS, OWN_LOOKS, SEAL_POSITIONS, isModern } from '../settings/defaults.js';
 import { BUILTIN_PALETTES, FINISHES, FX_LOOKS, completePalette, messageLook } from '../settings/pieces.js';
-import { active, layout, store } from '../settings/store.js';
+import { active, forgetShowing, layout, store } from '../settings/store.js';
 import { buildLayoutCss, buildVars, fontCss, nameCss, textColourCss } from './vars.js';
 import { breakCss, speechCss } from './text.js';
 import { AMB_IDS, EXTRA_CLASSES, WALL_IDS, extraClasses, extrasCss, sceneOf } from './extras.js';
@@ -54,11 +55,12 @@ export const CSS_FILES = [
     ['lrt-css-backdrop', 'css/backdrop.css'],
     ['lrt-css-avsize', 'css/avsize.css'],       // 3.19: one avatar size for every kind and design   // 3.16: wallpaper treatment and moving-effect layers         // 3.15: interface pieces (composer, controls, panels, lists, small details)       // 3.12: Yggdrasil's own piece options, and motion and glow by section
     ['lrt-css-integrations', 'css/integrations.css'],
-    ['lrt-css-rail', 'css/rail.css'], // last: settles the rail's side and the panels
+    ['lrt-css-rail', 'css/rail.css'], // settles the rail's side and the panels
+    ['lrt-css-wsp', 'css/wsp.css'],   // 3.77: panel looks (Wide, Workspace), after the rail's placing
 ];
 export { EXT_ROOT };   // 3.23.1: lives in util/fresh.js with assetUrl(), which adds the version to a sheet's address
 export const LOOK_CLASSES = [...LOOKS.map(([id]) => 'lrt-look-' + id), ...OWN_LOOKS.flatMap(id => ['lrt-own-' + id, ...FINISH_AREAS.map(([a]) => `lrt-fin-${a}-${id}`)]), ...PORT_LOOKS.flatMap(id => ['lrt-own-' + id, 'lrt-fin-chrome-' + id])];
-export const STATE_CLASSES = ['lrt-noblur', 'lrt-frost-mes', 'lrt-drawer-cards', 'lrt-panel-cards', ...MOTION_SECTIONS.flatMap(([k]) => ['lrt-still-' + k, 'lrt-noglow-' + k]), 'lrt-port', 'lrt-port-chrome', 'lrt-still', 'lrt-on', 'lrt-modern', 'lrt-panels', 'lrt-has-bg', 'lrt-hide-stbg', 'lrt-ornate', 'lrt-bars', 'lrt-no-torn', 'lrt-no-seals', 'lrt-dec-corners', 'lrt-dec-names', 'lrt-dec-seals', 'lrt-fx', 'lrt-pcenter', 'lrt-panel-open', 'lrt-roomy', 'lrt-split-bg'];
+export const STATE_CLASSES = ['lrt-noblur', 'lrt-frost-mes', 'lrt-drawer-cards', 'lrt-panel-cards', ...MOTION_SECTIONS.flatMap(([k]) => ['lrt-still-' + k, 'lrt-noglow-' + k]), 'lrt-port', 'lrt-port-chrome', 'lrt-still', 'lrt-on', 'lrt-modern', 'lrt-panels', 'lrt-has-bg', 'lrt-hide-stbg', 'lrt-ornate', 'lrt-bars', 'lrt-no-torn', 'lrt-no-seals', 'lrt-dec-corners', 'lrt-dec-names', 'lrt-dec-seals', 'lrt-fx', 'lrt-pcenter', 'lrt-panel-open', 'lrt-roomy', 'lrt-split-bg', ...WSP_STATE_CLASSES];
 
 export function ensureStylesheets() {
     // each look file is scoped to its own class, so all of them can stay loaded
@@ -241,9 +243,10 @@ export function measureOutside() {
 // 3.58: an icon set's sheet arrived (icons by name): draw the theme again with it
 let iconsHooked = false;
 export function apply() {
+    forgetShowing();   // 3.75: the chat, the clock or a pin may have changed which theme shows
     if (!iconsHooked) { iconsHooked = true; window.addEventListener('lrt-icons-ready', () => apply()); }
     const s = store();
-    if (!s.enabled) { removeAll(); schedulePaint(); scheduleArt(); updateGrip(); updateLibrary(); updateVersionBar(); updateMeta(null); updateSwipeCount(null); placeSwipes(); updateBoxDeco(null); updatePcard(null); return; }
+    if (!s.enabled) { removeAll(); schedulePaint(); scheduleArt(); updateGrip(); updateLibrary(); updateVersionBar(); updateMeta(null); updateSwipeCount(null); placeSwipes(); updateBoxDeco(null); updatePcard(null); updateWsp(); return; }
     const theme = active();
     // the theme, plus the interface settings every theme shares (phones, animations…)
     const u = s.ui || {};
@@ -274,7 +277,7 @@ export function apply() {
     for (const fam of [p.urls.headingFont, p.urls.chatFont, p.urls.uiFont, p.names?.font]) loadFont(findFont(fam));
 
     // Re-append so the order is always: stylesheets, variables, your CSS (yours wins).
-    const vars = el('lrt-style-vars', 'style'); vars.textContent = [buildVars(p), buildLayoutCss(), sheetWidthCss(), nameCss(p), fontCss(p), breakCss(p), speechCss(p), extrasCss(p), textColourCss(p)].join('\n'); document.head.appendChild(vars);
+    const vars = el('lrt-style-vars', 'style'); vars.textContent = [buildVars(p), buildLayoutCss(), sheetWidthCss(), wspCss(), nameCss(p), fontCss(p), breakCss(p, PORT_LOOKS.includes(pieceOf(p, 'hr')) ? pieceOf(p, 'hr') : ''), speechCss(p), extrasCss(p), textColourCss(p)].join('\n'); document.head.appendChild(vars);
     const user = el('lrt-style-user', 'style'); user.textContent = p.css || ''; document.head.appendChild(user);
 
     const cls = (name, on) => root.classList.toggle(name, !!on);
@@ -358,5 +361,6 @@ export function apply() {
     measureOutside();   // 3.33: room for a picture moved outside a brought-in style's box
     schedulePaint();
     scheduleArt();
+    updateWsp();   // 3.77: panel looks
     requestAnimationFrame(() => { updatePortrait(); updateGrip(); });
 }

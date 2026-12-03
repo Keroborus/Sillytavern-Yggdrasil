@@ -343,6 +343,17 @@ export function extrasCss(p) {
         if (t.color === 'custom' && hex) v.push(`--lrt-think-ink: ${hex}`, `--lrt-think-line: color-mix(in srgb, ${hex} 45%, transparent)`, `--lrt-think-hi: ${hex}`);
         out.push(`html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) { ${v.join('; ')}; }`);
     }
+    // 3.76: over a brought-in style's thinking design: the thoughts' size, font, slant and colour, where changed
+    if (isFamily('thinking', pieceOf(p, 'thinking')) && p.chat?.thinking !== 'values') {
+        const t = { ...THINK_DEFAULTS, ...(p.think || {}) }, d = [];
+        if (Number(t.dSize)) d.push(`font-size: calc(${num(t.dSize, .6, 1.4, .9)}em * var(--lrt-text-k, 1)) !important;`);
+        if (t.dFont === 'message') d.push('font-family: var(--lrt-font-chat, inherit) !important;');
+        if (t.dFont === 'mono') d.push("font-family: var(--lrt-font-mono, 'Courier Prime', 'Courier New', monospace) !important;");
+        if (t.dItalic === 'on' || t.dItalic === 'off') d.push(`font-style: ${t.dItalic === 'on' ? 'italic' : 'normal'} !important;`);
+        const hex = okColor(t.dHex);
+        if (hex) d.push(`color: ${hex} !important;`);
+        if (d.length) out.push(`html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes .mes_reasoning { ${d.join(' ')} }`);
+    }
     // 3.42: the typing box
     { const css = compCss(p); if (css) out.push(css); }
     // 3.43: the panels

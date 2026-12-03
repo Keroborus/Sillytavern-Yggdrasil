@@ -19,11 +19,12 @@ import { updateSections } from '../features/sections.js';
 import { findFont } from '../fonts/catalog.js';
 import { colorRowsHtml } from './template.js';
 import { DRAW_PRESETS, ART_STYLES, AVATAR_STYLES, CHAT_STYLES, COLOR_FIELDS, DEFAULTS, DEFAULT_PROFILES, LAYOUT_DEFAULTS, MODULE, SEAL_COLOR_KEYS, UI_DEFAULTS, URL_FIELDS, colorFieldsFor, isModern, AUTO_COLOR_KEYS } from '../settings/defaults.js';
-import { active, effectiveId, layout, remigrate, store, ui } from '../settings/store.js';
+import { active, effectiveId, forgetShowing, layout, pinKeys, remigrate, showing, store, ui } from '../settings/store.js';
 import { BUILTIN_FONT_SETS, BUILTIN_PALETTES, FINISHES, FONT_SET_KEYS, avatarLook, completePalette, messageLook } from '../settings/pieces.js';
 import { ctx, save } from '../st.js';
 import { VERSION } from '../settings/defaults.js';
 import { PORT_LOOKS } from '../settings/ports.js';
+import { drawingTakesColour, drawingTakesSize } from '../theme/text.js';
 import { isFamily, meetNeeds, optionLabel, partsOf, pieceOf, pieceOptions, recipe } from '../settings/registry.js';
 import { baseThemeActive, baseThemeInstalled, useBaseTheme } from '../features/basetheme.js';
 import { apply } from '../theme/apply.js';
@@ -107,11 +108,12 @@ export function syncPanel() {
         // left empty until set: Helper text (automatic), Paper (= Background), Headings and Chat text (the theme's own)
         const auto = AUTO_COLOR_KEYS.includes(k) && !p.colors[k];
         const v = auto ? '' : p.colors[k];
-        $(`[data-colortext="${k}"]`).val(v).attr('placeholder', { hint: 'Automatic', paper: 'Same as Background', head: 'theme default', chatText: 'theme default', userText: "same as the character's", userQuote: "same as the character's", userEm: "same as the character's" }[k] ?? null);
+        $(`[data-colortext="${k}"]`).val(v).attr('placeholder', { hint: 'Automatic', paper: 'Same as Background', head: 'theme default', chatText: 'theme default', userText: "same as the character's", userQuote: "same as the character's", userEm: "same as the character's", userEdge: "the style's own" }[k] ?? null);
         // 3.64.4: your own colours, while empty, show what the character's messages use
         const twin = { userText: 'chatText', userQuote: 'quote', userEm: 'em' }[k];
         const shown = !auto ? v : k === 'hint' ? helperColor(p, profileHex) : k === 'paper' ? rawHex('bg')
             : twin ? (p.colors[twin] && /^#|^rgb/.test(p.colors[twin]) ? p.colors[twin] : themeColour(twin) || rawHex(twin === 'chatText' ? 'text' : twin))
+            : k === 'userEdge' ? rawHex('stripe')
             : themeColour(k) || rawHex('text');
         const hex = /^#[0-9a-f]{6}$/i.test(shown) ? shown : '#' + parseHex(shown).map(n => n.toString(16).padStart(2, '0')).join('');
         $(`[data-color="${k}"]`).val(hex);
@@ -202,10 +204,55 @@ function syncDrawer() {
         for (const [id, pr] of Object.entries(s.profiles)) psel.append(new Option(pr.name, id, false, id === s.phoneTheme));
         psel.val(s.phoneTheme && s.profiles[s.phoneTheme] ? s.phoneTheme : '');
     });
+    syncWhich();   // 3.75
     $('#lrt-phone-note').prop('hidden', shown === s.active).text(shown === s.active ? '' : 'This phone shows its own theme; the list and every setting work on it.');
     $('.lrt-q-look').val(active().look || 'asgard');
     $('.lrt-start-name').text(active().name || '');
     syncSaved(); syncLock();
+}
+
+// 3.75: which theme shows: pins to this chat and its character or group, and automatic light and dark
+const WHY_TEXT = {
+    chat: () => 'pinned to this chat',
+    who: k => `pinned to ${k.group ? 'this group' : `"${k.name || 'this character'}"`}`,
+    phone: () => "this phone's own theme",
+    auto: sh => `automatic: ${sh.slot === 'dark' ? 'dark' : 'light'} for now`,
+    chosen: () => 'the theme you chose',
+};
+function syncWhich() {
+    const s = store(), k = pinKeys(), sh = showing(), pins = s.ui.pins, a = s.ui.auto;
+    const fill = (sel, cur, none) => {
+        sel.innerHTML = '';
+        sel.append(new Option(none, '', false, !cur));
+        for (const [id, pr] of Object.entries(s.profiles)) sel.append(new Option(pr.name, id, false, id === cur));
+        sel.value = cur && s.profiles[cur] ? cur : '';
+    };
+    const chat = document.getElementById('lrt-pin-chat'), who = document.getElementById('lrt-pin-who');
+    if (chat) { fill(chat, pins.chats[k.chat], k.chat ? 'Not pinned' : 'No chat open'); chat.disabled = !k.chat; }
+    if (who) { fill(who, pins.who[k.who], k.who ? 'Not pinned' : 'No character open'); who.disabled = !k.who; }
+    $('.lrt-pin-who-lbl').html(k.group ? '<i class="fa-solid fa-users"></i> This group' : `<i class="fa-solid fa-user"></i> ${k.name ? esc(k.name) : 'This character'}`);
+    $('.lrt-auto[data-auto="mode"]').val(a.mode);
+    $('.lrt-auto-theme').each(function () { fill(this, a[this.dataset.auto], 'Choose a theme'); });
+    $('.lrt-auto-at').each(function () { this.value = a[this.dataset.auto] || ''; this.hidden = a.mode !== 'time'; });
+    $('.lrt-auto-more').prop('hidden', a.mode === 'off');
+    const name = s.profiles[sh.id]?.name || '';
+    $('.lrt-q-why').text(`Showing "${name}": ${WHY_TEXT[sh.why](sh.why === 'auto' ? sh : k)}.`
+        + (sh.why === 'chat' || sh.why === 'who' ? ' Picking a theme in the list changes the pin.' : sh.why === 'auto' ? ` Picking a theme in the list changes the ${sh.slot} one.` : ''));
+}
+function bindWhich() {
+    $(document).on('change', '.lrt-pin', function () {
+        const s = store(), k = pinKeys(), map = this.dataset.pin === 'chat' ? s.ui.pins.chats : s.ui.pins.who, key = this.dataset.pin === 'chat' ? k.chat : k.who;
+        if (!key) return;
+        if (this.value) map[key] = this.value; else delete map[key];
+        commit(); syncPanel();
+    });
+    $(document).on('change', '.lrt-auto', function () {
+        const a = store().ui.auto;
+        a[this.dataset.auto] = this.value;
+        // switched on with nothing chosen: start from the theme showing now for both, so nothing jumps
+        if (this.dataset.auto === 'mode' && this.value !== 'off') { const cur = effectiveId(); a.light ||= cur; a.dark ||= cur; }
+        commit(); syncPanel();
+    });
 }
 
 // 3.12: the piece pickers. Their lists depend on the theme (what "Theme default" is, and what
@@ -466,7 +513,7 @@ function syncMotion() {
 // every theme in the list, about 40 copies of a theme per step).
 let conflictTimer = 0;
 const queueConflicts = () => { clearTimeout(conflictTimer); conflictTimer = setTimeout(() => checkConflicts(), 400); };
-export function commit() { forgetUnsaved(); guardLocks(); guardPhoneShared(); save(); apply(); queueConflicts(); queueSyncSaved(); }
+export function commit() { forgetShowing(); forgetUnsaved(); guardLocks(); guardPhoneShared(); save(); apply(); queueConflicts(); queueSyncSaved(); }
 
 // 3.62.2: a phone showing the computer's theme ("Same as the computer") never changes it. The first change made
 // on the phone (any dropdown, the Customize window…) is moved to a new theme for the phone, "<name> (phone)",
@@ -599,7 +646,7 @@ const P_UNITS = {
     'ctl.thick': 'px',
     'onbox.ornSize': 'px', 'onbox.ornInset': 'px', 'onbox.ornAlpha': '%', 'onbox.tabPad': 'px', 'onbox.shapeDepth': 'px', 'onbox.shapeWidth': 'px',
     'chat.avZoom': '%', 'chat.avTilt': '°',
-    'meta.pad': 'px', 'pcard.width': 'px', 'pcard.fade': '%', 'pcard.loreMax': '', 'swc.size': 'px', 'swc.aSize': 'px', 'swc.gap': 'px',
+    'meta.pad': 'px', 'pcard.width': 'px', 'pcard.fade': '%', 'pcard.loreMax': '', 'colors.stripeA': '', 'breaks.dWidth': '%', 'breaks.dSpace': 'em', 'think.dSize': 'em', 'comp.dRadius': 'px', 'swc.size': 'px', 'swc.aSize': 'px', 'swc.gap': 'px',
     'pan.fillAlpha': '%', 'pan.blurSize': 'px', 'pan.thick': 'px', 'pan.alpha': '%', 'pan.shadowSize': 'px', 'pan.shadowAlpha': '%',
     'comp.fillAlpha': '%', 'comp.blurSize': 'px', 'comp.thick': 'px', 'comp.alpha': '%', 'comp.radius': 'px', 'comp.shadowSize': 'px', 'comp.shadowAlpha': '%',
 };
@@ -612,17 +659,26 @@ function pLabel(path, v) {
 }
 // show sub-settings that apply: data-when="breaks.style=line,double", data-off="speech.on"
 // worked-out values the conditions can test too
+// 3.77: is any panel in the Wide or Workspace look? (from the settings, whether or not the theme is on)
+const anyWspSet = () => { const w = ui().wsp || {}; return ['ext', 'user', 'presets', 'conn', 'fmt', 'persona', 'wi', 'chars', 'bg'].some(k => ((['st', 'wide', 'ws'].includes(w.per?.[k]) ? w.per[k] : w.look) || 'st') !== 'st'); };
 const VIRTUAL = {
     $av: p => avatarLook(p),
     $avd: p => (isFamily('avatar', pieceOf(p, 'avatar')) ? 'fam' : 'ygg'),
     $nmd: p => (isFamily('names', pieceOf(p, 'names')) ? 'fam' : 'ygg'),
+    // 3.76: a brought-in scene-break drawing, and which rows fit over it
+    $hrdraw: p => (PORT_LOOKS.includes(pieceOf(p, 'hr')) ? 'yes' : 'no'),
+    $hrsize: p => (PORT_LOOKS.includes(pieceOf(p, 'hr')) && drawingTakesSize(pieceOf(p, 'hr')) ? 'yes' : 'no'),
+    $hrcol: p => (drawingTakesColour(pieceOf(p, 'hr')) ? 'yes' : 'no'),
+    $compdraw: p => (isFamily('composer', pieceOf(p, 'composer')) && p.iface?.composer !== 'values' ? 'yes' : 'no'),
+    $thkdraw: p => (isFamily('thinking', pieceOf(p, 'thinking')) && p.chat?.thinking !== 'values' ? 'yes' : 'no'),
     $boxed: p => ['card', 'bubble', 'vn'].includes(messageLook(p)) ? 'yes' : 'no',
     $box: p => ['card', 'bubble', 'vn'].includes(messageLook(p)) || isFamily('layout', pieceOf(p, 'layout')) ? 'yes' : 'no',
     $avn: p => (avatarLook(p) === 'none' ? 'no' : 'yes'),   // 3.33
     $avpx: p => (Number(p.chat?.avPx) >= 16 ? 'on' : 'off'),   // 3.19
     $lay: p => (isFamily('layout', pieceOf(p, 'layout')) ? 'fam' : 'ygg'),   // 3.17
     $stripe: p => p.chat?.stripe === 'on' || p.chat?.stripe === true ? 'on' : 'off',
-    $lore: () => (ui().lore?.lore ? 'on' : 'off'),   // 3.74: Lore used, the same for every theme
+    $lore: () => (ui().lore?.lore ? 'on' : 'off'),
+    $wsp: () => (anyWspSet() ? 'on' : 'off'),   // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
     $icons: () => (['lucide', 'tabler', 'phosphor', 'phosphor-bold', 'phosphor-duotone', 'phosphor-fill'].includes(ui().icons?.set) ? 'on' : 'off'),   // 3.15: global, not the theme's
     $pics: p => (avatarLook(p) === 'portrait' && !!p.chat?.portraitArt) || ['top', 'echo', 'whisper', 'watermark'].includes(p.chat?.art) ? 'yes' : 'no',
 };
@@ -862,13 +918,19 @@ export function bindDrawer() {
         const s = store();
         // 3.62.1: on a phone the list picks the phone's theme only (the computer keeps its own);
         // picking the computer's theme there means "the same as the computer" again
-        if (isPhone()) s.phoneTheme = this.value === s.active ? '' : this.value; else s.active = this.value;
+        // 3.75: a pin or automatic light and dark decides what shows: the list changes that instead
+        const sh = showing(), k = pinKeys();
+        if (sh.why === 'chat') s.ui.pins.chats[k.chat] = this.value;
+        else if (sh.why === 'who') s.ui.pins.who[k.who] = this.value;
+        else if (sh.why === 'auto') s.ui.auto[sh.slot] = this.value;
+        else if (isPhone()) s.phoneTheme = this.value === s.active ? '' : this.value; else s.active = this.value;
         commit(); syncPanel();
     });
     // 3.59: the Overview's theme box works the drawer's controls
     $(document).on('change', '.lrt-q-theme', function () { $('#lrt-profile').val(this.value).trigger('change'); });
     $(document).on('click', '.lrt-q-save', () => $('#lrt-save').trigger('click'));
     $(document).on('click', '.lrt-q-revert', function () { if (!this.classList.contains('disabled')) $('#lrt-revert').trigger('click'); });
+    bindWhich();   // 3.75
     $(document).on('change', '.lrt-q-phonetheme', function () { store().phoneTheme = this.value; commit(); syncPanel(); });
     $('#lrt-more').on('click', function () { const t = $('#lrt-tools'); t.prop('hidden', !t.prop('hidden')); this.setAttribute('aria-expanded', String(!t.prop('hidden'))); });
     $('#lrt-drawer').on('input change', queueSyncSaved);
@@ -888,6 +950,19 @@ export function bindDrawer() {
         const s = store(), id = uid(), copy = structuredClone(active());
         copy.name = copy.name + ' copy'; copy.builtin = false; copy.locked = false;
         s.profiles[id] = copy; s.active = id; commit(); syncPanel();
+    });
+    // 3.75: a copy of the theme as it is now, kept aside; you stay on (and keep editing) this one
+    $(document).on('click', '.lrt-keepcopy', async () => {
+        const s = store(), cur = active();
+        const names = new Set(Object.values(s.profiles).map(t => t.name));
+        let name = `${String(cur.name).slice(0, 34)} copy`;
+        for (let n = 2; names.has(name); n++) name = `${String(cur.name).slice(0, 32)} copy ${n}`;
+        const id = uid(), copy = structuredClone(cur);
+        Object.assign(copy, { name, builtin: false, locked: false });
+        s.profiles[id] = copy;
+        await saveTheme(id);
+        commit(); syncPanel();
+        toastr.success(`Kept a copy as "${name}". You're still editing "${cur.name}".`);
     });
     $('#lrt-rename').on('click', async () => {
         const name = await ctx().Popup.show.input('Rename theme', 'New name', active().name);
@@ -1001,7 +1076,7 @@ export function bindWindow() {
         if (this.type === 'text' && e.type === 'input') { clearTimeout(this._t); this._t = setTimeout(commit, 350); return; }
         commit();
         if (/Motion\.level$|^motion\.level$/.test(this.dataset.g)) syncMotion();
-        if (this.dataset.g === 'icons.set' || this.dataset.g === 'lore.lore') refreshConditions();
+        if (this.dataset.g === 'icons.set' || this.dataset.g === 'lore.lore' || this.dataset.g.startsWith('wsp.')) refreshConditions();
     });
     // 3.74: rows of choices shared by every theme
     $('#lrt-body').on('click', '[data-gseg] button[data-v]', function () {
@@ -1009,6 +1084,7 @@ export function bindWindow() {
         setPath(ui(), box.dataset.gseg, this.dataset.v);
         commit();
         for (const b of box.querySelectorAll('button[data-v]')) { const on = b === this; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', String(on)); }
+        if (box.dataset.gseg.startsWith('wsp.')) refreshConditions();
     });
     // 3.67: the loading screen
     $('#lrt-body').on('click', '#lrt-splash-try', () => playSplash());

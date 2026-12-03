@@ -24,7 +24,10 @@ export const COMP_DEFAULTS = {
     shadow: 'none', shadowColor: 'accent', shadowHex: '', shadowAlpha: 40, shadowSize: 18, shadowCss: '0 8px 24px rgb(0 0 0 / .35)',
     focus: 'faint',
     font: 'chat', prompt: 'none', promptText: '>',
+    // 3.76: over a brought-in style's design (it keeps its own look; these start as its own: own / -1 / empty)
+    dFont: 'own', dRadius: -1, dFill: '', dEdge: '',
 };
+export const COMP_DFONTS = [['own', "The design's own"], ...[['chat', 'Message font'], ['ui', 'Interface font'], ['heading', 'Heading font'], ['mono', 'Typewriter (mono)']]];
 export const COMP_FILLS = [['own', "Style's own"], ['tint', 'Blur tint'], ['surface', 'Surface'], ['surface2', 'Raised'], ['bg', 'Page'], ['deep', 'Deep'], ['clear', 'See-through'], ['custom', 'Your own']];
 export const COMP_BLURS = [['none', 'None'], ['theme', "The theme's"], ['st', "SillyTavern's"], ['blur', 'Set here']];
 export const COMP_ROUNDING = [['theme', "The style's"], ['set', 'Set here']];
@@ -143,6 +146,8 @@ export function reasons(p) {
     const art = v.design !== 'values' ? (v.design === 'look' ? "The style's own design draws the typing box" : 'A whole drawing from a style is on') : '';
     const r = {};
     for (const k of KEYS) r['comp.' + k] = art;
+    // 3.76: these work over a brought-in design only
+    for (const k of ['dFont', 'dRadius', 'dFill', 'dEdge']) r['comp.' + k] = '';
     if (art) return r;
     const bars = barsOn(p) ? 'Ornate chat bars are on (Messages → Decorations): they draw this' : '';
     if (bars) {

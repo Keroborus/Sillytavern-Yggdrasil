@@ -44,10 +44,36 @@ export function glyphFor(input) {
 // ends, an ornament (none, one, three in a row) and its character, colour, thickness, width and space.
 // "Theme default" is the style's own; a drawing (circuit trace, moon phases…) is a whole piece.
 export const BREAK_SHAPES = { line: { line: 'solid' }, double: { line: 'double' }, fade: { line: 'solid', fade: true }, ornament: { line: 'solid', orn: 'one' }, glyphs: { line: 'none', orn: 'three' }, space: { line: 'none', orn: 'none' } };
-export function breakCss(p) {
+export function breakCss(p, drawing = '') {
     const b = p.breaks || {};
-    if (b.style !== 'values') return '';   // a style's own break, or a drawing, is a piece
-    return dividerCss(b, `${MES} hr`, 'var(--lrt-break-look)');
+    if (b.style === 'values') return dividerCss(b, `${MES} hr`, 'var(--lrt-break-look)');
+    return drawing ? overDrawingCss(b, drawing) : '';   // 3.76: a brought-in drawing, with the rows that fit over it
+}
+
+// 3.76: a brought-in style's drawing keeps its shape; its width, the space around it and (where the drawing
+// takes one colour) its colour can be changed. 0 or empty is the drawing's own.
+// How each drawing takes a colour: a variable or property on the hr. Drawings in fixed colours take none.
+const DRAWING_COLOUR = {
+    comic: c => `--ht-ink: ${c} !important;`,
+    typewriter: c => `color: ${c} !important;`,
+    aphelion: c => `--aph-holo-beam: linear-gradient(90deg, transparent, ${c} 50%, transparent) !important; --aph-holo-glow: color-mix(in srgb, ${c} 30%, transparent) !important;`,
+    cyberdeck: c => `--deck-primary: ${c} !important; --deck-edge-voice: ${c} !important;`,
+    journal: c => `--journal-primary-ink: ${c} !important;`,
+};
+// Journal's break sits on the page's ruled rows: its width and space are the rows'
+const DRAWING_FIXED_SIZE = ['journal'];
+export const drawingTakesColour = id => !!DRAWING_COLOUR[id];
+export const drawingTakesSize = id => !DRAWING_FIXED_SIZE.includes(id);
+function overDrawingCss(b, id) {
+    const HR = 'html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) :is(.mes_text, .mes_reasoning) hr';
+    const d = [];
+    const w = Number(b.dWidth) || 0, sp = Number(b.dSpace) || 0, c = okColor(b.dColor);
+    if (drawingTakesSize(id)) {
+        if (w) d.push(`width: ${num(w, 10, 100, 100)}% !important; margin-left: auto !important; margin-right: auto !important;`);
+        if (sp) d.push(`margin-top: ${num(sp, .2, 4, 1)}em !important; margin-bottom: ${num(sp, .2, 4, 1)}em !important;`);
+    }
+    if (c && DRAWING_COLOUR[id]) d.push(DRAWING_COLOUR[id](c));
+    return d.length ? `${HR} { ${d.join(' ')} }` : '';
 }
 
 /** A divider drawn from the rows, for any <hr> (fallback: the colour when none is chosen) */

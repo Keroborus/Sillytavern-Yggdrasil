@@ -14,7 +14,7 @@
 
 // 3.37: first, so its wrappers are in place before anything else starts (does nothing unless switched on)
 import './src/features/speedcheck.js';
-import { store } from './src/settings/store.js';
+import { effectiveId, forgetShowing, store } from './src/settings/store.js';
 import { adoptOldSettings, oldStillOn } from './src/settings/rename.js';
 import { offerBaseTheme } from './src/features/basetheme.js';
 import { apply } from './src/theme/apply.js';
@@ -37,6 +37,7 @@ import { initStzFix } from './src/features/stzfix.js';
 import { watchMobilePanels } from './src/features/mobilepanels.js';
 import { watchPanelMode } from './src/features/panelmode.js';
 import { watchSections, updateSections } from './src/features/sections.js';
+import { watchWsp } from './src/features/wsp.js';
 import { watchBreaks } from './src/features/breaks.js';
 import { watchThinking } from './src/features/thinking.js';
 import { panelHtml } from './src/panel/template.js';
@@ -94,6 +95,7 @@ function init() {
     watchMobilePanels();
     watchPanelMode();
     watchSections();
+    watchWsp();   // 3.77: panel looks
     watchBreaks();
     watchThinking();
     // 3.23.1: is the browser running an older release's cached scripts?
@@ -124,6 +126,19 @@ jQuery(() => {
     const panelShowing = () => customizeOpen() || !!document.getElementById('lrt-drawer')?.getClientRects().length;
     const syncIfShowing = () => { if (panelShowing()) syncPanel(); };
     if (event_types.CHAT_CHANGED) eventSource.on(event_types.CHAT_CHANGED, () => { if (started) { apply(); syncIfShowing(); setTimeout(syncIfShowing, 900); } });
+    // 3.75: automatic light and dark follows the device's setting and the clock; a change re-draws only when
+    // a different theme should show
+    let lastShown = '';
+    const recheck = () => {
+        if (!started) return;
+        forgetShowing();
+        const id = effectiveId();
+        if (lastShown && id !== lastShown) { apply(); syncIfShowing(); }
+        lastShown = id;
+    };
+    try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recheck); } catch { /* old browser */ }
+    setInterval(recheck, 60000);
+    if (event_types.CHAT_CHANGED) eventSource.on(event_types.CHAT_CHANGED, () => { lastShown = ''; setTimeout(recheck, 0); });
     // …and brought up to date when it opens
     $(document).on('click', '#lrt-panel > .inline-drawer-toggle, #extensions-settings-button', () => setTimeout(syncIfShowing, 60));
 });

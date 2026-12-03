@@ -308,6 +308,9 @@ export function textColourCss(p) {
     if (uq || ue) out.push(`${U}, ${U} .mes_text { ${uq ? `--lrt-quote: ${uq} !important; --SmartThemeQuoteColor: ${uq} !important;` : ''}${ue ? ` --lrt-em: ${ue} !important; --SmartThemeEmColor: ${ue} !important;` : ''} }`);
     if (ue) out.push(`${U} .mes_text :is(em, i) { color: ${ue} !important; }`);
     if (uq) out.push(`${U} .mes_text :is(q, .lrt-quote), ${U} .mes_text :is(q, .lrt-quote) :is(em, i) { color: ${uq} !important; }`);
+    // 3.75: the border of your messages' box (only where the box has one: the colour, not the line)
+    const ug = okColor(c.userEdge);
+    if (ug) out.push(`html.lrt-on:not(.lrt-famlay):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes[is_user="true"] > .mes_block, html.lrt-on.lrt-famlay:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes[is_user="true"], html.lrt-on.lrt-pcd:not(.lrt-pcd-flat):not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes[is_user="true"] { border-color: ${ug} !important; }`);   // the portrait card's box is the whole message
     const cc = okColor(n.charColor), uc = okColor(n.userColor);
     if (cc) out.push(`html.lrt-on:not(#lrtx) #chat .mes[is_user="false"] .ch_name .name_text { color: ${cc} !important; -webkit-text-fill-color: currentColor; }`);
     if (uc) out.push(`html.lrt-on:not(#lrtx) #chat .mes[is_user="true"] .ch_name .name_text { color: ${uc} !important; -webkit-text-fill-color: currentColor; }`);
@@ -337,9 +340,11 @@ function nameDecls(n) {
 const GROUPS = { font: ['font'], size: ['size'], weight: ['weight'], italic: ['italic'], case: ['case'], spacing: ['spacing'], glow: ['glow', 'glowColor', 'glowHex', 'glowAlpha', 'glowSize', 'glowCss'], ul: ['ul', 'ulThick', 'ulColor', 'ulHex', 'ulAlpha'] };
 /** The name properties that differ from the style's own sheet */
 export function namesTouched(p) {
-    if (pieceOf(p, 'names') !== 'ygg') return [];
+    const pc = pieceOf(p, 'names');
+    // 3.76: over a brought-in style's name design, the rows that differ from its values are written too
+    if (pc !== 'ygg' && !PORT_LOOKS.includes(pc)) return [];
     const n = { ...NAMES_VALUES, ...p.names }, area = partsOf(p).names;
-    const base = lookNames(OWN_LOOKS.includes(area) && !ROW_LOOKS.includes(area) ? area : 'none');   // 3.59: the row-only styles' names are written out
+    const base = PORT_LOOKS.includes(pc) ? lookNames(pc) : lookNames(OWN_LOOKS.includes(area) && !ROW_LOOKS.includes(area) ? area : 'none');   // 3.59: the row-only styles' names are written out
     return Object.keys(GROUPS).filter(g => GROUPS[g].some(k => String(n[k] ?? '') !== String(base[k] ?? '')));
 }
 export function nameCss(p) {

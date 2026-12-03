@@ -438,3 +438,7 @@ html.lrt-on .lrt-lorepop .lrt-lp-open {
 }
 html.lrt-on .lrt-lorepop :is(.lrt-lp-x, .lrt-lp-open, .lrt-lp-body):focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
 html.lrt-on.lrt-lore-on #chat .mes .lrt-lore .lrt-lore-chip[aria-expanded="true"] { border-color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 22%, transparent); }
+
+/* 3.75: with the card's own buttons, the reasoning block's Edit, Copy and Fold-all are in the card's "…" list;
+   its Confirm, Delete and Cancel still show in place while you edit it */
+html.lrt-on.lrt-pcd:not(.lrt-pcd-act-st) #chat .mes .mes_reasoning_actions > .mes_button:not(.edit_button) { display: none !important; }

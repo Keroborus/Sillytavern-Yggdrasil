@@ -446,6 +446,12 @@ html.lrt-cz-open body { overflow: hidden; }
 .lrt-start-phone { margin-top: 2px; }
 .lrt-start-lbl { flex: none; font-size: .85em; color: var(--u-muted); white-space: nowrap; }
 .lrt-start-lbl > i { margin-right: 4px; }
+/* 3.75: Which theme shows */
+.lrt-which .lrt-start-row { margin-top: 0; }
+.lrt-which .lrt-start-lbl { width: 9em; overflow: hidden; text-overflow: ellipsis; }
+.lrt-which .lrt-auto-at { flex: none; width: 7.2em; margin: 0; }
+.lrt-which .lrt-auto-more { display: flex; flex-direction: column; gap: 10px; }
+.lrt-which .lrt-auto-more[hidden], .lrt-which .lrt-auto-at[hidden] { display: none; }
 
 /* 3.64.5: Colours → All colours: a group heading with a link to where its colours are used */
 .lrt-ui .lrt-allcol-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
