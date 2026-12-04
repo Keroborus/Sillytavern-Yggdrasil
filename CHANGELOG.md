@@ -2,6 +2,53 @@
 
 Newest first. The README describes the extension as it is now.
 
+## 3.78.1: the world band, full width
+
+- **Full width:** on its own row, the band now runs across the whole screen, from the rail to the edge, with its words centred over the chat, as in the mockup. **Width → Chat** keeps it as wide as the chat.
+- **Band only**, a third layout with the Top Info Bar. The band is on top and the Top Info Bar is hidden. The chat button at the band's start shows it under the band, and pressing it again hides it.
+- **The clock** is picked out of Tracker's Time wherever it sits ("Sunday, March 17, 2024, 12:50 AM" shows **12:50 AM** with the date after it), so it no longer gets cut off.
+- **The event title** keeps its room. When the line is short, the date, mood, weather and place drop out first.
+- **Living World's new hooks** are used when present:
+  - `meters()`: the real meter names and their low ↔ high words in the sheet.
+  - `livingworld:changed`: the band updates straight away.
+  - `generating()` and `progress()`: a "Writing an event…" chip (or "Couldn't write it") in the band, while the ticker is hidden.
+  - Older Living World still works as before.
+
+## 3.78.0: the world band
+
+**General UI → World band.** It's off until you turn it on.
+
+- **One line at the top of the chat:**
+  - Tracker's time (sun or moon by the hour), place and weather (its icon follows the words).
+  - Living World's world mood: the meter furthest from the middle.
+  - Living World's newest off-screen event, with its stage and how many more there are.
+  - Parts with nothing to show stay hidden. When the line is short of room, the date, the mood, the weather and then the place drop out, in that order.
+- **Click it for the world sheet:**
+  - **The scene:** place, time, weather, time since the last reply, and who's here.
+  - **World mood:** every meter.
+  - **Happening off-screen:** each event with its stage and text, and Open Living World.
+  - Escape or a click outside closes it.
+- **With the Top Info Bar** there are two layouts:
+  - **One bar:** the band sits inside the Top Info Bar after the chat name. Its connection profiles, chat files, new, rename, delete and close buttons fold into a **⋯** menu, which presses the real ones.
+  - **Two rows:** the Top Info Bar stays as it is, with the band as a row under it.
+  - Without the Top Info Bar, the band is its own row above the chat.
+- **Phones:** the band is a row you swipe sideways, and the sheet comes up from the bottom. In One bar, the Top Info Bar keeps the chat name, search and **⋯**.
+- **Show:** turn time, place, weather, world mood and off-screen events on or off one by one. While the band shows the events, Living World's own ticker is hidden, unless you choose to keep it.
+- Meters are named from Living World's meter ids (for example "public-trust-in-heroes" becomes "Public trust in heroes"). The band only reads Tracker and Living World and changes nothing in either.
+
+## 3.77.1: panel looks, after a first look
+
+- **Full** width now covers the whole screen, rail and top bar included, like the lorebook library. Space around the panel applies to Wide and Drawer. Escape closes a framed panel.
+- **Extensions (Workspace):**
+  - Installed and Built in now go by SillyTavern's own extension boxes, so installed extensions that borrow its box style (Tracker Enhanced) list as Installed.
+  - Extension Order's Two columns and A–Z, and its grip and pin, are hidden here; the side list is the order. They still work in the Wide and SillyTavern's looks.
+  - Extensions moving between the columns, or loading late, no longer leave a blank page.
+  - The deprecated Extras API rows are their own entry under Built in, rather than showing under every extension.
+- **Connections (Workspace):** the connection profiles are the side list.
+  - New and Save sit at the top, with Rename, Reload, Details and Delete below them. They press the connection manager's own buttons.
+  - Each profile is listed below; picking one switches to it.
+  - The profile in use shows next to the title.
+
 ## 3.77.0: panel looks (Wide and Workspace)
 
 SillyTavern's own panels can sit in a wider frame, like Character Dossier, Lorekeeper and the landing page. **General UI → Panel looks.** Everything starts as SillyTavern's, so nothing changes until you pick a look.

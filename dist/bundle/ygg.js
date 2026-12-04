@@ -1713,7 +1713,7 @@ var LOOK_FONT_SET = { asgard: "book", moonlit: "noto", tavern: "inter", halcyon:
 
 // src/settings/defaults.js
 var MODULE = "yggdrasil";
-var VERSION = "3.77.0";
+var VERSION = "3.78.1";
 var FONTS = {
   asgard: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap",
   moonlit: "https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&display=swap",
@@ -2470,6 +2470,10 @@ var UI_DEFAULTS = {
   // 3.75: automatic light and dark
   // 3.77: SillyTavern's own panels in the Wide or Workspace look (features/wsp.js). look: st|wide|ws;
   // per: one panel's own look ('' follows look). Characters, World Info and Backgrounds start as SillyTavern's.
+  // 3.78: the world band (features/worldband.js). layout: one (inside the Top Info Bar) | two (a row under it)
+  // | band (3.78.1: the band on top, the Top Info Bar behind a button). width: full | chat (on its own row).
+  // ticker: hide | keep Living World's own ticker while the band shows its events.
+  band: { on: false, layout: "one", width: "full", time: true, place: true, weather: true, mood: true, events: true, ticker: "hide" },
   wsp: { look: "st", bar: "normal", title: "heading", width: "wide", side: "long", pad: 22, gap: 18, around: 18, per: { chars: "st", wi: "st", bg: "st" } }
 };
 var LAYOUT_DEFAULTS = {
@@ -2723,9 +2727,9 @@ function needsOf(pc, id) {
 }
 function pieceOptions(pc, p, { parts = true } = {}) {
   const out = [["look", PART_PCS.includes(pc) ? "Theme default" : "Theme default: " + optionLabel(pc, recipe(p.look, pc))]];
-  const more = PART_PCS.includes(pc) && parts ? partChoices("Plain", pc) : [];
+  const more2 = PART_PCS.includes(pc) && parts ? partChoices("Plain", pc) : [];
   const own = (OWN[pc] || []).filter(([id]) => id !== "ygg");
-  out.push(...sortChoices([...more, ...own, ...famList(pc).filter(([id]) => !SAME_AS_OWN[pc]?.[id]).map(([id]) => [id, optionLabel(pc, id)])], pc));
+  out.push(...sortChoices([...more2, ...own, ...famList(pc).filter(([id]) => !SAME_AS_OWN[pc]?.[id]).map(([id]) => [id, optionLabel(pc, id)])], pc));
   const cur2 = p.pieces?.[pc];
   if (unlisted(pc, cur2)) out.push([cur2, EARLIER]);
   return out.map(([id, label2]) => {
@@ -3040,7 +3044,7 @@ function reasons(p, pieceOf2, aroundOf2) {
   const bWhy = ornWhy || (!a.border ? "Border is off" : "");
   const innerOff = cut ? "Not with cut shapes" : v.frame === "ornate" ? "Parchment's frame already has inner lines" : "";
   const iWhy = innerOff || (!a.inner ? "Inner border is off" : "");
-  const own = (onWhy, more = "") => none ? NA : famWhy || onWhy || more;
+  const own = (onWhy, more2 = "") => none ? NA : famWhy || onWhy || more2;
   const custom = a.line === "custom" ? parseLine(a.css) : null;
   const icustom = a.innerLine === "custom" ? parseLine(a.innerCss) : null;
   const around = aroundOf2?.(p);
@@ -3244,9 +3248,9 @@ function migrateBox(p) {
   box.from = look;
   return box;
 }
-function reasons2(p, ctx3) {
+function reasons2(p, ctx4) {
   const v = valuesOf2(p), b = v.box;
-  const noBox = ctx3?.boxed === false ? "This look has no box (Flat, Chat app and Log draw none)" : "";
+  const noBox = ctx4?.boxed === false ? "This look has no box (Flat, Chat app and Log draw none)" : "";
   const art = v.border !== "values" ? v.border === "look" ? "The style's own design draws its border" : "The border drawing from a style is on" : "";
   const bWhy = noBox || art || (!b.border ? "Border is off" : "");
   const custom = b.line === "custom" ? parseLine(b.css) : null;
@@ -4498,6 +4502,7 @@ function migrate(s) {
   s.ui = { ...structuredClone(UI_DEFAULTS), ...s.ui, phone: { ...UI_DEFAULTS.phone, ...s.ui.phone || {} }, library: { ...UI_DEFAULTS.library, ...s.ui.library || {} }, icons: { ...ICON_DEFAULTS, ...UI_DEFAULTS.icons, ...s.ui.icons || {} }, splash: { ...UI_DEFAULTS.splash, ...s.ui.splash || {} } };
   migrateLore(s);
   s.ui.auto = { ...UI_DEFAULTS.auto, ...s.ui.auto || {} };
+  s.ui.band = { ...UI_DEFAULTS.band, ...s.ui.band || {} };
   s.ui.wsp = { ...UI_DEFAULTS.wsp, ...s.ui.wsp || {}, per: { ...UI_DEFAULTS.wsp.per, ...s.ui.wsp?.per || {} } };
   s.ui.pins = { chats: {}, who: {}, ...s.ui.pins || {} };
   for (const k of ["motion", "phoneMotion"]) s.ui[k] = { ...structuredClone(UI_DEFAULTS[k]), ...s.ui[k], move: { ...s.ui[k].move || {} }, glow: { ...s.ui[k].glow || {} } };
@@ -4620,8 +4625,8 @@ function migrate(s) {
       const c = p.chat, R5 = { square: 0, soft: 6, round: 14, pill: 24, angled: 12 }, ids2 = Object.keys(R5);
       if (ids2.includes(c.cornerStyle)) {
         const sets2 = { all: "tl tr bl br", top: "tl tr", bottom: "bl br", left: "tl bl", right: "tr br", tl: "tl", tr: "tr", bl: "bl", br: "br", tlbr: "tl br", trbl: "tr bl", notl: "tr bl br", notr: "tl bl br", nobl: "tl tr br", nobr: "tl tr bl" };
-        const pick2 = (sets2[c.cornerWhich] || sets2.all).split(" "), other = ids2.includes(c.cornerOther) ? c.cornerOther : "square";
-        const shape2 = (k) => pick2.includes(k) ? c.cornerStyle : other;
+        const pick3 = (sets2[c.cornerWhich] || sets2.all).split(" "), other = ids2.includes(c.cornerOther) ? c.cornerOther : "square";
+        const shape2 = (k) => pick3.includes(k) ? c.cornerStyle : other;
         const cut = ["tl", "tr", "br", "bl"].some((k) => shape2(k) === "angled");
         const px6 = (k) => cut ? shape2(k) === "angled" ? 12 : 0 : R5[shape2(k)];
         c.mesCorner = { mode: "custom", tl: px6("tl"), tr: px6("tr"), br: px6("br"), bl: px6("bl"), cut };
@@ -5255,10 +5260,10 @@ function renderShortcuts(list2) {
   if (!holder) return;
   const items = Array.isArray(list2) ? list2.filter((s) => s?.label) : [];
   const fs = followSet();
-  const sig3 = JSON.stringify(items) + "|" + items.map((s) => s.set && s.set !== "fa" ? setIcon(s.set, s.name) ? 1 : 0 : 1).join("") + "|" + fs + (fs ? followStage(fs) : "");
+  const sig4 = JSON.stringify(items) + "|" + items.map((s) => s.set && s.set !== "fa" ? setIcon(s.set, s.name) ? 1 : 0 : 1).join("") + "|" + fs + (fs ? followStage(fs) : "");
   document.documentElement.classList.toggle("lrt-has-sc", items.length > 0);
-  if (sig3 === drawn && holder.querySelectorAll(".lrt-shortcut").length === items.length) return;
-  drawn = sig3;
+  if (sig4 === drawn && holder.querySelectorAll(".lrt-shortcut").length === items.length) return;
+  drawn = sig4;
   holder.querySelectorAll(".lrt-shortcut").forEach((el2) => el2.remove());
   const before = document.getElementById("lrt-quick");
   items.forEach((sc, i) => {
@@ -5421,9 +5426,9 @@ function railIconsCss(m) {
     observer.observe(holder, { childList: true });
   }
   const fs = followSet();
-  const sig3 = JSON.stringify(map) + "|" + fs + (fs ? followStage(fs) : "");
-  if (sig3 !== markedSig) {
-    markedSig = sig3;
+  const sig4 = JSON.stringify(map) + "|" + fs + (fs ? followStage(fs) : "");
+  if (sig4 !== markedSig) {
+    markedSig = sig4;
     mark2();
   }
   const out = [];
@@ -6370,8 +6375,8 @@ var partColour = (root2, pre, title, desc, colors = AV_COLORS) => `
   ${why(key(root2, pre, "color"), pSeg(key(root2, pre, "color"), title, desc, colors, { swatch: (v) => SWATCH[v] }))}
   ${when(`${key(root2, pre, "color")}=custom`, why(key(root2, pre, "color"), pColour(key(root2, pre, "hex"), "Your own colour", "")))}
   ${why(key(root2, pre, "alpha"), pRange(key(root2, pre, "alpha"), "Strength", "How solid the colour is", 0, 100, 1))}`;
-var partLine = (root2, pre, onTitle, onDesc, lines, colors = AV_COLORS, onKey2 = null) => `
-  ${why(`${root2}.${onKey2 || pre || "border"}`, pToggle(`${root2}.${onKey2 || pre || "border"}`, onTitle, onDesc))}
+var partLine = (root2, pre, onTitle, onDesc, lines, colors = AV_COLORS, onKey3 = null) => `
+  ${why(`${root2}.${onKey3 || pre || "border"}`, pToggle(`${root2}.${onKey3 || pre || "border"}`, onTitle, onDesc))}
   ${why(key(root2, pre, "line"), pSeg(key(root2, pre, "line"), "Line", "", lines, { grid: true }))}
   ${when(`${key(root2, pre, "line")}=custom`, why(key(root2, pre, "css"), pCustom(key(root2, pre, "css"), "Custom line", "Thickness, line and colour in any order, the way CSS writes a border. What you leave out comes from the rows below", "line", "3px solid #000000")))}
   ${why(key(root2, pre, "thick"), pRange(key(root2, pre, "thick"), "Thickness", "Double needs at least 3 px to show both lines", 0.5, 12, 0.5))}
@@ -7126,11 +7131,11 @@ function generalPage() {
         ${when("$wsp=on", `
           ${gSeg("wsp.bar", "Title bar", "", [["slim", "Slim"], ["normal", "Normal"], ["tall", "Tall"]])}
           ${gSeg("wsp.title", "Title in", "", [["heading", "Heading font"], ["ui", "Interface font"]])}
-          ${gSeg("wsp.width", "Width", "Drawer keeps the width you dragged the panel to. Wide screens only; on phones panels fill the screen", [["drawer", "Drawer"], ["wide", "Wide"], ["full", "Full"]])}
+          ${gSeg("wsp.width", "Width", "Drawer keeps the width you dragged the panel to. Full covers the whole screen, rail and all, like the lorebook library. Wide screens only; on phones panels fill the screen", [["drawer", "Drawer"], ["wide", "Wide"], ["full", "Full"]])}
           ${gSeg("wsp.side", "Side list", "Workspace look: a list down the side, or a row of buttons along the top. Long panels: those with four sections or more", [["long", "Long panels"], ["always", "Always"], ["never", "Never"]])}
           ${item("Space inside the edges", "In pixels", range('data-g="wsp.pad"', 4, 48, 1))}
           ${item("Space between cards", "In pixels", range('data-g="wsp.gap"', 4, 40, 1))}
-          ${item("Space around the panel", "In pixels, wide screens", range('data-g="wsp.around"', 0, 80, 1))}`)}
+          ${item("Space around the panel", "In pixels, wide screens. Full covers the whole screen", range('data-g="wsp.around"', 0, 80, 1))}`)}
         ${sub("Each panel")}
         ${gSelect("wsp.per.ext", "Extensions", "", WSP_PER)}
         ${gSelect("wsp.per.user", "User Settings", "", WSP_PER)}
@@ -7142,6 +7147,19 @@ function generalPage() {
         ${gSelect("wsp.per.chars", "Characters", "", WSP_PER)}
         ${gSelect("wsp.per.bg", "Backgrounds", "", WSP_PER)}
         <p class="lrt-note">Same as all follows Panel look above.</p>`, { icon: "fa-table-columns" })}
+      ${section("worldband", "World band", `
+        <p class="lrt-note">One line at the top of the chat: Tracker's time, place and weather, Living World's world mood and what's happening off-screen. Click it for the world sheet. Parts with nothing to show stay hidden.</p>
+        ${gToggle("band.on", "World band", "")}
+        ${when("$band=on", `
+          ${gSeg("band.layout", "With the Top Info Bar", "One bar puts the band inside it and folds its file, profile, new, rename, delete and close buttons into ⋯. Two rows keeps it as it is, with the band underneath. Band only hides it: the button at the band's start brings it back. Without the Top Info Bar the band is its own row; on phones it is always a row you can swipe", [["one", "One bar"], ["two", "Two rows"], ["band", "Band only"]])}
+          ${gSeg("band.width", "Width", "On its own row: across the whole screen with the words centred over the chat, or as wide as the chat", [["full", "Full"], ["chat", "Chat"]])}
+          ${sub("Show")}
+          ${gToggle("band.time", "Time", "From Tracker")}
+          ${gToggle("band.place", "Place", "From Tracker")}
+          ${gToggle("band.weather", "Weather", "From Tracker")}
+          ${gToggle("band.mood", "World mood", "Living World's meter furthest from the middle; the sheet shows them all")}
+          ${gToggle("band.events", "Off-screen events", "Living World's newest event, and how many more")}
+          ${gSeg("band.ticker", "Living World's own ticker", "While the band shows the events", [["hide", "Hide it"], ["keep", "Keep it"]])}`)}`, { icon: "fa-earth-europe" })}
       ${section("controls", "Controls", `
         ${pSelect("iface.popups", "Dialogs, notices and menus", "Popups, toasts and drop-down lists. They follow the panel choices", IF_POPUPS)}
         ${pSelect("iface.lists", "Lists", "Characters, group members and lorebook entries", IF_LISTS)}
@@ -7915,7 +7933,7 @@ function restorePin() {
   d.classList.add("pinnedOpen");
   iconOf(d)?.classList.add("drawerPinnedOpen");
 }
-function updatePins(sheet = null, rect = null, side = "left") {
+function updatePins(sheet2 = null, rect = null, side = "left") {
   const root2 = document.documentElement;
   const on2 = store().enabled;
   const pinned = on2 && railOn() ? document.querySelector("#top-settings-holder .drawer-content.pinnedOpen.openDrawer") : null;
@@ -7924,12 +7942,12 @@ function updatePins(sheet = null, rect = null, side = "left") {
   if (push) root2.style.setProperty("--lrt-pin-w", Math.round(pinned.getBoundingClientRect().width) + "px");
   else root2.style.removeProperty("--lrt-pin-w");
   const b = ensureButton();
-  target = sheet;
-  if (!on2 || !sheet || !rect || !railOn()) {
+  target = sheet2;
+  if (!on2 || !sheet2 || !rect || !railOn()) {
     b.classList.remove("is-on");
     return;
   }
-  const isPinned = sheet.classList.contains("pinnedOpen");
+  const isPinned = sheet2.classList.contains("pinnedOpen");
   b.classList.add("is-on");
   b.classList.toggle("is-pinned", isPinned);
   b.title = isPinned ? "Unpin this panel" : "Pin this panel open beside the chat";
@@ -7945,11 +7963,11 @@ function openSheet() {
   if (!railOn()) return null;
   return document.querySelector("#top-settings-holder .drawer-content.openDrawer[id]:not(.pinnedOpen)") || document.querySelector("#top-settings-holder .drawer-content.openDrawer[id]");
 }
-function sideOf(sheet) {
-  if (sheet.classList.contains("lrt-wsp") && !sheet.classList.contains("pinnedOpen")) return "top";
-  if (layout().panelStyle === "centre" && !sheet.classList.contains("pinnedOpen")) return "top";
+function sideOf(sheet2) {
+  if (sheet2.classList.contains("lrt-wsp") && !sheet2.classList.contains("pinnedOpen")) return "top";
+  if (layout().panelStyle === "centre" && !sheet2.classList.contains("pinnedOpen")) return "top";
   const side = layout().railSide;
-  return (side === "top" || side === "bottom") && sheet.classList.contains("pinnedOpen") ? "left" : side;
+  return (side === "top" || side === "bottom") && sheet2.classList.contains("pinnedOpen") ? "left" : side;
 }
 function ensureGrip() {
   if (grip) return grip;
@@ -7963,38 +7981,38 @@ function ensureGrip() {
 }
 function updateGrip() {
   const s = store();
-  const sheet = s.enabled ? openSheet() : null;
+  const sheet2 = s.enabled ? openSheet() : null;
   const g = ensureGrip();
-  if (!sheet) {
+  if (!sheet2) {
     g.classList.remove("is-on");
     updatePins();
     return;
   }
-  const r = sheet.getBoundingClientRect();
+  const r = sheet2.getBoundingClientRect();
   if (!r.width || !r.height) {
     g.classList.remove("is-on");
     updatePins();
     return;
   }
-  const framed = sheet.classList.contains("lrt-wsp") && !sheet.classList.contains("pinnedOpen");
+  const framed = sheet2.classList.contains("lrt-wsp") && !sheet2.classList.contains("pinnedOpen");
   if (framed && (ui()?.wsp?.width || "wide") !== "drawer") {
     g.classList.remove("is-on");
-    updatePins(sheet, r, sideOf(sheet));
+    updatePins(sheet2, r, sideOf(sheet2));
     return;
   }
-  const side = sideOf(sheet);
-  updatePins(sheet, r, side);
+  const side = sideOf(sheet2);
+  updatePins(sheet2, r, side);
   g.classList.add("is-on");
   g.style.top = r.top + "px";
   g.style.height = r.height + "px";
   g.style.left = (side === "right" ? r.left - 5 : r.right - 5) + "px";
 }
 function startDrag(e) {
-  const sheet = openSheet();
-  if (!sheet) return;
+  const sheet2 = openSheet();
+  if (!sheet2) return;
   e.preventDefault();
-  const r = sheet.getBoundingClientRect();
-  dragging = { sheet, left: r.left, right: r.right, center: r.left + r.width / 2, side: sideOf(sheet) };
+  const r = sheet2.getBoundingClientRect();
+  dragging = { sheet: sheet2, left: r.left, right: r.right, center: r.left + r.width / 2, side: sideOf(sheet2) };
   grip.setPointerCapture(e.pointerId);
   grip.classList.add("is-dragging");
   document.documentElement.classList.add("lrt-sheet-dragging");
@@ -8028,14 +8046,14 @@ function endDrag() {
   dragging = null;
 }
 function resetWidth() {
-  const sheet = openSheet();
-  if (!sheet) return;
+  const sheet2 = openSheet();
+  if (!sheet2) return;
   const l = layout();
   if (l.sheetW) {
-    delete l.sheetW[sheet.id];
+    delete l.sheetW[sheet2.id];
     save();
   }
-  sheet.style.removeProperty("--lrt-sheet-w");
+  sheet2.style.removeProperty("--lrt-sheet-w");
   requestAnimationFrame(updateGrip);
 }
 function watchSheets() {
@@ -8380,8 +8398,100 @@ function updateWsp() {
   root2.classList.toggle("lrt-ws-title-ui", any && c.title === "ui");
   for (const k of ["drawer", "wide", "full"]) root2.classList.toggle("lrt-ws-w-" + k, any && (c.width || "wide") === k);
   updateSections();
+  syncConn();
+  updateOpen();
 }
-var WSP_STATE_CLASSES = ["lrt-wsp-any", "lrt-ws-bar-slim", "lrt-ws-bar-tall", "lrt-ws-title-ui", "lrt-ws-w-drawer", "lrt-ws-w-wide", "lrt-ws-w-full"];
+var WSP_STATE_CLASSES = ["lrt-ws-full-open", "lrt-wsp-any", "lrt-ws-bar-slim", "lrt-ws-bar-tall", "lrt-ws-title-ui", "lrt-ws-w-drawer", "lrt-ws-w-wide", "lrt-ws-w-full"];
+var openFramed = () => document.querySelector("#top-settings-holder .drawer-content.lrt-wsp.openDrawer:not(.pinnedOpen)");
+function updateOpen() {
+  const full2 = !isPhone() && cfg().width === "full" && !!openFramed() && document.documentElement.classList.contains("lrt-wsp-any");
+  document.documentElement.classList.toggle("lrt-ws-full-open", full2);
+}
+function onKey(e) {
+  if (e.key !== "Escape" || document.documentElement.classList.contains("lrt-panel-open")) return;
+  if (document.querySelector('dialog[open], .popup[open], #shadow_popup[style*="display: block"], .select2-container--open, #lrt-fp-pop:not([hidden])')) return;
+  if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  const panel = openFramed();
+  if (!panel) return;
+  e.preventDefault();
+  panel.closest(".drawer")?.querySelector(".drawer-toggle")?.click();
+}
+var CONN_MAIN = [["create_connection_profile", "New"], ["update_connection_profile", "Save"]];
+var CONN_MORE = [["edit_connection_profile", "Rename"], ["reload_connection_profile", "Reload"], ["view_connection_profile", "Details"], ["delete_connection_profile", "Delete"]];
+var connSel = () => document.getElementById("connection_profiles");
+var connWanted = () => {
+  const panel = document.getElementById("rm_api_block");
+  return !!panel && !!connSel() && lookOf("rm_api_block") === "ws" && !panel.classList.contains("pinnedOpen") && !isPhone();
+};
+var faOf = (id) => [...document.getElementById(id)?.classList || []].filter((c) => /^fa-/.test(c) && c !== "fa-solid").join(" ");
+var connSig = "";
+var connMo = null;
+function syncConn() {
+  const panel = document.getElementById("rm_api_block");
+  if (!panel) return;
+  let nav = panel.querySelector(":scope > .lrt-wsconn");
+  const src = connSel()?.closest(".wide100p");
+  if (!connWanted()) {
+    if (nav) {
+      nav.remove();
+      panel.classList.remove("lrt-ws-side");
+      src?.classList.remove("lrt-wsconn-src");
+      connSig = "";
+      refreshBar("rm_api_block");
+    }
+    return;
+  }
+  const sel2 = connSel();
+  if (!nav) {
+    nav = document.createElement("nav");
+    nav.className = "lrt-wsside lrt-wsconn";
+    nav.setAttribute("aria-label", "Connection profiles");
+    const tool = ([id, label2], words2) => `<button type="button" class="lrt-wsconn-tool" data-press="${id}" title="${label2}" aria-label="${label2}"><i class="fa-solid ${faOf(id)}" aria-hidden="true"></i>${words2 ? `<span>${label2}</span>` : ""}</button>`;
+    nav.innerHTML = `<div class="lrt-wsconn-tools is-main">${CONN_MAIN.map((t) => tool(t, true)).join("")}</div><div class="lrt-wsconn-tools">${CONN_MORE.map((t) => tool(t, false)).join("")}</div><div class="lrt-wsside-grp">Connection profiles</div><div class="lrt-wsside-list" role="listbox" aria-label="Connection profiles"></div>`;
+    nav.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.disabled) return;
+      if (b.dataset.press) {
+        document.getElementById(b.dataset.press)?.click();
+        setTimeout(syncConn, 300);
+        return;
+      }
+      const s2 = connSel();
+      if (!s2 || b.dataset.v === void 0 || s2.value === b.dataset.v) return;
+      s2.value = b.dataset.v;
+      s2.dispatchEvent(new Event("change", { bubbles: true }));
+      syncConn();
+    });
+    const bar2 = panel.querySelector(":scope > .lrt-wsbar");
+    if (bar2) bar2.after(nav);
+    else panel.prepend(nav);
+    panel.classList.add("lrt-ws-side");
+    src?.classList.add("lrt-wsconn-src");
+    connMo?.disconnect();
+    connMo = new MutationObserver(() => syncConn());
+    connMo.observe(sel2, { childList: true, subtree: true, characterData: true });
+  }
+  for (const b of nav.querySelectorAll("[data-press]")) b.disabled = !!document.getElementById(b.dataset.press)?.classList.contains("disabled");
+  const opts2 = [...sel2.options].map((o) => [o.value, o.textContent.trim(), o.selected]);
+  const sig4 = JSON.stringify(opts2);
+  if (sig4 !== connSig) {
+    connSig = sig4;
+    const list2 = nav.querySelector(".lrt-wsside-list");
+    list2.replaceChildren(...opts2.map(([v, label2, on2]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "lrt-secnav-btn" + (on2 ? " is-on" : "") + (v ? "" : " is-none");
+      b.dataset.v = v;
+      b.dataset.label = label2;
+      b.setAttribute("role", "option");
+      b.setAttribute("aria-selected", String(on2));
+      b.textContent = label2;
+      b.title = label2;
+      return b;
+    }));
+  }
+  refreshBar("rm_api_block");
+}
 function watchWsp() {
   let t = 0;
   const later3 = () => {
@@ -8400,6 +8510,25 @@ function watchWsp() {
     clearTimeout(t);
     t = setTimeout(updateWsp, 200);
   });
+  document.addEventListener("keydown", onKey);
+  let raf3 = 0;
+  const onPanels = () => {
+    if (!raf3) raf3 = requestAnimationFrame(() => {
+      raf3 = 0;
+      syncConn();
+      updateOpen();
+    });
+  };
+  const holder = document.getElementById("top-settings-holder");
+  if (holder) new MutationObserver(onPanels).observe(holder, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("change", (e) => {
+    if (e.target?.id === "connection_profiles") setTimeout(syncConn, 50);
+  }, true);
+  try {
+    const { eventSource, event_types } = SillyTavern.getContext();
+    if (event_types?.CONNECTION_PROFILE_LOADED) eventSource.on(event_types.CONNECTION_PROFILE_LOADED, () => setTimeout(syncConn, 50));
+  } catch {
+  }
   updateWsp();
 }
 
@@ -8475,6 +8604,12 @@ var MENUS = {
     sections: () => extSections()
   }
 };
+var ST_BOXES = /* @__PURE__ */ new Set(["assets_container", "typing_indicator_container", "expressions_container", "sd_container", "tts_container", "rvc_container", "stt_container", "audio_container", "silence_container", "objective_container", "blip_container", "live2d_container", "vrm_container", "timelines_container", "webllm_container", "rss_container", "websearch_container", "emulatorjs_container", "qr_container", "translation_container", "caption_container", "idle_container", "summarize_container", "hypebot_container", "regex_container", "vectors_container", "randomizer_container", "chromadb_container", "message_limit_container", "injects_container", "accuweather_container", "dice_container"]);
+var extrasEls = () => {
+  const col = $id("extensions_settings2"), out = [];
+  for (let el2 = col?.nextElementSibling; el2; el2 = el2.nextElementSibling) if (!el2.matches(".lrt-secnav, .lrt-wsside")) out.push(el2);
+  return out;
+};
 function extSections() {
   const out = [], seen = /* @__PURE__ */ new Set();
   for (const col of ["extensions_settings", "extensions_settings2"].map($id).filter(Boolean)) {
@@ -8486,10 +8621,32 @@ function extSections() {
       let key2 = "x-" + (el2.id || label2).replace(/[^\w]+/g, "-").toLowerCase();
       while (seen.has(key2)) key2 += "-";
       seen.add(key2);
-      out.push({ key: key2, label: label2, group: el2.classList.contains("extension_container") ? "Built in" : "Installed", els: [el2], open: el2.matches(".inline-drawer") ? el2 : el2.querySelector(".inline-drawer") });
+      out.push({ key: key2, label: label2, group: ST_BOXES.has(el2.id) ? "Built in" : "Installed", els: [el2], open: el2.matches(".inline-drawer") ? el2 : el2.querySelector(".inline-drawer") });
     }
   }
+  const extras = extrasEls();
+  if (extras.some((el2) => el2.querySelector("#extensions_url"))) out.push({ key: "x-extras-api", label: "Extras API", group: "Built in", els: extras, span: true });
   return out.sort((a, b) => a.group === b.group ? a.label.localeCompare(b.label) : a.group === "Installed" ? -1 : 1);
+}
+var extMo = null;
+var extT = 0;
+function watchExtColumns(on2) {
+  if (!on2) {
+    extMo?.disconnect();
+    extMo = null;
+    return;
+  }
+  if (extMo) return;
+  extMo = new MutationObserver(() => {
+    clearTimeout(extT);
+    extT = setTimeout(() => {
+      if (built.has("rm_extensions_block")) {
+        teardown("rm_extensions_block");
+        build2("rm_extensions_block");
+      }
+    }, 200);
+  });
+  for (const c of ["extensions_settings", "extensions_settings2"].map($id).filter(Boolean)) extMo.observe(c, { childList: true });
 }
 var built = /* @__PURE__ */ new Map();
 var storeKey = (id) => "lrt-sec-" + id;
@@ -8505,7 +8662,7 @@ function modeOf(id, n) {
   return side === "never" ? "top" : side === "always" ? "side" : n >= 4 ? "side" : "top";
 }
 var CARD_CLS = ["lrt-ws-card", "lrt-ws-span", "lrt-ws-cardgrid", "lrt-ws-head", "lrt-ws-open"];
-var isHeading = (el2) => /^H[1-6]$/.test(el2.tagName) || el2.classList.contains("standoutHeader");
+var isHeading = (el2) => /^(H[1-6]|HR)$/.test(el2.tagName) || el2.classList.contains("standoutHeader");
 var wideContent = (el2) => !!el2.querySelector("textarea, #completion_prompt_manager, table");
 function clearCards(b) {
   for (const el2 of b.carded || []) el2.classList.remove(...CARD_CLS, "lrt-ws-grid");
@@ -8537,7 +8694,7 @@ function cardsFor(b, sec) {
       continue;
     }
     mark3(el2, "lrt-ws-card");
-    if (cards.length === 1 || wideContent(el2)) el2.classList.add("lrt-ws-span");
+    if (cards.length === 1 || sec.span || wideContent(el2)) el2.classList.add("lrt-ws-span");
   }
 }
 var wordsOf = (s) => s._words ??= (s.label + " " + s.els.map((el2) => el2.textContent).join(" ")).replace(/\s+/g, " ").toLowerCase().slice(0, 2e4);
@@ -8570,6 +8727,7 @@ function teardown(id) {
   b.nav.remove();
   $id(id)?.classList.remove("lrt-sectioned", "lrt-sec-search", "lrt-ws-side");
   built.delete(id);
+  if (id === "rm_extensions_block") watchExtColumns(false);
   document.dispatchEvent(new CustomEvent("lrt-sec-shown", { detail: { id } }));
 }
 function build2(id) {
@@ -8644,6 +8802,7 @@ function build2(id) {
   } else mount.before(nav);
   panel.classList.add("lrt-sectioned");
   built.set(id, { nav, sections, columns: (def.columns?.() || []).filter(Boolean), current: null, mode, ws, carded: [] });
+  if (id === "rm_extensions_block") watchExtColumns(true);
   let saved2 = null;
   try {
     saved2 = localStorage.getItem(storeKey(id));
@@ -9220,15 +9379,15 @@ function openSwitch(part) {
   if (!box) return;
   const n = part.changed(p).length;
   const choices = choicesFor(part).filter(([id]) => id !== part.fromOf(p));
-  let pick2 = choices.find(([id]) => id === p.look)?.[0] || choices[0][0], keep = true, whole = false;
+  let pick3 = choices.find(([id]) => id === p.look)?.[0] || choices[0][0], keep = true, whole = false;
   const draw2 = () => {
-    const canWhole = OWN_LOOKS.includes(pick2) || PORT_LOOKS.includes(pick2);
+    const canWhole = OWN_LOOKS.includes(pick3) || PORT_LOOKS.includes(pick3);
     if (!canWhole) whole = false;
     box.innerHTML = `
           <div class="lrt-avsw-card">
             <header><h3 id="lrt-avsw-title">Start the ${part.noun} from another style</h3><button type="button" class="lrt-avsw-x" data-sw="cancel" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></header>
             <div class="lrt-avsw-body">
-              <label class="lrt-avsw-field"><span>Style</span><select class="text_pole" data-sw="pick">${choices.map(([id, l]) => `<option value="${esc2(id)}"${id === pick2 ? " selected" : ""}>${esc2(l)}</option>`).join("")}</select></label>
+              <label class="lrt-avsw-field"><span>Style</span><select class="text_pole" data-sw="pick">${choices.map(([id, l]) => `<option value="${esc2(id)}"${id === pick3 ? " selected" : ""}>${esc2(l)}</option>`).join("")}</select></label>
               <div class="lrt-avsw-field"><span>Use it for</span><div class="lrt-seg" role="radiogroup" aria-label="Use it for">
                 <button type="button" role="radio" data-sw="part" aria-checked="${!whole}" class="${!whole ? "is-on" : ""}"><span>Just the ${part.noun}</span></button>
                 <button type="button" role="radio" data-sw="whole" aria-checked="${whole}" class="${whole ? "is-on" : ""}" ${canWhole ? "" : `disabled title="Your own styles are for the ${part.noun} only"`}><span>The whole theme's style</span></button></div></div>
@@ -9236,16 +9395,16 @@ function openSwitch(part) {
               <label class="lrt-avsw-choice${keep ? " is-on" : ""}"><input type="radio" name="lrt-avsw-keep" data-sw="keep" ${keep ? "checked" : ""}><span><b>Keep my changes</b>The new style fills in everything else; your changes stay, with their gold dots.</span></label>
               <label class="lrt-avsw-choice${!keep ? " is-on" : ""}"><input type="radio" name="lrt-avsw-keep" data-sw="replace" ${!keep ? "checked" : ""}><span><b>Replace everything</b>Every ${part.noun} row becomes the new style's. Your changes are dropped.</span></label>` : ""}
               ${whole ? '<p class="lrt-note">The whole theme takes this style: every part starts from it (keeping your changes if you chose to), and messages, names, panels and the rest follow it. Your palette and font set stay.</p>' : ""}
-              ${rowsTable(part, p, pick2, keep)}
+              ${rowsTable(part, p, pick3, keep)}
             </div>
-            <footer><button type="button" class="menu_button" data-sw="cancel">Cancel</button><button type="button" class="menu_button lrt-avsw-go" data-sw="go">Start from ${esc2(styleName(part, pick2))}</button></footer>
+            <footer><button type="button" class="menu_button" data-sw="cancel">Cancel</button><button type="button" class="menu_button lrt-avsw-go" data-sw="go">Start from ${esc2(styleName(part, pick3))}</button></footer>
           </div>`;
   };
   draw2();
   box.hidden = false;
   box.onchange = (e) => {
     const t = e.target.dataset.sw;
-    if (t === "pick") pick2 = e.target.value;
+    if (t === "pick") pick3 = e.target.value;
     if (t === "keep") keep = true;
     if (t === "replace") keep = false;
     draw2();
@@ -9266,15 +9425,15 @@ function openSwitch(part) {
     }
     if (t === "go") {
       const q = active();
-      if (whole) styleChosen(q, pick2, keep);
+      if (whole) styleChosen(q, pick3, keep);
       else {
-        part.startFrom(q, pick2, keep);
+        part.startFrom(q, pick3, keep);
         part.settle(q, "");
       }
       box.hidden = true;
       commit();
       syncPanel();
-      toastr.success(`The ${whole ? "theme" : part.noun} now starts from ${styleName(part, pick2)}${keep && n ? ", with your changes kept" : ""}.`);
+      toastr.success(`The ${whole ? "theme" : part.noun} now starts from ${styleName(part, pick3)}${keep && n ? ", with your changes kept" : ""}.`);
     }
   };
 }
@@ -9821,9 +9980,9 @@ function syncShortcuts() {
   const t = shortcutTargets();
   const ed = items[scEdit];
   if (ed && !t.some((x) => x.kind === ed.kind && x.label === ed.label)) t.push({ kind: ed.kind, label: ed.label, fa: ed.fa || "", gone: true });
-  const sig3 = JSON.stringify(t);
-  if (sel2 && sig3 !== scTargets) {
-    scTargets = sig3;
+  const sig4 = JSON.stringify(t);
+  if (sel2 && sig4 !== scTargets) {
+    scTargets = sig4;
     const keep = sel2.value;
     const og = (label2, kind) => {
       const rows = t.filter((x) => x.kind === kind);
@@ -10167,7 +10326,8 @@ var VIRTUAL = {
   $stripe: (p) => p.chat?.stripe === "on" || p.chat?.stripe === true ? "on" : "off",
   $lore: () => ui().lore?.lore ? "on" : "off",
   $wsp: () => anyWspSet() ? "on" : "off",
-  // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
+  $band: () => ui().band?.on ? "on" : "off",
+  // 3.78: the world band   // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
   $icons: () => ["lucide", "tabler", "phosphor", "phosphor-bold", "phosphor-duotone", "phosphor-fill"].includes(ui().icons?.set) ? "on" : "off",
   // 3.15: global, not the theme's
   $pics: (p) => avatarLook(p) === "portrait" && !!p.chat?.portraitArt || ["top", "echo", "whisper", "watermark"].includes(p.chat?.art) ? "yes" : "no"
@@ -10336,7 +10496,7 @@ async function saveAsNewTheme() {
 }
 async function newTheme() {
   const s = store(), c = ctx(), p = active();
-  const pick2 = { look: p.look, name: "" };
+  const pick3 = { look: p.look, name: "" };
   const opts2 = FINISHES.map(([id2, name3]) => `<option value="${esc2(id2)}"${id2 === p.look ? " selected" : ""}>${esc2(name3)}</option>`).join("");
   const html = `<h3>New theme</h3>
       <p>A theme of your own, starting with every choice of a style. The style itself never changes.</p>
@@ -10345,9 +10505,9 @@ async function newTheme() {
         <label for="lrt-newt-name">Name</label><input id="lrt-newt-name" class="text_pole lrt-newt-name" maxlength="40" placeholder="The style's name">
       </div>`;
   $(document).on("change.lrtnewt", ".lrt-newt-look", function() {
-    pick2.look = this.value;
+    pick3.look = this.value;
   }).on("input.lrtnewt", ".lrt-newt-name", function() {
-    pick2.name = this.value;
+    pick3.name = this.value;
   });
   let r;
   try {
@@ -10356,11 +10516,11 @@ async function newTheme() {
     $(document).off(".lrtnewt");
   }
   if (r !== 1) return;
-  const base = styleTheme(pick2.look);
+  const base = styleTheme(pick3.look);
   if (!base) return;
   const names = new Set(Object.values(s.profiles).map((t2) => t2.name));
-  let name2 = String(pick2.name).trim().slice(0, 40) || styleLabel(pick2.look);
-  for (let n = 2; names.has(name2); n++) name2 = `${(String(pick2.name).trim() || styleLabel(pick2.look)).slice(0, 36)} ${n}`;
+  let name2 = String(pick3.name).trim().slice(0, 40) || styleLabel(pick3.look);
+  for (let n = 2; names.has(name2); n++) name2 = `${(String(pick3.name).trim() || styleLabel(pick3.look)).slice(0, 36)} ${n}`;
   const id = uid(), t = structuredClone(base);
   Object.assign(t, { name: name2, builtin: false, locked: false });
   for (const k of ["avPx", "avPxPhone"]) if (Number(p.chat?.[k])) {
@@ -10375,7 +10535,7 @@ async function newTheme() {
   commit();
   syncPanel();
   syncSaved();
-  toastr.success(`"${name2}" made from ${styleLabel(pick2.look)}.`);
+  toastr.success(`"${name2}" made from ${styleLabel(pick3.look)}.`);
 }
 function bindDrawer() {
   $(document).on("change", ".lrt-q-look", async function() {
@@ -10392,11 +10552,11 @@ function bindDrawer() {
     const p = active(), was = p.palette, ps = paletteState(p);
     const own = !ps.pal || ps.edited;
     if (own && !Object.values(store().palettes).some((mp) => sameColours(p.colors, completePalette(mp.colors)))) {
-      const pick2 = this.value;
+      const pick3 = this.value;
       $(this).val(was);
       const ok = await ctx().Popup.show.confirm("Replace your colours?", `"${esc2(pal2.name)}" replaces this theme's colours, including the ones you changed (like dialogue); Paper, Headings and Chat text are kept. To keep yours, use <b>Save palette</b> first.${savedOf(effectiveId()) ? " Your saved version of the theme is kept: Revert brings it back." : ""}`);
       if (!ok) return;
-      $(this).val(pick2);
+      $(this).val(pick3);
     }
     const kept = Object.fromEntries(["paper", "head", "chatText", "userText", "userQuote", "userEm"].filter((k) => p.colors?.[k] && !pal2.colors?.[k]).map((k) => [k, p.colors[k]]));
     p.colors = { ...completePalette(structuredClone(pal2.colors)), ...kept };
@@ -10622,7 +10782,7 @@ function bindWindow() {
     }
     commit();
     if (/Motion\.level$|^motion\.level$/.test(this.dataset.g)) syncMotion();
-    if (this.dataset.g === "icons.set" || this.dataset.g === "lore.lore" || this.dataset.g.startsWith("wsp.")) refreshConditions();
+    if (this.dataset.g === "icons.set" || this.dataset.g === "lore.lore" || this.dataset.g.startsWith("wsp.") || this.dataset.g.startsWith("band.")) refreshConditions();
   });
   $("#lrt-body").on("click", "[data-gseg] button[data-v]", function() {
     const box = this.closest("[data-gseg]");
@@ -10633,7 +10793,7 @@ function bindWindow() {
       b.classList.toggle("is-active", on2);
       b.setAttribute("aria-checked", String(on2));
     }
-    if (box.dataset.gseg.startsWith("wsp.")) refreshConditions();
+    if (box.dataset.gseg.startsWith("wsp.") || box.dataset.gseg.startsWith("band.")) refreshConditions();
   });
   $("#lrt-body").on("click", "#lrt-splash-try", () => playSplash());
   $("#lrt-tidy").on("change", function() {
@@ -11359,19 +11519,19 @@ function stripHtml(mes) {
 function paint(mes) {
   if (!cfg2 || !mes || mes.getAttribute("is_system") === "true") return;
   let el2 = mes.querySelector(":scope .lrt-md");
-  const place4 = placeNow();
-  const host = place4 === "avatar" ? mes.querySelector(".mesAvatarWrapper") : place4 === "fade" ? mes.querySelector(".mesAvatarWrapper .lrt-pcd-foot") || mes.querySelector(".mesAvatarWrapper") : place4 === "name" ? mes.querySelector(".ch_name .alignItemsBaseline") || mes.querySelector(".ch_name") : place4 === "flat" ? mes.querySelector(".ch_name > .flex1") || mes.querySelector(".ch_name") : mes.querySelector(".mes_block");
+  const place5 = placeNow();
+  const host = place5 === "avatar" ? mes.querySelector(".mesAvatarWrapper") : place5 === "fade" ? mes.querySelector(".mesAvatarWrapper .lrt-pcd-foot") || mes.querySelector(".mesAvatarWrapper") : place5 === "name" ? mes.querySelector(".ch_name .alignItemsBaseline") || mes.querySelector(".ch_name") : place5 === "flat" ? mes.querySelector(".ch_name > .flex1") || mes.querySelector(".ch_name") : mes.querySelector(".mes_block");
   if (!host) return;
   if (!el2) {
     el2 = document.createElement("div");
     el2.className = "lrt-md";
     el2.setAttribute("aria-label", "Message details");
   }
-  if (el2.parentElement !== host || place4 === "under" && el2.previousElementSibling !== mes.querySelector(".mes_block > .ch_name")) {
-    if (place4 === "under") {
+  if (el2.parentElement !== host || place5 === "under" && el2.previousElementSibling !== mes.querySelector(".mes_block > .ch_name")) {
+    if (place5 === "under") {
       const name2 = mes.querySelector(".mes_block > .ch_name");
       name2 ? name2.after(el2) : host.prepend(el2);
-    } else if (place4 === "footer") {
+    } else if (place5 === "footer") {
       const after = mes.querySelector(".mes_block > .mes_text");
       after ? after.after(el2) : host.append(el2);
     } else host.append(el2);
@@ -11416,18 +11576,18 @@ function updateMeta(p) {
   const m = p?.meta;
   const on2 = !!m && PLACES.includes(m.place);
   const root2 = document.documentElement;
-  const pick2 = (v, list2, d) => list2.includes(v) ? v : d;
-  const arr = pick2(m?.arrange, ["auto", "inline", "stack", "list"], "auto");
+  const pick3 = (v, list2, d) => list2.includes(v) ? v : d;
+  const arr = pick3(m?.arrange, ["auto", "inline", "stack", "list"], "auto");
   const stacked = arr === "stack" || arr === "auto" && ["avatar", "fade"].includes(m?.place);
   const want = on2 ? [
     "lrt-md-on",
     `lrt-md-at-${m.place}`,
     arr === "list" ? "lrt-md-list" : stacked ? "lrt-md-stack" : "lrt-md-row",
-    `lrt-md-sh-${pick2(m.shape, ["plain", "pill", "box", "bar", "group"], "plain")}`,
-    `lrt-md-sep-${pick2(m.sep, ["dot", "bar", "slash", "none"], "dot")}`,
+    `lrt-md-sh-${pick3(m.shape, ["plain", "pill", "box", "bar", "group"], "plain")}`,
+    `lrt-md-sep-${pick3(m.sep, ["dot", "bar", "slash", "none"], "dot")}`,
     m.icons ? "lrt-md-icons" : "",
     m.time ? "lrt-md-has-time" : "",
-    ["footer", "under"].includes(m.place) ? `lrt-md-align-${pick2(m.align, ["left", "right", "speaker"], "right")}` : ""
+    ["footer", "under"].includes(m.place) ? `lrt-md-align-${pick3(m.align, ["left", "right", "speaker"], "right")}` : ""
   ].filter(Boolean) : [];
   for (const c of ROOT_CLASSES()) if (!want.includes(c)) root2.classList.remove(c);
   for (const c of want) root2.classList.add(c);
@@ -11591,7 +11751,7 @@ async function openLoreCard(btn3, x) {
       console.warn("[Yggdrasil] lore card:", err);
     }
   });
-  const onKey2 = (ev) => {
+  const onKey3 = (ev) => {
     if (ev.key === "Escape") {
       ev.stopPropagation();
       closeLoreCard({ refocus: true });
@@ -11604,7 +11764,7 @@ async function openLoreCard(btn3, x) {
     if (!pop4?.contains(ev.target)) isPhone() ? null : closeLoreCard();
   };
   const onResize = () => place3();
-  document.addEventListener("keydown", onKey2, true);
+  document.addEventListener("keydown", onKey3, true);
   document.addEventListener("pointerdown", onDown, true);
   document.addEventListener("scroll", onScroll2, true);
   addEventListener("resize", onResize);
@@ -11612,7 +11772,7 @@ async function openLoreCard(btn3, x) {
   const onChat = () => closeLoreCard();
   eventSource?.on?.(eventTypes.CHAT_CHANGED, onChat);
   offs = [
-    () => document.removeEventListener("keydown", onKey2, true),
+    () => document.removeEventListener("keydown", onKey3, true),
     () => document.removeEventListener("pointerdown", onDown, true),
     () => document.removeEventListener("scroll", onScroll2, true),
     () => removeEventListener("resize", onResize),
@@ -11954,11 +12114,11 @@ function collectMore(mes, places) {
   const out = [];
   for (const b of mes.querySelectorAll(ROW_BUTTONS)) {
     if (b.classList.contains("extraMesButtonsHint")) continue;
-    const place4 = placeOf(b, places);
-    if (place4 === "hidden") continue;
+    const place5 = placeOf(b, places);
+    if (place5 === "hidden") continue;
     const isDirect = [...b.classList].some((c) => direct.has(c));
-    if (isDirect && place4 !== "menu") continue;
-    if (!isDirect && place4 === "inline") continue;
+    if (isDirect && place5 !== "menu") continue;
+    if (!isDirect && place5 === "inline") continue;
     if (b.style.display === "none" || getComputedStyle(b).display === "none") continue;
     const label2 = (b.getAttribute("title") || b.dataset.tooltip || b.getAttribute("aria-label") || b.textContent || "").split("\n")[0].trim();
     if (!label2) continue;
@@ -12074,22 +12234,22 @@ function updatePcard(p, famLayout = false, shared = null) {
   const card = !!v?.on && !famLayout;
   const lore = !!v?.lore;
   const root2 = document.documentElement;
-  const pick2 = (x, list2, d) => list2.includes(x) ? x : d;
+  const pick3 = (x, list2, d) => list2.includes(x) ? x : d;
   const next = card || lore ? {
     card,
     lore,
-    actions: pick2(v.actions, ["side", "bar", "between", "st"], "side"),
-    swipes: pick2(v.swipes, ["numbers", "st"], "numbers"),
+    actions: pick3(v.actions, ["side", "bar", "between", "st"], "side"),
+    swipes: pick3(v.swipes, ["numbers", "st"], "numbers"),
     art: v.art !== false,
     latest: v.latest !== false,
     travel: v.travel !== false,
-    phone: pick2(v.phone, ["flat", "card"], "flat"),
-    loreAlways: pick2(v.loreAlways, ["fold", "show", "hide"], "fold"),
+    phone: pick3(v.phone, ["flat", "card"], "flat"),
+    loreAlways: pick3(v.loreAlways, ["fold", "show", "hide"], "fold"),
     loreMax: Math.max(0, Math.min(30, Number.isFinite(Number(v.loreMax)) ? Number(v.loreMax) : 6)),
-    loreWhy: pick2(v.loreWhy, ["chip", "tip", "off"], "chip"),
-    loreGroup: pick2(v.loreGroup, ["none", "book"], "none"),
+    loreWhy: pick3(v.loreWhy, ["chip", "tip", "off"], "chip"),
+    loreGroup: pick3(v.loreGroup, ["none", "book"], "none"),
     loreHide: new Set(Array.isArray(v.loreHide) ? v.loreHide : []),
-    loreClick: pick2(v.loreClick, ["card", "open"], "card"),
+    loreClick: pick3(v.loreClick, ["card", "open"], "card"),
     width: Math.max(120, Math.min(400, Number(v.width) || 230)),
     fade: Math.max(10, Math.min(90, Number(v.fade) || 42)),
     shapeK: PCARD_SHAPE_K[v.shape] || 1.5
@@ -13113,15 +13273,15 @@ function toggleYggdrasil() {
 }
 window.addEventListener("lrt-toggle-ygg", () => toggleYggdrasil());
 function addWandEntry() {
-  const menu = document.getElementById("extensionsMenu");
-  if (!menu || document.getElementById("lrt-wand")) return;
+  const menu2 = document.getElementById("extensionsMenu");
+  if (!menu2 || document.getElementById("lrt-wand")) return;
   const row = document.createElement("div");
   row.id = "lrt-wand";
   row.className = "list-group-item flex-container flexGap5";
   row.title = "Open the Yggdrasil settings in a floating window";
   row.innerHTML = '<div class="fa-solid fa-tree extensionsMenuExtensionButton"></div><span>Yggdrasil</span>';
   row.addEventListener("click", toggleYggdrasil);
-  menu.appendChild(row);
+  menu2.appendChild(row);
 }
 
 // src/features/portrait.js
@@ -13181,6 +13341,419 @@ function positionPortrait() {
   box.querySelector(".lrt-portrait-frame").style.height = Math.round(ph) + "px";
 }
 
+// src/features/worldband.js
+var $id4 = (id) => document.getElementById(id);
+var cfg4 = () => ui()?.band || {};
+var enabled2 = () => document.documentElement.classList.contains("lrt-on") && !!store()?.enabled && !!cfg4().on;
+var esc5 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var ctx3 = () => {
+  try {
+    return SillyTavern.getContext();
+  } catch {
+    return null;
+  }
+};
+var FOLD = ["extensionTopBarToggleConnectionProfiles", "extensionTopBarChatManager", "extensionTopBarNewChat", "extensionTopBarRenameChat", "extensionTopBarDeleteChat", "extensionTopBarCloseChat"];
+function latestTracker() {
+  const chat = ctx3()?.chat ?? [];
+  for (let i = chat.length - 1; i >= 0 && i >= chat.length - 12; i--) {
+    const t = chat[i]?.tracker;
+    if (t && typeof t === "object" && Object.keys(t).length) return t;
+  }
+  return null;
+}
+var str = (v) => (Array.isArray(v) ? v.join(", ") : typeof v === "string" || typeof v === "number" ? String(v) : "").trim();
+var pick2 = (t, ...keys) => {
+  for (const k of keys) {
+    const v = str(t?.[k]);
+    if (v) return v;
+  }
+  return "";
+};
+function lw() {
+  const L2 = window.LivingWorld;
+  if (!L2?.state) return null;
+  try {
+    const set2 = L2.settings?.() || {};
+    if (set2.enabled === false) return null;
+    const st = L2.state();
+    return st ? { st, set: set2 } : null;
+  } catch {
+    return null;
+  }
+}
+var pretty = (id) => {
+  const s = String(id).replace(/[-_]+/g, " ").trim();
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+};
+function meters(L2) {
+  if (!L2 || L2.set?.meters?.on === false) return [];
+  try {
+    const m = window.LivingWorld?.meters?.();
+    if (Array.isArray(m)) return m.filter((x) => Number.isFinite(x?.value));
+  } catch {
+  }
+  return Object.entries(L2.st.meters || {}).filter(([, v]) => Number.isFinite(v)).map(([id, value]) => ({ id, label: pretty(id), value }));
+}
+function writing2(L2) {
+  if (!L2) return null;
+  try {
+    const p = window.LivingWorld?.progress?.();
+    const on2 = window.LivingWorld?.generating?.();
+    if (p && p.done && p.done !== "ok") return { fail: p.done === "stopped" ? "Stopped" : "Couldn't write it", msg: String(p.msg || "") };
+    if (on2 || p && !p.done) return { label: String(p?.label || "an event") };
+  } catch {
+  }
+  return null;
+}
+var STAGE = { breaking: "Breaking", developing: "Developing", resolved: "Over" };
+var TIER = { news: "News", rumor: "Rumor", cast: "Cast", world: "World", cosmic: "Cosmic" };
+var stageText = (ev) => (ev.stage === "developing" ? ev.text?.developing : ev.stage === "resolved" ? ev.text?.resolved : ev.text?.breaking) || "";
+function gather() {
+  const t = latestTracker();
+  const L2 = lw();
+  const active2 = (L2?.st?.active || []).filter((e) => e && e.title);
+  const live = active2.filter((e) => e.stage !== "resolved");
+  return {
+    time: pick2(t, "Time", "time"),
+    place: pick2(t, "Location", "location"),
+    weather: pick2(t, "Weather", "weather"),
+    elapsed: pick2(t, "TimeElapsed", "timeElapsed"),
+    present: Array.isArray(t?.CharactersPresent) ? t.CharactersPresent.map(str).filter(Boolean) : str(t?.CharactersPresent).split(/\s*[,;]\s*/).filter(Boolean),
+    lw: !!L2,
+    events: active2,
+    lead: live[live.length - 1] || active2[active2.length - 1] || null,
+    pending: (L2?.st?.pending || []).length,
+    meters: meters(L2),
+    writing: writing2(L2)
+  };
+}
+function hourOf(time) {
+  const m = String(time).toLowerCase().match(/(\d{1,2}):(\d{2})\s*(am|pm)?/);
+  if (!m) return null;
+  let h = Number(m[1]) % 12;
+  if (m[3] === "pm") h += 12;
+  else if (!m[3]) h = Number(m[1]);
+  return h;
+}
+var timeIcon = (time) => {
+  const h = hourOf(time);
+  return h === null ? "fa-clock" : h >= 6 && h < 19 ? "fa-sun" : "fa-moon";
+};
+function weatherIcon(w) {
+  const s = String(w).toLowerCase();
+  if (/thunder|storm|lightning/.test(s)) return "fa-cloud-bolt";
+  if (/snow|sleet|blizzard|flurr/.test(s)) return "fa-snowflake";
+  if (/rain|drizzle|shower|downpour/.test(s)) return "fa-cloud-rain";
+  if (/fog|mist|haze|smog/.test(s)) return "fa-smog";
+  if (/wind|gust|breez/.test(s)) return "fa-wind";
+  if (/overcast|cloud|grey|gray/.test(s)) return "fa-cloud";
+  if (/clear|sun|bright|fair/.test(s)) return "fa-sun";
+  return "fa-cloud-sun";
+}
+function splitTime(time) {
+  const m = time.match(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?/i);
+  if (m) {
+    const rest = (time.slice(0, m.index) + " " + time.slice(m.index + m[0].length)).replace(/\s*[;,]\s*(?=[;,]|$)/g, "").replace(/^[\s;,\-–·]+|[\s;,\-–·]+$/g, "").replace(/\s{2,}/g, " ");
+    return [m[0].trim(), rest];
+  }
+  const i = time.search(/[;,]|\s\(|\s-\s/);
+  return i > 0 ? [time.slice(0, i).trim(), time.slice(i).replace(/^[;,\s-]+/, "").trim()] : [time, ""];
+}
+var loudest = (ms) => ms.slice().sort((a, b) => Math.abs(b.value - 50) - Math.abs(a.value - 50))[0];
+var segs = (v, n = 5) => {
+  const on2 = Math.round(v / 100 * n);
+  return Array.from({ length: n }, (_, i) => `<i class="${i < on2 ? "on" : ""}"></i>`).join("");
+};
+function bandHtml(d) {
+  const c = cfg4(), parts = [];
+  if (c.time !== false && d.time) {
+    const [a, b] = splitTime(d.time);
+    parts.push(`<span class="lrt-band-it lrt-band-time" title="${esc5(d.time)}"><i class="fa-solid ${timeIcon(d.time)}" aria-hidden="true"></i><b>${esc5(a)}</b>${b ? `<span class="lrt-band-mu">${esc5(b)}</span>` : ""}</span>`);
+  }
+  if (c.place !== false && d.place) parts.push(`<span class="lrt-band-it lrt-band-place" title="${esc5(d.place)}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${esc5(d.place)}</span></span>`);
+  if (c.weather !== false && d.weather) parts.push(`<span class="lrt-band-it lrt-band-weather" title="${esc5(d.weather)}"><i class="fa-solid ${weatherIcon(d.weather)}" aria-hidden="true"></i><span>${esc5(d.weather)}</span></span>`);
+  if (c.mood !== false && d.meters.length) {
+    const m = loudest(d.meters);
+    parts.push(`<span class="lrt-band-it lrt-band-mood" title="${esc5(m.label)}: ${Math.round(m.value)} of 100"><span class="lrt-band-mu">${esc5(m.label)}</span><span class="lrt-band-segs" role="img" aria-label="${esc5(m.label)} ${Math.round(m.value)} of 100">${segs(m.value)}</span></span>`);
+  }
+  let news = "";
+  const chip = c.events !== false && d.writing ? d.writing.fail ? `<span class="lrt-band-wait is-fail" title="${esc5(d.writing.msg)}"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${esc5(d.writing.fail)}</span>` : `<span class="lrt-band-wait is-writing"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i> Writing ${esc5(d.writing.label)}…</span>` : "";
+  if (c.events !== false && d.lead) {
+    const ev = d.lead, more2 = d.events.length - 1;
+    news = `<span class="lrt-band-news" title="${esc5(TIER[ev.tier] || "")} · ${esc5(STAGE[ev.stage] || "")}: ${esc5(stageText(ev))}"><span class="lrt-band-tag is-${esc5(ev.stage || "breaking")}">${esc5(STAGE[ev.stage] || "Breaking")}</span><span class="lrt-band-title">${esc5(ev.title)}</span>${more2 > 0 ? `<span class="lrt-band-mu">+${more2}</span>` : ""}${d.pending ? `<span class="lrt-band-wait" title="Waiting for your OK">${d.pending} waiting</span>` : ""}${chip}</span>`;
+  } else if (c.events !== false && (d.pending || chip)) {
+    news = `<span class="lrt-band-news">${d.pending ? `<span class="lrt-band-wait">${d.pending} waiting for your OK</span>` : ""}${chip}</span>`;
+  }
+  const empty = !parts.length && !news;
+  return { html: `<span class="lrt-band-items">${parts.join("")}</span>${news}`, empty };
+}
+function sheetHtml(d) {
+  const chips = d.present.map((n) => `<span class="lrt-band-chip">${esc5(n)}</span>`).join("");
+  const scene = `<section class="lrt-band-col"><h3>The scene</h3>
+        ${d.place ? `<div class="lrt-band-big">${esc5(d.place)}</div>` : '<div class="lrt-band-none">No scene from Tracker yet.</div>'}
+        <div class="lrt-band-lines">${[d.time, d.weather, d.elapsed && `${d.elapsed} since the last reply`].filter(Boolean).map(esc5).join("<br>")}</div>
+        ${chips ? `<div class="lrt-band-chips">${chips}</div>` : ""}</section>`;
+  const mood = d.meters.length ? `<section class="lrt-band-col"><h3>World mood</h3>${d.meters.map((m) => `
+        <div class="lrt-band-meter"><div><span>${esc5(m.label)}</span><span>${m.low && m.high ? `${esc5(m.low)} ↔ ${esc5(m.high)}` : `${Math.round(m.value)}`}</span></div>
+        <div class="lrt-band-bar" role="img" aria-label="${esc5(m.label)} ${Math.round(m.value)} of 100"><i style="width:${Math.max(0, Math.min(100, m.value))}%"></i></div></div>`).join("")}</section>` : "";
+  const evs = d.lw ? `<section class="lrt-band-col"><h3>Happening off-screen</h3>
+        ${d.events.length ? d.events.slice().reverse().map((ev) => `<div class="lrt-band-ev${ev.stage === "resolved" ? " is-over" : ""}">
+            <span class="lrt-band-evk">${esc5([TIER[ev.tier], ev.tier === "world" && ev.severity, STAGE[ev.stage]].filter(Boolean).join(" · "))}${ev.pulled ? " · in the story" : ""}</span>
+            <b>${esc5(ev.title)}</b><span class="lrt-band-evt">${esc5(stageText(ev))}</span></div>`).join("") : '<div class="lrt-band-none">Nothing happening right now.</div>'}
+        ${d.pending ? `<div class="lrt-band-none">${d.pending} waiting for your OK.</div>` : ""}
+        ${window.LivingWorld?.open ? '<button type="button" class="lrt-band-lw">Open Living World</button>' : ""}</section>` : "";
+  return `<div class="lrt-band-grip" aria-hidden="true"></div>${scene}${mood}${evs}`;
+}
+var band = null;
+var sheet = null;
+var more = null;
+var menu = null;
+var wide = null;
+var sig3 = "";
+var sheetSig = "";
+function ensure() {
+  if (band) return;
+  band = document.createElement("div");
+  band.id = "lrt-band";
+  band.setAttribute("role", "region");
+  band.setAttribute("aria-label", "The world");
+  band.innerHTML = '<span class="lrt-band-in"><button type="button" class="lrt-band-bar" aria-pressed="false" title="Show the chat bar: chat name, search and its buttons" aria-label="Show the chat bar"><i class="fa-solid fa-comments" aria-hidden="true"></i></button><button type="button" class="lrt-band-main" aria-expanded="false" aria-controls="lrt-band-sheet"><span class="lrt-band-body"></span><i class="fa-solid fa-chevron-down lrt-band-chev" aria-hidden="true"></i></button></span>';
+  band.querySelector(".lrt-band-main").addEventListener("click", () => toggleSheet());
+  band.querySelector(".lrt-band-bar").addEventListener("click", () => {
+    const h = document.documentElement.classList, show2 = !h.contains("lrt-band-barshow");
+    h.toggle("lrt-band-barshow", show2);
+    band.querySelector(".lrt-band-bar").setAttribute("aria-pressed", String(show2));
+    placeWide();
+  });
+  wide = document.createElement("div");
+  wide.id = "lrt-band-wide";
+  wide.setAttribute("aria-hidden", "true");
+  document.body.appendChild(wide);
+  sheet = document.createElement("div");
+  sheet.id = "lrt-band-sheet";
+  sheet.hidden = true;
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-label", "The world");
+  sheet.addEventListener("click", (e) => {
+    if (e.target.closest(".lrt-band-lw")) {
+      toggleSheet(false);
+      try {
+        window.LivingWorld.open();
+      } catch {
+      }
+    }
+  });
+  document.body.appendChild(sheet);
+}
+function ensureMore(top) {
+  if (!more) {
+    more = document.createElement("button");
+    more.type = "button";
+    more.id = "lrt-band-more";
+    more.className = "fa-solid fa-ellipsis right_menu_button";
+    more.title = "More: chat files, profiles, new, rename, delete, close";
+    more.setAttribute("aria-label", "More chat actions");
+    more.setAttribute("aria-haspopup", "menu");
+    more.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+    menu = document.createElement("div");
+    menu.id = "lrt-band-menu";
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    menu.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-press]");
+      if (!b) return;
+      toggleMenu(false);
+      $id4(b.dataset.press)?.click();
+    });
+    document.body.appendChild(menu);
+  }
+  if (more.parentElement !== top) top.appendChild(more);
+}
+function toggleMenu(open4 = menu.hidden) {
+  if (!menu) return;
+  if (open4) {
+    menu.innerHTML = FOLD.map($id4).filter((el2) => el2 && !el2.classList.contains("displayNone")).map((el2) => {
+      const icon = [...el2.classList].filter((c) => /^fa-/.test(c)).join(" ");
+      return `<button type="button" role="menuitem" data-press="${el2.id}"${el2.classList.contains("not-in-chat") ? " disabled" : ""}><i class="${icon}" aria-hidden="true"></i>${esc5(el2.title)}</button>`;
+    }).join("");
+    const r = more.getBoundingClientRect();
+    menu.style.top = Math.round(r.bottom + 6) + "px";
+    menu.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+  }
+  menu.hidden = !open4;
+  more.setAttribute("aria-expanded", String(open4));
+}
+function place4() {
+  const top = $id4("extensionTopBar"), chat = $id4("chat");
+  const layout2 = cfg4().layout || "one";
+  const one = layout2 === "one" && !!top;
+  const only = layout2 === "band" && !!top;
+  const inBar = one && !isPhone();
+  const h = document.documentElement.classList;
+  h.toggle("lrt-band-onebar", one);
+  h.toggle("lrt-band-only", only);
+  if (!only) h.remove("lrt-band-barshow");
+  if (inBar) {
+    const anchor2 = top.querySelector("#extensionTopBarSearchInput");
+    if (band.parentElement !== top || band.nextElementSibling !== anchor2) top.insertBefore(band, anchor2 || null);
+  } else if (only) {
+    if (band.nextElementSibling !== top) top.before(band);
+  } else if (top) {
+    if (top.nextElementSibling !== band) top.after(band);
+  } else if (chat?.parentElement) {
+    const before = $id4("lw_ticker")?.parentElement === chat.parentElement ? $id4("lw_ticker") : chat;
+    if (band.nextElementSibling !== before) chat.parentElement.insertBefore(band, before);
+  }
+  band.classList.toggle("is-inbar", inBar);
+  band.classList.toggle("has-bar", only);
+  const full2 = !inBar && !isPhone() && cfg4().width !== "chat";
+  band.classList.toggle("is-full", full2);
+  if (one) ensureMore(top);
+  else more?.remove();
+  placeWide();
+}
+function railEdges() {
+  const h = document.documentElement;
+  if (!h.classList.contains("lrt-menu-rail") || h.classList.contains("lrt-rail-h")) return [0, 0];
+  const sp = parseFloat(getComputedStyle(h).getPropertyValue("--lrt-rail-space")) || 0;
+  return h.classList.contains("lrt-rail-right") ? [0, sp] : [sp, 0];
+}
+function placeWide() {
+  if (!wide) return;
+  const on2 = band?.classList.contains("is-full") && !band.classList.contains("is-empty") && band.isConnected;
+  wide.hidden = !on2;
+  if (!on2) return;
+  const r = band.getBoundingClientRect();
+  const [l, rr] = railEdges();
+  Object.assign(wide.style, { top: Math.round(r.top) + "px", height: Math.round(r.height) + "px", left: l + "px", right: rr + "px" });
+}
+function placeSheet() {
+  if (!sheet || sheet.hidden) return;
+  if (isPhone()) {
+    sheet.style.left = sheet.style.width = "";
+    sheet.style.top = Math.max(0, Math.round((window.visualViewport?.height || innerHeight) - sheet.offsetHeight)) + "px";
+    return;
+  }
+  const r = band.getBoundingClientRect();
+  const col = ($id4("sheld") || band).getBoundingClientRect();
+  sheet.style.top = Math.round(r.bottom) + "px";
+  sheet.style.left = Math.round(col.left + 12) + "px";
+  sheet.style.width = Math.round(Math.max(320, col.width - 24)) + "px";
+}
+function toggleSheet(open4 = sheet.hidden) {
+  if (!sheet) return;
+  if (open4) {
+    sheetSig = "";
+    renderSheet(gather());
+  }
+  sheet.hidden = !open4;
+  band.querySelector(".lrt-band-main")?.setAttribute("aria-expanded", String(open4));
+  band.classList.toggle("is-open", open4);
+  placeSheet();
+}
+function renderSheet(d) {
+  const s = JSON.stringify(d);
+  if (s === sheetSig) return;
+  sheetSig = s;
+  sheet.innerHTML = sheetHtml(d);
+}
+function teardown2() {
+  band?.remove();
+  sheet?.remove();
+  more?.remove();
+  menu?.remove();
+  wide?.remove();
+  band = sheet = more = menu = wide = null;
+  sig3 = sheetSig = "";
+  const h = document.documentElement.classList;
+  h.remove(...BAND_STATE_CLASSES);
+}
+var DROP = [".lrt-band-time .lrt-band-mu", ".lrt-band-mood", ".lrt-band-weather", ".lrt-band-place"];
+function fit2() {
+  const body = band?.querySelector(".lrt-band-body");
+  if (!body) return;
+  for (const el2 of body.querySelectorAll(".is-fit-off, .is-first")) el2.classList.remove("is-fit-off", "is-first");
+  if (!isPhone()) {
+    for (const sel2 of DROP) {
+      if (body.scrollWidth <= body.clientWidth + 1) break;
+      body.querySelector(sel2)?.classList.add("is-fit-off");
+    }
+  }
+  body.querySelector(".lrt-band-it:not(.is-fit-off)")?.classList.add("is-first");
+}
+function updateBand() {
+  if (!enabled2() || !ctx3()?.getCurrentChatId?.()) {
+    if (band) teardown2();
+    return;
+  }
+  ensure();
+  const d = gather();
+  const s = JSON.stringify([d, cfg4()]);
+  if (s !== sig3) {
+    sig3 = s;
+    const { html, empty } = bandHtml(d);
+    band.querySelector(".lrt-band-body").innerHTML = html;
+    band.classList.toggle("is-empty", empty);
+    if (!sheet.hidden) renderSheet(d);
+  }
+  const h = document.documentElement.classList;
+  h.add("lrt-band-on");
+  h.toggle("lrt-band-noticker", cfg4().events !== false && cfg4().ticker !== "keep" && d.lw);
+  place4();
+  fit2();
+  placeWide();
+  placeSheet();
+}
+var BAND_STATE_CLASSES = ["lrt-band-on", "lrt-band-onebar", "lrt-band-only", "lrt-band-barshow", "lrt-band-noticker"];
+function watchBand() {
+  let t = 0;
+  const soon = () => {
+    clearTimeout(t);
+    t = setTimeout(updateBand, 120);
+  };
+  try {
+    const { eventSource, event_types: E } = ctx3();
+    for (const k of ["CHAT_CHANGED", "MESSAGE_RECEIVED", "MESSAGE_EDITED", "MESSAGE_SWIPED", "MESSAGE_DELETED", "MESSAGE_UPDATED", "CHARACTER_MESSAGE_RENDERED", "GENERATION_ENDED"]) {
+      if (E?.[k]) eventSource.on(E[k], soon);
+    }
+    if (E?.CHAT_CHANGED) eventSource.on(E.CHAT_CHANGED, () => {
+      if (sheet && !sheet.hidden) toggleSheet(false);
+    });
+  } catch {
+  }
+  setInterval(() => {
+    if (band && !document.hidden) updateBand();
+  }, 4e3);
+  window.addEventListener("resize", () => {
+    if (band) {
+      place4();
+      fit2();
+      placeWide();
+      placeSheet();
+    }
+  });
+  document.addEventListener("livingworld:changed", soon);
+  document.addEventListener("click", (e) => {
+    if (menu && !menu.hidden && !e.target.closest("#lrt-band-menu, #lrt-band-more")) toggleMenu(false);
+    if (sheet && !sheet.hidden && !e.target.closest("#lrt-band-sheet, #lrt-band")) toggleSheet(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (menu && !menu.hidden) {
+      toggleMenu(false);
+      more?.focus();
+    } else if (sheet && !sheet.hidden) {
+      toggleSheet(false);
+      band.querySelector(".lrt-band-main")?.focus();
+    }
+  });
+  updateBand();
+}
+
 // src/features/charpieces.js
 var CHAR_PIECES = ["avatar", "avhover", "avtreat", "around", "names", "mshover"];
 var STYLE_ID = "lrt-charpieces";
@@ -13219,10 +13792,10 @@ function splitSel(text4) {
   return out.map((s) => s.trim()).filter(Boolean);
 }
 function rewrite(text4, pc, id, names, only, pickOwn) {
-  let sheet;
+  let sheet2;
   try {
-    sheet = new CSSStyleSheet();
-    sheet.replaceSync(text4);
+    sheet2 = new CSSStyleSheet();
+    sheet2.replaceSync(text4);
   } catch {
     return "";
   }
@@ -13248,7 +13821,7 @@ ${inner.join("\n")}
     }
     return out;
   };
-  return walk(sheet.cssRules).join("\n");
+  return walk(sheet2.cssRules).join("\n");
 }
 async function cssFor(pc, value, names, only, still) {
   if (isFamily(pc, value)) return rewrite(await fetchText(pieceSheet(pc, value, still)), pc, value, names, only, false);
@@ -14195,10 +14768,10 @@ function onboxCss(p) {
     const sc = o.shapeColor === "custom" ? okColor(o.shapeHex) || ORN_C.accent : ORN_C[o.shapeColor] || ORN_C.accent;
     out.push(`${R4} #chat .mes .lrt-shape { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: visible; color: ${sc};${o.shapeGlow ? ` filter: drop-shadow(0 0 3px ${sc}) drop-shadow(0 0 6px color-mix(in srgb, ${sc} 50%, transparent));` : ""} }`);
   }
-  const place4 = p.chat?.avPlace;
-  if (place4 === "edge" || place4 === "corner") {
+  const place5 = p.chat?.avPlace;
+  if (place5 === "edge" || place5 === "corner") {
     const W = "var(--lrt-out-w, var(--lrt-avatar, 48px))";
-    const up = place4 === "corner" ? `calc(${W} * -.4)` : "0px";
+    const up = place5 === "corner" ? `calc(${W} * -.4)` : "0px";
     out.push(`${R4}:not(.lrt-famlay) #chat .mes:not([is_user="true"]) > .mesAvatarWrapper, ${R4}:not(.lrt-famlay):not(.lrt-cl-right) #chat .mes[is_user="true"] > .mesAvatarWrapper { margin-right: calc(${W} * -.5) !important; margin-top: ${up} !important; position: relative; z-index: 4; }`);
     out.push(`${R4}:not(.lrt-famlay) #chat .mes:not([is_user="true"]) > .mes_block, ${R4}:not(.lrt-famlay):not(.lrt-cl-right) #chat .mes[is_user="true"] > .mes_block { padding-left: calc(${W} * .5 + 12px) !important; }`);
     out.push(`${R4}.lrt-cl-right:not(.lrt-famlay) #chat .mes[is_user="true"] > .mesAvatarWrapper { margin-left: calc(${W} * -.5) !important; margin-top: ${up} !important; position: relative; z-index: 4; }`);
@@ -14207,7 +14780,7 @@ function onboxCss(p) {
     out.push(`${R4}.lrt-famlay.lrt-avout #chat .mes .mesAvatarWrapper { z-index: 4; margin-top: ${up} !important; }`);
     out.push(`${R4}.lrt-famlay.lrt-avout:not(.lrt-cl-right):not(.lrt-avout-ur) #chat .mes, ${R4}.lrt-famlay.lrt-avout:is(.lrt-cl-right, .lrt-avout-ur) #chat .mes:not([is_user="true"]) { padding-left: calc(${W} * .5 + 10px) !important; }`);
     out.push(`${R4}.lrt-famlay.lrt-avout:is(.lrt-cl-right, .lrt-avout-ur) #chat .mes[is_user="true"] { padding-right: calc(${W} * .5 + 10px) !important; }`);
-    if (place4 === "corner") out.push(`${R4} #chat .mes { margin-top: max(1em, calc(${W} * .45)) !important; }`);
+    if (place5 === "corner") out.push(`${R4} #chat .mes { margin-top: max(1em, calc(${W} * .45)) !important; }`);
   }
   return out.join("\n");
 }
@@ -14726,7 +15299,7 @@ function iconOf4(drawer) {
   const icon = drawer.querySelector(".drawer-icon");
   return icon ? [...icon.classList].filter((c) => /^fa-/.test(c)).join(" ") : "fa-solid fa-circle";
 }
-function ensure() {
+function ensure2() {
   if (btn2) return;
   btn2 = document.createElement("button");
   btn2.type = "button";
@@ -14806,7 +15379,7 @@ function close3() {
   btn2.setAttribute("aria-expanded", "false");
 }
 function updateMenuButton() {
-  ensure();
+  ensure2();
   btn2.hidden = !on();
   if (!on()) close3();
   dock();
@@ -15263,11 +15836,13 @@ var CSS_FILES = [
   ["lrt-css-integrations", "css/integrations.css"],
   ["lrt-css-rail", "css/rail.css"],
   // settles the rail's side and the panels
-  ["lrt-css-wsp", "css/wsp.css"]
+  ["lrt-css-wsp", "css/wsp.css"],
   // 3.77: panel looks (Wide, Workspace), after the rail's placing
+  ["lrt-css-band", "css/band.css"]
+  // 3.78: the world band
 ];
 var LOOK_CLASSES = [...LOOKS.map(([id]) => "lrt-look-" + id), ...OWN_LOOKS.flatMap((id) => ["lrt-own-" + id, ...FINISH_AREAS.map(([a]) => `lrt-fin-${a}-${id}`)]), ...PORT_LOOKS.flatMap((id) => ["lrt-own-" + id, "lrt-fin-chrome-" + id])];
-var STATE_CLASSES = ["lrt-noblur", "lrt-frost-mes", "lrt-drawer-cards", "lrt-panel-cards", ...MOTION_SECTIONS.flatMap(([k]) => ["lrt-still-" + k, "lrt-noglow-" + k]), "lrt-port", "lrt-port-chrome", "lrt-still", "lrt-on", "lrt-modern", "lrt-panels", "lrt-has-bg", "lrt-hide-stbg", "lrt-ornate", "lrt-bars", "lrt-no-torn", "lrt-no-seals", "lrt-dec-corners", "lrt-dec-names", "lrt-dec-seals", "lrt-fx", "lrt-pcenter", "lrt-panel-open", "lrt-roomy", "lrt-split-bg", ...WSP_STATE_CLASSES];
+var STATE_CLASSES = ["lrt-noblur", "lrt-frost-mes", "lrt-drawer-cards", "lrt-panel-cards", ...MOTION_SECTIONS.flatMap(([k]) => ["lrt-still-" + k, "lrt-noglow-" + k]), "lrt-port", "lrt-port-chrome", "lrt-still", "lrt-on", "lrt-modern", "lrt-panels", "lrt-has-bg", "lrt-hide-stbg", "lrt-ornate", "lrt-bars", "lrt-no-torn", "lrt-no-seals", "lrt-dec-corners", "lrt-dec-names", "lrt-dec-seals", "lrt-fx", "lrt-pcenter", "lrt-panel-open", "lrt-roomy", "lrt-split-bg", ...WSP_STATE_CLASSES, ...BAND_STATE_CLASSES];
 function ensureStylesheets() {
   for (const [id, path] of CSS_FILES) {
     if (document.getElementById(id)) continue;
@@ -15470,6 +16045,7 @@ function apply() {
     updateBoxDeco(null);
     updatePcard(null);
     updateWsp();
+    updateBand();
     return;
   }
   const theme = active();
@@ -15580,6 +16156,7 @@ function apply() {
   schedulePaint();
   scheduleArt();
   updateWsp();
+  updateBand();
   requestAnimationFrame(() => {
     updatePortrait();
     updateGrip();
@@ -15776,7 +16353,7 @@ function update2() {
 var schedule3 = () => {
   if (!raf2) raf2 = requestAnimationFrame(update2);
 };
-function onKey(e) {
+function onKey2(e) {
   if (e.key !== "Escape" || !document.documentElement.classList.contains("lrt-panel-open")) return;
   if (document.querySelector('dialog[open], .popup[open], #shadow_popup[style*="display: block"], .select2-container--open, #lrt-fp-pop:not([hidden])')) return;
   const panel = openPanel();
@@ -15789,7 +16366,7 @@ function watchPanelMode() {
   if (holder) new MutationObserver(schedule3).observe(holder, { subtree: true, attributes: true, attributeFilter: ["class"] });
   new MutationObserver(schedule3).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", schedule3);
-  document.addEventListener("keydown", onKey);
+  document.addEventListener("keydown", onKey2);
   schedule3();
 }
 
@@ -15996,6 +16573,7 @@ function init() {
   watchPanelMode();
   watchSections();
   watchWsp();
+  watchBand();
   watchBreaks();
   watchThinking();
   setTimeout(checkFresh, 1500);

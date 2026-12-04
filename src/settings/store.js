@@ -180,6 +180,7 @@ export function migrate(s) {
     s.ui = { ...structuredClone(UI_DEFAULTS), ...s.ui, phone: { ...UI_DEFAULTS.phone, ...(s.ui.phone || {}) }, library: { ...UI_DEFAULTS.library, ...(s.ui.library || {}) }, icons: { ...ICON_DEFAULTS, ...UI_DEFAULTS.icons, ...(s.ui.icons || {}) }, splash: { ...UI_DEFAULTS.splash, ...(s.ui.splash || {}) } };
     migrateLore(s);   // 3.74: Lore used, the same for every theme
     s.ui.auto = { ...UI_DEFAULTS.auto, ...(s.ui.auto || {}) };   // 3.75
+    s.ui.band = { ...UI_DEFAULTS.band, ...(s.ui.band || {}) };   // 3.78
     s.ui.wsp = { ...UI_DEFAULTS.wsp, ...(s.ui.wsp || {}), per: { ...UI_DEFAULTS.wsp.per, ...(s.ui.wsp?.per || {}) } };   // 3.77
     s.ui.pins = { chats: {}, who: {}, ...(s.ui.pins || {}) };   // 3.75: themes pinned to a chat, a character or a group
     for (const k of ['motion', 'phoneMotion']) s.ui[k] = { ...structuredClone(UI_DEFAULTS[k]), ...s.ui[k], move: { ...(s.ui[k].move || {}) }, glow: { ...(s.ui[k].glow || {}) } };

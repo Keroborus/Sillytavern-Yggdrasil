@@ -335,3 +335,54 @@ html.lrt-on #rm_api_block.lrt-wsp-ws:not(.pinnedOpen) > .flex-container > :not(.
 }
 html.lrt-on #rm_api_block.lrt-wsp-ws:not(.pinnedOpen) > .flex-container { background: none; border: 0; padding: 0; margin: 0; gap: 0; }
 html.lrt-on #rm_api_block.lrt-wsp-ws:not(.pinnedOpen) > .flex-container > :empty { display: none; }
+
+/* ---------- Full: the whole screen, rail included (like Lorekeeper's library) ---------- */
+@media (min-width: 1001px) {
+  html.lrt-on.lrt-ws-w-full #top-settings-holder .drawer-content.lrt-wsp.openDrawer:not(.pinnedOpen):not(#lrt-none):not(#lrt-none2) {
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    z-index: 9000 !important;
+  }
+  /* the panels' layer goes over the rail and the top bar while a full panel is open */
+  html.lrt-on.lrt-ws-full-open #top-settings-holder,
+  html.lrt-on.lrt-ws-full-open #top-bar { z-index: 9000 !important; }
+}
+
+/* ---------- Extensions: what doesn't apply to one extension at a time ---------- */
+/* Extension Order's Two columns and A–Z, and its grip and pin: the side list is the order here */
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) #xo-toolbar,
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) .lrt-ws-open > .inline-drawer-header :is(.xo-grip, .xo-pin) { display: none !important; }
+html.lrt-on .lrt-wsp-ws:not(.pinnedOpen) hr.lrt-ws-head { display: none !important; }
+
+/* ---------- Connections: the profiles are the side list ---------- */
+html.lrt-on #rm_api_block.lrt-ws-side:not(.pinnedOpen) .lrt-wsconn-src > .flex-container { display: none !important; }
+html.lrt-on #rm_api_block.lrt-ws-side:not(.pinnedOpen) .lrt-wsconn-src:has(> #connection_profile_details_content.hidden) { display: none !important; }
+html.lrt-on .lrt-wsconn-tools { display: flex; gap: 6px; flex: none; }
+html.lrt-on .lrt-wsconn-tool {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 34px;
+  margin: 0;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-size: .9em;
+  color: var(--lrt-text, var(--SmartThemeBodyColor));
+  background: var(--lrt-ws-card-bg, transparent);
+  border: 1px solid var(--lrt-ws-line, var(--SmartThemeBorderColor));
+  border-radius: var(--lrt-radius-sm, 9px);
+  cursor: pointer;
+}
+html.lrt-on .lrt-wsconn-tools.is-main .lrt-wsconn-tool:first-child { color: var(--lrt-accent, var(--SmartThemeQuoteColor)); border-color: var(--lrt-accent, var(--SmartThemeQuoteColor)); background: transparent; }
+html.lrt-on .lrt-wsconn-tool:hover:not(:disabled) { border-color: var(--lrt-accent-line, var(--lrt-accent)); }
+html.lrt-on .lrt-wsconn-tool:disabled { opacity: .4; cursor: default; }
+html.lrt-on .lrt-wsconn-tool:focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
+html.lrt-on .lrt-wsconn .lrt-secnav-btn.is-none { font-style: italic; }

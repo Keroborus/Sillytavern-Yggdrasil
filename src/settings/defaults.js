@@ -6,7 +6,7 @@ import { BUILTIN_FONT_SETS, BUILTIN_PALETTES, FONT_CSS, LOOK_FONT_SET, SCENES, c
 import { PORT_FINISHES, PORT_LOOKS, PORT_THEMES } from './ports.js';
 
 export const MODULE = 'yggdrasil';
-export const VERSION = '3.77.0';
+export const VERSION = '3.78.1';
 
 export const FONTS = {
     asgard: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap',
@@ -669,6 +669,10 @@ export const UI_DEFAULTS = {
     auto: { mode: 'off', light: '', dark: '', lightAt: '07:00', darkAt: '19:00' },   // 3.75: automatic light and dark
     // 3.77: SillyTavern's own panels in the Wide or Workspace look (features/wsp.js). look: st|wide|ws;
     // per: one panel's own look ('' follows look). Characters, World Info and Backgrounds start as SillyTavern's.
+    // 3.78: the world band (features/worldband.js). layout: one (inside the Top Info Bar) | two (a row under it)
+    // | band (3.78.1: the band on top, the Top Info Bar behind a button). width: full | chat (on its own row).
+    // ticker: hide | keep Living World's own ticker while the band shows its events.
+    band: { on: false, layout: 'one', width: 'full', time: true, place: true, weather: true, mood: true, events: true, ticker: 'hide' },
     wsp: { look: 'st', bar: 'normal', title: 'heading', width: 'wide', side: 'long', pad: 22, gap: 18, around: 18, per: { chars: 'st', wi: 'st', bg: 'st' } },
 };
 

@@ -12,6 +12,7 @@ import { updatePortrait } from '../features/portrait.js';
 import { LAYOUT_CLASSES, ensureRailTab, railFlip } from '../features/rail.js';
 import { sheetWidthCss, updateGrip } from '../features/sheets.js';
 import { wspCss, updateWsp, WSP_STATE_CLASSES } from '../features/wsp.js';
+import { updateBand, BAND_STATE_CLASSES } from '../features/worldband.js';
 import { schedulePaint } from '../features/speakers.js';
 import { scheduleArt } from '../features/art.js';
 import { FINISH_AREAS, ICON_DEFAULTS, ICON_SETS, LOOKS, OWN_LOOKS, SEAL_POSITIONS, isModern } from '../settings/defaults.js';
@@ -57,10 +58,11 @@ export const CSS_FILES = [
     ['lrt-css-integrations', 'css/integrations.css'],
     ['lrt-css-rail', 'css/rail.css'], // settles the rail's side and the panels
     ['lrt-css-wsp', 'css/wsp.css'],   // 3.77: panel looks (Wide, Workspace), after the rail's placing
+    ['lrt-css-band', 'css/band.css'], // 3.78: the world band
 ];
 export { EXT_ROOT };   // 3.23.1: lives in util/fresh.js with assetUrl(), which adds the version to a sheet's address
 export const LOOK_CLASSES = [...LOOKS.map(([id]) => 'lrt-look-' + id), ...OWN_LOOKS.flatMap(id => ['lrt-own-' + id, ...FINISH_AREAS.map(([a]) => `lrt-fin-${a}-${id}`)]), ...PORT_LOOKS.flatMap(id => ['lrt-own-' + id, 'lrt-fin-chrome-' + id])];
-export const STATE_CLASSES = ['lrt-noblur', 'lrt-frost-mes', 'lrt-drawer-cards', 'lrt-panel-cards', ...MOTION_SECTIONS.flatMap(([k]) => ['lrt-still-' + k, 'lrt-noglow-' + k]), 'lrt-port', 'lrt-port-chrome', 'lrt-still', 'lrt-on', 'lrt-modern', 'lrt-panels', 'lrt-has-bg', 'lrt-hide-stbg', 'lrt-ornate', 'lrt-bars', 'lrt-no-torn', 'lrt-no-seals', 'lrt-dec-corners', 'lrt-dec-names', 'lrt-dec-seals', 'lrt-fx', 'lrt-pcenter', 'lrt-panel-open', 'lrt-roomy', 'lrt-split-bg', ...WSP_STATE_CLASSES];
+export const STATE_CLASSES = ['lrt-noblur', 'lrt-frost-mes', 'lrt-drawer-cards', 'lrt-panel-cards', ...MOTION_SECTIONS.flatMap(([k]) => ['lrt-still-' + k, 'lrt-noglow-' + k]), 'lrt-port', 'lrt-port-chrome', 'lrt-still', 'lrt-on', 'lrt-modern', 'lrt-panels', 'lrt-has-bg', 'lrt-hide-stbg', 'lrt-ornate', 'lrt-bars', 'lrt-no-torn', 'lrt-no-seals', 'lrt-dec-corners', 'lrt-dec-names', 'lrt-dec-seals', 'lrt-fx', 'lrt-pcenter', 'lrt-panel-open', 'lrt-roomy', 'lrt-split-bg', ...WSP_STATE_CLASSES, ...BAND_STATE_CLASSES];
 
 export function ensureStylesheets() {
     // each look file is scoped to its own class, so all of them can stay loaded
@@ -246,7 +248,7 @@ export function apply() {
     forgetShowing();   // 3.75: the chat, the clock or a pin may have changed which theme shows
     if (!iconsHooked) { iconsHooked = true; window.addEventListener('lrt-icons-ready', () => apply()); }
     const s = store();
-    if (!s.enabled) { removeAll(); schedulePaint(); scheduleArt(); updateGrip(); updateLibrary(); updateVersionBar(); updateMeta(null); updateSwipeCount(null); placeSwipes(); updateBoxDeco(null); updatePcard(null); updateWsp(); return; }
+    if (!s.enabled) { removeAll(); schedulePaint(); scheduleArt(); updateGrip(); updateLibrary(); updateVersionBar(); updateMeta(null); updateSwipeCount(null); placeSwipes(); updateBoxDeco(null); updatePcard(null); updateWsp(); updateBand(); return; }
     const theme = active();
     // the theme, plus the interface settings every theme shares (phones, animations…)
     const u = s.ui || {};
@@ -362,5 +364,6 @@ export function apply() {
     schedulePaint();
     scheduleArt();
     updateWsp();   // 3.77: panel looks
+    updateBand();  // 3.78: the world band
     requestAnimationFrame(() => { updatePortrait(); updateGrip(); });
 }

@@ -38,6 +38,7 @@ import { watchMobilePanels } from './src/features/mobilepanels.js';
 import { watchPanelMode } from './src/features/panelmode.js';
 import { watchSections, updateSections } from './src/features/sections.js';
 import { watchWsp } from './src/features/wsp.js';
+import { watchBand } from './src/features/worldband.js';
 import { watchBreaks } from './src/features/breaks.js';
 import { watchThinking } from './src/features/thinking.js';
 import { panelHtml } from './src/panel/template.js';
@@ -96,6 +97,7 @@ function init() {
     watchPanelMode();
     watchSections();
     watchWsp();   // 3.77: panel looks
+    watchBand();  // 3.78: the world band
     watchBreaks();
     watchThinking();
     // 3.23.1: is the browser running an older release's cached scripts?

@@ -897,11 +897,11 @@ function generalPage() {
         ${when('$wsp=on', `
           ${gSeg('wsp.bar', 'Title bar', '', [['slim', 'Slim'], ['normal', 'Normal'], ['tall', 'Tall']])}
           ${gSeg('wsp.title', 'Title in', '', [['heading', 'Heading font'], ['ui', 'Interface font']])}
-          ${gSeg('wsp.width', 'Width', 'Drawer keeps the width you dragged the panel to. Wide screens only; on phones panels fill the screen', [['drawer', 'Drawer'], ['wide', 'Wide'], ['full', 'Full']])}
+          ${gSeg('wsp.width', 'Width', 'Drawer keeps the width you dragged the panel to. Full covers the whole screen, rail and all, like the lorebook library. Wide screens only; on phones panels fill the screen', [['drawer', 'Drawer'], ['wide', 'Wide'], ['full', 'Full']])}
           ${gSeg('wsp.side', 'Side list', 'Workspace look: a list down the side, or a row of buttons along the top. Long panels: those with four sections or more', [['long', 'Long panels'], ['always', 'Always'], ['never', 'Never']])}
           ${item('Space inside the edges', 'In pixels', range('data-g="wsp.pad"', 4, 48, 1))}
           ${item('Space between cards', 'In pixels', range('data-g="wsp.gap"', 4, 40, 1))}
-          ${item('Space around the panel', 'In pixels, wide screens', range('data-g="wsp.around"', 0, 80, 1))}`)}
+          ${item('Space around the panel', 'In pixels, wide screens. Full covers the whole screen', range('data-g="wsp.around"', 0, 80, 1))}`)}
         ${sub('Each panel')}
         ${gSelect('wsp.per.ext', 'Extensions', '', WSP_PER)}
         ${gSelect('wsp.per.user', 'User Settings', '', WSP_PER)}
@@ -913,6 +913,19 @@ function generalPage() {
         ${gSelect('wsp.per.chars', 'Characters', '', WSP_PER)}
         ${gSelect('wsp.per.bg', 'Backgrounds', '', WSP_PER)}
         <p class="lrt-note">Same as all follows Panel look above.</p>`, { icon: 'fa-table-columns' })}
+      ${section('worldband', 'World band', `
+        <p class="lrt-note">One line at the top of the chat: Tracker's time, place and weather, Living World's world mood and what's happening off-screen. Click it for the world sheet. Parts with nothing to show stay hidden.</p>
+        ${gToggle('band.on', 'World band', '')}
+        ${when('$band=on', `
+          ${gSeg('band.layout', 'With the Top Info Bar', 'One bar puts the band inside it and folds its file, profile, new, rename, delete and close buttons into ⋯. Two rows keeps it as it is, with the band underneath. Band only hides it: the button at the band\'s start brings it back. Without the Top Info Bar the band is its own row; on phones it is always a row you can swipe', [['one', 'One bar'], ['two', 'Two rows'], ['band', 'Band only']])}
+          ${gSeg('band.width', 'Width', 'On its own row: across the whole screen with the words centred over the chat, or as wide as the chat', [['full', 'Full'], ['chat', 'Chat']])}
+          ${sub('Show')}
+          ${gToggle('band.time', 'Time', 'From Tracker')}
+          ${gToggle('band.place', 'Place', 'From Tracker')}
+          ${gToggle('band.weather', 'Weather', 'From Tracker')}
+          ${gToggle('band.mood', 'World mood', "Living World's meter furthest from the middle; the sheet shows them all")}
+          ${gToggle('band.events', 'Off-screen events', "Living World's newest event, and how many more")}
+          ${gSeg('band.ticker', "Living World's own ticker", 'While the band shows the events', [['hide', 'Hide it'], ['keep', 'Keep it']])}`)}`, { icon: 'fa-earth-europe' })}
       ${section('controls', 'Controls', `
         ${pSelect('iface.popups', 'Dialogs, notices and menus', 'Popups, toasts and drop-down lists. They follow the panel choices', IF_POPUPS)}
         ${pSelect('iface.lists', 'Lists', 'Characters, group members and lorebook entries', IF_LISTS)}

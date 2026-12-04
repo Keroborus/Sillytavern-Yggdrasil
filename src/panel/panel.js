@@ -678,7 +678,8 @@ const VIRTUAL = {
     $lay: p => (isFamily('layout', pieceOf(p, 'layout')) ? 'fam' : 'ygg'),   // 3.17
     $stripe: p => p.chat?.stripe === 'on' || p.chat?.stripe === true ? 'on' : 'off',
     $lore: () => (ui().lore?.lore ? 'on' : 'off'),
-    $wsp: () => (anyWspSet() ? 'on' : 'off'),   // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
+    $wsp: () => (anyWspSet() ? 'on' : 'off'),
+    $band: () => (ui().band?.on ? 'on' : 'off'),   // 3.78: the world band   // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
     $icons: () => (['lucide', 'tabler', 'phosphor', 'phosphor-bold', 'phosphor-duotone', 'phosphor-fill'].includes(ui().icons?.set) ? 'on' : 'off'),   // 3.15: global, not the theme's
     $pics: p => (avatarLook(p) === 'portrait' && !!p.chat?.portraitArt) || ['top', 'echo', 'whisper', 'watermark'].includes(p.chat?.art) ? 'yes' : 'no',
 };
@@ -1076,7 +1077,7 @@ export function bindWindow() {
         if (this.type === 'text' && e.type === 'input') { clearTimeout(this._t); this._t = setTimeout(commit, 350); return; }
         commit();
         if (/Motion\.level$|^motion\.level$/.test(this.dataset.g)) syncMotion();
-        if (this.dataset.g === 'icons.set' || this.dataset.g === 'lore.lore' || this.dataset.g.startsWith('wsp.')) refreshConditions();
+        if (this.dataset.g === 'icons.set' || this.dataset.g === 'lore.lore' || this.dataset.g.startsWith('wsp.') || this.dataset.g.startsWith('band.')) refreshConditions();
     });
     // 3.74: rows of choices shared by every theme
     $('#lrt-body').on('click', '[data-gseg] button[data-v]', function () {
@@ -1084,7 +1085,7 @@ export function bindWindow() {
         setPath(ui(), box.dataset.gseg, this.dataset.v);
         commit();
         for (const b of box.querySelectorAll('button[data-v]')) { const on = b === this; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', String(on)); }
-        if (box.dataset.gseg.startsWith('wsp.')) refreshConditions();
+        if (box.dataset.gseg.startsWith('wsp.') || box.dataset.gseg.startsWith('band.')) refreshConditions();
     });
     // 3.67: the loading screen
     $('#lrt-body').on('click', '#lrt-splash-try', () => playSplash());

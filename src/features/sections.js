@@ -90,7 +90,15 @@ const MENUS = {
     },
 };
 
-// SillyTavern's own extensions sit in the .extension_container boxes of its page; the rest were installed
+// SillyTavern's own extensions sit in these boxes of its page; the rest were installed (some installed
+// extensions use the .extension_container class too, so it's the box, not the class, that counts)
+const ST_BOXES = new Set(["assets_container", "typing_indicator_container", "expressions_container", "sd_container", "tts_container", "rvc_container", "stt_container", "audio_container", "silence_container", "objective_container", "blip_container", "live2d_container", "vrm_container", "timelines_container", "webllm_container", "rss_container", "websearch_container", "emulatorjs_container", "qr_container", "translation_container", "caption_container", "idle_container", "summarize_container", "hypebot_container", "regex_container", "vectors_container", "randomizer_container", "chromadb_container", "message_limit_container", "injects_container", "accuweather_container", "dice_container"]);
+// SillyTavern's (deprecated) Extras API rows, under the columns
+const extrasEls = () => {
+    const col = $id('extensions_settings2'), out = [];
+    for (let el = col?.nextElementSibling; el; el = el.nextElementSibling) if (!el.matches('.lrt-secnav, .lrt-wsside')) out.push(el);
+    return out;
+};
 function extSections() {
     const out = [], seen = new Set();
     for (const col of ['extensions_settings', 'extensions_settings2'].map($id).filter(Boolean)) {
@@ -102,10 +110,24 @@ function extSections() {
             let key = 'x-' + (el.id || label).replace(/[^\w]+/g, '-').toLowerCase();
             while (seen.has(key)) key += '-';
             seen.add(key);
-            out.push({ key, label, group: el.classList.contains('extension_container') ? 'Built in' : 'Installed', els: [el], open: el.matches('.inline-drawer') ? el : el.querySelector('.inline-drawer') });
+            out.push({ key, label, group: ST_BOXES.has(el.id) ? 'Built in' : 'Installed', els: [el], open: el.matches('.inline-drawer') ? el : el.querySelector('.inline-drawer') });
         }
     }
+    const extras = extrasEls();
+    if (extras.some(el => el.querySelector('#extensions_url'))) out.push({ key: 'x-extras-api', label: 'Extras API', group: 'Built in', els: extras, span: true });
     return out.sort((a, b) => (a.group === b.group ? a.label.localeCompare(b.label) : a.group === 'Installed' ? -1 : 1));
+}
+
+// Extensions that load late, or Extension Order moving them between the columns: the list is made again
+let extMo = null, extT = 0;
+function watchExtColumns(on) {
+    if (!on) { extMo?.disconnect(); extMo = null; return; }
+    if (extMo) return;
+    extMo = new MutationObserver(() => {
+        clearTimeout(extT);
+        extT = setTimeout(() => { if (built.has('rm_extensions_block')) { teardown('rm_extensions_block'); build('rm_extensions_block'); } }, 200);
+    });
+    for (const c of ['extensions_settings', 'extensions_settings2'].map($id).filter(Boolean)) extMo.observe(c, { childList: true });
 }
 
 const built = new Map();   // panel id -> { nav, sections, current }
@@ -127,7 +149,7 @@ function modeOf(id, n) {
 
 // ------------------------------------------------------------ 3.77: cards ---
 const CARD_CLS = ['lrt-ws-card', 'lrt-ws-span', 'lrt-ws-cardgrid', 'lrt-ws-head', 'lrt-ws-open'];
-const isHeading = el => /^H[1-6]$/.test(el.tagName) || el.classList.contains('standoutHeader');
+const isHeading = el => /^(H[1-6]|HR)$/.test(el.tagName) || el.classList.contains('standoutHeader');
 const wideContent = el => !!el.querySelector('textarea, #completion_prompt_manager, table');
 function clearCards(b) {
     for (const el of b.carded || []) el.classList.remove(...CARD_CLS, 'lrt-ws-grid');
@@ -150,7 +172,7 @@ function cardsFor(b, sec) {
     for (const el of els) {
         if (isHeading(el)) { mark(el, 'lrt-ws-head'); continue; }
         mark(el, 'lrt-ws-card');
-        if (cards.length === 1 || wideContent(el)) el.classList.add('lrt-ws-span');
+        if (cards.length === 1 || sec.span || wideContent(el)) el.classList.add('lrt-ws-span');
     }
 }
 
@@ -185,6 +207,7 @@ function teardown(id) {
     b.nav.remove();
     $id(id)?.classList.remove('lrt-sectioned', 'lrt-sec-search', 'lrt-ws-side');
     built.delete(id);
+    if (id === 'rm_extensions_block') watchExtColumns(false);
     document.dispatchEvent(new CustomEvent('lrt-sec-shown', { detail: { id } }));
 }
 
@@ -257,6 +280,7 @@ function build(id) {
     } else mount.before(nav);
     panel.classList.add('lrt-sectioned');
     built.set(id, { nav, sections, columns: (def.columns?.() || []).filter(Boolean), current: null, mode, ws, carded: [] });
+    if (id === 'rm_extensions_block') watchExtColumns(true);
     let saved = null;
     try { saved = localStorage.getItem(storeKey(id)); } catch { /* not available */ }
     show(id, saved || sections[0].key);

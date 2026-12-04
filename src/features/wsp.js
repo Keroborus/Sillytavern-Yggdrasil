@@ -12,6 +12,7 @@
 
 import { store, ui } from '../settings/store.js';
 import { updateSections } from './sections.js';
+import { isPhone } from '../settings/device.js';
 
 // key -> the panel, its title, and the buttons its title bar copies
 export const WSP_PANELS = {
@@ -155,8 +156,99 @@ export function updateWsp() {
     root.classList.toggle('lrt-ws-title-ui', any && c.title === 'ui');
     for (const k of ['drawer', 'wide', 'full']) root.classList.toggle('lrt-ws-w-' + k, any && (c.width || 'wide') === k);
     updateSections();
+    syncConn();
+    updateOpen();
 }
-export const WSP_STATE_CLASSES = ['lrt-wsp-any', 'lrt-ws-bar-slim', 'lrt-ws-bar-tall', 'lrt-ws-title-ui', 'lrt-ws-w-drawer', 'lrt-ws-w-wide', 'lrt-ws-w-full'];
+export const WSP_STATE_CLASSES = ['lrt-ws-full-open', 'lrt-wsp-any', 'lrt-ws-bar-slim', 'lrt-ws-bar-tall', 'lrt-ws-title-ui', 'lrt-ws-w-drawer', 'lrt-ws-w-wide', 'lrt-ws-w-full'];
+
+// --------------------------------------------- open panel, Full, Escape ---
+const openFramed = () => document.querySelector('#top-settings-holder .drawer-content.lrt-wsp.openDrawer:not(.pinnedOpen)');
+/** Full width covers the whole screen, rail included (like Lorekeeper's library): the panels' layer goes on top while one is open. */
+function updateOpen() {
+    const full = !isPhone() && (cfg().width === 'full') && !!openFramed() && document.documentElement.classList.contains('lrt-wsp-any');
+    document.documentElement.classList.toggle('lrt-ws-full-open', full);
+}
+function onKey(e) {
+    if (e.key !== 'Escape' || document.documentElement.classList.contains('lrt-panel-open')) return;   // centred panels: panelmode.js
+    if (document.querySelector('dialog[open], .popup[open], #shadow_popup[style*="display: block"], .select2-container--open, #lrt-fp-pop:not([hidden])')) return;
+    if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    const panel = openFramed();
+    if (!panel) return;
+    e.preventDefault();
+    panel.closest('.drawer')?.querySelector('.drawer-toggle')?.click();
+}
+
+// ----------------------------------------------- Connections: side list ---
+// In the Workspace look the connection profiles become the side list: New and Save, then Rename,
+// Reload, Details and Delete above it (they press the connection manager's own buttons), and each
+// profile below. Picking one sets SillyTavern's own profile list, so it switches the same way.
+const CONN_MAIN = [['create_connection_profile', 'New'], ['update_connection_profile', 'Save']];
+const CONN_MORE = [['edit_connection_profile', 'Rename'], ['reload_connection_profile', 'Reload'], ['view_connection_profile', 'Details'], ['delete_connection_profile', 'Delete']];
+const connSel = () => document.getElementById('connection_profiles');
+const connWanted = () => {
+    const panel = document.getElementById('rm_api_block');
+    return !!panel && !!connSel() && lookOf('rm_api_block') === 'ws' && !panel.classList.contains('pinnedOpen') && !isPhone();
+};
+const faOf = id => [...(document.getElementById(id)?.classList || [])].filter(c => /^fa-/.test(c) && c !== 'fa-solid').join(' ');
+let connSig = '', connMo = null;
+function syncConn() {
+    const panel = document.getElementById('rm_api_block');
+    if (!panel) return;
+    let nav = panel.querySelector(':scope > .lrt-wsconn');
+    const src = connSel()?.closest('.wide100p');
+    if (!connWanted()) {
+        if (nav) { nav.remove(); panel.classList.remove('lrt-ws-side'); src?.classList.remove('lrt-wsconn-src'); connSig = ''; refreshBar('rm_api_block'); }
+        return;
+    }
+    const sel = connSel();
+    if (!nav) {
+        nav = document.createElement('nav');
+        nav.className = 'lrt-wsside lrt-wsconn';
+        nav.setAttribute('aria-label', 'Connection profiles');
+        const tool = ([id, label], words) => `<button type="button" class="lrt-wsconn-tool" data-press="${id}" title="${label}" aria-label="${label}"><i class="fa-solid ${faOf(id)}" aria-hidden="true"></i>${words ? `<span>${label}</span>` : ''}</button>`;
+        nav.innerHTML = `<div class="lrt-wsconn-tools is-main">${CONN_MAIN.map(t => tool(t, true)).join('')}</div>`
+            + `<div class="lrt-wsconn-tools">${CONN_MORE.map(t => tool(t, false)).join('')}</div>`
+            + '<div class="lrt-wsside-grp">Connection profiles</div><div class="lrt-wsside-list" role="listbox" aria-label="Connection profiles"></div>';
+        nav.addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b || b.disabled) return;
+            if (b.dataset.press) { document.getElementById(b.dataset.press)?.click(); setTimeout(syncConn, 300); return; }
+            const s2 = connSel();
+            if (!s2 || b.dataset.v === undefined || s2.value === b.dataset.v) return;
+            s2.value = b.dataset.v;
+            s2.dispatchEvent(new Event('change', { bubbles: true }));
+            syncConn();
+        });
+        const bar = panel.querySelector(':scope > .lrt-wsbar');
+        if (bar) bar.after(nav); else panel.prepend(nav);
+        panel.classList.add('lrt-ws-side');
+        src?.classList.add('lrt-wsconn-src');
+        // the connection manager redraws its list when a profile is made, renamed or deleted
+        connMo?.disconnect();
+        connMo = new MutationObserver(() => syncConn());
+        connMo.observe(sel, { childList: true, subtree: true, characterData: true });
+    }
+    for (const b of nav.querySelectorAll('[data-press]')) b.disabled = !!document.getElementById(b.dataset.press)?.classList.contains('disabled');
+    const opts = [...sel.options].map(o => [o.value, o.textContent.trim(), o.selected]);
+    const sig = JSON.stringify(opts);
+    if (sig !== connSig) {
+        connSig = sig;
+        const list = nav.querySelector('.lrt-wsside-list');
+        list.replaceChildren(...opts.map(([v, label, on]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'lrt-secnav-btn' + (on ? ' is-on' : '') + (v ? '' : ' is-none');
+            b.dataset.v = v;
+            b.dataset.label = label;
+            b.setAttribute('role', 'option');
+            b.setAttribute('aria-selected', String(on));
+            b.textContent = label;
+            b.title = label;
+            return b;
+        }));
+    }
+    refreshBar('rm_api_block');
+}
 
 export function watchWsp() {
     // the preset or the connection changing changes what the title bar says
@@ -167,5 +259,16 @@ export function watchWsp() {
     const status = document.querySelectorAll('#rm_api_block .online_status_text');
     for (const el of status) new MutationObserver(later).observe(el, { childList: true, characterData: true, subtree: true });
     window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(updateWsp, 200); });
+    document.addEventListener('keydown', onKey);
+    // a panel opening, closing or being pinned
+    let raf = 0;
+    const onPanels = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; syncConn(); updateOpen(); }); };
+    const holder = document.getElementById('top-settings-holder');
+    if (holder) new MutationObserver(onPanels).observe(holder, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('change', e => { if (e.target?.id === 'connection_profiles') setTimeout(syncConn, 50); }, true);
+    try {
+        const { eventSource, event_types } = SillyTavern.getContext();
+        if (event_types?.CONNECTION_PROFILE_LOADED) eventSource.on(event_types.CONNECTION_PROFILE_LOADED, () => setTimeout(syncConn, 50));
+    } catch { /* no context yet */ }
     updateWsp();
 }
