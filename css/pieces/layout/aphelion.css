@@ -87,7 +87,7 @@ html.lrt-pc-layout-aphelion:not(#lrtx) #chat .mes_text {
     color: var(--aph-reply);
     font-size: calc((calc(var(--mainFontSize) * 1.1)) * var(--lrt-text-k, 1));
     font-weight: 400;
-    line-height: 1.6;
+    line-height: calc(1.6 * var(--lrt-line-k, 1));
 }
 
 html.lrt-pc-layout-aphelion:not(#lrtx) #chat .mes[is_user="true"] .mes_text { color: var(--aph-foreground); }
@@ -102,7 +102,7 @@ html.lrt-pc-layout-aphelion:not(#lrtx) #chat .edit_textarea {
     background-color: var(--aph-well);
     color: var(--aph-foreground);
     font-size: calc(var(--mainFontSize) * 1.0667);
-    line-height: 1.6;
+    line-height: calc(1.6 * var(--lrt-line-k, 1));
 }
 
 html.lrt-pc-layout-aphelion:not(#lrtx) .mes_bias { color: var(--aph-muted); font-size: calc(var(--mainFontSize) * 0.8); font-weight: 400; }

@@ -294,6 +294,65 @@ const startSelects = () => `
           <p class="lrt-start-state">Shows the style this theme was made from.</p>
         </div>`;
 
+// 3.84 (choices first, as the mockup): Home, then a page per part, then Themes. Each part page is the
+// part's gallery (the preview across the top, Yours, Built in) and, under Edit rows, its detailed rows:
+// the sections are moved onto it from the old pages when the window is built (customize.js PART_ROWS).
+// [part, page id, title, icon, group, desc]
+export const PART_PAGES = [
+    ['box', 'p-box', 'Message box', 'fa-message', 'chat', 'The shell each message sits in: its look, fill, border, corners, shadow and space inside.'],
+    ['avatar', 'p-avatar', 'Avatar', 'fa-circle-user', 'chat', 'The picture by each message: its kind, shape, frame, border and glow.'],
+    ['names', 'p-names', 'Names', 'fa-signature', 'chat', 'The name above each message: font, size, case, glow and underline.'],
+    ['text', 'p-text', 'Text and fonts', 'fa-font', 'chat', 'The font set, and the message text, dialogue and actions.'],
+    ['breaks', 'p-breaks', 'Scene breaks', 'fa-minus', 'chat', 'The rule between scenes.'],
+    ['comp', 'p-comp', 'Typing box', 'fa-keyboard', 'chat', 'Where you type, and its buttons.'],
+    ['pan', 'p-pan', 'Panels', 'fa-window-maximize', 'around', "SillyTavern's settings panels, lists and pop-ups."],
+    ['bar', 'p-bar', 'Rail and menu', 'fa-bars', 'around', 'The top bar or rail, its buttons and the menus.'],
+    ['bg', 'p-bg', 'Background', 'fa-image', 'around', 'The picture or scene behind the chat, its wallpaper and tint.'],
+    ['icons', 'p-icons', 'Icons', 'fa-icons', 'around', 'The icon set, and single icons swapped.'],
+    ['colours', 'p-colours', 'Colours', 'fa-palette', 'around', 'The palette, and every colour in it.'],
+];
+const STYLE_TABS = PART_PAGES.filter(([k]) => ['box', 'avatar', 'names', 'comp', 'pan', 'bar'].includes(k)).map(([k, , t, i]) => [k, t, i]);
+function homePage() {
+    return page('home', 'Home', '', section('home', 'Your theme', '<div class="lrt-home" id="lrt-home"></div>', { icon: 'fa-house' }));
+}
+function partPages() {
+    return PART_PAGES.map(([part, id, title, icon, , desc]) => page(id, title, '', section('gal-' + part, title, `
+        <div class="lrt-gal" data-part="${part}" data-title="${title}" data-icon="${icon}" data-desc="${desc.replace(/"/g, '&quot;')}"></div>`, { icon, cls: 'lrt-gal-sec' })).replace('class="lrt-tab-panel"', 'class="lrt-tab-panel lrt-part-page"')).join('');
+}
+function themesPage() {
+    return page('themes', 'Themes', '', section('themes', 'Themes', `
+        <div class="lrt-th-cols">
+          <div class="lrt-th-list">
+            <div class="lrt-th-listhead"><h4 class="lrt-gal-h">Your themes</h4>
+              <button type="button" class="menu_button lrt-cz-tool" id="lrt-cz-import" title="Add a theme from a file, as a new theme"><i class="fa-solid fa-file-import"></i>Import theme</button></div>
+            <div id="lrt-th-mine"></div>
+            <h4 class="lrt-gal-h">Starter themes</h4>
+            <p class="lrt-note">The old looks, as a set of picks. Click one to make a theme of your own from it.</p>
+            <div class="lrt-sts" id="lrt-th-starters"></div>
+          </div>
+          <div class="lrt-thd">
+            <div class="lrt-thd-head">
+              <h2 id="lrt-thd-name"></h2><span class="lrt-thd-badge" id="lrt-thd-badge"></span>
+              <span class="lrt-thd-sp"></span>
+              <button type="button" class="menu_button lrt-cz-tool lrt-lock" title="Lock this theme"><i class="fa-solid fa-lock-open"></i><span class="lrt-lock-l">Lock</span></button>
+              <button type="button" class="menu_button lrt-cz-tool" data-press="lrt-dup" title="A copy of this theme, and switch to it"><i class="fa-solid fa-copy"></i>Duplicate</button>
+              <button type="button" class="menu_button lrt-cz-tool" id="lrt-cz-export" title="This theme on its own, with its styles, as a file to keep or share"><i class="fa-solid fa-file-export"></i>Export</button>
+              <details class="lrt-thd-more"><summary class="menu_button lrt-cz-tool" title="More"><i class="fa-solid fa-ellipsis"></i></summary>
+                <div class="lrt-thd-menu">
+                  <button type="button" class="lrt-saveas" title="Make these choices a new theme; this one goes back to how it was saved"><i class="fa-solid fa-code-branch"></i>Save as new</button>
+                  <button type="button" data-press="lrt-rename"><i class="fa-solid fa-pen"></i>Rename</button>
+                  <button type="button" id="lrt-cz-reset" title="Every setting on every page back to this theme's starting point"><i class="fa-solid fa-rotate-left"></i>Reset all</button>
+                  <button type="button" class="caution" data-press="lrt-del"><i class="fa-solid fa-trash"></i>Delete</button>
+                </div></details>
+            </div>
+            <p class="lrt-note">A theme is one pick per part. Change a pick here or on the part's page; Save keeps it.</p>
+            <div id="lrt-thd-rows"></div>
+            <p class="lrt-note lrt-thd-foot">Export saves the theme with every style it uses, so it opens the same on another computer.</p>
+          </div>
+        </div>`, { icon: 'fa-layer-group' }));
+}
+export { STYLE_TABS };
+
 function overviewPage() {
     return page('overview', 'Overview', '', `
       ${section('start', 'Start', `
@@ -313,6 +372,12 @@ function messagesPage() {
           ${pSelect('chat.mesEdge', 'Paper edge', 'Tear or punch the box like a page, on any style. Takes the shadow off, since it would be cut too. Theme default: Parchment tears its top and bottom', MES_EDGES)}
           ${sub('Border')}
           ${why('chat.mesBorder', pSelect('chat.mesBorder', 'Drawn from', 'The rows below, or a whole border drawing from one of the styles', [['values', 'The rows below'], ['look', "A brought-in design's own border"], ...BOX_BORDER_ART]))}
+          ${when('$boxd=line', `
+            <p class="lrt-note">The brought-in design keeps its own border. These change it; each starts as the design's own.</p>
+            ${pColour('box.dEdge', 'Border colour', 'Empty: the design\'s own')}
+            ${pRange('box.dThick', 'Thickness', 'In pixels. -1: the design\'s own', -1, 8, 1)}`)}
+          ${when('$boxd=plain', '<p class="lrt-note">This design draws no line round the box. Pick The rows below to give it one.</p>')}
+          ${when('$boxd=tile', '<p class="lrt-note">This design\'s border is a drawing of its own. Pick The rows below to swap it for a line.</p>')}
           ${partLine('box', '', 'Border', 'The line round the box. Off keeps your line, thickness and colour for when you turn it back on', BOX_LINES, BOX_COLORS)}
           ${why('box.sides', pSeg('box.sides', 'Which sides', '', BOX_SIDES))}
           ${sub('Inner line')}
@@ -1144,15 +1209,21 @@ function advancedPage() {
 }
 
 // the pages, in the sidebar's order (Advanced sits at the bottom)
+// 3.82 (choices first, stage 3): Home, Styles and Themes come first; the pages of detailed settings follow,
+// under "Fine-tune". Overview stays as a page (goTo('overview') still works) but has no sidebar button.
 export const PAGES = [
-    ['overview', 'Overview', 'fa-house'], ['messages', 'Messages', 'fa-message'], ['characters', 'Characters', 'fa-user'],
-    ['fonts', 'Fonts', 'fa-font'], ['general', 'General UI', 'fa-table-columns'], ['background', 'Background', 'fa-image'],
-    ['colours', 'Colours', 'fa-palette'], ['icons', 'Icons and rail buttons', 'fa-icons'], ['speed', 'Speed and motion', 'fa-bolt'],
-    ['phone', 'Phone', 'fa-mobile-screen'], ['library', 'Library', 'fa-book-open'], ['advanced', 'Advanced', 'fa-code'],
+    ['home', 'Home', 'fa-house'],
+    ...PART_PAGES.map(([, id, title, icon]) => [id, title, icon]),
+    ['themes', 'Themes', 'fa-layer-group'],
+    ['general', 'Interface', 'fa-table-columns'], ['speed', 'Speed and motion', 'fa-bolt'], ['phone', 'Phone', 'fa-mobile-screen'], ['library', 'Library', 'fa-book-open'], ['advanced', 'Advanced', 'fa-code'],
+    // 3.84: their sections moved to the part pages; kept (with no button) so old links still find them
+    ['overview', 'Overview', 'fa-gauge'], ['messages', 'Messages', 'fa-message'], ['characters', 'Characters', 'fa-user'], ['fonts', 'Fonts', 'fa-font'],
+    ['background', 'Background', 'fa-image'], ['colours', 'Colours', 'fa-palette'], ['icons', 'Icons', 'fa-icons'],
 ];
+const NAV_HIDDEN = ['overview', 'messages', 'characters', 'fonts', 'background', 'colours', 'icons'];
 // the pages that show the live preview, and what each part of it opens
 // 3.45: the pages with the preview (a small SillyTavern); not Overview, Phone, Library or Advanced
-const PREVIEW_PAGES = ['messages', 'characters', 'fonts', 'general', 'background', 'colours', 'icons', 'speed'];
+const PREVIEW_PAGES = [...PART_PAGES.map(([, id]) => id), 'messages', 'characters', 'fonts', 'general', 'background', 'colours', 'icons', 'speed'];
 // ---------------------------------------------------------------- drawer ---
 // 3.34: the Extensions drawer keeps only the theme and the big choices; the rest is in the window
 export function panelHtml() {
@@ -1209,11 +1280,11 @@ export function panelHtml() {
 // ---------------------------------------------------------------- window ---
 // built the first time it opens (panel.js openCustomize)
 export function windowHtml() {
-    const nav = PAGES.map(([id, label, icon]) => `<button type="button" class="lrt-tab lrt-nav${id === 'advanced' ? ' lrt-nav-end' : ''}" role="tab" data-tab="${id}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label}</span></button>`).join('');
+    const GROUP = { 'p-box': 'Chat', 'p-pan': 'Around it', general: 'More' };
+    const nav = PAGES.filter(([id]) => !NAV_HIDDEN.includes(id)).map(([id, label, icon]) => (GROUP[id] ? `<p class="lrt-nav-group">${GROUP[id]}</p>` : '')
+        + `<button type="button" class="lrt-tab lrt-nav${id === 'advanced' ? ' lrt-nav-end' : ''}" role="tab" data-tab="${id}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label}</span></button>`).join('');
     // 3.51: Export and Import sit under Advanced, as buttons (not pages)
-    const navActs = `<button type="button" class="lrt-nav lrt-nav-act" id="lrt-cz-export" title="This theme on its own, as a file to keep or share"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span>Export</span></button>`
-        + `<button type="button" class="lrt-nav lrt-nav-act" id="lrt-cz-import" title="Add a theme from a file, as a new theme"><i class="fa-solid fa-file-import" aria-hidden="true"></i><span>Import</span></button>`
-        + `<p class="lrt-version lrt-cz-ver">Yggdrasil <b>${VERSION}</b> · <span class="lrt-credit">a UI and theme overhaul for SillyTavern</span></p>`;   // 3.74
+    const navActs = `<p class="lrt-version lrt-cz-ver">Yggdrasil <b>${VERSION}</b> · <span class="lrt-credit">a UI and theme overhaul for SillyTavern</span></p>`;   // 3.74
     return `
 <div id="lrt-cz" class="lrt-cz" hidden>
   <button type="button" class="lrt-cz-back" id="lrt-cz-back"><i class="fa-solid fa-sliders"></i>Back to Customize</button>
@@ -1223,25 +1294,29 @@ export function windowHtml() {
       <h2 id="lrt-cz-title">Customize Yggdrasil</h2>
       <button type="button" class="menu_button lrt-cz-tool lrt-cz-peek" id="lrt-cz-peek" title="Hide this window to see your chat with the changes. Click Back to Customize (or press Esc) to return"><i class="fa-solid fa-eye"></i>Peek</button>
       <div class="lrt-cz-spacer"></div>
-      <label class="lrt-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="lrt-search" class="text_pole" placeholder="Find a setting…" autocomplete="off" aria-label="Find a setting"></label>
+      <label class="lrt-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="lrt-search" class="text_pole" placeholder="Find a setting or style…" autocomplete="off" aria-label="Find a setting or style"></label>
+      <label class="lrt-cz-themepick"><span>Theme</span><select class="text_pole" id="lrt-cz-theme" title="The theme you're editing (and showing)"></select></label>
       <span class="lrt-cz-saved" id="lrt-cz-saved" role="status"></span>
       <button type="button" class="menu_button lrt-cz-tool" id="lrt-cz-revert" title="Go back to the last saved version of this theme"><i class="fa-solid fa-clock-rotate-left"></i>Revert</button>
-      <button type="button" class="menu_button lrt-cz-tool lrt-lock" title="Lock this theme"><i class="fa-solid fa-lock-open"></i><span class="lrt-lock-l">Lock</span></button>
-      <button type="button" class="menu_button lrt-cz-tool lrt-saveas" title="Make these choices a new theme; this one goes back to how it was saved"><i class="fa-solid fa-copy"></i>Save as new</button>
       <button type="button" class="menu_button lrt-cz-tool lrt-cz-save" id="lrt-cz-save" title="Keep this theme as it is now"><i class="fa-solid fa-floppy-disk"></i>Save</button>
-      <button type="button" class="menu_button lrt-cz-tool" id="lrt-cz-reset" title="Every setting on every page back to this theme's starting point"><i class="fa-solid fa-rotate-left"></i>Reset all</button>
     </header>
     <div class="lrt-avsw" id="lrt-avsw" hidden role="dialog" aria-modal="true" aria-labelledby="lrt-avsw-title"></div>
     <div class="lrt-cz-main">
       <nav class="lrt-cz-nav lrt-tabs" role="tablist" aria-label="Pages">${nav}${navActs}</nav>
       <div class="lrt-cz-content">
+       <div class="lrt-pp-top" id="lrt-pp-top"></div>
+       <div class="lrt-pp-now" id="lrt-pp-now"></div>
        <div class="lrt-cz-col">
+        <div class="lrt-ed-bar" id="lrt-ed-bar"></div>
         <div class="lrt-cz-top">
           <nav class="lrt-cz-tabs" role="tablist" aria-label="Tabs"></nav>
           <div class="lrt-cz-tabhead"><span class="lrt-cz-tabnote"></span><button type="button" class="menu_button lrt-cz-tabreset" id="lrt-cz-tabreset"><i class="fa-solid fa-rotate-left"></i>Reset tab</button></div>
         </div>
         <div class="lrt-cz-scroll">
           <p class="lrt-note" id="lrt-search-none" hidden>Nothing matches.</p>
+          ${homePage()}
+          ${partPages()}
+          ${themesPage()}
           ${overviewPage()}
           ${messagesPage()}
           ${charactersPage()}

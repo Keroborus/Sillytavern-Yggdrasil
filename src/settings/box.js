@@ -7,7 +7,8 @@
 //   p.chat.mesBorder      'values' (the rows), 'look' (a brought-in design's own border), or a style's border drawing
 //   p.chat.mesShadow      'values', 'look', or a style's depth drawing
 
-import { OWN_LOOKS, ROW_LOOKS } from './defaults.js';
+import { CORNER_DEFAULT, OWN_LOOKS, ROW_LOOKS } from './defaults.js';
+import { ONBOX_DEFAULTS } from './onbox.js';
 import { PORT_LOOKS } from './ports.js';
 import { isFamily } from './registry.js';
 import { store } from './store.js';
@@ -23,9 +24,13 @@ export const BOX_DEFAULTS = {
     shadow: 'none', shadowColor: 'accent', shadowHex: '', shadowAlpha: 40, shadowSize: 18, shadowCss: '0 10px 26px rgb(0 0 0 / .3)',
     // 3.48: space inside the box (0: the style's own)
     pad: 0,
+    // 3.81: the box's fill: 'own' (the look's colour and surface) or 'none' (no fill: text on the background)
+    fill: 'own',
+    // 3.79: over a brought-in design's own border (its line kept): colour ('' its own) and thickness (-1 its own)
+    dEdge: '', dThick: -1,
 };
 export const BOX_LINES = [['solid', 'Solid'], ['double', 'Double'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['groove', 'Groove'], ['ridge', 'Ridge'], ['custom', 'Custom…']];
-export const BOX_COLORS = [['edge', "The style's edge"], ['accent', 'Accent'], ['warm', 'Warm accent'], ['accent2', 'Second accent'], ['text', 'Text'], ['line', 'Line'], ['speaker', 'Speaker'], ['custom', 'Your own']];
+export const BOX_COLORS = [['edge', "The style's edge"], ['accent', 'Accent'], ['warm', 'Warm accent'], ['accent2', 'Second accent'], ['text', 'Text'], ['line', 'Line'], ['speaker', 'Speaker'], ['quote', 'Dialogue colour'], ['custom', 'Your own']];
 export const BOX_SIDES = [['all', 'All round'], ['avatar', "The avatar's side"], ['tb', 'Top and bottom'], ['bottom', 'Bottom only']];
 export const BOX_SHADOWS = [['none', 'None'], ['soft', 'Soft shadow'], ['strong', 'Strong shadow'], ['glow', 'Glow'], ['hard', 'Hard offset'], ['custom', 'Custom…']];
 // whole drawings from the styles, kept as they are
@@ -34,6 +39,38 @@ export const BOX_SHADOW_ART = [['neon', 'Neon glow'], ['candle', 'Warm candle gl
 const BORDER_ART = BOX_BORDER_ART.map(([id]) => id), SHADOW_ART = BOX_SHADOW_ART.map(([id]) => id);
 
 // ------------------------------------------------------------ presets ---
+// 3.81 (choices first, stage 2): a message box style is the whole box: its look (card, bubble…),
+// surface, paper edge, which side yours sit on, corners and outline shape, as well as the rows.
+// 'look' (and the defaults) mean the theme's own, so the looks' own styles change nothing.
+const MSG_DEFAULTS = { style: 'look', surface: 'look', edge: 'look', side: 'look', corner: '', mirror: true };
+const SHAPE_KEYS = ['shape', 'shapeDepth', 'shapeLine', 'shapeColor', 'shapeHex', 'shapeWidth', 'shapeGlow'];
+const SHAPE_DEFAULTS = Object.fromEntries(SHAPE_KEYS.map(k => [k, ONBOX_DEFAULTS[k]]));
+/** Corners as one comparable string (key order fixed) */
+export const cornerKey = o => { const c = { ...CORNER_DEFAULT, ...(o || {}) }; return JSON.stringify({ mode: c.mode, tl: Number(c.tl), tr: Number(c.tr), br: Number(c.br), bl: Number(c.bl), link: !!c.link, cut: !!c.cut }); };
+MSG_DEFAULTS.corner = cornerKey(CORNER_DEFAULT);
+const corner = (tl, tr, br, bl, cut = false) => cornerKey({ mode: 'custom', tl, tr, br, bl, link: new Set([tl, tr, br, bl]).size === 1, cut });
+/** 3.81: message box styles of their own (not a look's), built in. [id, name, description] */
+export const BOX_STYLES = [
+    ['frosted', 'Frosted glass', 'See-through glass over the background: no border, big corners, room to breathe'],
+    ['bubbles', 'Chat bubbles', 'Bubbles as wide as their text, yours on the right, a tail corner by the avatar'],
+    ['moonline', 'Moonlit line', 'No box: the text on the background, with a line of light down the avatar\'s side'],
+    ['page', 'Open page', 'A page with a thin gilt edge and a second line inset, square-ish corners'],
+];
+const STYLE_PRESETS = {
+    frosted: { msg: { style: 'card', surface: 'glass', corner: corner(22, 22, 22, 22) },
+        box: { border: false, shadow: 'custom', shadowCss: '0 20px 50px rgb(0 0 0 / .35)' } },
+    bubbles: { msg: { style: 'bubble', side: 'right', corner: corner(20, 20, 20, 6), mirror: true },
+        box: { border: false, shadow: 'none' } },
+    moonline: { msg: { style: 'card', surface: 'solid', corner: corner(0, 0, 0, 0) },
+        box: { fill: 'none', border: true, line: 'solid', thick: 2, color: 'quote', alpha: 75, sides: 'avatar', shadow: 'none' } },
+    page: { msg: { style: 'card', surface: 'solid', corner: corner(4, 4, 4, 4) },
+        box: { border: true, line: 'solid', thick: 1, color: 'accent', alpha: 35, inner: true, innerLine: 'solid', innerThick: 1, innerColor: 'accent2', innerAlpha: 25, innerIn: 5, shadow: 'none' } },
+};
+export const isBoxStyle = id => !!STYLE_PRESETS[id];
+/** 3.81: the box a look's starter theme picks, where it's one of the box styles above */
+export const STARTER_BOX = { glass: 'frosted', tavern: 'bubbles', moonlit: 'moonline', tome: 'page' };
+export const starterBox = look => STARTER_BOX[look] || look;
+
 const sm = 'var(--lrt-shadow-sm)';
 const OWN = {
     none: { border: { border: true, thick: 1, color: 'line' }, shadow: { shadow: 'none' } },
@@ -55,6 +92,8 @@ const OWN = {
     artdeco: { border: { border: true, thick: 1, color: 'accent', alpha: 70, inner: true, innerLine: 'solid', innerThick: 1, innerColor: 'accent', innerAlpha: 40, innerIn: 5 }, shadow: { shadow: 'custom', shadowCss: '0 12px 30px rgb(0 0 0 / .55)' } },
 };
 // the styles whose own sheet draws their box's border and shadow (Moonlit's edge was a class, so it is always written out)
+// 3.79: the brought-in designs whose box border is a plain line, so its colour and thickness can change
+export const LINE_DESIGNS = ['comic', 'cyberdeck', 'aphelion'];
 export const LOOK_DRAWS = new Set(OWN_LOOKS.filter(l => l !== 'moonlit' && !ROW_LOOKS.includes(l)));
 export const myBoxStyles = () => store().boxStyles || {};
 
@@ -62,19 +101,28 @@ export const myBoxStyles = () => store().boxStyles || {};
 export function presetOf(id) {
     if (id && id.startsWith('my:')) { const m = myBoxStyles()[id.slice(3)]; if (m?.preset) return full(m.preset); }
     if (PORT_LOOKS.includes(id)) return full({ border: 'look', depth: 'look', box: {} });
+    if (STYLE_PRESETS[id]) return full({ border: 'values', depth: 'values', ...STYLE_PRESETS[id] });
     const o = OWN[id] || OWN.none;
     return full({ border: 'values', depth: 'values', box: { ...o.border, ...o.shadow } });
 }
-const full = o => ({ border: o.border || 'values', depth: o.depth || 'values', box: { ...BOX_DEFAULTS, ...(o.box || {}), from: '' } });
+const full = o => ({ border: o.border || 'values', depth: o.depth || 'values', box: { ...BOX_DEFAULTS, ...(o.box || {}), from: '' }, msg: { ...MSG_DEFAULTS, ...(o.msg || {}) }, shape: { ...SHAPE_DEFAULTS, ...(o.shape || {}) } });
 
 // --------------------------------------------------- reading a theme ---
 const srcOf = (v, art) => v === 'look' ? 'look' : art.includes(v) ? v : 'values';
 export function valuesOf(p) {
     const c = p.chat || {};
-    return { border: srcOf(c.mesBorder, BORDER_ART), depth: srcOf(c.mesShadow, SHADOW_ART), box: { ...BOX_DEFAULTS, ...(p.box || {}) } };
+    const ob = p.onbox || {};
+    return {
+        border: srcOf(c.mesBorder, BORDER_ART), depth: srcOf(c.mesShadow, SHADOW_ART), box: { ...BOX_DEFAULTS, ...(p.box || {}) },
+        msg: { style: c.style || 'look', surface: c.mesSurface || 'look', edge: c.mesEdge || 'look', side: c.userSide || 'look', corner: cornerKey(c.mesCorner), mirror: c.cornerMirror !== false },
+        shape: Object.fromEntries(SHAPE_KEYS.map(k => [k, ob[k] ?? SHAPE_DEFAULTS[k]])),
+    };
 }
-export const PRESET_PATHS = ['chat.mesBorder', 'chat.mesShadow', ...Object.keys(BOX_DEFAULTS).filter(k => k !== 'from').map(k => 'box.' + k)];
-export const readPath = (v, path) => path === 'chat.mesBorder' ? v.border : path === 'chat.mesShadow' ? v.depth : v.box[path.slice(4)];
+// 3.81: the box's look, surface, edge, side and corners, and its outline shape
+const MSG_PATHS = { 'chat.style': 'style', 'chat.mesSurface': 'surface', 'chat.mesEdge': 'edge', 'chat.userSide': 'side', 'chat.mesCorner': 'corner', 'chat.cornerMirror': 'mirror' };
+export const PRESET_PATHS = ['chat.mesBorder', 'chat.mesShadow', ...Object.keys(MSG_PATHS), ...SHAPE_KEYS.map(k => 'onbox.' + k), ...Object.keys(BOX_DEFAULTS).filter(k => k !== 'from').map(k => 'box.' + k)];
+export const readPath = (v, path) => path === 'chat.mesBorder' ? v.border : path === 'chat.mesShadow' ? v.depth
+    : MSG_PATHS[path] ? v.msg?.[MSG_PATHS[path]] : path.startsWith('onbox.') ? v.shape?.[path.slice(6)] : v.box[path.slice(4)];
 export const fromOf = p => p.box?.from || p.look;
 export function presetValue(p, path) { return readPath(presetOf(fromOf(p)), path); }
 const same = (a, b) => (typeof a === 'number' || typeof b === 'number') ? Number(a) === Number(b) : String(a ?? '') === String(b ?? '');
@@ -96,6 +144,10 @@ export function writePath(p, path, v) {
     p.chat ??= {}; p.box ??= { ...BOX_DEFAULTS };
     if (path === 'chat.mesBorder') p.chat.mesBorder = v;
     else if (path === 'chat.mesShadow') p.chat.mesShadow = v;
+    else if (path === 'chat.mesCorner') { try { p.chat.mesCorner = { ...CORNER_DEFAULT, ...JSON.parse(v) }; } catch { p.chat.mesCorner = { ...CORNER_DEFAULT }; } }
+    else if (path === 'chat.cornerMirror') p.chat.cornerMirror = v !== false;
+    else if (MSG_PATHS[path]) p.chat[path.slice(5)] = v;
+    else if (path.startsWith('onbox.')) { p.onbox ??= {}; p.onbox[path.slice(6)] = v; }
     else p.box[path.slice(4)] = v;
 }
 export function startFrom(p, id, keep) {
@@ -169,6 +221,7 @@ export function reasons(p, ctx) {
         'box.shadowSize': sWhy,
         'box.shadowColor': sWhy || (['soft', 'strong'].includes(b.shadow) ? 'Soft and strong shadows are always dark' : ''),
         'box.shadowAlpha': sWhy,
+        'box.dEdge': '', 'box.dThick': '',
     };
 }
 export function settle() { return ''; }

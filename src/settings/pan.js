@@ -126,10 +126,9 @@ export function migratePan(p) {
 // ---------------------------------------------------- what applies ---
 export function reasons(p) {
     const v = valuesOf(p), c = v.pan;
-    const art = v.design !== 'values' ? (v.design === 'look' ? "The style's own design draws the panels" : "A brought-in style's panels are on") : '';
+    // 3.79: a brought-in style's own panels take the rows on top, so nothing is greyed for them
     const r = {};
-    for (const k of KEYS) r['pan.' + k] = art;
-    if (art) return r;
+    for (const k of KEYS) r['pan.' + k] = '';
     const own = "The style's own";
     r['pan.fillAlpha'] = c.fill === 'own' ? own : '';
     r['pan.blurSize'] = c.blur !== 'set' ? (c.blur === 'own' ? own : c.blur === 'none' ? 'No blur' : "Follows Blur behind below") : '';

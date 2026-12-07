@@ -14,6 +14,11 @@ const ROOT_SKIP = ['lrt-cz-open'];
 let frame = null, doc = null, stage = null, ready = false;
 let map = new Map();                  // a style sheet on the page → its copy in the frame
 let focusSec = '', focusPage = '', goTo = () => {}, timer = 0, obs = null, built = false;
+// 3.84.1: 'chat' zooms onto the chat column (the chat parts' pages); 'all' fits the whole screen
+let zoom = 'all';
+// 3.84.1: the chat is scrolled for a part once (when its page opens), not on every change, so it doesn't jump
+let cardFor = null, ringFor = null;
+export function setZoom(m) { if (zoom === m) return; zoom = m; fit(); }
 
 // ------------------------------------------------------------------ sample ---
 const ctx = () => { try { return SillyTavern.getContext(); } catch { return {}; } };
@@ -227,14 +232,18 @@ function syncCard() {
     const chat = doc.getElementById('chat'), last = doc.querySelector('#chat > .mes[mesid="2"]');
     if (!chat) return;
     const want = focusPage === 'messages' && focusSec === 'pcard' && last ? Math.max(0, last.offsetTop - 8) : chat.scrollHeight;
+    const key = focusPage + '|' + focusSec;
+    if (cardFor === key) return;
+    cardFor = key;
     if (Math.abs(chat.scrollTop - want) > 2) chat.scrollTop = want;
 }
 export function syncNow() {
     if (!ready) return;
     syncHead(); syncRoot();
-    if (!built) buildBody();
+    if (!built) { buildBody(); cardFor = ringFor = null; }
     syncCard();
     syncPanel();
+    if (zoom === 'chat') fit();
     ringsSoon();
 }
 // panels slide in and pictures arrive: the rings are placed again a few times
@@ -276,7 +285,9 @@ function rings() {
     // the part in view (the chat scrolls inside the frame)
     // (by hand: scrollIntoView would scroll the window around the frame too)
     const chat = doc.getElementById('chat');
-    if (els[0] && chat?.contains(els[0])) {
+    const key = focusPage + '|' + focusSec;
+    if (els[0] && chat?.contains(els[0]) && ringFor !== key) {
+        ringFor = key;
         const cr = chat.getBoundingClientRect(), er = els[0].getBoundingClientRect();
         if (er.top < cr.top || er.bottom > cr.bottom) chat.scrollTop += (er.top - cr.top) - Math.max(0, (cr.height - er.height) / 2);
     }
@@ -317,6 +328,19 @@ function fit() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     // at least a computer's size (V_W × V_H), filling the space it has
+    const sheld = zoom === 'chat' && built ? doc?.getElementById('sheld') : null;
+    if (sheld) {
+        // the chat column, as large as the stage allows (up to a little over real size), in the middle
+        frame.style.width = V_W + 'px';
+        const r = sheld.getBoundingClientRect();
+        const col = Math.max(320, r.width || 700);
+        const scale = Math.min(w / (col + 48), 1);
+        frame.style.height = Math.round(h / scale) + 'px';
+        const tx = Math.round((w - col * scale) / 2 - r.left * scale);
+        frame.style.transform = `translate(${tx}px, 0) scale(${scale})`;
+        setTimeout(rings, 30);
+        return;
+    }
     const scale = Math.min(w / V_W, h / V_H);
     frame.style.width = Math.round(w / scale) + 'px';
     frame.style.height = Math.round(h / scale) + 'px';
@@ -360,6 +384,7 @@ export function mountPreview(host, go) {
 }
 /** The page and tab being edited: its part is ringed, and the panel opens for the panel tabs */
 export function setFocus(pg, sec) {
+    if ((pg || '') !== focusPage || (sec || '') !== focusSec) cardFor = ringFor = null;
     focusPage = pg || ''; focusSec = sec || '';
     if (!ready) return;
     syncCard();

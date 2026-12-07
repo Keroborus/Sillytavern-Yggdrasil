@@ -75,7 +75,7 @@ const bang = list => list.map(x => x + ' !important').join('; ');
 
 export function panCss(p) {
     const v = valuesOf(p);
-    if (v.design !== 'values') return '';
+    // 3.79: the rows draw over a brought-in style's own panels too (each left on "Style's own" writes nothing)
     const c = { ...PAN_DEFAULTS, ...v.pan };
     const pops = (p.iface?.popups || 'follow') === 'follow';
     const H = 'html.lrt-on:not(#lrtx):not(#lrty)';

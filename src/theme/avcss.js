@@ -60,9 +60,42 @@ function previewCss(p, pieceOf, kind, rules, S) {
     return out.join('\n');
 }
 
+// 3.79: over a brought-in style's own frame (Kind: the design's own picture). The frame keeps its
+// ::before and ::after, so the rows go on the picture itself: the border as an outline, the second
+// ring and the glow as shadows. Each row left off writes nothing, so an untouched frame stays as it was.
+function overFrameCss(p) {
+    const a = { ...AV_DEFAULTS, ...(p.av || {}) };
+    const S = 'html.lrt-on:not(#lrtx):not(#lrty) #chat .mes .avatar img';
+    const d = [], shadows = [];
+    let outer = 0;
+    if (a.border) {
+        const L = lineOf(a, '');
+        const G = num(a.gap, 0, 40, 0);
+        if (L.gradient) { shadows.push(`0 0 0 ${px(G)} transparent`, `0 0 0 ${px(G + L.w)} ${L.c}`); }
+        else d.push(`outline: ${px(L.w)} ${L.st} ${L.c} !important; outline-offset: ${px(G)} !important;`);
+        outer = G + L.w;
+    }
+    if (a.ring2) {
+        const L = lineOf(a, 'ring2');
+        const R = outer + num(a.ring2Gap, 0, 40, 2);
+        shadows.push(`0 0 0 ${px(R + L.w)} ${L.c}`);
+        if (R > 0) shadows.unshift(`0 0 0 ${px(R)} var(--lrt-bg, transparent)`);
+    }
+    const G2 = num(a.glowSize, 0, 80, 14), ga = num(a.glowAlpha, 0, 100, 85);
+    const gc = al => colour(a.glowColor, a.glowHex, al);
+    if (a.glow === 'soft') shadows.push(`0 0 ${px(G2 * .43)} ${gc(ga)}`, `0 0 ${px(G2)} ${gc(ga * .53)}`);
+    if (a.glow === 'strong') shadows.push(`0 0 ${px(G2 * 1.4)} ${px(G2 * .35)} ${gc(ga)}`);
+    if (a.glow === 'drop') shadows.push(`0 ${px(G2 * .4)} ${px(G2)} rgb(0 0 0 / ${ga / 100})`);
+    if (a.glow === 'hard') shadows.push(`${px(G2 * .35)} ${px(G2 * .35)} 0 ${a.glowColor === 'accent' && !a.glowHex ? `rgb(0 0 0 / ${ga / 100})` : gc(ga)}`);
+    if (a.glow === 'custom') { const r = parseShadow(a.glowCss); if (r.ok) shadows.push(r.value); }
+    if (shadows.length) d.push(`box-shadow: ${shadows.join(', ')} !important;`);
+    return d.length ? `${S} { ${d.join(' ')} }` : '';
+}
+
 /** The CSS for the avatar's values (and the window's preview of it) */
 export function avatarCss(p, pieceOf, kind) {
     const S0 = 'html.lrt-on.lrt-avs:not(#lrtx) #chat .mes .avatar';
+    if (kind === 'own' && isFamily('avatar', frameOf(p, pieceOf))) return overFrameCss(p) + '\n' + previewCss(p, pieceOf, kind, [], S0);   // 3.79
     if (kind === 'none' || kind === 'own') return previewCss(p, pieceOf, kind, [], S0);   // 3.53: a style's frame takes your rows on top
     const a = { ...AV_DEFAULTS, ...(p.av || {}) };
     const c = p.chat || {};

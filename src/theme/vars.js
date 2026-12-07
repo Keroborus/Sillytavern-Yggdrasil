@@ -364,6 +364,6 @@ export function buildLayoutCss() {
     out.push(`@media (min-width: 1001px) { :root:root { --vr-avatar-w: ${num(l.avatarW, 60, 400, 175)}px; } }`);
     const text = num(l.textSize, 70, 160, 100), lh = num(l.lineH, 1.1, 2.4, 1.6), gap = num(l.gap, 0, 48, 10);
     out.push(`:root:root { --lrt-scrim-dim: ${num(l.scrimDim, 0, 90, 55) / 100}; --lrt-scrim-blur: ${num(l.scrimBlur, 0, 24, 6)}px; --lrt-panel-alpha: ${num(l.panelAlpha, 50, 100, 92)}%; }`);
-    out.push(`:root:root { --lrt-avatar: ${num(l.avatarSize, 24, 400, 48)}px; --lrt-text-size: ${text}%; --vr-text-size: ${text}%; --lrt-text-k: ${text / 100}; --lrt-line-h: ${lh}; --vr-line-h: ${lh}; --vr-parch-a: ${num(l.paperA, 40, 100, 100)}%; --lrt-mes-gap: ${gap}px; --vr-mes-gap: ${gap}px; }`);
+    out.push(`:root:root { --lrt-avatar: ${num(l.avatarSize, 24, 400, 48)}px; --lrt-text-size: ${text}%; --vr-text-size: ${text}%; --lrt-text-k: ${text / 100}; --lrt-line-h: ${lh}; --lrt-line-k: ${+(lh / 1.6).toFixed(4)}; --vr-line-h: ${lh}; --vr-parch-a: ${num(l.paperA, 40, 100, 100)}%; --lrt-mes-gap: ${gap}px; --vr-mes-gap: ${gap}px; }`);
     return out.join('\n');
 }

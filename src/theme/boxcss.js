@@ -3,7 +3,9 @@
 // already draws, so an untouched box looks exactly as before (including the styles' touches such
 // as the last message's highlight).
 
-import { BOX_DEFAULTS, LOOK_DRAWS, presetOf, valuesOf } from '../settings/box.js';
+import { BOX_DEFAULTS, LINE_DESIGNS, LOOK_DRAWS, presetOf, valuesOf } from '../settings/box.js';
+import { pieceOf } from '../settings/registry.js';
+import { PORT_LOOKS } from '../settings/ports.js';
 import { parseLine, parseShadow } from '../settings/avatar.js';
 import { num, okColor } from '../util/sanitize.js';
 
@@ -16,6 +18,7 @@ function colour(role, hex, alpha, look) {
         accent: 'var(--lrt-accent, #c9a14a)', warm: 'var(--lrt-warm, var(--lrt-accent))', accent2: 'var(--lrt-accent2, var(--lrt-accent))',
         text: 'var(--lrt-text, #ddd)', line: 'var(--lrt-line-strong, var(--SmartThemeBorderColor))',
         speaker: 'var(--lrt-speaker, var(--lrt-accent-line, var(--lrt-accent, #c9a14a)))',
+        quote: 'var(--lrt-quote, var(--SmartThemeQuoteColor, var(--lrt-accent, #c9a14a)))',   // 3.81
     };
     const base = role === 'custom' ? (okColor(hex) || ROLE.accent) : ROLE[role] || ROLE.accent;
     const a = num(alpha, 0, 100, 100);
@@ -48,6 +51,8 @@ function shadowOf(b, look) {
     return '';
 }
 
+// 3.79.1: a box whose border is a plain line: a line design, or one of your own looks (its edge) under a brought-in layout
+export const overLine = p => LINE_DESIGNS.includes(pieceOf(p, 'layout')) || !PORT_LOOKS.includes(p.look);
 /** The CSS for the box's values. box: the look draws a box; fam: a brought-in style's layout */
 export function boxCss(p, { box, fam }) {
     const v = valuesOf(p), b = v.box, look = p.look;
@@ -87,6 +92,17 @@ export function boxCss(p, { box, fam }) {
         if (box && sh && !(drawn && sameGroup(b, own, SHADOW_KEYS))) rules.push(`${S} { box-shadow: ${sh} !important; }`, `@media (max-width: 1000px) { ${LITE} { box-shadow: none !important; } }`);
         if (sh) pv.push(`${PV} { box-shadow: ${sh}; }`);
     }
+    // 3.79: over a brought-in design's own border line: its colour and thickness, where changed
+    // 3.79.1: only the sides the design draws change (Moonlit's edge keeps to its one side), and it
+    // out-ranks the edge drawings (pieces.css lrt-mb-*), which were winning over it
+    if (fam && v.border === 'look' && overLine(p)) {
+        const d = [], edge = okColor(b.dEdge), t = Number(b.dThick);
+        if (edge) d.push(`border-color: ${edge} !important;`);
+        if (Number.isFinite(t) && t >= 0) d.push(`border-width: ${px(Math.min(t, 12))} !important;`);
+        if (d.length) rules.push(`html.lrt-on.lrt-famlay:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes { ${d.join(' ')} }`);
+    }
+    // 3.81: no fill: the text sits on the background (Moonlit line); its surface and blur go too
+    if (b.fill === 'none') rules.push(`${S} { background: transparent !important; background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`);
     // 3.48: space inside the box (0 leaves the style's own). Parchment's wax seals keep their room at the foot.
     const pad = Number(b.pad) || 0;
     if (pad > 0) {

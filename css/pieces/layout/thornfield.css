@@ -79,7 +79,7 @@ html.lrt-pc-layout-thornfield:not(#lrtx) #chat .mes_text {
     font-variant-ligatures: common-ligatures;
     font-weight: 400;
     hanging-punctuation: first;
-    line-height: 1.5;
+    line-height: calc(1.5 * var(--lrt-line-k, 1));
     text-rendering: optimizeLegibility;
     text-wrap: pretty;
 }

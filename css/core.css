@@ -338,7 +338,8 @@ html:not(.lrt-menu-rail) { --lrt-rail-space: 0px; --vr-rail-space: 0px; }
   .lrt-shortcut .lrt-sc-set { display: inline-block; width: 1em; height: 1em; background: currentColor; }
   /* 3.68.1: on the rail the drawer icon is stretched to 100% of a toggle that has no size of its own, so a set's
      picture (which has no glyph to give it a size) shrank to its padding. It is drawn 1em square, like the set's icons. */
-  #top-settings-holder .lrt-shortcut .drawer-toggle > .lrt-sc-set { width: 1em; height: 1em; padding: 0; flex: none; box-sizing: content-box; align-self: center; margin: auto; }   /* 3.70: centred (stretch left it at the top of the cell) */
+  /* 3.79.2: :not(#lrtx) out-ranks Parchment's "the icon fills its whole box" (looks/asgard.css), which stretched a set icon to the cell */
+  #top-settings-holder:not(#lrtx) .lrt-shortcut .drawer-toggle > .lrt-sc-set { width: 1em; height: 1em; padding: 0; flex: none; box-sizing: content-box; align-self: center; margin: auto; }   /* 3.70: centred (stretch left it at the top of the cell) */
   /* 3.68.1: a Font Awesome icon the page's icon set has no picture for stays a Font Awesome glyph, which fills its whole
      square; the sets' pictures leave a margin. Drawn a little smaller so it matches them. (One the set does swap gets
      the set's own rule, which sets font: inherit with far more weight, so this doesn't touch it.) */

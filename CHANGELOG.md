@@ -2,6 +2,103 @@
 
 Newest first. The README describes the extension as it is now.
 
+## 3.84.1: part pages closer to the mockup, Edit rows beside the preview
+
+- **The title row is above the preview:** the part's name and what it covers, with **+ New style** on the right. New style makes a style of your own from the one in use and opens its rows (for Text and fonts and Colours it saves the font set or palette).
+- **In use sits beside the preview**, with Edit rows and Duplicate, as in the mockup.
+- **A bigger preview.** On the chat parts (Message box, Avatar, Names, Text and fonts, Scene breaks, Typing box) it zooms onto the chat column at full size; the parts around the chat still show the whole screen. It's also taller.
+- **Edit rows opens an editor beside the preview:** the preview fills the left, the part's rows are in a panel on the right with the style's name, Save as a style and Done. On phones the rows take the screen (Peek shows the chat).
+- **The preview no longer jumps.** It scrolled the chat again on every change; now it only scrolls when you open a part.
+
+## 3.84.0: the Customize window laid out as the mockup
+
+- **A page per part.** The sidebar is Home; then Chat (Message box, Avatar, Names, Text and fonts, Scene breaks, Typing box); then Around it (Panels, Rail and menu, Background, Icons, Colours); then Themes; then More (Interface, Speed and motion, Phone, Library, Advanced). The Styles page and the old Messages, Characters, Fonts, Background, Colours and Icons pages are gone: their rows moved onto the part pages.
+- **Each part page** has the live preview across the top (it stays pinned while you scroll), then the style in use with **Edit rows** and **Duplicate**, then **Yours** and **Built in**. Edit rows opens the part's detailed rows underneath, grouped under headings; the page remembers whether they were open.
+- **Galleries for every part.** Text and fonts shows the font sets (in their own fonts), Colours the palettes as swatches, Scene breaks, Background and Icons their choices. Clicking one is the same as picking it in its list.
+- **Home** has a card for each of the eleven parts.
+- **Themes** as the mockup: your themes with their colours, and the starters in a grid, on the left; the theme's card on the right with In use, Lock, Duplicate, Export and a ⋯ menu (Save as new, Rename, Reset all, Delete), then each part's pick with Change. Import is by Your themes.
+- Search finds rows on the part pages even while Edit rows is closed; Open takes you to the page with the rows open.
+- Old links to a page and section (the preview's click-to-settings, search) go to the part page that holds that section now.
+
+## 3.83.0: choices first, stage 4: try styles by pointing, and every look's page, panels and typing box
+
+- **Try before you pick:** on a computer, pointing at a style card shows it in your chat and in the preview. Moving off puts your theme back; clicking keeps it. Nothing is saved while you're only pointing, and closing the window or changing page or theme puts things back too. On touch screens, a tap picks the style as before.
+- **Typing box, Panels, and Rail and menu** now show every look as its own card, drawn in that look's colours: 17 typing boxes, 17 panels and 24 rails. Their settings are the same, but each look draws them with its own design, so picking Parchment's rail on a Moonlit theme brings Parchment's page, rail and menus. Edit rows changes them from there.
+- **Phones:** the Styles page leaves out the preview, so the cards come first (Peek shows the chat).
+
+## 3.82.1: a part that's resting says so
+
+- With the **portrait card** on, the card draws the message box, avatar and name itself, so picking a style for those parts showed no change. Their Styles tabs now say so, with a **Turn the portrait card off** button. Home marks those cards "resting: the portrait card is on". Your pick is kept, and shows as soon as the card is off.
+- The same applies to the message box under a **brought-in message design**, with a button to its Design setting.
+
+## 3.82.0: choices first, stage 3: the new Customize window
+
+The Customize window now opens on your theme's parts. The detailed settings are all still there, under **Fine-tune**.
+
+- **Top bar:** back, Customize Yggdrasil and Peek on the left. On the right: the search, a **Theme** picker, the saved state, Revert and Save. Lock, Save as new, Reset all, Export and Import moved to the Themes page.
+- **Home:** a card for each part (message box, avatar, names, typing box, panels, and rail and menu), showing the style it uses, where that style came from and how many rows you've changed. Cards for text and fonts, colours, scene breaks and the background go to their settings. The window now always opens on Home.
+- **Styles:** one tab per part, with the preview beside it. Each tab shows:
+  - the style in use, with **Edit rows** (its settings on the Fine-tune page) and **Save as a style**;
+  - **Yours** (your saved styles, and this theme's own);
+  - **Built in** (Plain, the four new message boxes, and each look's own; looks that share a style are shown once).
+  - Click a card to use it. If the part had changes of your own, they're kept under Yours, so nothing is lost. Your own styles can be renamed or deleted from their card.
+- **Themes:** your themes (click to switch), new themes from any starter look, and the picks of the theme you're on, each with Change. Below: Lock, Duplicate, Save as new, Rename, Export, Import, Reset all and Delete.
+- **Search** finds styles as well as settings. Typing "bubbles", for example, shows the Chat bubbles card.
+- Panels and the rail: most looks draw these with their own design, so they share one card for now.
+
+## 3.81.0: choices first, stage 2: built-in styles per part
+
+Your themes look exactly as before.
+
+- **A message box style is now the whole box:** its look (card, bubble…), surface, paper edge, which side yours sit on, corners and outline shape, as well as the border, inner line and shadow. So the message box's "N changed" count can be higher than before; the box itself hasn't changed.
+- **Four new built-in message box styles,** in Messages → Box → Start from another style:
+  - **Frosted glass:** see-through glass, no border, big corners and a deep soft shadow.
+  - **Chat bubbles:** bubbles as wide as their text, yours on the right, a small tail corner by the avatar.
+  - **Moonlit line:** no box at all. The text sits on the background, with a line in the dialogue colour down the avatar's side.
+  - **Open page:** square-ish corners, a thin accent edge and a second line inset.
+- **New theme and Apply a style** now give Glass, Tavern, Moonlit and Library their new box: Frosted glass, Chat bubbles, Moonlit line and Open page.
+- **New rows:**
+  - **Fill** on the box: the look's own, or none (text on the background).
+  - **Dialogue colour** as a colour for the box's lines.
+- **Groundwork for the new Customize window:** a list of each part's built-in styles, taken from every look. Looks that share the same style are shown once.
+
+## 3.80.0: choices first, stage 1: themes point to part styles
+
+Nothing changes on screen. This is the groundwork for the new Customize window, where a theme is one pick per part.
+
+- **Every theme now names the style it uses for each part:** message box, avatar, names, typing box, panels, and rail and menu.
+  - If a part is unchanged from the style it started from, the theme points to that style (for example Amber Terminal's typing box).
+  - If you changed it, your values are kept as a style of the theme's own (for example "Modern: Message box"), and the theme points to that.
+  - These theme-owned styles stay out of the "starts from" lists for now. They are tidied away when nothing uses them any more.
+- **Exporting a theme takes its styles with it,** and importing gives the new theme its own copies, so it opens the same elsewhere.
+- Locks, saved copies and the unsaved mark ignore this bookkeeping, so they behave exactly as before.
+
+## 3.79.2: extension buttons on Parchment's rail
+
+- **Your extension buttons were too big on Parchment's rail.** This happened on a side rail and on a top or bottom rail whenever the button used an icon from an icon set (Phosphor and the others). Parchment's rule that makes each rail icon fill its whole cell was stretching those icons to the full cell. They are now the same size as the rail's own icons again.
+
+## 3.79.1: the box's border rows on your own themes
+
+- **Border colour and Thickness** didn't work on your own themes that use a brought-in layout (for example Modern with Comic's layout). Your theme's own edge drawing (Moonlit's line down one side) was winning over them. They now take effect. They change only the sides the design draws, so Moonlit's edge stays on one side; pick **The rows below** for a line all round.
+- The rows also show for these themes now, whichever brought-in layout they use.
+- The version number inside the code is now bumped along with the manifest, so the "cached scripts" reload notice doesn't show after an update.
+
+## 3.79.0: brought-in styles, part 2: your rows over their designs
+
+Comic, Cyberdeck, Aphelion, Grimoire, Thornfield, Mosaic, Journal and Typewriter keep their own drawing, and now more of your rows change it. Each row starts as the design's own, so a theme you haven't touched looks exactly as before.
+
+- **Panels:** the Panels rows (fill, texture, blur behind, border, shadow, and the heading font, size, case, spacing, colour and rule) are no longer greyed under a brought-in style's panels. They draw on top of its design.
+- **Message box:** for the designs whose border is a plain line (Comic, Cyberdeck, Aphelion), new **Border colour** and **Thickness** rows change that line and keep the rest of the design. Grimoire, Thornfield, Journal and Typewriter draw no line, and Mosaic's border is a tile drawing; for those, a note says to pick **The rows below** to give the box a line. Corners and Space inside already worked.
+- **Avatar:** with Kind on the design's own picture, **Border**, **Second ring** and **Glow** now draw over the style's frame, on the picture itself. Inner border stays greyed, because the frame draws inside the picture.
+- **Line height** (Message text) now reaches the brought-in styles, scaled from each design's own spacing. Journal keeps its ruled lines. Text size and paragraph spacing already reached them.
+
+## 3.78.2: the world sheet, as the mockup drew it
+
+- **World mood:** a bar under each meter again (they weren't showing). The meter that has moved furthest is in gold and the others in the second accent. Each meter's low ↔ high words come from Living World's `meters()`. The five meters that have moved most are shown and the rest are counted ("+4 more, holding steady").
+- **Happening off-screen:** each event sits on its own tinted card. The kicker is gold for world and news events and violet for rumours and cast, followed by the title and that stage's text.
+- **The scene:** your persona's chip says "(you)". Tracker's NPCs who aren't already listed show as a dashed "+2 others" chip; hover it for their names.
+- **Finds the scene further back:** the band and sheet now use the newest Tracker data anywhere in the chat, not just the last 12 messages. This was the cause of "No scene from Tracker yet."
+
 ## 3.78.1: the world band, full width
 
 - **Full width:** on its own row, the band now runs across the whole screen, from the rail to the edge, with its words centred over the chat, as in the mockup. **Width → Chat** keeps it as wide as the chat.

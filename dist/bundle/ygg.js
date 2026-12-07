@@ -1713,7 +1713,7 @@ var LOOK_FONT_SET = { asgard: "book", moonlit: "noto", tavern: "inter", halcyon:
 
 // src/settings/defaults.js
 var MODULE = "yggdrasil";
-var VERSION = "3.78.1";
+var VERSION = "3.84.1";
 var FONTS = {
   asgard: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap",
   moonlit: "https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&display=swap",
@@ -2524,6 +2524,48 @@ var THINK_DITALICS = [["own", "The design's own"], ["on", "Italic"], ["off", "Up
 var ctx = () => SillyTavern.getContext();
 var save = () => ctx().saveSettingsDebounced();
 
+// src/settings/onbox.js
+var ONBOX_DEFAULTS = {
+  tab: "own",
+  tabShape: "pill",
+  tabFill: "box",
+  tabFillHex: "",
+  tabBorder: "line",
+  tabBorderHex: "",
+  tabInk: "own",
+  tabInkHex: "",
+  tabSide: "start",
+  tabPad: 10,
+  orn: "none",
+  ornSize: 26,
+  ornColor: "accent",
+  ornHex: "",
+  ornInset: 6,
+  ornAlpha: 90,
+  // 3.56: the box's outline shape
+  shape: "none",
+  shapeDepth: 18,
+  shapeLine: "single",
+  shapeColor: "accent",
+  shapeHex: "",
+  shapeWidth: 1.5,
+  shapeGlow: false
+};
+var TAB_PLACES = [["own", "Style's own"], ["edge", "On the top edge"], ["above", "A tab above the box"]];
+var TAB_SHAPES = [["pill", "Pill"], ["box", "Box"], ["rounded", "Rounded"], ["plaque", "Plaque"], ["slant", "Slanted"]];
+var TAB_FILLS = [["box", "As the box"], ["surface", "Surface"], ["tint", "Tint"], ["accent", "Accent"], ["custom", "Your own"]];
+var TAB_BORDERS = [["none", "None"], ["line", "Line"], ["accent", "Accent"], ["custom", "Your own"]];
+var TAB_INKS = [["own", "Name's own"], ["text", "Text"], ["accent", "Accent"], ["dark", "Dark"], ["custom", "Your own"]];
+var TAB_SIDES = [["start", "Left"], ["center", "Centre"], ["end", "Right"], ["speaker", "Speaker's side"]];
+var ORN_KINDS = [["none", "None"], ["deco", "Art Deco steps"], ["gothic", "Gothic tips"], ["hud", "HUD brackets"], ["vine", "Curl"], ["dot", "Diamond and dots"]];
+var BOX_SHAPES = [["none", "Style's own"], ["banner", "Banner"], ["chamfer", "Cut corners"], ["notch", "HUD notch"], ["ticket", "Ticket"], ["pixel", "Pixel steps"], ["deco", "Deco notches"]];
+var SHAPE_LINES = [["none", "None"], ["single", "Single"], ["double", "Double"]];
+var ORN_COLORS = [["accent", "Accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["custom", "Your own"]];
+function migrateOnbox(p) {
+  p.onbox = { ...ONBOX_DEFAULTS, ...p.onbox || {} };
+  return p;
+}
+
 // src/settings/registry.js
 var FAM = { comic: "Comic", cyberdeck: "Cyberdeck", aphelion: "Aphelion", grimoire: "Grimoire", thornfield: "Thornfield", mosaic: "Mosaic", journal: "Journal", typewriter: "Typewriter" };
 var NAMES = {
@@ -2829,276 +2871,6 @@ var PIECE_CLASSES = Object.keys(PIECES).flatMap((pc) => [
   ...famList(pc).map(([id]) => `lrt-pc-${pc}-${id}`)
 ]);
 
-// src/settings/avatar.js
-var AV_DEFAULTS = {
-  from: "",
-  // the border round the picture
-  border: false,
-  line: "solid",
-  thick: 2,
-  color: "accent",
-  hex: "",
-  alpha: 100,
-  gap: 0,
-  css: "3px solid #000000",
-  // a line inside the picture
-  inner: false,
-  innerLine: "solid",
-  innerThick: 1,
-  innerColor: "accent",
-  innerHex: "",
-  innerAlpha: 60,
-  innerIn: 4,
-  innerCss: "1px solid #ffffff",
-  // a second, outer ring
-  ring2: false,
-  ring2Line: "solid",
-  ring2Thick: 1,
-  ring2Color: "line",
-  ring2Hex: "",
-  ring2Alpha: 100,
-  ring2Gap: 2,
-  ring2Css: "1px dashed #ffffff",
-  // light or shadow round it
-  glow: "none",
-  glowColor: "accent",
-  glowHex: "",
-  glowAlpha: 85,
-  glowSize: 14,
-  glowCss: "0 0 12px 2px #f3c46b"
-};
-var AV_LINES = [["solid", "Solid"], ["double", "Double"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["groove", "Groove"], ["ridge", "Ridge"], ["gradient", "Gradient"], ["custom", "Custom…"]];
-var AV_LINES_PLAIN = AV_LINES.filter(([id]) => id !== "gradient");
-var AV_COLORS = [["accent", "Accent"], ["warm", "Warm accent"], ["accent2", "Second accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["custom", "Your own"]];
-var AV_GLOWS = [["none", "None"], ["soft", "Soft glow"], ["strong", "Strong glow"], ["drop", "Drop shadow"], ["hard", "Hard shadow"], ["custom", "Custom…"]];
-var AV_KINDS = [["picture", "Picture"], ["portrait", "Portrait"], ["letter", "Letter"], ["none", "None"]];
-var CUT_SHAPES = ["angled", "hex", "diamond", "shield", "octagon", "pentagon", "star", "tilted", "gothic"];
-var LINE_IDS = AV_LINES.map(([id]) => id);
-var CSS_LINES = ["solid", "double", "dashed", "dotted", "groove", "ridge", "inset", "outset"];
-var RING = {
-  line: { border: true, thick: 1, color: "accent", alpha: 60 },
-  strong: { border: true, thick: 2, color: "line", alpha: 100 },
-  ring: { border: true, thick: 1, color: "accent", alpha: 55, gap: 2, glow: "drop", glowSize: 16, glowAlpha: 40 },
-  hair: { border: true, thick: 1, color: "text", alpha: 22 },
-  edge: { border: true, thick: 1, color: "accent", alpha: 30 },
-  shadow: { glow: "drop", glowSize: 18, glowAlpha: 35 }
-};
-var ring = (id) => ({ line: "solid", gap: 0, ...RING[id] || {} });
-var OWN2 = {
-  none: { kind: "picture", shape: "circle", av: {} },
-  asgard: { kind: "portrait", shape: "square", frame: "ornate", av: {} },
-  moonlit: { kind: "picture", shape: "circle", av: ring("strong") },
-  tavern: { kind: "picture", shape: "circle", av: ring("strong") },
-  halcyon: { kind: "picture", shape: "angled", av: ring("edge") },
-  glass: { kind: "picture", shape: "rounded", radius: 16, av: ring("strong") },
-  ink: { kind: "picture", shape: "circle", av: ring("hair") },
-  tva: { kind: "picture", shape: "rounded", radius: 6, av: ring("line") },
-  amber: { kind: "picture", shape: "rounded", radius: 12, av: ring("line") },
-  // 3.10: Mystic's dashed rune ring and Fantasy Quest's gold ring were drawn by the style itself
-  mystic: { kind: "picture", shape: "circle", av: { ...ring("ring"), ring2: true, ring2Line: "dashed", ring2Thick: 1, ring2Color: "accent", ring2Alpha: 48, ring2Gap: 2 } },
-  quest: { kind: "picture", shape: "circle", av: { border: true, line: "solid", thick: 2.5, color: "accent", alpha: 100, gap: 1 } },
-  // 3.59
-  cathedral: { kind: "picture", shape: "gothic", av: { border: true, line: "solid", thick: 1.5, color: "accent", alpha: 90, gap: 0, glow: "drop", glowSize: 14, glowAlpha: 30 } },
-  stream: { kind: "picture", shape: "hex", av: { border: true, line: "solid", thick: 2, color: "accent", alpha: 100, gap: 0, glow: "drop", glowSize: 14, glowAlpha: 70 } },
-  arcade: { kind: "picture", shape: "square", av: { border: true, line: "solid", thick: 3, color: "text", alpha: 100, gap: 0 } },
-  tome: { kind: "picture", shape: "circle", av: { border: true, line: "solid", thick: 1, color: "accent", alpha: 55, gap: 0 } },
-  // 3.64
-  artdeco: { kind: "picture", shape: "octagon", av: { border: true, line: "solid", thick: 1.5, color: "accent", alpha: 100, gap: 0, ring2: true, ring2Line: "solid", ring2Thick: 1, ring2Color: "accent", ring2Alpha: 55, ring2Gap: 4 } }
-};
-var myStyles = () => store().avStyles || {};
-function presetOf(id) {
-  if (id && id.startsWith("my:")) {
-    const m = myStyles()[id.slice(3)];
-    if (m?.preset) return fullPreset(m.preset);
-  }
-  if (PORT_LOOKS.includes(id)) return fullPreset({ kind: "picture", shape: "circle", frame: isFamily("avatar", id) ? id : "", av: {} });
-  return fullPreset(OWN2[id] || OWN2.none);
-}
-var fullPreset = (o) => ({ kind: o.kind || "picture", shape: o.shape || "circle", radius: o.radius ?? 12, frame: o.frame || "", av: { ...AV_DEFAULTS, ...o.av || {}, from: "" } });
-function frameOf(p, pieceOf2) {
-  const d = pieceOf2(p, "avatar");
-  if (isFamily("avatar", d)) return d;
-  return p.chat?.avFrame === "ornate" ? "ornate" : "";
-}
-var kindOf = (p) => {
-  const k = p.chat?.avatar;
-  return k === "own" || k === "tall" ? k === "tall" ? "portrait" : "picture" : ["picture", "portrait", "letter", "none"].includes(k) ? k : "picture";
-};
-function valuesOf(p, pieceOf2) {
-  return { kind: kindOf(p), shape: p.chat?.shape || "circle", radius: Number(p.chat?.avRadius ?? 12), frame: frameOf(p, pieceOf2), av: { ...AV_DEFAULTS, ...p.av || {} } };
-}
-var PRESET_PATHS = ["chat.avatar", "chat.shape", "chat.avRadius", "$frame", ...Object.keys(AV_DEFAULTS).filter((k) => k !== "from").map((k) => "av." + k)];
-var readPath = (v, path) => path === "chat.avatar" ? v.kind : path === "chat.shape" ? v.shape : path === "chat.avRadius" ? v.radius : path === "$frame" ? v.frame : v.av[path.slice(3)];
-function presetValue(p, path) {
-  const pre = presetOf(p.av?.from || p.look);
-  if (path === "chat.avatar" && kindOf(p) === pre.kind) return p.chat?.avatar;
-  return readPath(pre, path);
-}
-var same = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
-function changedPaths(p, pieceOf2) {
-  const now = valuesOf(p, pieceOf2), pre = presetOf(p.av?.from || p.look);
-  return PRESET_PATHS.filter((path) => !same(readPath(now, path), readPath(pre, path)));
-}
-function writePath(p, path, v) {
-  p.chat ??= {};
-  p.av ??= { ...AV_DEFAULTS };
-  if (path === "chat.avatar") {
-    p.chat.avatar = v === "picture" && p.chat.avatar === "own" ? "own" : v;
-  } else if (path === "chat.shape") p.chat.shape = v;
-  else if (path === "chat.avRadius") p.chat.avRadius = Number(v);
-  else if (path === "$frame") setFrame(p, v);
-  else p.av[path.slice(3)] = v;
-}
-function setFrame(p, v) {
-  p.pieces ??= {};
-  p.chat ??= {};
-  if (isFamily("avatar", v)) {
-    p.pieces.avatar = v;
-    p.chat.shape = "own";
-    if (p.chat.avFrame === "ornate") p.chat.avFrame = "none";
-    if (p.chat.avatar === "own") p.chat.avatar = "picture";
-  } else {
-    p.pieces.avatar = OWN_LOOKS.includes(p.look) ? "look" : "ygg";
-    p.chat.avFrame = v === "ornate" ? "ornate" : "none";
-    if (p.chat.shape === "own") p.chat.shape = "circle";
-    if (p.chat.avatar === "own") p.chat.avatar = "picture";
-  }
-}
-function startFrom(p, id, keep, pieceOf2) {
-  const mine = keep ? new Set(changedPaths(p, pieceOf2)) : /* @__PURE__ */ new Set();
-  const pre = presetOf(id), out = [];
-  for (const path of ["$frame", ...PRESET_PATHS.filter((x) => x !== "$frame")]) {
-    if (mine.has(path)) continue;
-    const v = readPath(pre, path), was = readPath(valuesOf(p, pieceOf2), path);
-    if (!same(v, was)) out.push(path);
-    writePath(p, path, v);
-  }
-  p.av.from = id;
-  return out;
-}
-function migrateAv(p) {
-  const c = p.chat || {};
-  const area = p.pieces?.avatar === "none" ? "none" : OWN_LOOKS.includes(p.pieces?.avatar) ? p.pieces.avatar : OWN_LOOKS.includes(p.look) ? p.look : "none";
-  const av = { ...AV_DEFAULTS };
-  const ringId = c.noAvatarBorder ? "none" : c.avRing;
-  Object.assign(av, ring(ringId));
-  if (!RING[ringId] || c.avatar === "portrait" || c.avatar === "tall") {
-    av.border = false;
-    if (RING[ringId]?.glow) av.glow = "none";
-  }
-  if (area === "quest") Object.assign(av, OWN2.quest.av);
-  if (area === "mystic") Object.assign(av, OWN2.mystic.av);
-  if (ROW_LOOKS.includes(area)) Object.assign(av, OWN2[area].av);
-  const inset = c.avatar === "portrait" || c.avatar === "tall" ? 6 : 3;
-  if (c.avFrame === "line") Object.assign(av, { inner: true, innerLine: "solid", innerThick: 1, innerColor: "accent", innerAlpha: 60, innerIn: inset });
-  if (c.avFrame === "double") Object.assign(av, { inner: true, innerLine: "double", innerThick: 3, innerColor: "accent", innerAlpha: 60, innerIn: inset - 1 });
-  if (c.avGlow) Object.assign(av, { glow: "soft", glowSize: 14, glowAlpha: 85, glowColor: c.avGlowColor ? "custom" : "speaker", glowHex: c.avGlowColor || "" });
-  av.from = p.look || "asgard";
-  return av;
-}
-function parseLine(text4) {
-  const out = { w: null, st: null, c: null, err: "" };
-  for (const t of String(text4 || "").trim().split(/\s+/)) {
-    if (!t) continue;
-    const tl = t.toLowerCase();
-    if (/^\d*\.?\d+(px)?$/.test(tl)) out.w = parseFloat(tl);
-    else if (CSS_LINES.includes(tl)) out.st = tl;
-    else if (tl.startsWith("#")) {
-      if (/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(tl)) out.c = tl;
-      else {
-        out.err = `${t} isn't a colour: it needs 3, 4, 6 or 8 digits after #`;
-        break;
-      }
-    } else if (globalThis.CSS?.supports?.("color", tl)) out.c = tl;
-    else {
-      out.err = `Didn't understand "${t}"`;
-      break;
-    }
-  }
-  if (!out.err && out.w !== null && (out.w < 0 || out.w > 40)) out.err = "Keep the thickness between 0 and 40 px";
-  return out;
-}
-function parseShadow(text4) {
-  const t = String(text4 || "").trim();
-  if (!t) return { ok: false, err: "Type a shadow, like 0 0 12px 2px #f3c46b" };
-  if (/[;{}<>]|url\(/i.test(t)) return { ok: false, err: "Only a shadow: no ; { } or url()" };
-  if (globalThis.CSS?.supports && !CSS.supports("box-shadow", t)) return { ok: false, err: "That isn't a shadow the browser can draw" };
-  return { ok: true, value: t };
-}
-function parseNote(kind, text4) {
-  if (kind === "shadow") {
-    const r2 = parseShadow(text4);
-    return r2.ok ? { ok: true, text: "Drawn as typed" } : { ok: false, text: r2.err };
-  }
-  const r = parseLine(text4);
-  if (r.err) return { ok: false, text: r.err };
-  return { ok: true, text: "Read as: " + [r.w !== null ? r.w + " px" : "thickness from the row below", r.st || "solid", r.c || "colour from the row below"].join(" · ") };
-}
-function reasons(p, pieceOf2, aroundOf2) {
-  const v = valuesOf(p, pieceOf2), a = v.av, k = v.kind;
-  const none = k === "none", portrait = k === "portrait", fam2 = isFamily("avatar", v.frame);
-  const cut = !portrait && CUT_SHAPES.includes(v.shape);
-  const NA = "No avatar is shown";
-  const famWhy = "";
-  const ornWhy = v.frame === "ornate" ? "Parchment's frame draws its own lines" : "";
-  const bWhy = ornWhy || (!a.border ? "Border is off" : "");
-  const innerOff = cut ? "Not with cut shapes" : v.frame === "ornate" ? "Parchment's frame already has inner lines" : "";
-  const iWhy = innerOff || (!a.inner ? "Inner border is off" : "");
-  const own = (onWhy, more2 = "") => none ? NA : famWhy || onWhy || more2;
-  const custom = a.line === "custom" ? parseLine(a.css) : null;
-  const icustom = a.innerLine === "custom" ? parseLine(a.innerCss) : null;
-  const around = aroundOf2?.(p);
-  const r = {
-    "chat.shape": none ? NA : portrait ? "A portrait is always a tall card" : v.shape === "own" && !fam2 ? "Pick a shape: there is no frame to take one from" : "",
-    "chat.avRadius": none ? NA : famWhy || (portrait ? "Set the portrait's corners below" : !["rounded", "tall"].includes(v.shape) ? v.shape === "circle" ? "A circle has no corners" : v.shape === "square" ? "Square keeps sharp corners (pick Rounded square)" : "Cut shapes have no corners to round" : ""),
-    "$frame": none ? NA : portrait && fam2 ? "A style's frame is drawn for a small picture, so it rests on a portrait" : "",
-    "av.border": own(ornWhy),
-    "av.line": own(bWhy),
-    "av.css": own(bWhy),
-    "av.thick": own(bWhy || (custom && custom.w !== null ? "Set by your custom border" : "")),
-    "av.color": own(bWhy || (custom && custom.c ? "Set by your custom border" : "")),
-    "av.alpha": own(bWhy || (custom && custom.c ? "Set by your custom border" : "")),
-    "av.gap": own(bWhy || (portrait ? "A portrait's border sits on its edge" : cut ? "Cut shapes sit flush against their border" : "")),
-    "av.inner": own(innerOff),
-    "av.innerLine": own(iWhy),
-    "av.innerCss": own(iWhy),
-    "av.innerThick": own(iWhy || (icustom && icustom.w !== null ? "Set by your custom line" : "")),
-    "av.innerColor": own(iWhy || (icustom && icustom.c ? "Set by your custom line" : "")),
-    "av.innerAlpha": own(iWhy || (icustom && icustom.c ? "Set by your custom line" : "")),
-    "av.innerIn": own(iWhy),
-    "av.ring2": own(portrait ? "A portrait fills its column: no room outside it" : cut ? "Not with cut shapes" : a.border && a.line === "gradient" ? "Not with a gradient border" : ""),
-    "av.glow": own(["mat", "halo", "ring"].includes(around) ? "Avatar extras → Around it already draws round the picture" : "")
-  };
-  for (const k2 of ["ring2Line", "ring2Thick", "ring2Color", "ring2Alpha", "ring2Gap", "ring2Css"]) r["av." + k2] = r["av.ring2"] || (!a.ring2 ? "Second ring is off" : "");
-  for (const k2 of ["glowColor", "glowAlpha", "glowSize"]) r["av." + k2] = r["av.glow"] || (a.glow === "none" ? "No glow or shadow" : a.glow === "custom" ? "Set by your custom shadow" : "");
-  if (a.glow === "drop" && !r["av.glowColor"]) r["av.glowColor"] = "A drop shadow is always dark";
-  r["av.glowCss"] = r["av.glow"];
-  return r;
-}
-function settle2(p, path, pieceOf2) {
-  const v = valuesOf(p, pieceOf2), a = p.av;
-  const cut = v.kind !== "portrait" && CUT_SHAPES.includes(v.shape);
-  if (cut && a.border && !["solid", "custom"].includes(a.line)) {
-    a.line = "solid";
-    return "Border line set to Solid: cut shapes take a solid border.";
-  }
-  if (v.kind === "portrait" && a.border && a.line === "gradient") {
-    a.line = "solid";
-    return "Border line set to Solid: a portrait can't take a gradient border.";
-  }
-  if (path === "av.line" && a.line === "gradient" && a.ring2) {
-    a.ring2 = false;
-    return "Second ring turned off: it can't go with a gradient border.";
-  }
-  if (!LINE_IDS.includes(a.line)) a.line = "solid";
-  return "";
-}
-function lineChoices(p, pieceOf2) {
-  const v = valuesOf(p, pieceOf2);
-  const cut = v.kind !== "portrait" && CUT_SHAPES.includes(v.shape);
-  return AV_LINES.map(([id, l]) => [id, l, cut && !["solid", "custom"].includes(id) || v.kind === "portrait" && id === "gradient"]);
-}
-
 // src/settings/box.js
 var BOX_DEFAULTS = {
   from: "",
@@ -3128,18 +2900,58 @@ var BOX_DEFAULTS = {
   shadowSize: 18,
   shadowCss: "0 10px 26px rgb(0 0 0 / .3)",
   // 3.48: space inside the box (0: the style's own)
-  pad: 0
+  pad: 0,
+  // 3.81: the box's fill: 'own' (the look's colour and surface) or 'none' (no fill: text on the background)
+  fill: "own",
+  // 3.79: over a brought-in design's own border (its line kept): colour ('' its own) and thickness (-1 its own)
+  dEdge: "",
+  dThick: -1
 };
 var BOX_LINES = [["solid", "Solid"], ["double", "Double"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["groove", "Groove"], ["ridge", "Ridge"], ["custom", "Custom…"]];
-var BOX_COLORS = [["edge", "The style's edge"], ["accent", "Accent"], ["warm", "Warm accent"], ["accent2", "Second accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["custom", "Your own"]];
+var BOX_COLORS = [["edge", "The style's edge"], ["accent", "Accent"], ["warm", "Warm accent"], ["accent2", "Second accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["quote", "Dialogue colour"], ["custom", "Your own"]];
 var BOX_SIDES = [["all", "All round"], ["avatar", "The avatar's side"], ["tb", "Top and bottom"], ["bottom", "Bottom only"]];
 var BOX_SHADOWS = [["none", "None"], ["soft", "Soft shadow"], ["strong", "Strong shadow"], ["glow", "Glow"], ["hard", "Hard offset"], ["custom", "Custom…"]];
 var BOX_BORDER_ART = [["double", "Double gold rule"], ["lead", "Lead came"], ["neon", "Neon line"], ["brackets", "Corner brackets"], ["tape", "Taped corners"], ["vine", "Gold vine margins"], ["briar", "Briar stems"]];
 var BOX_SHADOW_ART = [["neon", "Neon glow"], ["candle", "Warm candle glow"], ["sheen", "Satin sheen"], ["lifted", "Lifted paper"], ["cabochon", "Poured glass"]];
 var BORDER_ART = BOX_BORDER_ART.map(([id]) => id);
 var SHADOW_ART = BOX_SHADOW_ART.map(([id]) => id);
+var MSG_DEFAULTS = { style: "look", surface: "look", edge: "look", side: "look", corner: "", mirror: true };
+var SHAPE_KEYS = ["shape", "shapeDepth", "shapeLine", "shapeColor", "shapeHex", "shapeWidth", "shapeGlow"];
+var SHAPE_DEFAULTS = Object.fromEntries(SHAPE_KEYS.map((k) => [k, ONBOX_DEFAULTS[k]]));
+var cornerKey = (o) => {
+  const c = { ...CORNER_DEFAULT, ...o || {} };
+  return JSON.stringify({ mode: c.mode, tl: Number(c.tl), tr: Number(c.tr), br: Number(c.br), bl: Number(c.bl), link: !!c.link, cut: !!c.cut });
+};
+MSG_DEFAULTS.corner = cornerKey(CORNER_DEFAULT);
+var corner = (tl, tr, br, bl, cut = false) => cornerKey({ mode: "custom", tl, tr, br, bl, link: (/* @__PURE__ */ new Set([tl, tr, br, bl])).size === 1, cut });
+var BOX_STYLES = [
+  ["frosted", "Frosted glass", "See-through glass over the background: no border, big corners, room to breathe"],
+  ["bubbles", "Chat bubbles", "Bubbles as wide as their text, yours on the right, a tail corner by the avatar"],
+  ["moonline", "Moonlit line", "No box: the text on the background, with a line of light down the avatar's side"],
+  ["page", "Open page", "A page with a thin gilt edge and a second line inset, square-ish corners"]
+];
+var STYLE_PRESETS = {
+  frosted: {
+    msg: { style: "card", surface: "glass", corner: corner(22, 22, 22, 22) },
+    box: { border: false, shadow: "custom", shadowCss: "0 20px 50px rgb(0 0 0 / .35)" }
+  },
+  bubbles: {
+    msg: { style: "bubble", side: "right", corner: corner(20, 20, 20, 6), mirror: true },
+    box: { border: false, shadow: "none" }
+  },
+  moonline: {
+    msg: { style: "card", surface: "solid", corner: corner(0, 0, 0, 0) },
+    box: { fill: "none", border: true, line: "solid", thick: 2, color: "quote", alpha: 75, sides: "avatar", shadow: "none" }
+  },
+  page: {
+    msg: { style: "card", surface: "solid", corner: corner(4, 4, 4, 4) },
+    box: { border: true, line: "solid", thick: 1, color: "accent", alpha: 35, inner: true, innerLine: "solid", innerThick: 1, innerColor: "accent2", innerAlpha: 25, innerIn: 5, shadow: "none" }
+  }
+};
+var STARTER_BOX = { glass: "frosted", tavern: "bubbles", moonlit: "moonline", tome: "page" };
+var starterBox = (look) => STARTER_BOX[look] || look;
 var sm = "var(--lrt-shadow-sm)";
-var OWN3 = {
+var OWN2 = {
   none: { border: { border: true, thick: 1, color: "line" }, shadow: { shadow: "none" } },
   asgard: { border: { border: false }, shadow: { shadow: "custom", shadowCss: "inset 0 0 46px color-mix(in srgb, var(--vr-age-deep, #5f370e) 46%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--vr-age-deep, #6e4816) 40%, transparent)" } },
   moonlit: { border: { border: true, thick: 3, color: "speaker", sides: "avatar" }, shadow: { shadow: "custom", shadowCss: sm } },
@@ -3159,30 +2971,40 @@ var OWN3 = {
   // 3.64: the Library's thin lilac-white line
   artdeco: { border: { border: true, thick: 1, color: "accent", alpha: 70, inner: true, innerLine: "solid", innerThick: 1, innerColor: "accent", innerAlpha: 40, innerIn: 5 }, shadow: { shadow: "custom", shadowCss: "0 12px 30px rgb(0 0 0 / .55)" } }
 };
+var LINE_DESIGNS = ["comic", "cyberdeck", "aphelion"];
 var LOOK_DRAWS = new Set(OWN_LOOKS.filter((l) => l !== "moonlit" && !ROW_LOOKS.includes(l)));
 var myBoxStyles = () => store().boxStyles || {};
-function presetOf2(id) {
+function presetOf(id) {
   if (id && id.startsWith("my:")) {
     const m = myBoxStyles()[id.slice(3)];
     if (m?.preset) return full(m.preset);
   }
   if (PORT_LOOKS.includes(id)) return full({ border: "look", depth: "look", box: {} });
-  const o = OWN3[id] || OWN3.none;
+  if (STYLE_PRESETS[id]) return full({ border: "values", depth: "values", ...STYLE_PRESETS[id] });
+  const o = OWN2[id] || OWN2.none;
   return full({ border: "values", depth: "values", box: { ...o.border, ...o.shadow } });
 }
-var full = (o) => ({ border: o.border || "values", depth: o.depth || "values", box: { ...BOX_DEFAULTS, ...o.box || {}, from: "" } });
+var full = (o) => ({ border: o.border || "values", depth: o.depth || "values", box: { ...BOX_DEFAULTS, ...o.box || {}, from: "" }, msg: { ...MSG_DEFAULTS, ...o.msg || {} }, shape: { ...SHAPE_DEFAULTS, ...o.shape || {} } });
 var srcOf = (v, art) => v === "look" ? "look" : art.includes(v) ? v : "values";
-function valuesOf2(p) {
+function valuesOf(p) {
   const c = p.chat || {};
-  return { border: srcOf(c.mesBorder, BORDER_ART), depth: srcOf(c.mesShadow, SHADOW_ART), box: { ...BOX_DEFAULTS, ...p.box || {} } };
+  const ob = p.onbox || {};
+  return {
+    border: srcOf(c.mesBorder, BORDER_ART),
+    depth: srcOf(c.mesShadow, SHADOW_ART),
+    box: { ...BOX_DEFAULTS, ...p.box || {} },
+    msg: { style: c.style || "look", surface: c.mesSurface || "look", edge: c.mesEdge || "look", side: c.userSide || "look", corner: cornerKey(c.mesCorner), mirror: c.cornerMirror !== false },
+    shape: Object.fromEntries(SHAPE_KEYS.map((k) => [k, ob[k] ?? SHAPE_DEFAULTS[k]]))
+  };
 }
-var PRESET_PATHS2 = ["chat.mesBorder", "chat.mesShadow", ...Object.keys(BOX_DEFAULTS).filter((k) => k !== "from").map((k) => "box." + k)];
-var readPath2 = (v, path) => path === "chat.mesBorder" ? v.border : path === "chat.mesShadow" ? v.depth : v.box[path.slice(4)];
+var MSG_PATHS = { "chat.style": "style", "chat.mesSurface": "surface", "chat.mesEdge": "edge", "chat.userSide": "side", "chat.mesCorner": "corner", "chat.cornerMirror": "mirror" };
+var PRESET_PATHS = ["chat.mesBorder", "chat.mesShadow", ...Object.keys(MSG_PATHS), ...SHAPE_KEYS.map((k) => "onbox." + k), ...Object.keys(BOX_DEFAULTS).filter((k) => k !== "from").map((k) => "box." + k)];
+var readPath = (v, path) => path === "chat.mesBorder" ? v.border : path === "chat.mesShadow" ? v.depth : MSG_PATHS[path] ? v.msg?.[MSG_PATHS[path]] : path.startsWith("onbox.") ? v.shape?.[path.slice(6)] : v.box[path.slice(4)];
 var fromOf = (p) => p.box?.from || p.look;
-function presetValue2(p, path) {
-  return readPath2(presetOf2(fromOf(p)), path);
+function presetValue(p, path) {
+  return readPath(presetOf(fromOf(p)), path);
 }
-var same2 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
+var same = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
 function counts(v, path) {
   if (path.startsWith("box.") && !path.startsWith("box.inner")) {
     const isShadow = path.startsWith("box.shadow");
@@ -3190,25 +3012,36 @@ function counts(v, path) {
   }
   return true;
 }
-function changedPaths2(p) {
-  const now = valuesOf2(p), pre = presetOf2(fromOf(p));
-  return PRESET_PATHS2.filter((path) => !same2(readPath2(now, path), readPath2(pre, path)) && (counts(now, path) || counts(pre, path)));
+function changedPaths(p) {
+  const now = valuesOf(p), pre = presetOf(fromOf(p));
+  return PRESET_PATHS.filter((path) => !same(readPath(now, path), readPath(pre, path)) && (counts(now, path) || counts(pre, path)));
 }
-function writePath2(p, path, v) {
+function writePath(p, path, v) {
   p.chat ??= {};
   p.box ??= { ...BOX_DEFAULTS };
   if (path === "chat.mesBorder") p.chat.mesBorder = v;
   else if (path === "chat.mesShadow") p.chat.mesShadow = v;
-  else p.box[path.slice(4)] = v;
+  else if (path === "chat.mesCorner") {
+    try {
+      p.chat.mesCorner = { ...CORNER_DEFAULT, ...JSON.parse(v) };
+    } catch {
+      p.chat.mesCorner = { ...CORNER_DEFAULT };
+    }
+  } else if (path === "chat.cornerMirror") p.chat.cornerMirror = v !== false;
+  else if (MSG_PATHS[path]) p.chat[path.slice(5)] = v;
+  else if (path.startsWith("onbox.")) {
+    p.onbox ??= {};
+    p.onbox[path.slice(6)] = v;
+  } else p.box[path.slice(4)] = v;
 }
-function startFrom2(p, id, keep) {
-  const mine = keep ? new Set(changedPaths2(p)) : /* @__PURE__ */ new Set();
-  const pre = presetOf2(id), out = [];
-  for (const path of PRESET_PATHS2) {
+function startFrom(p, id, keep) {
+  const mine = keep ? new Set(changedPaths(p)) : /* @__PURE__ */ new Set();
+  const pre = presetOf(id), out = [];
+  for (const path of PRESET_PATHS) {
     if (mine.has(path)) continue;
-    const v = readPath2(pre, path);
-    if (!same2(v, readPath2(valuesOf2(p), path))) out.push(path);
-    writePath2(p, path, v);
+    const v = readPath(pre, path);
+    if (!same(v, readPath(valuesOf(p), path))) out.push(path);
+    writePath(p, path, v);
   }
   p.box.from = id;
   return out;
@@ -3216,7 +3049,7 @@ function startFrom2(p, id, keep) {
 function migrateBox(p) {
   const c = p.chat || {}, look = p.look || "asgard";
   const own = !PORT_LOOKS.includes(look);
-  const pre = presetOf2(own ? look : "none");
+  const pre = presetOf(own ? look : "none");
   const box = { ...pre.box };
   const b = c.mesBorder || "look", s = c.mesShadow || "look";
   const BORDER = {
@@ -3227,7 +3060,7 @@ function migrateBox(p) {
     inked: { border: true, line: "solid", thick: 2, color: "text", alpha: 100, sides: "all" },
     dashed: { border: true, line: "dashed", thick: 1.5, color: "text", alpha: 45, sides: "all" }
   };
-  const SHADOW = {
+  const SHADOW2 = {
     none: { shadow: "none" },
     soft: { shadow: "soft", shadowSize: 14, shadowAlpha: 30 },
     strong: { shadow: "strong", shadowSize: 15, shadowAlpha: 55 },
@@ -3239,8 +3072,8 @@ function migrateBox(p) {
     Object.assign(box, BORDER[b]);
     mesBorder = "values";
   } else if (b === "look") mesBorder = own ? "values" : "look";
-  if (SHADOW[s]) {
-    Object.assign(box, SHADOW[s]);
+  if (SHADOW2[s]) {
+    Object.assign(box, SHADOW2[s]);
     mesShadow = "values";
   } else if (s === "look") mesShadow = own ? "values" : "look";
   p.chat.mesBorder = mesBorder;
@@ -3248,8 +3081,8 @@ function migrateBox(p) {
   box.from = look;
   return box;
 }
-function reasons2(p, ctx4) {
-  const v = valuesOf2(p), b = v.box;
+function reasons(p, ctx4) {
+  const v = valuesOf(p), b = v.box;
   const noBox = ctx4?.boxed === false ? "This look has no box (Flat, Chat app and Log draw none)" : "";
   const art = v.border !== "values" ? v.border === "look" ? "The style's own design draws its border" : "The border drawing from a style is on" : "";
   const bWhy = noBox || art || (!b.border ? "Border is off" : "");
@@ -3279,7 +3112,9 @@ function reasons2(p, ctx4) {
     "box.shadowCss": noBox || dArt,
     "box.shadowSize": sWhy,
     "box.shadowColor": sWhy || (["soft", "strong"].includes(b.shadow) ? "Soft and strong shadows are always dark" : ""),
-    "box.shadowAlpha": sWhy
+    "box.shadowAlpha": sWhy,
+    "box.dEdge": "",
+    "box.dThick": ""
   };
 }
 
@@ -3306,7 +3141,7 @@ var NAMES_VALUES = {
 var NAME_GLOWS = [["none", "None"], ["soft", "Soft glow"], ["strong", "Strong glow"], ["shadow", "Drop shadow"], ["custom", "Custom…"]];
 var NAME_ULS = [["none", "None"], ["solid", "Line"], ["double", "Double"], ["dotted", "Dotted"], ["dashed", "Dashed"], ["wavy", "Wavy"]];
 var KEYS = Object.keys(NAMES_VALUES);
-var OWN4 = {
+var OWN3 = {
   none: { size: 1, weight: "600" },
   asgard: { size: 1.35, weight: "700", case: "uppercase", spacing: 0.14 },
   moonlit: { size: 0.82, weight: "700", case: "uppercase", spacing: 0.1 },
@@ -3338,38 +3173,38 @@ var OWN4 = {
   typewriter: { size: 1.07, weight: "400", case: "uppercase", spacing: 0.04 }
 };
 var myNameStyles = () => store().nameStyles || {};
-function presetOf3(id) {
+function presetOf2(id) {
   if (id && id.startsWith("my:")) {
     const m = myNameStyles()[id.slice(3)];
     if (m?.preset) return { design: m.preset.design || "ygg", names: { ...NAMES_VALUES, ...m.preset.names } };
   }
-  if (PORT_LOOKS.includes(id)) return { design: "look", names: { ...NAMES_VALUES, ...OWN4[id] || {} } };
-  return { design: "ygg", names: { ...NAMES_VALUES, ...OWN4[id] || OWN4.none } };
+  if (PORT_LOOKS.includes(id)) return { design: "look", names: { ...NAMES_VALUES, ...OWN3[id] || {} } };
+  return { design: "ygg", names: { ...NAMES_VALUES, ...OWN3[id] || OWN3.none } };
 }
-var lookNames = (look) => ({ ...NAMES_VALUES, ...OWN4[look] || OWN4.none });
+var lookNames = (look) => ({ ...NAMES_VALUES, ...OWN3[look] || OWN3.none });
 var fromOf2 = (p) => p.names?.from || p.look;
-var valuesOf3 = (p) => ({ design: p.pieces?.names === "look" || !p.pieces?.names ? PORT_LOOKS.includes(p.look) ? "look" : "ygg" : p.pieces.names, names: { ...NAMES_VALUES, ...pick(p.names) } });
+var valuesOf2 = (p) => ({ design: p.pieces?.names === "look" || !p.pieces?.names ? PORT_LOOKS.includes(p.look) ? "look" : "ygg" : p.pieces.names, names: { ...NAMES_VALUES, ...pick(p.names) } });
 var pick = (n) => Object.fromEntries(KEYS.filter((k) => n && k in n).map((k) => [k, n[k]]));
-var PRESET_PATHS3 = KEYS.map((k) => "names." + k);
-var readPath3 = (v, path) => v.names[path.slice(6)];
-var same3 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
-var presetValue3 = (p, path) => readPath3(presetOf3(fromOf2(p)), path);
-function changedPaths3(p) {
-  const now = valuesOf3(p), pre = presetOf3(fromOf2(p));
-  return PRESET_PATHS3.filter((path) => !same3(readPath3(now, path), readPath3(pre, path)));
+var PRESET_PATHS2 = KEYS.map((k) => "names." + k);
+var readPath2 = (v, path) => v.names[path.slice(6)];
+var same2 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
+var presetValue2 = (p, path) => readPath2(presetOf2(fromOf2(p)), path);
+function changedPaths2(p) {
+  const now = valuesOf2(p), pre = presetOf2(fromOf2(p));
+  return PRESET_PATHS2.filter((path) => !same2(readPath2(now, path), readPath2(pre, path)));
 }
-function writePath3(p, path, v) {
+function writePath2(p, path, v) {
   p.names ??= {};
   p.names[path.slice(6)] = v;
 }
-function startFrom3(p, id, keep) {
-  const mine = keep ? new Set(changedPaths3(p)) : /* @__PURE__ */ new Set();
-  const pre = presetOf3(id), out = [];
-  for (const path of PRESET_PATHS3) {
+function startFrom2(p, id, keep) {
+  const mine = keep ? new Set(changedPaths2(p)) : /* @__PURE__ */ new Set();
+  const pre = presetOf2(id), out = [];
+  for (const path of PRESET_PATHS2) {
     if (mine.has(path)) continue;
-    const v = readPath3(pre, path);
-    if (!same3(v, readPath3(valuesOf3(p), path))) out.push(path);
-    writePath3(p, path, v);
+    const v = readPath2(pre, path);
+    if (!same2(v, readPath2(valuesOf2(p), path))) out.push(path);
+    writePath2(p, path, v);
   }
   p.names.from = id;
   return out;
@@ -3399,8 +3234,8 @@ function migrateNames3(p) {
   }
   p.names.v = 3;
 }
-function reasons3(p, pieceOf2) {
-  const n = valuesOf3(p).names;
+function reasons2(p, pieceOf2) {
+  const n = valuesOf2(p).names;
   const fam2 = "";
   const r = {};
   for (const k of KEYS) r["names." + k] = fam2;
@@ -3462,7 +3297,7 @@ var COMP_PROMPTS = [["none", "None"], ["mark", "A mark before the text"]];
 var COMP_ART = [["index", "Index card"], ["sheet", "Typing sheet"]];
 var ART = COMP_ART.map(([id]) => id);
 var MODERN = { blur: "theme", rounding: "theme", round: "all", shadow: "custom", shadowCss: "var(--lrt-shadow-sm)" };
-var OWN5 = {
+var OWN4 = {
   none: {},
   moonlit: {},
   asgard: { sides: "top" },
@@ -3499,9 +3334,9 @@ var compArea = (p) => {
   if (f === "none" || OWN_LOOKS.includes(f)) return f;
   return OWN_LOOKS.includes(p.look) ? p.look : "none";
 };
-var lookComp = (look, p) => ({ ...COMP_DEFAULTS, ...isModern(p?.look ?? look) ? MODERN : {}, ...OWN5[look] || OWN5.none, ...look === "asgard" && p?.ornate ? OWN5.asgardOrnate : {}, from: "" });
+var lookComp = (look, p) => ({ ...COMP_DEFAULTS, ...isModern(p?.look ?? look) ? MODERN : {}, ...OWN4[look] || OWN4.none, ...look === "asgard" && p?.ornate ? OWN4.asgardOrnate : {}, from: "" });
 var barsOn = (p) => !!(p?.ornate && p?.bars);
-function presetOf4(id, p) {
+function presetOf3(id, p) {
   if (id && id.startsWith("my:")) {
     const m = myCompStyles()[id.slice(3)];
     if (m?.preset) return { design: m.preset.design || "values", comp: { ...COMP_DEFAULTS, ...m.preset.comp, from: "" } };
@@ -3512,30 +3347,30 @@ function presetOf4(id, p) {
 var KEYS2 = Object.keys(COMP_DEFAULTS).filter((k) => k !== "from");
 var fromOf3 = (p) => p.comp?.from || p.look;
 var designOf = (v) => v === "look" || ART.includes(v) || isFamily("composer", v) ? v : "values";
-var valuesOf4 = (p) => ({ design: designOf(p.iface?.composer), comp: { ...COMP_DEFAULTS, ...p.comp || {} } });
-var PRESET_PATHS4 = ["iface.composer", ...KEYS2.map((k) => "comp." + k)];
-var readPath4 = (v, path) => path === "iface.composer" ? v.design : v.comp[path.slice(5)];
-var same4 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
-var presetValue4 = (p, path) => readPath4(presetOf4(fromOf3(p), p), path);
-function changedPaths4(p) {
-  const now = valuesOf4(p), pre = presetOf4(fromOf3(p), p);
+var valuesOf3 = (p) => ({ design: designOf(p.iface?.composer), comp: { ...COMP_DEFAULTS, ...p.comp || {} } });
+var PRESET_PATHS3 = ["iface.composer", ...KEYS2.map((k) => "comp." + k)];
+var readPath3 = (v, path) => path === "iface.composer" ? v.design : v.comp[path.slice(5)];
+var same3 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
+var presetValue3 = (p, path) => readPath3(presetOf3(fromOf3(p), p), path);
+function changedPaths3(p) {
+  const now = valuesOf3(p), pre = presetOf3(fromOf3(p), p);
   const rest = now.design !== "values" && pre.design !== "values";
-  return PRESET_PATHS4.filter((path) => !same4(readPath4(now, path), readPath4(pre, path)) && (path === "iface.composer" || !rest));
+  return PRESET_PATHS3.filter((path) => !same3(readPath3(now, path), readPath3(pre, path)) && (path === "iface.composer" || !rest));
 }
-function writePath4(p, path, v) {
+function writePath3(p, path, v) {
   p.iface ??= {};
   p.comp ??= { ...COMP_DEFAULTS };
   if (path === "iface.composer") p.iface.composer = v;
   else p.comp[path.slice(5)] = v;
 }
-function startFrom4(p, id, keep) {
-  const mine = keep ? new Set(changedPaths4(p)) : /* @__PURE__ */ new Set();
-  const pre = presetOf4(id, p), out = [];
-  for (const path of PRESET_PATHS4) {
+function startFrom3(p, id, keep) {
+  const mine = keep ? new Set(changedPaths3(p)) : /* @__PURE__ */ new Set();
+  const pre = presetOf3(id, p), out = [];
+  for (const path of PRESET_PATHS3) {
     if (mine.has(path)) continue;
-    const v = readPath4(pre, path);
-    if (!same4(v, readPath4(valuesOf4(p), path))) out.push(path);
-    writePath4(p, path, v);
+    const v = readPath3(pre, path);
+    if (!same3(v, readPath3(valuesOf3(p), path))) out.push(path);
+    writePath3(p, path, v);
   }
   p.comp.from = id;
   return out;
@@ -3556,8 +3391,8 @@ function migrateComp(p) {
   }
   return { ...comp, from, v: 1 };
 }
-function reasons4(p) {
-  const v = valuesOf4(p), c = v.comp;
+function reasons3(p) {
+  const v = valuesOf3(p), c = v.comp;
   const art = v.design !== "values" ? v.design === "look" ? "The style's own design draws the typing box" : "A whole drawing from a style is on" : "";
   const r = {};
   for (const k of KEYS2) r["comp." + k] = art;
@@ -3645,7 +3480,7 @@ var OLD_HEADS = {
   terminal: { hFont: "mono", hCase: "uppercase", hSpace: "wider", hColor: "accent", hPrefix: "// " }
 };
 var myPanStyles = () => store().panStyles || {};
-function presetOf5(id) {
+function presetOf4(id) {
   if (id && id.startsWith("my:")) {
     const m = myPanStyles()[id.slice(3)];
     if (m?.preset) return { design: m.preset.design || "values", pan: { ...PAN_DEFAULTS, ...m.preset.pan, from: "" } };
@@ -3654,15 +3489,15 @@ function presetOf5(id) {
 }
 var fromOf4 = (p) => p.pan?.from || p.look;
 var designOf2 = (v) => v === "look" || isFamily("panels", v) ? v : "values";
-var valuesOf5 = (p) => ({ design: designOf2(p.iface?.panels), pan: { ...PAN_DEFAULTS, ...p.pan || {} } });
-var PRESET_PATHS5 = ["iface.panels", ...KEYS3.map((k) => "pan." + k)];
-var readPath5 = (v, path) => path === "iface.panels" ? v.design : v.pan[path.slice(4)];
-var same5 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
-var presetValue5 = (p, path) => readPath5(presetOf5(fromOf4(p)), path);
-function changedPaths5(p) {
-  const now = valuesOf5(p), pre = presetOf5(fromOf4(p));
+var valuesOf4 = (p) => ({ design: designOf2(p.iface?.panels), pan: { ...PAN_DEFAULTS, ...p.pan || {} } });
+var PRESET_PATHS4 = ["iface.panels", ...KEYS3.map((k) => "pan." + k)];
+var readPath4 = (v, path) => path === "iface.panels" ? v.design : v.pan[path.slice(4)];
+var same4 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
+var presetValue4 = (p, path) => readPath4(presetOf4(fromOf4(p)), path);
+function changedPaths4(p) {
+  const now = valuesOf4(p), pre = presetOf4(fromOf4(p));
   const rest = now.design !== "values" && pre.design !== "values";
-  return PRESET_PATHS5.filter((path) => !same5(readPath5(now, path), readPath5(pre, path)) && (path === "iface.panels" || !rest) && !hidden(now.pan, path));
+  return PRESET_PATHS4.filter((path) => !same4(readPath4(now, path), readPath4(pre, path)) && (path === "iface.panels" || !rest) && !hidden(now.pan, path));
 }
 function hidden(v, path) {
   const k = path.slice(4);
@@ -3673,20 +3508,20 @@ function hidden(v, path) {
   if (k === "hHex") return v.hColor !== "custom";
   return false;
 }
-function writePath5(p, path, v) {
+function writePath4(p, path, v) {
   p.iface ??= {};
   p.pan ??= { ...PAN_DEFAULTS };
   if (path === "iface.panels") p.iface.panels = v;
   else p.pan[path.slice(4)] = v;
 }
-function startFrom5(p, id, keep) {
-  const mine = keep ? new Set(changedPaths5(p)) : /* @__PURE__ */ new Set();
-  const pre = presetOf5(id), out = [];
-  for (const path of PRESET_PATHS5) {
+function startFrom4(p, id, keep) {
+  const mine = keep ? new Set(changedPaths4(p)) : /* @__PURE__ */ new Set();
+  const pre = presetOf4(id), out = [];
+  for (const path of PRESET_PATHS4) {
     if (mine.has(path)) continue;
-    const v = readPath5(pre, path);
-    if (!same5(v, readPath5(valuesOf5(p), path))) out.push(path);
-    writePath5(p, path, v);
+    const v = readPath4(pre, path);
+    if (!same4(v, readPath4(valuesOf4(p), path))) out.push(path);
+    writePath4(p, path, v);
   }
   p.pan.from = id;
   return out;
@@ -3709,12 +3544,10 @@ function migratePan(p) {
   p.iface.headers = "look";
   return { ...pan, from, v: 1 };
 }
-function reasons5(p) {
-  const v = valuesOf5(p), c = v.pan;
-  const art = v.design !== "values" ? v.design === "look" ? "The style's own design draws the panels" : "A brought-in style's panels are on" : "";
+function reasons4(p) {
+  const v = valuesOf4(p), c = v.pan;
   const r = {};
-  for (const k of KEYS3) r["pan." + k] = art;
-  if (art) return r;
+  for (const k of KEYS3) r["pan." + k] = "";
   const own = "The style's own";
   r["pan.fillAlpha"] = c.fill === "own" ? own : "";
   r["pan.blurSize"] = c.blur !== "set" ? c.blur === "own" ? own : c.blur === "none" ? "No blur" : "Follows Blur behind below" : "";
@@ -3727,6 +3560,596 @@ function reasons5(p) {
   for (const k of ["shadowSize", "shadowAlpha"]) r["pan." + k] = sWhy;
   r["pan.shadowColor"] = sWhy || (["soft", "strong"].includes(c.shadow) ? "Soft and strong shadows are always dark" : "");
   return r;
+}
+
+// src/settings/bar.js
+var BAR_DEFAULTS = {
+  from: "",
+  fill: "own",
+  fillHex: "",
+  fillAlpha: 100,
+  edge: "own",
+  edgeThick: 1,
+  edgeColor: "line",
+  edgeHex: "",
+  edgeAlpha: 100,
+  shadow: "own",
+  shadowColor: "accent",
+  shadowHex: "",
+  shadowAlpha: 40,
+  shadowSize: 16,
+  shadowCss: "0 0 24px rgb(0 0 0 / .4)",
+  icons: "own",
+  iconHex: "",
+  active: "own",
+  activeHex: "",
+  // 3.59: a menu button under the pointer
+  hover: "own",
+  hoverColor: "accent",
+  hoverHex: "",
+  hoverIcon: "own",
+  hoverIconHex: "",
+  hoverShape: "own",
+  hoverGrow: false
+};
+var OWN12 = ["own", "Style's own"];
+var BAR_FILLS = [OWN12, ["surface", "Surface"], ["surface2", "Raised"], ["bg", "Page"], ["deep", "Deep"], ["clear", "See-through"], ["custom", "Your own"]];
+var BAR_EDGES = [OWN12, ["none", "None"], ["line", "A line"]];
+var BAR_COLORS = [["line", "Line"], ["accentline", "Soft accent"], ["accent", "Accent"], ["warm", "Warm accent"], ["text", "Text"], ["custom", "Your own"]];
+var BAR_SHADOWS = [OWN12, ["none", "None"], ["soft", "Soft shadow"], ["strong", "Strong shadow"], ["glow", "Glow"], ["custom", "Custom…"]];
+var BAR_HOVERS = [OWN12, ["none", "Nothing"], ["tint", "Tint"], ["fill", "Filled"], ["outline", "Outline"], ["glow", "Glow"], ["bar", "Side bar"]];
+var BAR_HOVER_ICONS = [OWN12, ["text", "Text"], ["accent", "Accent"], ["warm", "Warm accent"], ["dark", "Dark"], ["custom", "Your own"]];
+var BAR_HOVER_SHAPES = [OWN12, ["square", "Square"], ["rounded", "Rounded"], ["round", "Round"]];
+var BAR_ICONS = [OWN12, ["text", "Text"], ["muted", "Muted"], ["accent", "Accent"], ["warm", "Warm accent"], ["custom", "Your own"]];
+var KEYS4 = Object.keys(BAR_DEFAULTS).filter((k) => k !== "from");
+var myBarStyles = () => store().barStyles || {};
+var chromeFor = (id, p) => !id || id === p?.look ? "look" : id;
+function presetOf5(id, p) {
+  if (id && id.startsWith("my:")) {
+    const m = myBarStyles()[id.slice(3)];
+    if (m?.preset) return { chrome: chromeFor(m.preset.chrome, p), bar: { ...BAR_DEFAULTS, ...m.preset.bar, from: "" } };
+  }
+  const ok = id === "none" || OWN_LOOKS.includes(id) || PORT_LOOKS.includes(id);
+  return { chrome: ok ? chromeFor(id, p) : "look", bar: { ...BAR_DEFAULTS, from: "" } };
+}
+var fromOf5 = (p) => p.bar?.from || p.look;
+var valuesOf5 = (p) => ({ chrome: chromeFor(p.finish?.chrome, p), bar: { ...BAR_DEFAULTS, ...p.bar || {} } });
+var PRESET_PATHS5 = ["finish.chrome", ...KEYS4.map((k) => "bar." + k)];
+var readPath5 = (v, path) => path === "finish.chrome" ? v.chrome : v.bar[path.slice(4)];
+var same5 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
+var presetValue5 = (p, path) => readPath5(presetOf5(fromOf5(p), p), path);
+function hidden2(v, path) {
+  const k = path.slice(4);
+  if (["fillHex", "fillAlpha"].includes(k)) return ["own", "clear"].includes(v.fill) || k === "fillHex" && v.fill !== "custom";
+  if (k.startsWith("edge") && k !== "edge") return v.edge !== "line" || k === "edgeHex" && v.edgeColor !== "custom";
+  if (k.startsWith("shadow") && k !== "shadow") return ["own", "none"].includes(v.shadow);
+  if (k === "iconHex") return v.icons !== "custom";
+  if (k === "activeHex") return v.active !== "custom";
+  if (k === "hoverColor") return ["own", "none"].includes(v.hover);
+  if (k === "hoverHex") return ["own", "none"].includes(v.hover) || v.hoverColor !== "custom";
+  if (k === "hoverIconHex") return v.hoverIcon !== "custom";
+  return false;
+}
+function changedPaths5(p) {
+  const now = valuesOf5(p), pre = presetOf5(fromOf5(p), p);
+  return PRESET_PATHS5.filter((path) => !same5(readPath5(now, path), readPath5(pre, path)) && !(path !== "finish.chrome" && hidden2(now.bar, path)));
+}
+function writePath5(p, path, v) {
+  p.finish ??= {};
+  p.bar ??= { ...BAR_DEFAULTS };
+  if (path === "finish.chrome") p.finish.chrome = v;
+  else p.bar[path.slice(4)] = v;
+}
+function startFrom5(p, id, keep) {
+  const mine = keep ? new Set(changedPaths5(p)) : /* @__PURE__ */ new Set();
+  const pre = presetOf5(id, p), out = [];
+  for (const path of PRESET_PATHS5) {
+    if (mine.has(path)) continue;
+    const v = readPath5(pre, path);
+    if (!same5(v, readPath5(valuesOf5(p), path))) out.push(path);
+    writePath5(p, path, v);
+  }
+  p.bar.from = id;
+  return out;
+}
+function migrateBar(p) {
+  const g = p.glass || {}, bar2 = { ...BAR_DEFAULTS };
+  if (g.railClear) bar2.fill = "clear";
+  else if (g.railColor) {
+    bar2.fill = "custom";
+    bar2.fillHex = g.railColor;
+  }
+  if (g.iconColor) {
+    bar2.icons = "custom";
+    bar2.iconHex = g.iconColor;
+  }
+  if (p.glass) {
+    p.glass.railClear = false;
+    p.glass.railColor = "";
+    p.glass.iconColor = "";
+  }
+  const ch = p.finish?.chrome;
+  return { ...bar2, from: ch && ch !== "look" ? ch : p.look || "asgard", v: 1 };
+}
+function reasons5(p) {
+  const b = valuesOf5(p).bar, r = {};
+  const own = "The style's own";
+  if (menuMode() !== "rail") {
+    const why2 = "For the rail: pick Rail under Menu above";
+    for (const k of ["fill", "fillHex", "fillAlpha", "edge", "edgeThick", "edgeColor", "edgeHex", "edgeAlpha", "shadow", "shadowColor", "shadowHex", "shadowAlpha", "shadowSize", "shadowCss"]) r["bar." + k] = why2;
+    return r;
+  }
+  r["bar.fillAlpha"] = b.fill === "own" ? own : b.fill === "clear" ? "See-through has no colour" : "";
+  const eWhy = b.edge !== "line" ? b.edge === "own" ? "The style's own edge" : "No edge line" : "";
+  for (const k of ["edgeThick", "edgeColor", "edgeAlpha"]) r["bar." + k] = eWhy;
+  const sWhy = b.fill === "clear" ? "A see-through rail has no shadow" : ["own", "none"].includes(b.shadow) ? b.shadow === "own" ? "The style's own shadow" : "No shadow or glow" : b.shadow === "custom" ? "Set by your custom shadow" : "";
+  r["bar.shadow"] = b.fill === "clear" ? sWhy : "";
+  r["bar.shadowCss"] = b.fill === "clear" ? sWhy : "";
+  for (const k of ["shadowSize", "shadowAlpha"]) r["bar." + k] = sWhy;
+  r["bar.shadowColor"] = sWhy || (["soft", "strong"].includes(b.shadow) ? "Soft and strong shadows are always dark" : "");
+  return r;
+}
+
+// src/settings/picks.js
+var uidOf = () => "s" + Math.random().toString(36).slice(2, 8);
+var ROW_PARTS = {
+  box: {
+    noun: "Message box",
+    key: "boxStyles",
+    fromOf,
+    setFrom: (p, id) => {
+      p.box ??= {};
+      p.box.from = id;
+    },
+    changed: (p) => changedPaths(p),
+    snapshot: (p) => {
+      const v = valuesOf(p);
+      return { border: v.border, depth: v.depth, box: { ...v.box, from: "" }, msg: { ...v.msg }, shape: { ...v.shape } };
+    }
+  },
+  avatar: {
+    noun: "Avatar",
+    key: "avStyles",
+    fromOf: (p) => p.av?.from || p.look,
+    setFrom: (p, id) => {
+      p.av ??= {};
+      p.av.from = id;
+    },
+    changed: (p) => changedPaths6(p, pieceOf),
+    snapshot: (p) => {
+      const v = valuesOf6(p, pieceOf);
+      return { kind: v.kind, shape: v.shape, radius: v.radius, frame: v.frame, av: { ...v.av, from: "" } };
+    }
+  },
+  names: {
+    noun: "Names",
+    key: "nameStyles",
+    fromOf: fromOf2,
+    setFrom: (p, id) => {
+      p.names ??= {};
+      p.names.from = id;
+    },
+    changed: (p) => changedPaths2(p),
+    snapshot: (p) => ({ names: { ...valuesOf2(p).names, from: "" } })
+  },
+  comp: {
+    noun: "Typing box",
+    key: "compStyles",
+    fromOf: fromOf3,
+    setFrom: (p, id) => {
+      p.comp ??= {};
+      p.comp.from = id;
+    },
+    changed: (p) => changedPaths3(p),
+    snapshot: (p) => {
+      const v = valuesOf3(p);
+      return { design: v.design, comp: { ...v.comp, from: "" } };
+    }
+  },
+  pan: {
+    noun: "Panels",
+    key: "panStyles",
+    fromOf: fromOf4,
+    setFrom: (p, id) => {
+      p.pan ??= {};
+      p.pan.from = id;
+    },
+    changed: (p) => changedPaths4(p),
+    snapshot: (p) => {
+      const v = valuesOf4(p);
+      return { design: v.design, pan: { ...v.pan, from: "" } };
+    }
+  },
+  bar: {
+    noun: "Rail and menu",
+    key: "barStyles",
+    fromOf: fromOf5,
+    setFrom: (p, id) => {
+      p.bar ??= {};
+      p.bar.from = id;
+    },
+    changed: (p) => changedPaths5(p),
+    snapshot: (p) => {
+      const v = valuesOf5(p);
+      return { chrome: v.chrome === "look" ? p.look : v.chrome, bar: { ...v.bar, from: "" } };
+    }
+  }
+};
+var stable = (o) => JSON.stringify(o, Object.keys(flat(o)).sort());
+function flat(o, out = {}) {
+  if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) {
+    out[k] = 1;
+    flat(v, out);
+  }
+  return out;
+}
+function syncPicks(s, id) {
+  const p = s.profiles?.[id];
+  if (!p) return false;
+  let touched2 = false;
+  const picks = p.picks && typeof p.picks === "object" ? p.picks : (p.picks = {}, touched2 = true, p.picks);
+  for (const [part, R5] of Object.entries(ROW_PARTS)) {
+    const from = R5.fromOf(p);
+    let pick3;
+    try {
+      if (!R5.changed(p).length) pick3 = from;
+      else {
+        const lib = s[R5.key] ??= {};
+        const cur2 = picks[part]?.startsWith?.("my:") ? picks[part].slice(3) : "";
+        const own = cur2 && lib[cur2]?.owner === id ? cur2 : Object.keys(lib).find((k) => lib[k]?.owner === id && lib[k]?.part === part);
+        const preset = R5.snapshot(p);
+        if (own) {
+          const st = lib[own];
+          if (stable(st.preset) !== stable(preset) || st.base !== from) {
+            st.preset = preset;
+            st.base = from;
+            touched2 = true;
+          }
+          if (st.name !== `${p.name || "Theme"}: ${R5.noun}`) {
+            st.name = `${p.name || "Theme"}: ${R5.noun}`;
+            touched2 = true;
+          }
+          pick3 = "my:" + own;
+        } else {
+          const nid = uidOf();
+          lib[nid] = { name: `${p.name || "Theme"}: ${R5.noun}`, part, owner: id, base: from, preset };
+          pick3 = "my:" + nid;
+          touched2 = true;
+        }
+      }
+    } catch (err) {
+      console.warn("[Yggdrasil] picks:", part, err);
+      continue;
+    }
+    if (picks[part] !== pick3) {
+      picks[part] = pick3;
+      touched2 = true;
+    }
+  }
+  return touched2;
+}
+function syncAllPicks(s) {
+  let touched2 = false;
+  for (const id of Object.keys(s.profiles || {})) touched2 = syncPicks(s, id) || touched2;
+  return dropOrphans(s) || touched2;
+}
+function dropOrphans(s) {
+  let touched2 = false;
+  for (const R5 of Object.values(ROW_PARTS)) {
+    const lib = s[R5.key];
+    if (!lib) continue;
+    for (const [k, st] of Object.entries(lib)) {
+      if (!st?.owner) continue;
+      const p = s.profiles?.[st.owner];
+      const used = Object.values(s.profiles || {}).some((t) => Object.values(t.picks || {}).includes("my:" + k) || Object.values(ROW_PARTS).some((r) => r.fromOf(t) === "my:" + k));
+      if (!p || !used) {
+        delete lib[k];
+        touched2 = true;
+      }
+    }
+  }
+  return touched2;
+}
+var listable = (lib) => Object.fromEntries(Object.entries(lib || {}).filter(([, st]) => !st?.owner));
+function stylesFor(s, p) {
+  const out = {};
+  for (const [part, R5] of Object.entries(ROW_PARTS)) {
+    for (const ref of /* @__PURE__ */ new Set([p.picks?.[part], R5.fromOf(p)])) {
+      if (!ref?.startsWith?.("my:")) continue;
+      const st = s[R5.key]?.[ref.slice(3)];
+      if (st) (out[R5.key] ??= {})[ref.slice(3)] = structuredClone(st);
+    }
+  }
+  return out;
+}
+function adoptStyles(s, p, styles, newId) {
+  if (!styles || typeof styles !== "object") return;
+  const remap = {};
+  for (const R5 of Object.values(ROW_PARTS)) {
+    const incoming = styles[R5.key];
+    if (!incoming || typeof incoming !== "object") continue;
+    const lib = s[R5.key] ??= {};
+    for (const [oldId, st] of Object.entries(incoming)) {
+      if (!st?.preset) continue;
+      const nid = uidOf();
+      lib[nid] = { ...structuredClone(st), ...st.owner ? { owner: newId } : {} };
+      remap["my:" + oldId] = "my:" + nid;
+    }
+  }
+  for (const [part, R5] of Object.entries(ROW_PARTS)) {
+    if (remap[R5.fromOf(p)]) R5.setFrom(p, remap[R5.fromOf(p)]);
+    if (p.picks?.[part] && remap[p.picks[part]]) p.picks[part] = remap[p.picks[part]];
+  }
+}
+
+// src/settings/avatar.js
+var AV_DEFAULTS = {
+  from: "",
+  // the border round the picture
+  border: false,
+  line: "solid",
+  thick: 2,
+  color: "accent",
+  hex: "",
+  alpha: 100,
+  gap: 0,
+  css: "3px solid #000000",
+  // a line inside the picture
+  inner: false,
+  innerLine: "solid",
+  innerThick: 1,
+  innerColor: "accent",
+  innerHex: "",
+  innerAlpha: 60,
+  innerIn: 4,
+  innerCss: "1px solid #ffffff",
+  // a second, outer ring
+  ring2: false,
+  ring2Line: "solid",
+  ring2Thick: 1,
+  ring2Color: "line",
+  ring2Hex: "",
+  ring2Alpha: 100,
+  ring2Gap: 2,
+  ring2Css: "1px dashed #ffffff",
+  // light or shadow round it
+  glow: "none",
+  glowColor: "accent",
+  glowHex: "",
+  glowAlpha: 85,
+  glowSize: 14,
+  glowCss: "0 0 12px 2px #f3c46b"
+};
+var AV_LINES = [["solid", "Solid"], ["double", "Double"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["groove", "Groove"], ["ridge", "Ridge"], ["gradient", "Gradient"], ["custom", "Custom…"]];
+var AV_LINES_PLAIN = AV_LINES.filter(([id]) => id !== "gradient");
+var AV_COLORS = [["accent", "Accent"], ["warm", "Warm accent"], ["accent2", "Second accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["custom", "Your own"]];
+var AV_GLOWS = [["none", "None"], ["soft", "Soft glow"], ["strong", "Strong glow"], ["drop", "Drop shadow"], ["hard", "Hard shadow"], ["custom", "Custom…"]];
+var AV_KINDS = [["picture", "Picture"], ["portrait", "Portrait"], ["letter", "Letter"], ["none", "None"]];
+var CUT_SHAPES = ["angled", "hex", "diamond", "shield", "octagon", "pentagon", "star", "tilted", "gothic"];
+var LINE_IDS = AV_LINES.map(([id]) => id);
+var CSS_LINES = ["solid", "double", "dashed", "dotted", "groove", "ridge", "inset", "outset"];
+var RING = {
+  line: { border: true, thick: 1, color: "accent", alpha: 60 },
+  strong: { border: true, thick: 2, color: "line", alpha: 100 },
+  ring: { border: true, thick: 1, color: "accent", alpha: 55, gap: 2, glow: "drop", glowSize: 16, glowAlpha: 40 },
+  hair: { border: true, thick: 1, color: "text", alpha: 22 },
+  edge: { border: true, thick: 1, color: "accent", alpha: 30 },
+  shadow: { glow: "drop", glowSize: 18, glowAlpha: 35 }
+};
+var ring = (id) => ({ line: "solid", gap: 0, ...RING[id] || {} });
+var OWN5 = {
+  none: { kind: "picture", shape: "circle", av: {} },
+  asgard: { kind: "portrait", shape: "square", frame: "ornate", av: {} },
+  moonlit: { kind: "picture", shape: "circle", av: ring("strong") },
+  tavern: { kind: "picture", shape: "circle", av: ring("strong") },
+  halcyon: { kind: "picture", shape: "angled", av: ring("edge") },
+  glass: { kind: "picture", shape: "rounded", radius: 16, av: ring("strong") },
+  ink: { kind: "picture", shape: "circle", av: ring("hair") },
+  tva: { kind: "picture", shape: "rounded", radius: 6, av: ring("line") },
+  amber: { kind: "picture", shape: "rounded", radius: 12, av: ring("line") },
+  // 3.10: Mystic's dashed rune ring and Fantasy Quest's gold ring were drawn by the style itself
+  mystic: { kind: "picture", shape: "circle", av: { ...ring("ring"), ring2: true, ring2Line: "dashed", ring2Thick: 1, ring2Color: "accent", ring2Alpha: 48, ring2Gap: 2 } },
+  quest: { kind: "picture", shape: "circle", av: { border: true, line: "solid", thick: 2.5, color: "accent", alpha: 100, gap: 1 } },
+  // 3.59
+  cathedral: { kind: "picture", shape: "gothic", av: { border: true, line: "solid", thick: 1.5, color: "accent", alpha: 90, gap: 0, glow: "drop", glowSize: 14, glowAlpha: 30 } },
+  stream: { kind: "picture", shape: "hex", av: { border: true, line: "solid", thick: 2, color: "accent", alpha: 100, gap: 0, glow: "drop", glowSize: 14, glowAlpha: 70 } },
+  arcade: { kind: "picture", shape: "square", av: { border: true, line: "solid", thick: 3, color: "text", alpha: 100, gap: 0 } },
+  tome: { kind: "picture", shape: "circle", av: { border: true, line: "solid", thick: 1, color: "accent", alpha: 55, gap: 0 } },
+  // 3.64
+  artdeco: { kind: "picture", shape: "octagon", av: { border: true, line: "solid", thick: 1.5, color: "accent", alpha: 100, gap: 0, ring2: true, ring2Line: "solid", ring2Thick: 1, ring2Color: "accent", ring2Alpha: 55, ring2Gap: 4 } }
+};
+var myStyles = () => store().avStyles || {};
+function presetOf6(id) {
+  if (id && id.startsWith("my:")) {
+    const m = myStyles()[id.slice(3)];
+    if (m?.preset) return fullPreset(m.preset);
+  }
+  if (PORT_LOOKS.includes(id)) return fullPreset({ kind: "picture", shape: "circle", frame: isFamily("avatar", id) ? id : "", av: {} });
+  return fullPreset(OWN5[id] || OWN5.none);
+}
+var fullPreset = (o) => ({ kind: o.kind || "picture", shape: o.shape || "circle", radius: o.radius ?? 12, frame: o.frame || "", av: { ...AV_DEFAULTS, ...o.av || {}, from: "" } });
+function frameOf(p, pieceOf2) {
+  const d = pieceOf2(p, "avatar");
+  if (isFamily("avatar", d)) return d;
+  return p.chat?.avFrame === "ornate" ? "ornate" : "";
+}
+var kindOf = (p) => {
+  const k = p.chat?.avatar;
+  return k === "own" || k === "tall" ? k === "tall" ? "portrait" : "picture" : ["picture", "portrait", "letter", "none"].includes(k) ? k : "picture";
+};
+function valuesOf6(p, pieceOf2) {
+  return { kind: kindOf(p), shape: p.chat?.shape || "circle", radius: Number(p.chat?.avRadius ?? 12), frame: frameOf(p, pieceOf2), av: { ...AV_DEFAULTS, ...p.av || {} } };
+}
+var PRESET_PATHS6 = ["chat.avatar", "chat.shape", "chat.avRadius", "$frame", ...Object.keys(AV_DEFAULTS).filter((k) => k !== "from").map((k) => "av." + k)];
+var readPath6 = (v, path) => path === "chat.avatar" ? v.kind : path === "chat.shape" ? v.shape : path === "chat.avRadius" ? v.radius : path === "$frame" ? v.frame : v.av[path.slice(3)];
+function presetValue6(p, path) {
+  const pre = presetOf6(p.av?.from || p.look);
+  if (path === "chat.avatar" && kindOf(p) === pre.kind) return p.chat?.avatar;
+  return readPath6(pre, path);
+}
+var same6 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
+function changedPaths6(p, pieceOf2) {
+  const now = valuesOf6(p, pieceOf2), pre = presetOf6(p.av?.from || p.look);
+  return PRESET_PATHS6.filter((path) => !same6(readPath6(now, path), readPath6(pre, path)));
+}
+function writePath6(p, path, v) {
+  p.chat ??= {};
+  p.av ??= { ...AV_DEFAULTS };
+  if (path === "chat.avatar") {
+    p.chat.avatar = v === "picture" && p.chat.avatar === "own" ? "own" : v;
+  } else if (path === "chat.shape") p.chat.shape = v;
+  else if (path === "chat.avRadius") p.chat.avRadius = Number(v);
+  else if (path === "$frame") setFrame(p, v);
+  else p.av[path.slice(3)] = v;
+}
+function setFrame(p, v) {
+  p.pieces ??= {};
+  p.chat ??= {};
+  if (isFamily("avatar", v)) {
+    p.pieces.avatar = v;
+    p.chat.shape = "own";
+    if (p.chat.avFrame === "ornate") p.chat.avFrame = "none";
+    if (p.chat.avatar === "own") p.chat.avatar = "picture";
+  } else {
+    p.pieces.avatar = OWN_LOOKS.includes(p.look) ? "look" : "ygg";
+    p.chat.avFrame = v === "ornate" ? "ornate" : "none";
+    if (p.chat.shape === "own") p.chat.shape = "circle";
+    if (p.chat.avatar === "own") p.chat.avatar = "picture";
+  }
+}
+function startFrom6(p, id, keep, pieceOf2) {
+  const mine = keep ? new Set(changedPaths6(p, pieceOf2)) : /* @__PURE__ */ new Set();
+  const pre = presetOf6(id), out = [];
+  for (const path of ["$frame", ...PRESET_PATHS6.filter((x) => x !== "$frame")]) {
+    if (mine.has(path)) continue;
+    const v = readPath6(pre, path), was = readPath6(valuesOf6(p, pieceOf2), path);
+    if (!same6(v, was)) out.push(path);
+    writePath6(p, path, v);
+  }
+  p.av.from = id;
+  return out;
+}
+function migrateAv(p) {
+  const c = p.chat || {};
+  const area = p.pieces?.avatar === "none" ? "none" : OWN_LOOKS.includes(p.pieces?.avatar) ? p.pieces.avatar : OWN_LOOKS.includes(p.look) ? p.look : "none";
+  const av = { ...AV_DEFAULTS };
+  const ringId = c.noAvatarBorder ? "none" : c.avRing;
+  Object.assign(av, ring(ringId));
+  if (!RING[ringId] || c.avatar === "portrait" || c.avatar === "tall") {
+    av.border = false;
+    if (RING[ringId]?.glow) av.glow = "none";
+  }
+  if (area === "quest") Object.assign(av, OWN5.quest.av);
+  if (area === "mystic") Object.assign(av, OWN5.mystic.av);
+  if (ROW_LOOKS.includes(area)) Object.assign(av, OWN5[area].av);
+  const inset = c.avatar === "portrait" || c.avatar === "tall" ? 6 : 3;
+  if (c.avFrame === "line") Object.assign(av, { inner: true, innerLine: "solid", innerThick: 1, innerColor: "accent", innerAlpha: 60, innerIn: inset });
+  if (c.avFrame === "double") Object.assign(av, { inner: true, innerLine: "double", innerThick: 3, innerColor: "accent", innerAlpha: 60, innerIn: inset - 1 });
+  if (c.avGlow) Object.assign(av, { glow: "soft", glowSize: 14, glowAlpha: 85, glowColor: c.avGlowColor ? "custom" : "speaker", glowHex: c.avGlowColor || "" });
+  av.from = p.look || "asgard";
+  return av;
+}
+function parseLine(text4) {
+  const out = { w: null, st: null, c: null, err: "" };
+  for (const t of String(text4 || "").trim().split(/\s+/)) {
+    if (!t) continue;
+    const tl = t.toLowerCase();
+    if (/^\d*\.?\d+(px)?$/.test(tl)) out.w = parseFloat(tl);
+    else if (CSS_LINES.includes(tl)) out.st = tl;
+    else if (tl.startsWith("#")) {
+      if (/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(tl)) out.c = tl;
+      else {
+        out.err = `${t} isn't a colour: it needs 3, 4, 6 or 8 digits after #`;
+        break;
+      }
+    } else if (globalThis.CSS?.supports?.("color", tl)) out.c = tl;
+    else {
+      out.err = `Didn't understand "${t}"`;
+      break;
+    }
+  }
+  if (!out.err && out.w !== null && (out.w < 0 || out.w > 40)) out.err = "Keep the thickness between 0 and 40 px";
+  return out;
+}
+function parseShadow(text4) {
+  const t = String(text4 || "").trim();
+  if (!t) return { ok: false, err: "Type a shadow, like 0 0 12px 2px #f3c46b" };
+  if (/[;{}<>]|url\(/i.test(t)) return { ok: false, err: "Only a shadow: no ; { } or url()" };
+  if (globalThis.CSS?.supports && !CSS.supports("box-shadow", t)) return { ok: false, err: "That isn't a shadow the browser can draw" };
+  return { ok: true, value: t };
+}
+function parseNote(kind, text4) {
+  if (kind === "shadow") {
+    const r2 = parseShadow(text4);
+    return r2.ok ? { ok: true, text: "Drawn as typed" } : { ok: false, text: r2.err };
+  }
+  const r = parseLine(text4);
+  if (r.err) return { ok: false, text: r.err };
+  return { ok: true, text: "Read as: " + [r.w !== null ? r.w + " px" : "thickness from the row below", r.st || "solid", r.c || "colour from the row below"].join(" · ") };
+}
+function reasons6(p, pieceOf2, aroundOf2) {
+  const v = valuesOf6(p, pieceOf2), a = v.av, k = v.kind;
+  const none = k === "none", portrait = k === "portrait", fam2 = isFamily("avatar", v.frame);
+  const cut = !portrait && CUT_SHAPES.includes(v.shape);
+  const NA = "No avatar is shown";
+  const famWhy = "";
+  const ornWhy = v.frame === "ornate" ? "Parchment's frame draws its own lines" : "";
+  const bWhy = ornWhy || (!a.border ? "Border is off" : "");
+  const innerOff = fam2 && k === "own" ? "The style's frame draws inside the picture itself" : cut ? "Not with cut shapes" : v.frame === "ornate" ? "Parchment's frame already has inner lines" : "";
+  const iWhy = innerOff || (!a.inner ? "Inner border is off" : "");
+  const own = (onWhy, more2 = "") => none ? NA : famWhy || onWhy || more2;
+  const custom = a.line === "custom" ? parseLine(a.css) : null;
+  const icustom = a.innerLine === "custom" ? parseLine(a.innerCss) : null;
+  const around = aroundOf2?.(p);
+  const r = {
+    "chat.shape": none ? NA : portrait ? "A portrait is always a tall card" : v.shape === "own" && !fam2 ? "Pick a shape: there is no frame to take one from" : "",
+    "chat.avRadius": none ? NA : famWhy || (portrait ? "Set the portrait's corners below" : !["rounded", "tall"].includes(v.shape) ? v.shape === "circle" ? "A circle has no corners" : v.shape === "square" ? "Square keeps sharp corners (pick Rounded square)" : "Cut shapes have no corners to round" : ""),
+    "$frame": none ? NA : portrait && fam2 ? "A style's frame is drawn for a small picture, so it rests on a portrait" : "",
+    "av.border": own(ornWhy),
+    "av.line": own(bWhy),
+    "av.css": own(bWhy),
+    "av.thick": own(bWhy || (custom && custom.w !== null ? "Set by your custom border" : "")),
+    "av.color": own(bWhy || (custom && custom.c ? "Set by your custom border" : "")),
+    "av.alpha": own(bWhy || (custom && custom.c ? "Set by your custom border" : "")),
+    "av.gap": own(bWhy || (portrait ? "A portrait's border sits on its edge" : cut ? "Cut shapes sit flush against their border" : "")),
+    "av.inner": own(innerOff),
+    "av.innerLine": own(iWhy),
+    "av.innerCss": own(iWhy),
+    "av.innerThick": own(iWhy || (icustom && icustom.w !== null ? "Set by your custom line" : "")),
+    "av.innerColor": own(iWhy || (icustom && icustom.c ? "Set by your custom line" : "")),
+    "av.innerAlpha": own(iWhy || (icustom && icustom.c ? "Set by your custom line" : "")),
+    "av.innerIn": own(iWhy),
+    "av.ring2": own(portrait ? "A portrait fills its column: no room outside it" : cut ? "Not with cut shapes" : a.border && a.line === "gradient" ? "Not with a gradient border" : ""),
+    "av.glow": own(["mat", "halo", "ring"].includes(around) ? "Avatar extras → Around it already draws round the picture" : "")
+  };
+  for (const k2 of ["ring2Line", "ring2Thick", "ring2Color", "ring2Alpha", "ring2Gap", "ring2Css"]) r["av." + k2] = r["av.ring2"] || (!a.ring2 ? "Second ring is off" : "");
+  for (const k2 of ["glowColor", "glowAlpha", "glowSize"]) r["av." + k2] = r["av.glow"] || (a.glow === "none" ? "No glow or shadow" : a.glow === "custom" ? "Set by your custom shadow" : "");
+  if (a.glow === "drop" && !r["av.glowColor"]) r["av.glowColor"] = "A drop shadow is always dark";
+  r["av.glowCss"] = r["av.glow"];
+  return r;
+}
+function settle2(p, path, pieceOf2) {
+  const v = valuesOf6(p, pieceOf2), a = p.av;
+  const cut = v.kind !== "portrait" && CUT_SHAPES.includes(v.shape);
+  if (cut && a.border && !["solid", "custom"].includes(a.line)) {
+    a.line = "solid";
+    return "Border line set to Solid: cut shapes take a solid border.";
+  }
+  if (v.kind === "portrait" && a.border && a.line === "gradient") {
+    a.line = "solid";
+    return "Border line set to Solid: a portrait can't take a gradient border.";
+  }
+  if (path === "av.line" && a.line === "gradient" && a.ring2) {
+    a.ring2 = false;
+    return "Second ring turned off: it can't go with a gradient border.";
+  }
+  if (!LINE_IDS.includes(a.line)) a.line = "solid";
+  return "";
+}
+function lineChoices(p, pieceOf2) {
+  const v = valuesOf6(p, pieceOf2);
+  const cut = v.kind !== "portrait" && CUT_SHAPES.includes(v.shape);
+  return AV_LINES.map(([id, l]) => [id, l, cut && !["solid", "custom"].includes(id) || v.kind === "portrait" && id === "gradient"]);
 }
 
 // src/util/dom.js
@@ -3987,134 +4410,6 @@ function speechCss(p) {
   return out.join("\n");
 }
 
-// src/settings/bar.js
-var BAR_DEFAULTS = {
-  from: "",
-  fill: "own",
-  fillHex: "",
-  fillAlpha: 100,
-  edge: "own",
-  edgeThick: 1,
-  edgeColor: "line",
-  edgeHex: "",
-  edgeAlpha: 100,
-  shadow: "own",
-  shadowColor: "accent",
-  shadowHex: "",
-  shadowAlpha: 40,
-  shadowSize: 16,
-  shadowCss: "0 0 24px rgb(0 0 0 / .4)",
-  icons: "own",
-  iconHex: "",
-  active: "own",
-  activeHex: "",
-  // 3.59: a menu button under the pointer
-  hover: "own",
-  hoverColor: "accent",
-  hoverHex: "",
-  hoverIcon: "own",
-  hoverIconHex: "",
-  hoverShape: "own",
-  hoverGrow: false
-};
-var OWN12 = ["own", "Style's own"];
-var BAR_FILLS = [OWN12, ["surface", "Surface"], ["surface2", "Raised"], ["bg", "Page"], ["deep", "Deep"], ["clear", "See-through"], ["custom", "Your own"]];
-var BAR_EDGES = [OWN12, ["none", "None"], ["line", "A line"]];
-var BAR_COLORS = [["line", "Line"], ["accentline", "Soft accent"], ["accent", "Accent"], ["warm", "Warm accent"], ["text", "Text"], ["custom", "Your own"]];
-var BAR_SHADOWS = [OWN12, ["none", "None"], ["soft", "Soft shadow"], ["strong", "Strong shadow"], ["glow", "Glow"], ["custom", "Custom…"]];
-var BAR_HOVERS = [OWN12, ["none", "Nothing"], ["tint", "Tint"], ["fill", "Filled"], ["outline", "Outline"], ["glow", "Glow"], ["bar", "Side bar"]];
-var BAR_HOVER_ICONS = [OWN12, ["text", "Text"], ["accent", "Accent"], ["warm", "Warm accent"], ["dark", "Dark"], ["custom", "Your own"]];
-var BAR_HOVER_SHAPES = [OWN12, ["square", "Square"], ["rounded", "Rounded"], ["round", "Round"]];
-var BAR_ICONS = [OWN12, ["text", "Text"], ["muted", "Muted"], ["accent", "Accent"], ["warm", "Warm accent"], ["custom", "Your own"]];
-var KEYS4 = Object.keys(BAR_DEFAULTS).filter((k) => k !== "from");
-var myBarStyles = () => store().barStyles || {};
-var chromeFor = (id, p) => !id || id === p?.look ? "look" : id;
-function presetOf6(id, p) {
-  if (id && id.startsWith("my:")) {
-    const m = myBarStyles()[id.slice(3)];
-    if (m?.preset) return { chrome: chromeFor(m.preset.chrome, p), bar: { ...BAR_DEFAULTS, ...m.preset.bar, from: "" } };
-  }
-  const ok = id === "none" || OWN_LOOKS.includes(id) || PORT_LOOKS.includes(id);
-  return { chrome: ok ? chromeFor(id, p) : "look", bar: { ...BAR_DEFAULTS, from: "" } };
-}
-var fromOf5 = (p) => p.bar?.from || p.look;
-var valuesOf6 = (p) => ({ chrome: chromeFor(p.finish?.chrome, p), bar: { ...BAR_DEFAULTS, ...p.bar || {} } });
-var PRESET_PATHS6 = ["finish.chrome", ...KEYS4.map((k) => "bar." + k)];
-var readPath6 = (v, path) => path === "finish.chrome" ? v.chrome : v.bar[path.slice(4)];
-var same6 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : String(a ?? "") === String(b ?? "");
-var presetValue6 = (p, path) => readPath6(presetOf6(fromOf5(p), p), path);
-function hidden2(v, path) {
-  const k = path.slice(4);
-  if (["fillHex", "fillAlpha"].includes(k)) return ["own", "clear"].includes(v.fill) || k === "fillHex" && v.fill !== "custom";
-  if (k.startsWith("edge") && k !== "edge") return v.edge !== "line" || k === "edgeHex" && v.edgeColor !== "custom";
-  if (k.startsWith("shadow") && k !== "shadow") return ["own", "none"].includes(v.shadow);
-  if (k === "iconHex") return v.icons !== "custom";
-  if (k === "activeHex") return v.active !== "custom";
-  if (k === "hoverColor") return ["own", "none"].includes(v.hover);
-  if (k === "hoverHex") return ["own", "none"].includes(v.hover) || v.hoverColor !== "custom";
-  if (k === "hoverIconHex") return v.hoverIcon !== "custom";
-  return false;
-}
-function changedPaths6(p) {
-  const now = valuesOf6(p), pre = presetOf6(fromOf5(p), p);
-  return PRESET_PATHS6.filter((path) => !same6(readPath6(now, path), readPath6(pre, path)) && !(path !== "finish.chrome" && hidden2(now.bar, path)));
-}
-function writePath6(p, path, v) {
-  p.finish ??= {};
-  p.bar ??= { ...BAR_DEFAULTS };
-  if (path === "finish.chrome") p.finish.chrome = v;
-  else p.bar[path.slice(4)] = v;
-}
-function startFrom6(p, id, keep) {
-  const mine = keep ? new Set(changedPaths6(p)) : /* @__PURE__ */ new Set();
-  const pre = presetOf6(id, p), out = [];
-  for (const path of PRESET_PATHS6) {
-    if (mine.has(path)) continue;
-    const v = readPath6(pre, path);
-    if (!same6(v, readPath6(valuesOf6(p), path))) out.push(path);
-    writePath6(p, path, v);
-  }
-  p.bar.from = id;
-  return out;
-}
-function migrateBar(p) {
-  const g = p.glass || {}, bar2 = { ...BAR_DEFAULTS };
-  if (g.railClear) bar2.fill = "clear";
-  else if (g.railColor) {
-    bar2.fill = "custom";
-    bar2.fillHex = g.railColor;
-  }
-  if (g.iconColor) {
-    bar2.icons = "custom";
-    bar2.iconHex = g.iconColor;
-  }
-  if (p.glass) {
-    p.glass.railClear = false;
-    p.glass.railColor = "";
-    p.glass.iconColor = "";
-  }
-  const ch = p.finish?.chrome;
-  return { ...bar2, from: ch && ch !== "look" ? ch : p.look || "asgard", v: 1 };
-}
-function reasons6(p) {
-  const b = valuesOf6(p).bar, r = {};
-  const own = "The style's own";
-  if (menuMode() !== "rail") {
-    const why2 = "For the rail: pick Rail under Menu above";
-    for (const k of ["fill", "fillHex", "fillAlpha", "edge", "edgeThick", "edgeColor", "edgeHex", "edgeAlpha", "shadow", "shadowColor", "shadowHex", "shadowAlpha", "shadowSize", "shadowCss"]) r["bar." + k] = why2;
-    return r;
-  }
-  r["bar.fillAlpha"] = b.fill === "own" ? own : b.fill === "clear" ? "See-through has no colour" : "";
-  const eWhy = b.edge !== "line" ? b.edge === "own" ? "The style's own edge" : "No edge line" : "";
-  for (const k of ["edgeThick", "edgeColor", "edgeAlpha"]) r["bar." + k] = eWhy;
-  const sWhy = b.fill === "clear" ? "A see-through rail has no shadow" : ["own", "none"].includes(b.shadow) ? b.shadow === "own" ? "The style's own shadow" : "No shadow or glow" : b.shadow === "custom" ? "Set by your custom shadow" : "";
-  r["bar.shadow"] = b.fill === "clear" ? sWhy : "";
-  r["bar.shadowCss"] = b.fill === "clear" ? sWhy : "";
-  for (const k of ["shadowSize", "shadowAlpha"]) r["bar." + k] = sWhy;
-  r["bar.shadowColor"] = sWhy || (["soft", "strong"].includes(b.shadow) ? "Soft and strong shadows are always dark" : "");
-  return r;
-}
-
 // src/settings/ctl.js
 var OWN13 = ["own", "Style's own"];
 var CTL_DEFAULTS = {
@@ -4251,48 +4546,6 @@ function migrateSwc(p) {
   delete p.swc.padY;
   p.swc.pad = { ...PAD_DEFAULT, ...p.swc.pad || {} };
   p.swc.aPad = { ...PAD_DEFAULT, ...p.swc.aPad || {} };
-  return p;
-}
-
-// src/settings/onbox.js
-var ONBOX_DEFAULTS = {
-  tab: "own",
-  tabShape: "pill",
-  tabFill: "box",
-  tabFillHex: "",
-  tabBorder: "line",
-  tabBorderHex: "",
-  tabInk: "own",
-  tabInkHex: "",
-  tabSide: "start",
-  tabPad: 10,
-  orn: "none",
-  ornSize: 26,
-  ornColor: "accent",
-  ornHex: "",
-  ornInset: 6,
-  ornAlpha: 90,
-  // 3.56: the box's outline shape
-  shape: "none",
-  shapeDepth: 18,
-  shapeLine: "single",
-  shapeColor: "accent",
-  shapeHex: "",
-  shapeWidth: 1.5,
-  shapeGlow: false
-};
-var TAB_PLACES = [["own", "Style's own"], ["edge", "On the top edge"], ["above", "A tab above the box"]];
-var TAB_SHAPES = [["pill", "Pill"], ["box", "Box"], ["rounded", "Rounded"], ["plaque", "Plaque"], ["slant", "Slanted"]];
-var TAB_FILLS = [["box", "As the box"], ["surface", "Surface"], ["tint", "Tint"], ["accent", "Accent"], ["custom", "Your own"]];
-var TAB_BORDERS = [["none", "None"], ["line", "Line"], ["accent", "Accent"], ["custom", "Your own"]];
-var TAB_INKS = [["own", "Name's own"], ["text", "Text"], ["accent", "Accent"], ["dark", "Dark"], ["custom", "Your own"]];
-var TAB_SIDES = [["start", "Left"], ["center", "Centre"], ["end", "Right"], ["speaker", "Speaker's side"]];
-var ORN_KINDS = [["none", "None"], ["deco", "Art Deco steps"], ["gothic", "Gothic tips"], ["hud", "HUD brackets"], ["vine", "Curl"], ["dot", "Diamond and dots"]];
-var BOX_SHAPES = [["none", "Style's own"], ["banner", "Banner"], ["chamfer", "Cut corners"], ["notch", "HUD notch"], ["ticket", "Ticket"], ["pixel", "Pixel steps"], ["deco", "Deco notches"]];
-var SHAPE_LINES = [["none", "None"], ["single", "Single"], ["double", "Double"]];
-var ORN_COLORS = [["accent", "Accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["custom", "Your own"]];
-function migrateOnbox(p) {
-  p.onbox = { ...ONBOX_DEFAULTS, ...p.onbox || {} };
   return p;
 }
 
@@ -4696,6 +4949,7 @@ function store() {
   if (!s.__migrated) {
     migrate(s);
     Object.defineProperty(s, "__migrated", { value: true, enumerable: false });
+    syncAllPicks(s);
   }
   if (!s.profiles[s.active]) s.active = Object.keys(s.profiles)[0];
   if (s.phoneTheme && !s.profiles[s.phoneTheme]) s.phoneTheme = "";
@@ -4704,6 +4958,7 @@ function store() {
 function remigrate() {
   const s = store();
   migrate(s);
+  syncAllPicks(s);
   return s;
 }
 function pinKeys() {
@@ -6524,6 +6779,59 @@ var startSelects = () => `
           <div class="lrt-start-row"><select class="text_pole lrt-q-look" title="Apply a style to this theme">${opts(FINISHES.map(([id, name2]) => [id, name2]))}</select></div>
           <p class="lrt-start-state">Shows the style this theme was made from.</p>
         </div>`;
+var PART_PAGES = [
+  ["box", "p-box", "Message box", "fa-message", "chat", "The shell each message sits in: its look, fill, border, corners, shadow and space inside."],
+  ["avatar", "p-avatar", "Avatar", "fa-circle-user", "chat", "The picture by each message: its kind, shape, frame, border and glow."],
+  ["names", "p-names", "Names", "fa-signature", "chat", "The name above each message: font, size, case, glow and underline."],
+  ["text", "p-text", "Text and fonts", "fa-font", "chat", "The font set, and the message text, dialogue and actions."],
+  ["breaks", "p-breaks", "Scene breaks", "fa-minus", "chat", "The rule between scenes."],
+  ["comp", "p-comp", "Typing box", "fa-keyboard", "chat", "Where you type, and its buttons."],
+  ["pan", "p-pan", "Panels", "fa-window-maximize", "around", "SillyTavern's settings panels, lists and pop-ups."],
+  ["bar", "p-bar", "Rail and menu", "fa-bars", "around", "The top bar or rail, its buttons and the menus."],
+  ["bg", "p-bg", "Background", "fa-image", "around", "The picture or scene behind the chat, its wallpaper and tint."],
+  ["icons", "p-icons", "Icons", "fa-icons", "around", "The icon set, and single icons swapped."],
+  ["colours", "p-colours", "Colours", "fa-palette", "around", "The palette, and every colour in it."]
+];
+var STYLE_TABS = PART_PAGES.filter(([k]) => ["box", "avatar", "names", "comp", "pan", "bar"].includes(k)).map(([k, , t, i]) => [k, t, i]);
+function homePage() {
+  return page2("home", "Home", "", section("home", "Your theme", '<div class="lrt-home" id="lrt-home"></div>', { icon: "fa-house" }));
+}
+function partPages() {
+  return PART_PAGES.map(([part, id, title, icon, , desc]) => page2(id, title, "", section("gal-" + part, title, `
+        <div class="lrt-gal" data-part="${part}" data-title="${title}" data-icon="${icon}" data-desc="${desc.replace(/"/g, "&quot;")}"></div>`, { icon, cls: "lrt-gal-sec" })).replace('class="lrt-tab-panel"', 'class="lrt-tab-panel lrt-part-page"')).join("");
+}
+function themesPage() {
+  return page2("themes", "Themes", "", section("themes", "Themes", `
+        <div class="lrt-th-cols">
+          <div class="lrt-th-list">
+            <div class="lrt-th-listhead"><h4 class="lrt-gal-h">Your themes</h4>
+              <button type="button" class="menu_button lrt-cz-tool" id="lrt-cz-import" title="Add a theme from a file, as a new theme"><i class="fa-solid fa-file-import"></i>Import theme</button></div>
+            <div id="lrt-th-mine"></div>
+            <h4 class="lrt-gal-h">Starter themes</h4>
+            <p class="lrt-note">The old looks, as a set of picks. Click one to make a theme of your own from it.</p>
+            <div class="lrt-sts" id="lrt-th-starters"></div>
+          </div>
+          <div class="lrt-thd">
+            <div class="lrt-thd-head">
+              <h2 id="lrt-thd-name"></h2><span class="lrt-thd-badge" id="lrt-thd-badge"></span>
+              <span class="lrt-thd-sp"></span>
+              <button type="button" class="menu_button lrt-cz-tool lrt-lock" title="Lock this theme"><i class="fa-solid fa-lock-open"></i><span class="lrt-lock-l">Lock</span></button>
+              <button type="button" class="menu_button lrt-cz-tool" data-press="lrt-dup" title="A copy of this theme, and switch to it"><i class="fa-solid fa-copy"></i>Duplicate</button>
+              <button type="button" class="menu_button lrt-cz-tool" id="lrt-cz-export" title="This theme on its own, with its styles, as a file to keep or share"><i class="fa-solid fa-file-export"></i>Export</button>
+              <details class="lrt-thd-more"><summary class="menu_button lrt-cz-tool" title="More"><i class="fa-solid fa-ellipsis"></i></summary>
+                <div class="lrt-thd-menu">
+                  <button type="button" class="lrt-saveas" title="Make these choices a new theme; this one goes back to how it was saved"><i class="fa-solid fa-code-branch"></i>Save as new</button>
+                  <button type="button" data-press="lrt-rename"><i class="fa-solid fa-pen"></i>Rename</button>
+                  <button type="button" id="lrt-cz-reset" title="Every setting on every page back to this theme's starting point"><i class="fa-solid fa-rotate-left"></i>Reset all</button>
+                  <button type="button" class="caution" data-press="lrt-del"><i class="fa-solid fa-trash"></i>Delete</button>
+                </div></details>
+            </div>
+            <p class="lrt-note">A theme is one pick per part. Change a pick here or on the part's page; Save keeps it.</p>
+            <div id="lrt-thd-rows"></div>
+            <p class="lrt-note lrt-thd-foot">Export saves the theme with every style it uses, so it opens the same on another computer.</p>
+          </div>
+        </div>`, { icon: "fa-layer-group" }));
+}
 function overviewPage() {
   return page2("overview", "Overview", "", `
       ${section("start", "Start", `
@@ -6542,6 +6850,12 @@ function messagesPage() {
           ${pSelect("chat.mesEdge", "Paper edge", "Tear or punch the box like a page, on any style. Takes the shadow off, since it would be cut too. Theme default: Parchment tears its top and bottom", MES_EDGES)}
           ${sub("Border")}
           ${why("chat.mesBorder", pSelect("chat.mesBorder", "Drawn from", "The rows below, or a whole border drawing from one of the styles", [["values", "The rows below"], ["look", "A brought-in design's own border"], ...BOX_BORDER_ART]))}
+          ${when("$boxd=line", `
+            <p class="lrt-note">The brought-in design keeps its own border. These change it; each starts as the design's own.</p>
+            ${pColour("box.dEdge", "Border colour", "Empty: the design's own")}
+            ${pRange("box.dThick", "Thickness", "In pixels. -1: the design's own", -1, 8, 1)}`)}
+          ${when("$boxd=plain", '<p class="lrt-note">This design draws no line round the box. Pick The rows below to give it one.</p>')}
+          ${when("$boxd=tile", `<p class="lrt-note">This design's border is a drawing of its own. Pick The rows below to swap it for a line.</p>`)}
           ${partLine("box", "", "Border", "The line round the box. Off keeps your line, thickness and colour for when you turn it back on", BOX_LINES, BOX_COLORS)}
           ${why("box.sides", pSeg("box.sides", "Which sides", "", BOX_SIDES))}
           ${sub("Inner line")}
@@ -7370,20 +7684,25 @@ function advancedPage() {
         </div>`, { icon: "fa-box-archive" })}`);
 }
 var PAGES = [
-  ["overview", "Overview", "fa-house"],
-  ["messages", "Messages", "fa-message"],
-  ["characters", "Characters", "fa-user"],
-  ["fonts", "Fonts", "fa-font"],
-  ["general", "General UI", "fa-table-columns"],
-  ["background", "Background", "fa-image"],
-  ["colours", "Colours", "fa-palette"],
-  ["icons", "Icons and rail buttons", "fa-icons"],
+  ["home", "Home", "fa-house"],
+  ...PART_PAGES.map(([, id, title, icon]) => [id, title, icon]),
+  ["themes", "Themes", "fa-layer-group"],
+  ["general", "Interface", "fa-table-columns"],
   ["speed", "Speed and motion", "fa-bolt"],
   ["phone", "Phone", "fa-mobile-screen"],
   ["library", "Library", "fa-book-open"],
-  ["advanced", "Advanced", "fa-code"]
+  ["advanced", "Advanced", "fa-code"],
+  // 3.84: their sections moved to the part pages; kept (with no button) so old links still find them
+  ["overview", "Overview", "fa-gauge"],
+  ["messages", "Messages", "fa-message"],
+  ["characters", "Characters", "fa-user"],
+  ["fonts", "Fonts", "fa-font"],
+  ["background", "Background", "fa-image"],
+  ["colours", "Colours", "fa-palette"],
+  ["icons", "Icons", "fa-icons"]
 ];
-var PREVIEW_PAGES = ["messages", "characters", "fonts", "general", "background", "colours", "icons", "speed"];
+var NAV_HIDDEN = ["overview", "messages", "characters", "fonts", "background", "colours", "icons"];
+var PREVIEW_PAGES = [...PART_PAGES.map(([, id]) => id), "messages", "characters", "fonts", "general", "background", "colours", "icons", "speed"];
 function panelHtml() {
   return `
 <div class="inline-drawer" id="lrt-panel">
@@ -7435,8 +7754,9 @@ function panelHtml() {
 </div>`;
 }
 function windowHtml() {
-  const nav = PAGES.map(([id, label2, icon]) => `<button type="button" class="lrt-tab lrt-nav${id === "advanced" ? " lrt-nav-end" : ""}" role="tab" data-tab="${id}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label2}</span></button>`).join("");
-  const navActs = `<button type="button" class="lrt-nav lrt-nav-act" id="lrt-cz-export" title="This theme on its own, as a file to keep or share"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span>Export</span></button><button type="button" class="lrt-nav lrt-nav-act" id="lrt-cz-import" title="Add a theme from a file, as a new theme"><i class="fa-solid fa-file-import" aria-hidden="true"></i><span>Import</span></button><p class="lrt-version lrt-cz-ver">Yggdrasil <b>${VERSION}</b> · <span class="lrt-credit">a UI and theme overhaul for SillyTavern</span></p>`;
+  const GROUP = { "p-box": "Chat", "p-pan": "Around it", general: "More" };
+  const nav = PAGES.filter(([id]) => !NAV_HIDDEN.includes(id)).map(([id, label2, icon]) => (GROUP[id] ? `<p class="lrt-nav-group">${GROUP[id]}</p>` : "") + `<button type="button" class="lrt-tab lrt-nav${id === "advanced" ? " lrt-nav-end" : ""}" role="tab" data-tab="${id}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label2}</span></button>`).join("");
+  const navActs = `<p class="lrt-version lrt-cz-ver">Yggdrasil <b>${VERSION}</b> · <span class="lrt-credit">a UI and theme overhaul for SillyTavern</span></p>`;
   return `
 <div id="lrt-cz" class="lrt-cz" hidden>
   <button type="button" class="lrt-cz-back" id="lrt-cz-back"><i class="fa-solid fa-sliders"></i>Back to Customize</button>
@@ -7446,25 +7766,29 @@ function windowHtml() {
       <h2 id="lrt-cz-title">Customize Yggdrasil</h2>
       <button type="button" class="menu_button lrt-cz-tool lrt-cz-peek" id="lrt-cz-peek" title="Hide this window to see your chat with the changes. Click Back to Customize (or press Esc) to return"><i class="fa-solid fa-eye"></i>Peek</button>
       <div class="lrt-cz-spacer"></div>
-      <label class="lrt-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="lrt-search" class="text_pole" placeholder="Find a setting…" autocomplete="off" aria-label="Find a setting"></label>
+      <label class="lrt-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="lrt-search" class="text_pole" placeholder="Find a setting or style…" autocomplete="off" aria-label="Find a setting or style"></label>
+      <label class="lrt-cz-themepick"><span>Theme</span><select class="text_pole" id="lrt-cz-theme" title="The theme you're editing (and showing)"></select></label>
       <span class="lrt-cz-saved" id="lrt-cz-saved" role="status"></span>
       <button type="button" class="menu_button lrt-cz-tool" id="lrt-cz-revert" title="Go back to the last saved version of this theme"><i class="fa-solid fa-clock-rotate-left"></i>Revert</button>
-      <button type="button" class="menu_button lrt-cz-tool lrt-lock" title="Lock this theme"><i class="fa-solid fa-lock-open"></i><span class="lrt-lock-l">Lock</span></button>
-      <button type="button" class="menu_button lrt-cz-tool lrt-saveas" title="Make these choices a new theme; this one goes back to how it was saved"><i class="fa-solid fa-copy"></i>Save as new</button>
       <button type="button" class="menu_button lrt-cz-tool lrt-cz-save" id="lrt-cz-save" title="Keep this theme as it is now"><i class="fa-solid fa-floppy-disk"></i>Save</button>
-      <button type="button" class="menu_button lrt-cz-tool" id="lrt-cz-reset" title="Every setting on every page back to this theme's starting point"><i class="fa-solid fa-rotate-left"></i>Reset all</button>
     </header>
     <div class="lrt-avsw" id="lrt-avsw" hidden role="dialog" aria-modal="true" aria-labelledby="lrt-avsw-title"></div>
     <div class="lrt-cz-main">
       <nav class="lrt-cz-nav lrt-tabs" role="tablist" aria-label="Pages">${nav}${navActs}</nav>
       <div class="lrt-cz-content">
+       <div class="lrt-pp-top" id="lrt-pp-top"></div>
+       <div class="lrt-pp-now" id="lrt-pp-now"></div>
        <div class="lrt-cz-col">
+        <div class="lrt-ed-bar" id="lrt-ed-bar"></div>
         <div class="lrt-cz-top">
           <nav class="lrt-cz-tabs" role="tablist" aria-label="Tabs"></nav>
           <div class="lrt-cz-tabhead"><span class="lrt-cz-tabnote"></span><button type="button" class="menu_button lrt-cz-tabreset" id="lrt-cz-tabreset"><i class="fa-solid fa-rotate-left"></i>Reset tab</button></div>
         </div>
         <div class="lrt-cz-scroll">
           <p class="lrt-note" id="lrt-search-none" hidden>Nothing matches.</p>
+          ${homePage()}
+          ${partPages()}
+          ${themesPage()}
           ${overviewPage()}
           ${messagesPage()}
           ${charactersPage()}
@@ -7792,7 +8116,7 @@ function buildLayoutCss() {
   out.push(`@media (min-width: 1001px) { :root:root { --vr-avatar-w: ${num(l.avatarW, 60, 400, 175)}px; } }`);
   const text4 = num(l.textSize, 70, 160, 100), lh = num(l.lineH, 1.1, 2.4, 1.6), gap = num(l.gap, 0, 48, 10);
   out.push(`:root:root { --lrt-scrim-dim: ${num(l.scrimDim, 0, 90, 55) / 100}; --lrt-scrim-blur: ${num(l.scrimBlur, 0, 24, 6)}px; --lrt-panel-alpha: ${num(l.panelAlpha, 50, 100, 92)}%; }`);
-  out.push(`:root:root { --lrt-avatar: ${num(l.avatarSize, 24, 400, 48)}px; --lrt-text-size: ${text4}%; --vr-text-size: ${text4}%; --lrt-text-k: ${text4 / 100}; --lrt-line-h: ${lh}; --vr-line-h: ${lh}; --vr-parch-a: ${num(l.paperA, 40, 100, 100)}%; --lrt-mes-gap: ${gap}px; --vr-mes-gap: ${gap}px; }`);
+  out.push(`:root:root { --lrt-avatar: ${num(l.avatarSize, 24, 400, 48)}px; --lrt-text-size: ${text4}%; --vr-text-size: ${text4}%; --lrt-text-k: ${text4 / 100}; --lrt-line-h: ${lh}; --lrt-line-k: ${+(lh / 1.6).toFixed(4)}; --vr-line-h: ${lh}; --vr-parch-a: ${num(l.paperA, 40, 100, 100)}%; --lrt-mes-gap: ${gap}px; --vr-mes-gap: ${gap}px; }`);
   return out.join("\n");
 }
 
@@ -9124,16 +9448,16 @@ var PARTS = {
     setFrom: (p, id) => {
       p.av.from = id;
     },
-    changed: (p) => changedPaths(p, pieceOf),
-    startFrom: (p, id, keep) => startFrom(p, id, keep, pieceOf),
-    presetValue: (p, path) => presetValue(p, path),
-    write: (p, path, v) => writePath(p, path, v),
-    values: (p) => valuesOf(p, pieceOf),
-    read: readPath,
-    reasons: (p) => reasons(p, pieceOf, aroundOf),
+    changed: (p) => changedPaths6(p, pieceOf),
+    startFrom: (p, id, keep) => startFrom6(p, id, keep, pieceOf),
+    presetValue: (p, path) => presetValue6(p, path),
+    write: (p, path, v) => writePath6(p, path, v),
+    values: (p) => valuesOf6(p, pieceOf),
+    read: readPath6,
+    reasons: (p) => reasons6(p, pieceOf, aroundOf),
     settle: (p, path) => settle2(p, path, pieceOf),
     snapshot: (p) => {
-      const v = valuesOf(p, pieceOf);
+      const v = valuesOf6(p, pieceOf);
       return { kind: v.kind, shape: v.shape, radius: v.radius, frame: v.frame, av: { ...v.av, from: "" } };
     },
     LABEL: { "chat.avatar": "Kind", "chat.shape": "Shape", "chat.avRadius": "Corner rounding", "$frame": "Frame", "av.border": "Border", "av.line": "Border line", "av.thick": "Border thickness", "av.color": "Border colour", "av.alpha": "Border strength", "av.gap": "Border gap", "av.css": "Custom border", "av.inner": "Inner border", "av.ring2": "Second ring", "av.glow": "Glow or shadow", "av.glowSize": "Glow size", "av.glowColor": "Glow colour" },
@@ -9144,27 +9468,36 @@ var PARTS = {
   },
   box: {
     noun: "message box",
-    test: /^(box\.|chat\.(mesBorder|mesShadow)$)/,
+    test: /^(box\.|chat\.(mesBorder|mesShadow|style|mesSurface|mesEdge|userSide|cornerMirror)$|chat\.mesCorner(\.|$)|onbox\.shape)/,
     stylesKey: "boxStyles",
     fromOf,
     setFrom: (p, id) => {
       p.box.from = id;
     },
-    changed: (p) => changedPaths2(p),
-    startFrom: (p, id, keep) => startFrom2(p, id, keep),
-    presetValue: (p, path) => presetValue2(p, path),
-    write: (p, path, v) => writePath2(p, path, v),
-    values: (p) => valuesOf2(p),
-    read: readPath2,
-    reasons: (p) => reasons2(p),
+    changed: (p) => changedPaths(p),
+    startFrom: (p, id, keep) => startFrom(p, id, keep),
+    presetValue: (p, path) => presetValue(p, path),
+    write: (p, path, v) => writePath(p, path, v),
+    values: (p) => valuesOf(p),
+    read: readPath,
+    reasons: (p) => reasons(p),
     settle: () => "",
     snapshot: (p) => {
-      const v = valuesOf2(p);
-      return { border: v.border, depth: v.depth, box: { ...v.box, from: "" } };
+      const v = valuesOf(p);
+      return { border: v.border, depth: v.depth, box: { ...v.box, from: "" }, msg: { ...v.msg }, shape: { ...v.shape } };
     },
-    LABEL: { "box.pad": "Space inside", "chat.mesBorder": "Border drawn from", "chat.mesShadow": "Depth drawn from", "box.border": "Border", "box.line": "Border line", "box.thick": "Border thickness", "box.color": "Border colour", "box.alpha": "Border strength", "box.sides": "Which sides", "box.css": "Custom border", "box.inner": "Inner line", "box.shadow": "Shadow or glow", "box.shadowSize": "Shadow size", "box.shadowColor": "Shadow colour", "box.shadowCss": "Custom shadow" },
+    LABEL: { "chat.style": "Look", "chat.mesSurface": "Surface", "chat.mesEdge": "Paper edge", "chat.userSide": "Alternate sides", "chat.mesCorner": "Corners", "chat.cornerMirror": "Mirror corners", "onbox.shape": "Box shape", "onbox.shapeDepth": "Shape depth", "onbox.shapeLine": "Shape outline", "onbox.shapeColor": "Shape colour", "onbox.shapeWidth": "Shape thickness", "onbox.shapeGlow": "Shape glow", "box.fill": "Fill", "box.pad": "Space inside", "chat.mesBorder": "Border drawn from", "chat.mesShadow": "Depth drawn from", "box.border": "Border", "box.line": "Border line", "box.thick": "Border thickness", "box.color": "Border colour", "box.alpha": "Border strength", "box.sides": "Which sides", "box.css": "Custom border", "box.inner": "Inner line", "box.shadow": "Shadow or glow", "box.shadowSize": "Shadow size", "box.shadowColor": "Shadow colour", "box.shadowCss": "Custom shadow" },
     show(path, v) {
       const src = [["values", "The rows"], ["look", "The design's own"]];
+      if (path === "chat.mesCorner") {
+        try {
+          const c = JSON.parse(v);
+          return c.mode === "custom" ? `${c.tl} ${c.tr} ${c.br} ${c.bl}px${c.cut ? ", cut" : ""}` : "Theme default";
+        } catch {
+          return v;
+        }
+      }
+      if (path === "box.fill") return v === "none" ? "None" : "The look's own";
       return name({ "chat.mesBorder": [...src, ...BOX_BORDER_ART], "chat.mesShadow": [...src, ...BOX_SHADOW_ART], "box.line": BOX_LINES, "box.color": BOX_COLORS, "box.sides": BOX_SIDES, "box.shadow": BOX_SHADOWS, "box.shadowColor": BOX_COLORS }[path] || [], v);
     }
   },
@@ -9176,16 +9509,16 @@ var PARTS = {
     setFrom: (p, id) => {
       p.comp.from = id;
     },
-    changed: (p) => changedPaths4(p),
-    startFrom: (p, id, keep) => startFrom4(p, id, keep),
-    presetValue: (p, path) => presetValue4(p, path),
-    write: (p, path, v) => writePath4(p, path, v),
-    values: (p) => valuesOf4(p),
-    read: readPath4,
-    reasons: (p) => reasons4(p),
+    changed: (p) => changedPaths3(p),
+    startFrom: (p, id, keep) => startFrom3(p, id, keep),
+    presetValue: (p, path) => presetValue3(p, path),
+    write: (p, path, v) => writePath3(p, path, v),
+    values: (p) => valuesOf3(p),
+    read: readPath3,
+    reasons: (p) => reasons3(p),
     settle: () => "",
     snapshot: (p) => {
-      const v = valuesOf4(p);
+      const v = valuesOf3(p);
       return { design: v.design, comp: { ...v.comp, from: "" } };
     },
     LABEL: { "iface.composer": "Drawn from", "comp.fill": "Fill", "comp.fillHex": "Fill colour", "comp.fillAlpha": "Fill strength", "comp.blur": "Blur behind", "comp.blurSize": "Blur", "comp.border": "Border", "comp.line": "Border line", "comp.thick": "Border thickness", "comp.color": "Border colour", "comp.hex": "Border colour (your own)", "comp.alpha": "Border strength", "comp.sides": "Which sides", "comp.css": "Custom border", "comp.rounding": "Rounding", "comp.radius": "How round", "comp.round": "Which corners", "comp.shadow": "Shadow or glow", "comp.shadowSize": "Shadow size", "comp.shadowColor": "Shadow colour", "comp.shadowHex": "Shadow colour (your own)", "comp.shadowAlpha": "Shadow strength", "comp.shadowCss": "Custom shadow", "comp.focus": "While typing", "comp.font": "Font", "comp.prompt": "Prompt mark", "comp.promptText": "Mark" },
@@ -9203,16 +9536,16 @@ var PARTS = {
     setFrom: (p, id) => {
       p.bar.from = id;
     },
-    changed: (p) => changedPaths6(p),
-    startFrom: (p, id, keep) => startFrom6(p, id, keep),
-    presetValue: (p, path) => presetValue6(p, path),
-    write: (p, path, v) => writePath6(p, path, v),
-    values: (p) => valuesOf6(p),
-    read: readPath6,
-    reasons: (p) => reasons6(p),
+    changed: (p) => changedPaths5(p),
+    startFrom: (p, id, keep) => startFrom5(p, id, keep),
+    presetValue: (p, path) => presetValue5(p, path),
+    write: (p, path, v) => writePath5(p, path, v),
+    values: (p) => valuesOf5(p),
+    read: readPath5,
+    reasons: (p) => reasons5(p),
     settle: () => "",
     snapshot: (p) => {
-      const v = valuesOf6(p);
+      const v = valuesOf5(p);
       return { chrome: v.chrome === "look" ? p.look : v.chrome, bar: { ...v.bar, from: "" } };
     },
     LABEL: { "bar.hover": "Hover", "bar.hoverColor": "Hover colour", "bar.hoverHex": "Hover colour (your own)", "bar.hoverIcon": "Icon on hover", "bar.hoverIconHex": "Icon on hover (your own)", "bar.hoverShape": "Hover shape", "bar.hoverGrow": "Grow on hover", "finish.chrome": "Page, rail and menus", "bar.fill": "Rail fill", "bar.fillHex": "Rail colour", "bar.fillAlpha": "Rail strength", "bar.edge": "Edge line", "bar.edgeThick": "Edge thickness", "bar.edgeColor": "Edge colour", "bar.edgeAlpha": "Edge strength", "bar.shadow": "Shadow or glow", "bar.shadowSize": "Shadow size", "bar.shadowColor": "Shadow colour", "bar.shadowAlpha": "Shadow strength", "bar.shadowCss": "Custom shadow", "bar.icons": "Icons", "bar.iconHex": "Icon colour", "bar.active": "Open menu icon", "bar.activeHex": "Open menu icon colour" },
@@ -9229,16 +9562,16 @@ var PARTS = {
     setFrom: (p, id) => {
       p.pan.from = id;
     },
-    changed: (p) => changedPaths5(p),
-    startFrom: (p, id, keep) => startFrom5(p, id, keep),
-    presetValue: (p, path) => presetValue5(p, path),
-    write: (p, path, v) => writePath5(p, path, v),
-    values: (p) => valuesOf5(p),
-    read: readPath5,
-    reasons: (p) => reasons5(p),
+    changed: (p) => changedPaths4(p),
+    startFrom: (p, id, keep) => startFrom4(p, id, keep),
+    presetValue: (p, path) => presetValue4(p, path),
+    write: (p, path, v) => writePath4(p, path, v),
+    values: (p) => valuesOf4(p),
+    read: readPath4,
+    reasons: (p) => reasons4(p),
     settle: () => "",
     snapshot: (p) => {
-      const v = valuesOf5(p);
+      const v = valuesOf4(p);
       return { design: v.design, pan: { ...v.pan, from: "" } };
     },
     LABEL: { "iface.panels": "Drawn from", "pan.fill": "Fill", "pan.fillHex": "Fill colour", "pan.fillAlpha": "Fill strength", "pan.texture": "Texture", "pan.blur": "Blur behind", "pan.blurSize": "Blur", "pan.border": "Border", "pan.line": "Border line", "pan.thick": "Border thickness", "pan.color": "Border colour", "pan.alpha": "Border strength", "pan.css": "Custom border", "pan.shadow": "Shadow or glow", "pan.shadowSize": "Shadow size", "pan.shadowColor": "Shadow colour", "pan.shadowAlpha": "Shadow strength", "pan.shadowCss": "Custom shadow", "pan.hFont": "Heading font", "pan.hSize": "Heading size", "pan.hCase": "Heading case", "pan.hSpace": "Heading spacing", "pan.hColor": "Heading colour", "pan.hRule": "Line under headings", "pan.hPrefix": "Heading mark" },
@@ -9256,15 +9589,15 @@ var PARTS = {
     setFrom: (p, id) => {
       p.names.from = id;
     },
-    changed: (p) => changedPaths3(p),
-    startFrom: (p, id, keep) => startFrom3(p, id, keep),
-    presetValue: (p, path) => presetValue3(p, path),
-    write: (p, path, v) => writePath3(p, path, v),
-    values: (p) => valuesOf3(p),
-    read: readPath3,
-    reasons: (p) => reasons3(p, pieceOf),
+    changed: (p) => changedPaths2(p),
+    startFrom: (p, id, keep) => startFrom2(p, id, keep),
+    presetValue: (p, path) => presetValue2(p, path),
+    write: (p, path, v) => writePath2(p, path, v),
+    values: (p) => valuesOf2(p),
+    read: readPath2,
+    reasons: (p) => reasons2(p, pieceOf),
     settle: () => "",
-    snapshot: (p) => ({ names: { ...valuesOf3(p).names } }),
+    snapshot: (p) => ({ names: { ...valuesOf2(p).names } }),
     LABEL: { "names.font": "Font", "names.size": "Size", "names.weight": "Weight", "names.case": "Letter case", "names.spacing": "Letter spacing", "names.italic": "Italic", "names.glow": "Glow or shadow", "names.glowSize": "Glow size", "names.glowColor": "Glow colour", "names.glowCss": "Custom glow", "names.ul": "Underline", "names.ulThick": "Underline thickness", "names.ulColor": "Underline colour" },
     show(path, v) {
       if (path === "names.font") return v || "The style's heading font";
@@ -9275,8 +9608,9 @@ var PARTS = {
 };
 var partOf = (path) => Object.values(PARTS).find((pt) => pt.test.test(path));
 var myStyles2 = (part) => store()[part.stylesKey] || {};
-var styleName = (part, id) => id === "none" ? "Plain" : id?.startsWith("my:") ? myStyles2(part)[id.slice(3)]?.name || "Your style" : lookName(id);
-var choicesFor = (part) => [["none", "Plain"], ...OWN_LOOKS.map((id) => [id, lookName(id)]), ...PORT_LOOKS.map((id) => [id, lookName(id)]), ...Object.entries(myStyles2(part)).map(([id, m]) => ["my:" + id, m.name || "My style"])];
+var boxStyleName = (id) => BOX_STYLES.find(([k]) => k === id)?.[1];
+var styleName = (part, id) => id === "none" ? "Plain" : id?.startsWith("my:") ? myStyles2(part)[id.slice(3)]?.name || "Your style" : boxStyleName(id) || lookName(id);
+var choicesFor = (part) => [["none", "Plain"], ...part === PARTS.box ? BOX_STYLES.map(([id, nm]) => [id, nm]) : [], ...OWN_LOOKS.map((id) => [id, lookName(id)]), ...PORT_LOOKS.map((id) => [id, lookName(id)]), ...Object.entries(listable(myStyles2(part))).map(([id, m]) => ["my:" + id, m.name || "My style"])];
 function syncParts() {
   const body = $id2("lrt-body");
   if (!body?.querySelector(".lrt-avfrom")) return;
@@ -9299,7 +9633,7 @@ function syncParts() {
       const opts2 = [["", "No frame"], ["ornate", "Ornate double line with filigree corners"], ...PORT_LOOKS.filter((id) => isFamily("avatar", id)).map((id) => [id, optionLabel("avatar", id)])];
       fr.innerHTML = opts2.map(([v, l]) => `<option value="${v}">${esc2(l)}</option>`).join("");
     }
-    fr.value = valuesOf(p, pieceOf).frame;
+    fr.value = valuesOf6(p, pieceOf).frame;
   }
   for (const el2 of body.querySelectorAll("[data-parse]")) {
     const r = parseNote(el2.dataset.parseKind, getPath(p, el2.dataset.parse));
@@ -9325,15 +9659,15 @@ function syncParts() {
     }
     for (const el2 of row.querySelectorAll("input, select, button")) if (!el2.classList.contains("lrt-rs")) el2.tabIndex = r ? -1 : 0;
   }
-  for (const strip of body.querySelectorAll(".lrt-avfrom[data-part]")) {
-    const part = PARTS[strip.dataset.part];
+  for (const strip2 of body.querySelectorAll(".lrt-avfrom[data-part]")) {
+    const part = PARTS[strip2.dataset.part];
     if (!part) continue;
     const n = part.changed(p).length, from = styleName(part, part.fromOf(p));
-    strip.querySelector(".lrt-pf-name").textContent = from;
-    strip.querySelector(".lrt-pf-n").textContent = n ? `${n} changed` : "Nothing changed";
-    strip.querySelector(".lrt-pf-n").classList.toggle("is-changed", !!n);
-    strip.querySelector(".lrt-pf-reset-l").textContent = `Reset to ${from}`;
-    strip.querySelector(".lrt-pf-reset").disabled = !n;
+    strip2.querySelector(".lrt-pf-name").textContent = from;
+    strip2.querySelector(".lrt-pf-n").textContent = n ? `${n} changed` : "Nothing changed";
+    strip2.querySelector(".lrt-pf-n").classList.toggle("is-changed", !!n);
+    strip2.querySelector(".lrt-pf-reset-l").textContent = `Reset to ${from}`;
+    strip2.querySelector(".lrt-pf-reset").disabled = !n;
   }
 }
 function partChanged(path) {
@@ -9497,7 +9831,8 @@ function bindParts() {
 function styleChosen(p, look, keep = true) {
   p.look = look;
   for (const part of Object.values(PARTS)) {
-    if (part.fromOf(p) !== look || !keep) part.startFrom(p, look, keep);
+    const to = part === PARTS.box ? starterBox(look) : look;
+    if (part.fromOf(p) !== to || !keep) part.startFrom(p, to, keep);
     part.settle(p, "");
   }
 }
@@ -10074,6 +10409,7 @@ function commit() {
   forgetUnsaved();
   guardLocks();
   guardPhoneShared();
+  syncAllPicks(store());
   save();
   apply();
   queueConflicts();
@@ -10110,16 +10446,21 @@ function guardPhoneShared() {
   toastr.success(`Made "${changed2.name}" for this phone, with your change. Your computer keeps "${p.name}".`);
 }
 var lockAsking = false;
-var sameTheme = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+var noPicks = (p) => {
+  const { picks, ...rest } = p || {};
+  return rest;
+};
+var sameTheme = (a, b) => JSON.stringify(noPicks(a)) === JSON.stringify(noPicks(b));
 function guardLocks() {
   const s = store(), locks = s.locks ??= {};
   for (const [id, p] of Object.entries(s.profiles)) {
     if (!p.locked) continue;
     const l = locks[id] ??= { v: VERSION, p: structuredClone(p) };
     if (sameTheme(p, l.p)) continue;
-    const changed2 = structuredClone(p);
+    const changed2 = structuredClone(p), picks = p.picks;
     for (const k of Object.keys(p)) delete p[k];
     Object.assign(p, structuredClone(l.p));
+    if (picks) p.picks = picks;
     if (id === effectiveId()) offerLockedCopy(id, changed2);
     else toastr.info(`"${p.name}" is locked, so it was left as it is.`);
   }
@@ -10277,6 +10618,7 @@ var P_UNITS = {
   "breaks.dSpace": "em",
   "think.dSize": "em",
   "comp.dRadius": "px",
+  "box.dThick": "px",
   "swc.size": "px",
   "swc.aSize": "px",
   "swc.gap": "px",
@@ -10315,6 +10657,8 @@ var VIRTUAL = {
   $hrcol: (p) => drawingTakesColour(pieceOf(p, "hr")) ? "yes" : "no",
   $compdraw: (p) => isFamily("composer", pieceOf(p, "composer")) && p.iface?.composer !== "values" ? "yes" : "no",
   $thkdraw: (p) => isFamily("thinking", pieceOf(p, "thinking")) && p.chat?.thinking !== "values" ? "yes" : "no",
+  $boxd: (p) => p.chat?.mesBorder !== "look" || !isFamily("layout", pieceOf(p, "layout")) ? "no" : LINE_DESIGNS.includes(pieceOf(p, "layout")) || !PORT_LOOKS.includes(p.look) ? "line" : pieceOf(p, "layout") === "mosaic" ? "tile" : "plain",
+  // 3.79
   $boxed: (p) => ["card", "bubble", "vn"].includes(messageLook(p)) ? "yes" : "no",
   $box: (p) => ["card", "bubble", "vn"].includes(messageLook(p)) || isFamily("layout", pieceOf(p, "layout")) ? "yes" : "no",
   $avn: (p) => avatarLook(p) === "none" ? "no" : "yes",
@@ -10469,6 +10813,7 @@ async function applyStyle(look) {
     for (const k of Object.keys(p)) delete p[k];
     Object.assign(p, structuredClone(base), { name: keepName, builtin: false });
     remigrate();
+    if (STARTER_BOX[look]) startFrom(p, STARTER_BOX[look], false);
   } else styleChosen(p, look, true);
   commit();
   syncPanel();
@@ -10494,10 +10839,10 @@ async function saveAsNewTheme() {
   syncSaved();
   toastr.success(`Saved as "${copy.name}".`);
 }
-async function newTheme() {
+async function newTheme(look) {
   const s = store(), c = ctx(), p = active();
-  const pick3 = { look: p.look, name: "" };
-  const opts2 = FINISHES.map(([id2, name3]) => `<option value="${esc2(id2)}"${id2 === p.look ? " selected" : ""}>${esc2(name3)}</option>`).join("");
+  const pick3 = { look: typeof look === "string" && look ? look : p.look, name: "" };
+  const opts2 = FINISHES.map(([id2, name3]) => `<option value="${esc2(id2)}"${id2 === pick3.look ? " selected" : ""}>${esc2(name3)}</option>`).join("");
   const html = `<h3>New theme</h3>
       <p>A theme of your own, starting with every choice of a style. The style itself never changes.</p>
       <div class="lrt-newt" style="display:grid;grid-template-columns:auto 1fr;gap:.5em .8em;align-items:center;text-align:left">
@@ -10531,6 +10876,7 @@ async function newTheme() {
   if (isPhone()) s.phoneTheme = id;
   else s.active = id;
   remigrate();
+  if (STARTER_BOX[pick3.look]) startFrom(t, STARTER_BOX[pick3.look], false);
   await saveTheme(id);
   commit();
   syncPanel();
@@ -10671,7 +11017,7 @@ function bindDrawer() {
     syncPanel();
   });
   $("#lrt-export").on("click", () => {
-    const blob = new Blob([JSON.stringify({ yggdrasilProfile: true, profile: active() }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ yggdrasilProfile: true, profile: active(), styles: stylesFor(store(), active()) }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `Yggdrasil - ${active().name}.json`;
@@ -10706,6 +11052,7 @@ function bindDrawer() {
       if (!(data.yggdrasilProfile || data.asgardRailProfile) || !data.profile) throw new Error("not a Yggdrasil theme or recipe");
       const s = store(), id = uid();
       s.profiles[id] = { ...structuredClone(DEFAULT_PROFILES.gilded), ...data.profile, builtin: false, locked: false };
+      adoptStyles(s, s.profiles[id], data.styles, id);
       s.active = id;
       remigrate();
       commit();
@@ -11168,7 +11515,7 @@ function bindWindow() {
     }
     const words2 = q.split(/\s+/);
     let n = 0;
-    body.find(".lrt-tab-panel .lrt-item").each(function() {
+    body.find(".lrt-tab-panel .lrt-item, .lrt-tab-panel .lrt-sc").each(function() {
       const t2 = (this.textContent + " " + $(this).closest(".lrt-sec").find("> .lrt-sec-head").text()).toLowerCase();
       if (!words2.every((w) => t2.includes(w))) return;
       n++;
@@ -11459,6 +11806,506 @@ function bindWindow() {
     syncCharPieces();
   });
   syncCharPieces();
+}
+
+// src/settings/catalog.js
+var lookName2 = (id) => FINISHES.find(([k]) => k === id)?.[1] || id;
+var PRESET = {
+  box: (id) => presetOf(id),
+  avatar: (id) => presetOf6(id),
+  names: (id) => presetOf2(id),
+  comp: (id) => presetOf3(id, { look: "" }),
+  pan: (id) => presetOf4(id),
+  bar: (id) => presetOf5(id, { look: "" })
+  // 3.83: not the look itself, so the preset names its page and rail
+};
+var KEY = { box: "boxStyles", avatar: "avStyles", names: "nameStyles", comp: "compStyles", pan: "panStyles", bar: "barStyles" };
+var strip = (o) => JSON.stringify(o, (k, v) => k === "from" ? void 0 : v);
+var NO_FOLD = /* @__PURE__ */ new Set(["comp", "pan", "bar"]);
+var cache = null;
+function builtIns() {
+  if (cache) return cache;
+  cache = {};
+  for (const part of Object.keys(PRESET)) {
+    const out = [], seen = /* @__PURE__ */ new Map();
+    const add2 = (id, name2, desc, from) => {
+      let key2;
+      try {
+        key2 = strip(PRESET[part](id));
+      } catch {
+        return;
+      }
+      if (from && (OWN_LOOKS.includes(from) ? NO_FOLD.has(part) : part === "bar")) key2 += "|" + from;
+      if (seen.has(key2)) {
+        seen.get(key2).sameAs.push(id);
+        return;
+      }
+      const e = { id, name: name2, from, desc, sameAs: [] };
+      seen.set(key2, e);
+      out.push(e);
+    };
+    add2("none", "Plain", "SillyTavern's own", "");
+    if (part === "box") for (const [id, name2, desc] of BOX_STYLES) add2(id, name2, desc, "");
+    for (const id of OWN_LOOKS) add2(id, lookName2(id), "", id);
+    for (const id of PORT_LOOKS) add2(id, ["box", "pan", "comp"].includes(part) ? "The brought-in design's own" : lookName2(id), "", id);
+    cache[part] = out;
+  }
+  return cache;
+}
+function yours(s, part, owned = false) {
+  const lib = s[KEY[part]] || {};
+  return Object.entries(owned ? lib : listable(lib)).map(([id, st]) => ({ id: "my:" + id, name: st.name || "Your style", owner: st.owner || "", base: st.base || "" })).reverse();
+}
+function styleLabel2(s, part, id) {
+  if (!id) return "";
+  if (id.startsWith("my:")) return s[KEY[part]]?.[id.slice(3)]?.name || "Your style";
+  return builtIns()[part]?.find((e) => e.id === id || e.sameAs.includes(id))?.name || lookName2(id);
+}
+
+// src/panel/stylespanel.js
+var $id3 = (id) => document.getElementById(id);
+var lookName3 = (id) => FINISHES.find(([k]) => k === id)?.[1] || id;
+var PART_NAME = Object.fromEntries(PART_PAGES.map(([k, , n]) => [k, n]));
+var PAGE_OF = Object.fromEntries(PART_PAGES.map(([k, id]) => [k, id]));
+var ROWS = new Set(Object.keys(ROW_PARTS));
+var safe = (v) => String(v ?? "").replace(/[^-\w\s.,()#%/'"]/g, "").slice(0, 160);
+var ROLE = { edge: "var(--lrt-line-strong, #888)", accent: "var(--lrt-accent, #c9a14a)", warm: "var(--lrt-warm, var(--lrt-accent))", accent2: "var(--lrt-accent2, var(--lrt-accent))", text: "var(--lrt-text, #ddd)", line: "var(--lrt-line-strong, #888)", speaker: "var(--lrt-accent, #c9a14a)", quote: "var(--lrt-quote, var(--lrt-accent))" };
+var roleColour = (role, hex3, alpha = 100) => {
+  const c = role === "custom" ? /^#[0-9a-f]{3,8}$/i.test(hex3 || "") ? hex3 : ROLE.accent : ROLE[role] || ROLE.accent;
+  return Number(alpha) >= 100 ? c : `color-mix(in srgb, ${c} ${Number(alpha) || 0}%, transparent)`;
+};
+var SHADOW = { soft: "0 4px 12px rgb(0 0 0 / .35)", strong: "0 8px 22px rgb(0 0 0 / .55)", glow: "0 0 12px var(--lrt-accent)", hard: "4px 4px 0 rgb(0 0 0 / .6)" };
+function boxThumb(id) {
+  let pre;
+  try {
+    pre = presetOf(id);
+  } catch {
+    return "";
+  }
+  if (pre.border === "look") return '<span class="lrt-th-word">Drawn by the layout</span>';
+  const b = pre.box, m = pre.msg || {};
+  let radius = "10px";
+  try {
+    const c = JSON.parse(m.corner || "{}");
+    if (c.mode === "custom") radius = `${+c.tl}px ${+c.tr}px ${+c.br}px ${+c.bl}px`;
+  } catch {
+  }
+  const side = { avatar: "border-left", tb: "border-block", bottom: "border-bottom" }[b.sides] || "border";
+  const line = b.border ? `${side}: ${Math.min(+b.thick || 1, 4)}px ${["double", "dashed", "dotted"].includes(b.line) ? b.line : "solid"} ${roleColour(b.color, b.hex, b.alpha)};` : "";
+  const inner = b.inner ? `outline: 1px solid ${roleColour(b.innerColor, b.innerHex, b.innerAlpha)}; outline-offset: -${Math.min(+b.innerIn || 4, 8)}px;` : "";
+  const shadow = b.shadow === "custom" ? safe(b.shadowCss) : SHADOW[b.shadow] || "none";
+  const fill = b.fill === "none" ? "transparent" : m.surface === "glass" ? "rgb(255 255 255 / .1)" : "var(--lrt-bubble-char, var(--lrt-surface, #2a2a2e))";
+  const bubble = m.style === "bubble", right = m.side === "right";
+  const one = (w, mine) => `<i class="lrt-th-msg" style="width:${w}%;${mine && right ? "align-self:flex-end;" : ""}background:${mine ? "var(--lrt-bubble-user, " + fill + ")" : fill};${line}${inner}border-radius:${radius};box-shadow:${shadow};"></i>`;
+  return `<span class="lrt-th-box">${one(bubble ? 72 : 92, false)}${one(bubble ? 52 : 92, true)}</span>`;
+}
+function avatarThumb(id) {
+  let pre;
+  try {
+    pre = presetOf6(id);
+  } catch {
+    return "";
+  }
+  const a = pre.av || {}, shape2 = { circle: "50%", rounded: "28%", square: "6px", tall: "10px" }[pre.shape] ?? "50%";
+  const ring2 = a.border ? `box-shadow: 0 0 0 ${Math.min(+a.thick || 2, 4)}px ${roleColour(a.color, a.hex, a.alpha)}${a.glow && a.glow !== "none" ? ", 0 0 12px var(--lrt-accent)" : ""};` : a.glow && a.glow !== "none" ? "box-shadow: 0 0 12px var(--lrt-accent);" : "";
+  const tall = pre.kind === "portrait" || pre.shape === "tall";
+  return `<span class="lrt-th-av" style="border-radius:${tall ? "10px" : shape2};${tall ? "width:34px;height:48px;" : ""}${ring2}"></span>${pre.frame ? '<small class="lrt-th-tag">framed</small>' : ""}`;
+}
+function namesThumb(id) {
+  let pre;
+  try {
+    pre = presetOf2(id);
+  } catch {
+    return "";
+  }
+  const n = pre.names || pre || {};
+  const font = n.font ? `font-family:${safe(n.font)};` : "font-family:var(--lrt-head-font, inherit);";
+  const tcase = n.case === "small-caps" ? "font-variant:small-caps;" : n.case && n.case !== "none" ? `text-transform:${safe(n.case)};` : "";
+  const glow = n.glow && n.glow !== "none" ? "text-shadow:0 0 8px var(--lrt-accent);" : "";
+  return `<span class="lrt-th-name" style="${font}${tcase}${glow}font-weight:${safe(n.weight) || 600};${n.italic ? "font-style:italic;" : ""}letter-spacing:${Number(n.spacing) || 0}em">Evie</span>`;
+}
+function compThumb(id) {
+  let pre;
+  try {
+    pre = presetOf3(id, active());
+  } catch {
+    return "";
+  }
+  if (pre.design && pre.design !== "values") return '<span class="lrt-th-word">Drawn by the style</span>';
+  const c = pre.comp || {};
+  const radius = c.rounding === "set" ? Number(c.radius) >= 999 ? "999px" : `${Math.min(+c.radius || 0, 40)}px` : "10px";
+  const line = c.border ? `border: ${Math.min(+c.thick || 1, 3)}px solid ${roleColour(c.color, c.hex, c.alpha)};` : "border: 1px solid transparent;";
+  return `<span class="lrt-th-comp" style="border-radius:${radius};${line}"><i></i></span>`;
+}
+function lookThumb(part, id) {
+  const s = store(), st = id?.startsWith?.("my:") ? s[ROW_PARTS[part].key]?.[id.slice(3)] : null;
+  const look = st ? st.base && !st.base.startsWith("my:") ? st.base : "" : id === "none" ? "" : id;
+  const c = look && DEFAULT_PROFILES[look]?.colors || {};
+  const bg = safe(c.surface || c.bubbleChar) || "var(--lrt-surface, #2a2a2e)", ac = safe(c.gold) || "var(--lrt-accent)", tx = safe(c.text) || "var(--lrt-text)", pg = safe(c.bg) || "var(--lrt-bg, #111)";
+  if (part === "bar") return `<span class="lrt-th-page" style="background:${pg}"><span class="lrt-th-rail" style="background:${bg};border-right:1px solid ${ac}"><i style="background:${ac}"></i><i style="background:${tx}"></i><i style="background:${tx}"></i></span></span>`;
+  if (part === "pan") return `<span class="lrt-th-page" style="background:${pg}"><span class="lrt-th-panel" style="background:${bg};border:1px solid ${ac}"><b style="background:${ac}"></b><i style="background:${tx}"></i><i style="background:${tx}"></i></span></span>`;
+  return `<span class="lrt-th-comp" style="border-radius:10px;background:${bg};border:1px solid ${ac}"><i style="background:${tx}"></i></span>`;
+}
+function plainThumb(part, id) {
+  const ic = { pan: "fa-window-maximize", bar: "fa-bars" }[part] || "fa-swatchbook";
+  return `<i class="fa-solid ${ic} lrt-hc-ic" aria-hidden="true"></i>`;
+}
+var THUMB = { box: boxThumb, avatar: avatarThumb, names: namesThumb, comp: (id) => OWN_LOOKS.includes(id) || id === "none" ? lookThumb("comp", id) : compThumb(id), pan: (id) => lookThumb("pan", id), bar: (id) => lookThumb("bar", id) };
+var thumb = (part, id) => {
+  try {
+    return (THUMB[part] || ((x) => plainThumb(part, x)))(id);
+  } catch {
+    return "";
+  }
+};
+function restOf(p, part) {
+  if (p.pcard?.on && ["box", "avatar", "names"].includes(part)) return "pcard";
+  if (part === "box" && isFamily("layout", pieceOf(p, "layout"))) return "design";
+  return "";
+}
+var REST_NOTE = {
+  pcard: "The portrait card is on, so it draws the messages itself and this part rests: picking a style here is kept, and shows once the card is off.",
+  design: "A brought-in message design is on (Message box → Edit rows → Design). It draws its own box, so this style shows once the design is set back to Plain or Yggdrasil's."
+};
+var picked = (p, part) => p.picks?.[part] || ROW_PARTS[part].fromOf(p);
+var originOf = (s, part, id) => {
+  if (!id?.startsWith?.("my:")) {
+    const e = builtIns()[part]?.find((x) => x.id === id || x.sameAs.includes(id));
+    return e?.from ? "from " + lookName3(e.from) : "built in";
+  }
+  const st = s[ROW_PARTS[part].key]?.[id.slice(3)];
+  if (!st) return "yours";
+  return st.owner ? `this theme's own${st.base ? ", from " + styleLabel2(s, part, st.base) : ""}` : "yours";
+};
+var SELECT = {
+  text: () => document.querySelector(".lrt-q-fontset"),
+  colours: () => document.querySelector(".lrt-q-palette"),
+  breaks: () => document.querySelector('#lrt-body select[data-p="breaks.style"]'),
+  bg: () => document.querySelector('#lrt-body select[data-p="glass.scene"]'),
+  icons: () => document.querySelector('#lrt-body select[data-g="icons.set"]')
+};
+function selectChoices(part) {
+  const sel2 = SELECT[part]?.();
+  if (!sel2) return { sel: null, cur: "", mine: [], built: [] };
+  const s = store(), mineKeys = part === "text" ? s.fontSets || {} : part === "colours" ? s.palettes || {} : {};
+  const mine = [], built4 = [];
+  for (const o of sel2.options) {
+    if (o.disabled || !o.value && part !== "colours" && part !== "text") continue;
+    if (!o.value) continue;
+    const e = { id: o.value, name: o.textContent.replace(/ \(changed\)$/, ""), note: o.parentElement?.tagName === "OPTGROUP" ? o.parentElement.label : "" };
+    (mineKeys[o.value] ? mine : built4).push(e);
+  }
+  return { sel: sel2, cur: sel2.value, mine, built: built4 };
+}
+function choiceThumb(part, id) {
+  const q = (v) => safe(v).replace(/"/g, "'");
+  if (part === "colours") {
+    const c = store().palettes?.[id]?.colors || BUILTIN_PALETTES[id]?.colors || {};
+    return `<span class="lrt-th-sw">${["bg", "surface", "gold", "quote", "text"].map((k) => `<i style="background:${safe(c[k]) || "transparent"}"></i>`).join("")}</span>`;
+  }
+  if (part === "text") {
+    const f = store().fontSets?.[id] || BUILTIN_FONT_SETS[id] || {};
+    if (f.fontCss && $id3("lrt-body")?.dataset.page === "p-text" && !document.querySelector(`link[data-lrt-fs="${CSS.escape(id)}"]`) && /^https:\/\//.test(f.fontCss)) {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = f.fontCss;
+      l.dataset.lrtFs = id;
+      document.head.append(l);
+    }
+    return `<span class="lrt-th-font"><b style="font-family:${q(f.headingFont)}">Evie</b><i style="font-family:${q(f.chatFont)}">"It would be rude."</i></span>`;
+  }
+  if (part === "breaks") return `<span class="lrt-th-hr"><i></i><b>${id === "values" ? "" : "✦"}</b><i></i></span>`;
+  if (part === "bg") return `<i class="fa-solid ${id === "none" ? "fa-ban" : "fa-mountain-sun"} lrt-hc-ic"></i>`;
+  if (part === "icons") return '<span class="lrt-th-icons"><i class="fa-solid fa-gear"></i><i class="fa-solid fa-user"></i><i class="fa-solid fa-book"></i><i class="fa-solid fa-image"></i></span>';
+  return "";
+}
+function renderChoices() {
+  const body = $id3("lrt-body");
+  if (!body) return;
+  const s = store(), p = active();
+  renderThemePick(s);
+  renderHome(s, p);
+  for (const el2 of body.querySelectorAll(".lrt-gal[data-part]")) renderGallery(el2, s, p);
+  renderThemes(s, p);
+}
+function renderThemePick(s) {
+  const sel2 = $id3("lrt-cz-theme");
+  if (!sel2) return;
+  const cur2 = effectiveId();
+  const html = Object.entries(s.profiles).map(([id, t]) => `<option value="${esc2(id)}"${id === cur2 ? " selected" : ""}>${t.locked ? "🔒 " : ""}${esc2(t.name || "Theme")}${isUnsaved(id) ? " •" : ""}</option>`).join("");
+  if (sel2.dataset.html !== html) {
+    sel2.innerHTML = html;
+    sel2.dataset.html = html;
+  }
+  sel2.value = cur2;
+}
+function inUse(s, p, part) {
+  if (ROWS.has(part)) {
+    const id = picked(p, part);
+    return { id, name: styleLabel2(s, part, id), origin: originOf(s, part, id), thumb: thumb(part, id), n: ROW_PARTS[part].changed(p).length, rest: restOf(p, part) };
+  }
+  const c = selectChoices(part), e = [...c.mine, ...c.built].find((x) => x.id === c.cur);
+  const own = { text: "This theme's own fonts", colours: "This theme's own colours" }[part];
+  return { id: c.cur, name: e?.name || own || "—", origin: c.mine.some((x) => x.id === c.cur) ? "yours" : e?.note || (e ? "built in" : "changed from its set"), thumb: choiceThumb(part, c.cur), n: 0, rest: "" };
+}
+function renderHome(s, p) {
+  const box = $id3("lrt-home");
+  if (!box || box.closest("[hidden]")) return;
+  const cards = PART_PAGES.map(([part, pg, name2, icon]) => {
+    const u = inUse(s, p, part);
+    return `<button type="button" class="lrt-hc${u.rest ? " is-resting" : ""}" data-goto="${pg}"${u.rest ? ` title="${esc2(REST_NOTE[u.rest])}"` : ""}>
+          <span class="lrt-hc-thumb">${u.thumb}</span>
+          <span class="lrt-hc-meta"><small>${esc2(name2)}</small><b>${esc2(u.name)}</b><em>${u.rest ? `<i class="fa-solid fa-moon"></i> resting: ${u.rest === "pcard" ? "the portrait card is on" : "a brought-in design is on"}` : esc2(u.origin) + (u.n ? ` · ${u.n} changed` : "")}</em></span></button>`;
+  }).join("");
+  const html = `<div class="lrt-home-head"><h2>${esc2(p.name)} is using</h2><span>Click a part to pick another style for it, or make your own.</span></div>
+      <div class="lrt-hcs">${cards}
+        <button type="button" class="lrt-hc lrt-hc-save" data-goto="themes"><span class="lrt-hc-meta"><b>Save these picks as a theme</b><em>Saves one pick per part, with the colours and fonts, as a theme you can switch to, share or export.</em></span></button>
+      </div>
+      <p class="lrt-note">"from Glass" means a built-in style taken from that look. "yours" means a style you saved. Each part's detailed rows are on its page, under Edit rows.</p>`;
+  if (box.dataset.html !== html) {
+    box.innerHTML = html;
+    box.dataset.html = html;
+  }
+}
+function card(part, e, cur2, s) {
+  const on2 = e.id === cur2;
+  const mine = e.id.startsWith("my:"), owned = mine && !!s[ROW_PARTS[part]?.key]?.[e.id.slice(3)]?.owner;
+  const th = ROWS.has(part) ? thumb(part, e.id) : choiceThumb(part, e.id);
+  return `<div class="lrt-sc${on2 ? " is-on" : ""}" data-part="${part}" data-id="${esc2(e.id)}">
+        <button type="button" class="lrt-sc-use" data-use="${esc2(e.id)}" title="${on2 ? "In use" : "Use this for the " + esc2(PART_NAME[part].toLowerCase())}" aria-pressed="${on2}">
+          <span class="lrt-sc-thumb">${th}</span>
+          <span class="lrt-sc-meta"><b>${esc2(e.name)}${on2 ? ' <i class="fa-solid fa-check"></i>' : ""}</b><small>${esc2(e.note)}</small></span>
+        </button>
+        ${mine && !owned ? `<span class="lrt-sc-tools"><button type="button" data-ren="${esc2(e.id)}" title="Rename" aria-label="Rename"><i class="fa-solid fa-pen"></i></button><button type="button" data-del="${esc2(e.id)}" title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></span>` : ""}
+      </div>`;
+}
+function renderGallery(el2, s, p) {
+  const part = el2.dataset.part, id = effectiveId(), u = inUse(s, p, part);
+  let mine, built4, cur2 = u.id;
+  if (ROWS.has(part)) {
+    mine = yours(s, part, true).filter((y) => !y.owner || y.owner === id).map((y) => ({ id: y.id, name: y.name, note: y.owner ? "this theme's own" : "yours" }));
+    built4 = builtIns()[part].map((e) => ({ id: e.id, name: e.name, note: e.desc || (e.from ? e.sameAs.length ? `${lookName3(e.from)} and ${e.sameAs.length} more` : lookName3(e.from) : "built in") }));
+    if (!cur2.startsWith("my:") && !built4.some((e) => e.id === cur2)) cur2 = builtIns()[part].find((b) => b.sameAs.includes(cur2))?.id || cur2;
+  } else ({ mine, built: built4 } = selectChoices(part));
+  if (el2.closest(".lrt-tab-panel") && !el2.closest(".lrt-tab-panel").hidden) renderTop(el2, s, p, u);
+  const html = `
+      ${u.rest ? `<div class="lrt-gal-rest"><i class="fa-solid fa-moon"></i><span>${esc2(REST_NOTE[u.rest])}</span>${u.rest === "pcard" ? '<button type="button" class="menu_button lrt-cz-tool" data-pcardoff="1">Turn the portrait card off</button>' : '<button type="button" class="menu_button lrt-cz-tool" data-goto="p-box|box">Go to Design</button>'}</div>` : ""}
+      ${mine.length ? `<div class="lrt-gal-row"><h4 class="lrt-gal-h">Yours</h4><span>${mine.length} style${mine.length === 1 ? "" : "s"}</span></div><div class="lrt-scs">${mine.map((e) => card(part, e, cur2, s)).join("")}</div>` : ""}
+      <div class="lrt-gal-row"><h4 class="lrt-gal-h">Built in</h4><span>${{ box: "one from each look that draws a box", text: "font sets", colours: "palettes", breaks: "every look's scene break", bg: "scenes", icons: "icon sets" }[part] || "one from each look"}</span></div>
+      <div class="lrt-scs">${built4.map((e) => card(part, e, cur2, s)).join("")}</div>
+      <p class="lrt-note">${ROWS.has(part) ? "Point at a style to try it in the preview and your chat; click to use it. " : "Click to use it. "}Edit rows opens this part's detailed settings beside the preview.</p>`;
+  if (el2.dataset.html !== html) {
+    el2.innerHTML = html;
+    el2.dataset.html = html;
+  }
+}
+var NEW_STYLE = { colours: "lrt-palette-save", text: "lrt-fontset-save" };
+function renderTop(el2, s, p, u) {
+  const part = el2.dataset.part, editing2 = $id3("lrt-body")?.classList.contains("lrt-cz-editing");
+  const canNew = ROWS.has(part) || NEW_STYLE[part];
+  const put = (box, html) => {
+    if (box && box.dataset.html !== html) {
+      box.innerHTML = html;
+      box.dataset.html = html;
+    }
+  };
+  put($id3("lrt-pp-top"), `<h2><i class="fa-solid ${esc2(el2.dataset.icon)}"></i>${esc2(el2.dataset.title)}</h2><span class="lrt-pp-desc">${esc2(el2.dataset.desc)}</span><span class="lrt-pp-sp"></span>
+        ${canNew ? `<button type="button" class="menu_button lrt-cz-tool lrt-pp-new" data-newstyle="${part}" title="${ROWS.has(part) ? "A new style of your own, starting from the one in use, and open its rows" : "Save the one in use as your own, to use on any theme"}"><i class="fa-solid fa-plus"></i>New style</button>` : ""}`);
+  const changed2 = u.n ? `${u.n} row${u.n === 1 ? "" : "s"} changed from ${esc2(styleLabel2(s, part, ROW_PARTS[part].fromOf(p)))}. ` : "";
+  put($id3("lrt-pp-now"), `<small>In use</small><b>${esc2(u.name)}</b>
+        <em>${esc2(u.origin)}. ${changed2}${ROWS.has(part) && !u.n && !String(u.id).startsWith("my:") ? "Change any row and it becomes your own style." : ""}</em>
+        <span class="lrt-gal-acts">
+          <button type="button" class="menu_button lrt-cz-tool${editing2 ? " is-on" : ""}" data-rows="1" aria-expanded="${!!editing2}"><i class="fa-solid fa-sliders"></i>${editing2 ? "Done" : "Edit rows"}</button>
+          ${ROWS.has(part) ? `<button type="button" class="menu_button lrt-cz-tool" data-keep="${part}" title="Keep the ${esc2(PART_NAME[part].toLowerCase())} as it is now as a style of your own, to use on any theme"><i class="fa-solid fa-copy"></i>Duplicate</button>` : ""}
+        </span>`);
+  put($id3("lrt-ed-bar"), `<span><small>Editing</small><b title="${esc2(u.name)}">${esc2(u.name)}</b></span><span class="lrt-pp-sp"></span>
+        ${ROWS.has(part) ? `<button type="button" class="menu_button lrt-cz-tool" data-keep="${part}"><i class="fa-solid fa-copy"></i>Save as a style</button>` : ""}
+        <button type="button" class="menu_button lrt-cz-tool lrt-ed-done" data-rows="1"><i class="fa-solid fa-check"></i>Done</button>`);
+}
+function swatches(p) {
+  const c = p.colors || {};
+  return `<span class="lrt-sw">${["bg", "surface", "gold", "quote", "text"].map((k) => `<i style="background:${safe(c[k]) || "transparent"}"></i>`).join("")}</span>`;
+}
+function renderThemes(s, p) {
+  const list2 = $id3("lrt-th-mine");
+  if (!list2 || list2.closest("[hidden]")) return;
+  const cur2 = effectiveId();
+  const mine = Object.entries(s.profiles).map(([id, t]) => `
+        <button type="button" class="lrt-tr${id === cur2 ? " is-on" : ""}" data-theme="${esc2(id)}">
+          ${swatches(t)}
+          <span><b>${esc2(t.name || "Theme")}</b><small>${t.locked ? '<i class="fa-solid fa-lock"></i> ' : ""}${id === cur2 ? "In use" : id === s.phoneTheme ? "Used on phones" : "Click to switch"}${isUnsaved(id) ? " · unsaved" : ""}</small></span>
+          ${id === cur2 ? '<i class="fa-solid fa-circle lrt-tr-dot"></i>' : ""}
+        </button>`).join("");
+  const starters = FINISHES.map(([id, name2]) => `<button type="button" class="lrt-st" data-newfrom="${esc2(id)}" title="A new theme of your own, starting from ${esc2(name2)}">${swatches(DEFAULT_PROFILES[id] || Object.values(DEFAULT_PROFILES).find((t) => t.look === id) || {})}<b>${esc2(name2)}</b></button>`).join("");
+  const rows = PART_PAGES.map(([part, pg, name2]) => {
+    const u = inUse(s, p, part);
+    return `<div class="lrt-tp"><span>${esc2(name2)}</span><b>${esc2(u.name)}${part === "colours" ? " " + swatches(p) : ""}</b><small>${esc2(u.origin)}</small><button type="button" class="lrt-tp-ch" data-goto="${pg}">Change</button></div>`;
+  }).join("");
+  const put = (el2, html) => {
+    if (el2 && el2.dataset.html !== html) {
+      el2.innerHTML = html;
+      el2.dataset.html = html;
+    }
+  };
+  put(list2, mine);
+  put($id3("lrt-th-starters"), starters);
+  put($id3("lrt-thd-rows"), rows);
+  const nm = $id3("lrt-thd-name");
+  if (nm) nm.textContent = p.name || "Theme";
+  const bd = $id3("lrt-thd-badge");
+  if (bd) bd.textContent = p.locked ? "Locked" : isUnsaved(cur2) ? "In use · unsaved" : "In use";
+}
+function useStyle(part, id) {
+  const s = store(), p = active(), R5 = ROW_PARTS[part], PT2 = PARTS[part === "avatar" ? "avatar" : part];
+  const cur2 = p.picks?.[part];
+  if (cur2?.startsWith("my:")) {
+    const st = s[R5.key]?.[cur2.slice(3)];
+    if (st?.owner) {
+      delete st.owner;
+      toastr.info(`Your ${PART_NAME[part].toLowerCase()} is kept under Yours as "${st.name}".`);
+    }
+  }
+  PT2.startFrom(p, id, false);
+  PT2.settle?.(p, "");
+  commit();
+  syncPanel();
+}
+function useChoice(part, id) {
+  const sel2 = SELECT[part]?.();
+  if (!sel2) return;
+  sel2.value = id;
+  sel2.dispatchEvent(new Event("change", { bubbles: true }));
+}
+async function newStyle(part) {
+  if (NEW_STYLE[part]) {
+    $id3(NEW_STYLE[part])?.click();
+    return;
+  }
+  if (await keepStyle(part)) showRows(true);
+}
+async function keepStyle(part) {
+  const p = active(), R5 = ROW_PARTS[part];
+  const nm = await ctx().Popup.show.input("Save as a style", `A name for this ${PART_NAME[part].toLowerCase()} style. It shows under Yours on every theme.`, `${p.name} ${PART_NAME[part].toLowerCase()}`);
+  if (!nm) return false;
+  const s = store(), nid = "s" + Math.random().toString(36).slice(2, 8);
+  (s[R5.key] ??= {})[nid] = { name: String(nm).trim().slice(0, 40), part, preset: R5.snapshot(p) };
+  R5.setFrom(p, "my:" + nid);
+  commit();
+  syncPanel();
+  toastr.success(`Saved as "${String(nm).trim().slice(0, 40)}".`);
+  return true;
+}
+async function renameStyle(part, id) {
+  const st = store()[ROW_PARTS[part].key]?.[id.slice(3)];
+  if (!st) return;
+  const nm = await ctx().Popup.show.input("Rename style", "", st.name);
+  if (!nm) return;
+  st.name = String(nm).trim().slice(0, 40);
+  commit();
+  syncPanel();
+}
+async function deleteStyle(part, id) {
+  const s = store(), lib = s[ROW_PARTS[part].key], st = lib?.[id.slice(3)];
+  if (!st) return;
+  const users = Object.values(s.profiles).filter((t) => ROW_PARTS[part].fromOf(t) === id).map((t) => t.name);
+  const msg = users.length ? `Themes that start from it keep their look: ${esc2(users.join(", "))}.` : "";
+  if (!await ctx().Popup.show.confirm(`Delete "${esc2(st.name)}"?`, msg)) return;
+  for (const t of Object.values(s.profiles)) if (ROW_PARTS[part].fromOf(t) === id) ROW_PARTS[part].setFrom(t, t.look || "none");
+  delete lib[id.slice(3)];
+  commit();
+  syncPanel();
+}
+var trying = null;
+var tryTimer = 0;
+var endTimer = 0;
+var canHover = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
+function restoreTry() {
+  const p = store().profiles[trying.pid];
+  if (p) {
+    for (const k of Object.keys(p)) delete p[k];
+    Object.assign(p, structuredClone(trying.snap));
+  }
+}
+function tryStyle(part, id) {
+  const p = active();
+  if (trying && trying.key === part + "|" + id) return;
+  if (trying) restoreTry();
+  else trying = { pid: effectiveId(), snap: structuredClone(p) };
+  trying.key = part + "|" + id;
+  if (picked(p, part) === id) {
+    apply();
+    return;
+  }
+  try {
+    PARTS[part].startFrom(p, id, false);
+    PARTS[part].settle?.(p, "");
+  } catch (err) {
+    console.warn("[Yggdrasil] try style", err);
+  }
+  apply();
+  document.getElementById("lrt-body")?.classList.add("lrt-trying");
+}
+function endTry() {
+  clearTimeout(tryTimer);
+  clearTimeout(endTimer);
+  if (!trying) return;
+  restoreTry();
+  trying = null;
+  document.getElementById("lrt-body")?.classList.remove("lrt-trying");
+  apply();
+}
+function switchTheme(id) {
+  const sel2 = $id3("lrt-profile");
+  if (!sel2 || !store().profiles[id]) return;
+  sel2.value = id;
+  $(sel2).trigger("change");
+}
+function bindChoices() {
+  const body = $id3("lrt-body");
+  body.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-use], [data-keep], [data-ren], [data-del], [data-theme], [data-newfrom], [data-press], [data-pcardoff], [data-rows], [data-newstyle]");
+    if (!t || !body.contains(t)) return;
+    const part = t.closest("[data-part]")?.dataset.part;
+    if (t.dataset.use) {
+      endTry();
+      if (ROWS.has(part)) useStyle(part, t.dataset.use);
+      else useChoice(part, t.dataset.use);
+    } else if (t.dataset.rows) showRows(!$id3("lrt-body").classList.contains("lrt-cz-editing"));
+    else if (t.dataset.newstyle) newStyle(t.dataset.newstyle);
+    else if (t.dataset.keep) keepStyle(t.dataset.keep);
+    else if (t.dataset.ren) renameStyle(part, t.dataset.ren);
+    else if (t.dataset.del) deleteStyle(part, t.dataset.del);
+    else if (t.dataset.theme) switchTheme(t.dataset.theme);
+    else if (t.dataset.newfrom) newTheme(t.dataset.newfrom);
+    else if (t.dataset.press) $id3(t.dataset.press)?.click();
+    else if (t.dataset.pcardoff) {
+      const p = active();
+      p.pcard ??= {};
+      p.pcard.on = false;
+      commit();
+      syncPanel();
+      toastr.info("Portrait card off. Message box → Edit rows → Portrait card turns it back on.");
+    }
+  });
+  $id3("lrt-cz-theme")?.addEventListener("change", function() {
+    endTry();
+    switchTheme(this.value);
+  });
+  body.addEventListener("mouseover", (e) => {
+    if (!canHover()) return;
+    const c = e.target.closest(".lrt-sc-use");
+    if (!c) return;
+    clearTimeout(endTimer);
+    clearTimeout(tryTimer);
+    const part = c.closest("[data-part]")?.dataset.part, id = c.dataset.use;
+    if (!ROWS.has(part)) return;
+    tryTimer = setTimeout(() => tryStyle(part, id), 140);
+  });
+  body.addEventListener("mouseout", (e) => {
+    if (!e.target.closest?.(".lrt-sc-use") || e.relatedTarget?.closest?.(".lrt-sc-use")) return;
+    clearTimeout(tryTimer);
+    endTimer = setTimeout(endTry, 120);
+  });
 }
 
 // src/features/meta.js
@@ -11965,14 +12812,14 @@ function loreOf(mes, m) {
   const raw = cfg3.lore && m && !m.is_user && Array.isArray(m.extra?.lore_used) ? m.extra.lore_used : null;
   const list2 = raw ? raw.filter((x) => !cfg3.loreHide.has(x.world)) : null;
   const always = list2 ? list2.filter((x) => x.constant) : [];
-  const picked = list2 ? list2.filter((x) => !x.constant) : [];
+  const picked2 = list2 ? list2.filter((x) => !x.constant) : [];
   const chip = (x) => {
     const why2 = whyText(x), tip = `${x.world} · ${x.title}${why2 ? `
 Brought in by ${why2}` : ""}`;
     const small = cfg3.loreWhy === "chip" && x.why?.key ? `<small class="lrt-lore-why">${esc4(x.why.by ? `via ${x.why.by}` : x.why.key)}</small>` : "";
     return `<button type="button" class="lrt-lore-chip" data-pcd="lore"${cfg3.loreClick === "card" ? ' aria-haspopup="dialog" aria-expanded="false"' : ""} data-book="${esc4(x.world)}" data-uid="${esc4(x.uid)}" title="${esc4(cfg3.loreWhy === "off" ? `${x.world} · ${x.title}` : tip)}">${esc4(x.title)}${small}</button>`;
   };
-  let all2 = cfg3.loreAlways === "show" ? picked.concat(always) : picked;
+  let all2 = cfg3.loreAlways === "show" ? picked2.concat(always) : picked2;
   if (cfg3.loreGroup === "book") {
     const order = [...new Set(all2.map((x) => x.world))];
     all2 = order.flatMap((w) => all2.filter((x) => x.world === w));
@@ -12231,12 +13078,12 @@ function flatNow() {
 function updatePcard(p, famLayout = false, shared = null) {
   const v = p ? { ...p.pcard || {}, ...shared || {} } : null;
   if (!v?.lore) closeLoreCard();
-  const card = !!v?.on && !famLayout;
+  const card2 = !!v?.on && !famLayout;
   const lore = !!v?.lore;
   const root2 = document.documentElement;
   const pick3 = (x, list2, d) => list2.includes(x) ? x : d;
-  const next = card || lore ? {
-    card,
+  const next = card2 || lore ? {
+    card: card2,
     lore,
     actions: pick3(v.actions, ["side", "bar", "between", "st"], "side"),
     swipes: pick3(v.swipes, ["numbers", "st"], "numbers"),
@@ -12349,6 +13196,14 @@ var goTo = () => {
 var timer2 = 0;
 var obs = null;
 var built3 = false;
+var zoom = "all";
+var cardFor = null;
+var ringFor = null;
+function setZoom(m) {
+  if (zoom === m) return;
+  zoom = m;
+  fit();
+}
 var ctx2 = () => {
   try {
     return SillyTavern.getContext();
@@ -12615,15 +13470,22 @@ function syncCard() {
   const chat = doc.getElementById("chat"), last2 = doc.querySelector('#chat > .mes[mesid="2"]');
   if (!chat) return;
   const want = focusPage === "messages" && focusSec === "pcard" && last2 ? Math.max(0, last2.offsetTop - 8) : chat.scrollHeight;
+  const key2 = focusPage + "|" + focusSec;
+  if (cardFor === key2) return;
+  cardFor = key2;
   if (Math.abs(chat.scrollTop - want) > 2) chat.scrollTop = want;
 }
 function syncNow() {
   if (!ready) return;
   syncHead();
   syncRoot();
-  if (!built3) buildBody();
+  if (!built3) {
+    buildBody();
+    cardFor = ringFor = null;
+  }
   syncCard();
   syncPanel2();
+  if (zoom === "chat") fit();
   ringsSoon();
 }
 var ringsSoon = () => {
@@ -12672,7 +13534,9 @@ function rings() {
   if (!sel2) return;
   const els = [...doc.querySelectorAll(sel2)].filter((e) => e.getClientRects().length).slice(0, 6);
   const chat = doc.getElementById("chat");
-  if (els[0] && chat?.contains(els[0])) {
+  const key2 = focusPage + "|" + focusSec;
+  if (els[0] && chat?.contains(els[0]) && ringFor !== key2) {
+    ringFor = key2;
     const cr = chat.getBoundingClientRect(), er = els[0].getBoundingClientRect();
     if (er.top < cr.top || er.bottom > cr.bottom) chat.scrollTop += er.top - cr.top - Math.max(0, (cr.height - er.height) / 2);
   }
@@ -12718,6 +13582,18 @@ function fit() {
   if (!frame2 || !stage) return;
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
+  const sheld = zoom === "chat" && built3 ? doc?.getElementById("sheld") : null;
+  if (sheld) {
+    frame2.style.width = V_W + "px";
+    const r = sheld.getBoundingClientRect();
+    const col = Math.max(320, r.width || 700);
+    const scale2 = Math.min(w / (col + 48), 1);
+    frame2.style.height = Math.round(h / scale2) + "px";
+    const tx = Math.round((w - col * scale2) / 2 - r.left * scale2);
+    frame2.style.transform = `translate(${tx}px, 0) scale(${scale2})`;
+    setTimeout(rings, 30);
+    return;
+  }
   const scale = Math.min(w / V_W, h / V_H);
   frame2.style.width = Math.round(w / scale) + "px";
   frame2.style.height = Math.round(h / scale) + "px";
@@ -12768,6 +13644,7 @@ function mountPreview(host, go) {
   }
 }
 function setFocus(pg, sec) {
+  if ((pg || "") !== focusPage || (sec || "") !== focusSec) cardFor = ringFor = null;
   focusPage = pg || "";
   focusSec = sec || "";
   if (!ready) return;
@@ -12777,7 +13654,7 @@ function setFocus(pg, sec) {
 }
 
 // src/panel/customize.js
-var $id3 = (id) => document.getElementById(id);
+var $id4 = (id) => document.getElementById(id);
 var getPath3 = (obj, path) => path.split(".").reduce((o, k) => o == null ? void 0 : o[k], obj);
 function setPath2(obj, path, v) {
   const keys = path.split("."), last2 = keys.pop();
@@ -12845,8 +13722,8 @@ var BY_ID = {
   "lrt-pin-push": L("pinPush"),
   "lrt-sections": L("sections"),
   "lrt-btn-pos": L("btnPos"),
-  "lrt-avframe": { now: () => frameOf(active(), pieceOf), was: () => presetValue(active(), "$frame"), reset: () => {
-    setFrame(active(), presetValue(active(), "$frame"));
+  "lrt-avframe": { now: () => frameOf(active(), pieceOf), was: () => presetValue6(active(), "$frame"), reset: () => {
+    setFrame(active(), presetValue6(active(), "$frame"));
     settle2(active(), "$frame", pieceOf);
   } }
   // 3.39
@@ -12892,7 +13769,7 @@ var isChanged = (b) => {
   }
 };
 function refreshMarks() {
-  const body = $id3("lrt-body");
+  const body = $id4("lrt-body");
   if (!body) return;
   const counts2 = {};
   for (const row of body.querySelectorAll(".lrt-tab-panel .lrt-item")) {
@@ -12920,17 +13797,18 @@ function refreshMarks() {
   }
   for (const pill of body.querySelectorAll(".lrt-cz-pill")) pill.classList.toggle("is-changed", !!counts2[pill.dataset.page + "|" + pill.dataset.sec]);
   renderCards(counts2);
+  renderChoices();
   syncPreview();
   const cur2 = currentSec();
-  $id3("lrt-cz-tabreset")?.toggleAttribute("disabled", !cur2 || !cur2.querySelector(".lrt-item.is-changed"));
+  $id4("lrt-cz-tabreset")?.toggleAttribute("disabled", !cur2 || !cur2.querySelector(".lrt-item.is-changed"));
   const id = effectiveId(), sv = savedOf(id), dirty = !sv || isUnsaved(id);
-  const st = $id3("lrt-cz-saved");
+  const st = $id4("lrt-cz-saved");
   if (st) {
     st.innerHTML = !sv ? "Not saved yet" : dirty ? '<i class="lrt-cz-dot" aria-hidden="true"></i>Unsaved changes' : "All saved";
     st.classList.toggle("is-dirty", !!sv && dirty);
   }
-  $id3("lrt-cz-revert")?.toggleAttribute("disabled", !sv || !dirty);
-  $id3("lrt-cz-save")?.toggleAttribute("disabled", !dirty);
+  $id4("lrt-cz-revert")?.toggleAttribute("disabled", !sv || !dirty);
+  $id4("lrt-cz-save")?.toggleAttribute("disabled", !dirty);
   const titled = active().name + (sv && dirty ? " •" : "");
   const note = body.querySelector(".lrt-cz-tabnote");
   if (note) note.textContent = "Editing " + titled;
@@ -12949,7 +13827,7 @@ var CARD_TEXT = {
   advanced: "URL variables, custom CSS, base theme, backup"
 };
 function renderCards(counts2) {
-  const box = $id3("lrt-cards");
+  const box = $id4("lrt-cards");
   if (!box) return;
   box.innerHTML = PAGES.filter(([id]) => !["overview", "library", "advanced"].includes(id)).map(([id, label2, icon]) => {
     const n = counts2[id] || 0;
@@ -12957,8 +13835,8 @@ function renderCards(counts2) {
   }).join("");
 }
 var syncPreview = () => schedule();
-var page3 = "overview";
-var currentSec = () => $id3("lrt-body")?.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"] .lrt-sec.is-current`);
+var page3 = "home";
+var currentSec = () => $id4("lrt-body")?.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"] .lrt-sec.is-current`);
 var remember = (k, v) => {
   try {
     localStorage.setItem(k, v);
@@ -12972,9 +13850,97 @@ var recall = (k) => {
     return null;
   }
 };
+var PART_ROWS = {
+  "p-box": ["box", "pcard", "decor", "chatparts", "thinking"],
+  "p-avatar": ["avatars", "avextras", "details", "banner", "speakers", "onechar"],
+  "p-names": ["name"],
+  "p-text": ["families", "msgtext", "speech", "actions", "uitext"],
+  "p-breaks": ["breaks"],
+  "p-comp": ["composer"],
+  "p-pan": ["iface", "panels", "panellooks"],
+  "p-bar": ["rail", "railicons", "railbtns"],
+  "p-bg": ["bgpic", "scene", "wallpaper", "chattint"],
+  "p-icons": ["icons", "iconswaps"],
+  "p-colours": ["palette", "maincol", "allcol"]
+};
+function moveRows(body) {
+  for (const [pg, secs2] of Object.entries(PART_ROWS)) {
+    const panel = body.querySelector(`.lrt-tab-panel[data-tab-panel="${pg}"]`);
+    if (!panel) continue;
+    for (const id of secs2) {
+      const sec = body.querySelector(`.lrt-tab-panel .lrt-sec[data-sec="${id}"]`);
+      if (!sec) continue;
+      sec.dataset.origPage = sec.closest(".lrt-tab-panel").dataset.tabPanel;
+      sec.classList.add("lrt-row-sec");
+      panel.append(sec);
+    }
+  }
+}
+var isPart2 = (id) => PART_PAGES.some(([, pid]) => pid === id);
+function showRows(on2 = true, secId) {
+  const panel = $id4("lrt-body")?.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"]`);
+  if (!panel || !isPart2(page3)) return;
+  const body = $id4("lrt-body");
+  panel.classList.toggle("show-rows", on2);
+  body.classList.toggle("lrt-cz-editing", on2);
+  const first = secId ? panel.querySelector(`.lrt-sec[data-sec="${secId}"]`) : panel.querySelector(".lrt-row-sec");
+  if (first) setFocus(first.dataset.origPage, first.dataset.sec);
+  body.querySelector(".lrt-cz-content").scrollTop = 0;
+  const sc = body.querySelector(".lrt-cz-scroll");
+  sc.scrollTop = 0;
+  if (on2 && secId && first) first.scrollIntoView({ block: "start" });
+  refreshMarks();
+  schedule();
+}
 function showPage(id, secId, sel2) {
-  const body = $id3("lrt-body");
-  if (!body.querySelector(`.lrt-tab-panel[data-tab-panel="${id}"]`)) id = "overview";
+  endTry();
+  const body = $id4("lrt-body");
+  if (secId) {
+    const at = body.querySelector(`.lrt-tab-panel .lrt-sec[data-sec="${secId}"]`)?.closest(".lrt-tab-panel")?.dataset.tabPanel;
+    if (at) id = at;
+  }
+  if (!body.querySelector(`.lrt-tab-panel[data-tab-panel="${id}"] > .lrt-sec`)) id = "home";
+  if (isPart2(id)) {
+    page3 = id;
+    clearSearch();
+    body.querySelectorAll(".lrt-nav").forEach((b) => {
+      const on2 = b.dataset.tab === id;
+      b.classList.toggle("is-active", on2);
+      b.setAttribute("aria-selected", String(on2));
+    });
+    body.querySelectorAll(".lrt-tab-panel").forEach((pn) => {
+      pn.hidden = pn.dataset.tabPanel !== id;
+    });
+    body.dataset.page = id;
+    body.classList.add("lrt-cz-haspv", "lrt-cz-partpg");
+    setZoom(["p-box", "p-avatar", "p-names", "p-text", "p-breaks", "p-comp"].includes(id) ? "chat" : "all");
+    body.querySelector(".lrt-cz-tabs").innerHTML = "";
+    body.querySelector(".lrt-cz-tabhead").hidden = true;
+    remember("lrt-cz-page", id);
+    const panel2 = body.querySelector(`.lrt-tab-panel[data-tab-panel="${id}"]`);
+    const rowsOn = !!secId;
+    panel2.classList.toggle("show-rows", rowsOn);
+    body.classList.toggle("lrt-cz-editing", rowsOn);
+    const first = panel2.querySelector(secId ? `.lrt-sec[data-sec="${secId}"]` : ".lrt-row-sec");
+    if (first) setFocus(first.dataset.origPage, first.dataset.sec);
+    body.querySelector(".lrt-cz-scroll").scrollTop = 0;
+    body.querySelector(".lrt-cz-content").scrollTop = 0;
+    refreshMarks();
+    if (secId && first) {
+      const hit = sel2 ? [...first.querySelectorAll(sel2)].map((el2) => el2.closest(".lrt-item") || el2).find((el2) => el2.offsetParent) : null;
+      (hit || first).scrollIntoView({ block: hit ? "center" : "start" });
+      if (hit) {
+        hit.classList.remove("lrt-flash");
+        void hit.offsetWidth;
+        hit.classList.add("lrt-flash");
+        setTimeout(() => hit.classList.remove("lrt-flash"), 1600);
+      }
+    }
+    schedule();
+    return;
+  }
+  body.classList.remove("lrt-cz-partpg", "lrt-cz-editing");
+  setZoom("all");
   page3 = id;
   clearSearch();
   body.querySelectorAll(".lrt-nav").forEach((b) => {
@@ -13001,7 +13967,7 @@ function setPreviewParts(sec) {
   setFocus(page3, sec);
 }
 function showTab(secId, sel2) {
-  const body = $id3("lrt-body");
+  const body = $id4("lrt-body");
   const panel = body.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"]`);
   const secs2 = [...panel.querySelectorAll(":scope > .lrt-sec")];
   const sec = secs2.find((s) => s.dataset.sec === secId) || secs2[0];
@@ -13013,7 +13979,7 @@ function showTab(secId, sel2) {
     b.classList.toggle("is-active", on2);
     b.setAttribute("aria-selected", String(on2));
   });
-  body.querySelector(".lrt-cz-tabhead").hidden = page3 === "overview";
+  body.querySelector(".lrt-cz-tabhead").hidden = ["overview", "home", "themes", "styles"].includes(page3);
   remember("lrt-cz-tab-" + page3, sec.dataset.sec);
   const scroll = body.querySelector(".lrt-cz-scroll");
   if (!sel2) {
@@ -13031,7 +13997,7 @@ function showTab(secId, sel2) {
   setTimeout(() => hit.classList.remove("lrt-flash"), 1600);
 }
 function clearSearch() {
-  const s = $id3("lrt-search");
+  const s = $id4("lrt-search");
   if (s?.value) {
     s.value = "";
     $(s).trigger("input");
@@ -13075,7 +14041,7 @@ async function resetAll() {
 }
 var cssLoaded = false;
 function loadCss() {
-  if (cssLoaded || $id3("lrt-css-customize")) return;
+  if (cssLoaded || $id4("lrt-css-customize")) return;
   cssLoaded = true;
   const l = document.createElement("link");
   l.id = "lrt-css-customize";
@@ -13086,28 +14052,30 @@ function loadCss() {
 function build3() {
   loadCss();
   document.body.insertAdjacentHTML("beforeend", windowHtml());
+  moveRows($id4("lrt-body"));
   bindWindow();
+  bindChoices();
   setBuilt(refreshMarks);
-  mountPreview($id3("lrt-cz-stage"), (w) => goTo2(w));
-  const cz = $id3("lrt-cz"), body = $id3("lrt-body");
+  mountPreview($id4("lrt-cz-stage"), (w) => goTo2(w));
+  const cz = $id4("lrt-cz"), body = $id4("lrt-body");
   cz.addEventListener("mousedown", (e) => {
     if (e.target === cz) closeCustomize();
   });
-  $id3("lrt-cz-close").addEventListener("click", closeCustomize);
-  $id3("lrt-cz-export").addEventListener("click", () => $id3("lrt-export")?.click());
-  $id3("lrt-cz-import").addEventListener("click", () => $id3("lrt-file")?.click());
-  $id3("lrt-cz-reset").addEventListener("click", resetAll);
-  $id3("lrt-cz-save").addEventListener("click", () => {
-    $id3("lrt-save")?.click();
+  $id4("lrt-cz-close").addEventListener("click", closeCustomize);
+  $id4("lrt-cz-export").addEventListener("click", () => $id4("lrt-export")?.click());
+  $id4("lrt-cz-import").addEventListener("click", () => $id4("lrt-file")?.click());
+  $id4("lrt-cz-reset").addEventListener("click", resetAll);
+  $id4("lrt-cz-save").addEventListener("click", () => {
+    $id4("lrt-save")?.click();
     setTimeout(refreshMarks, 300);
   });
-  $id3("lrt-cz-revert").addEventListener("click", () => {
-    $id3("lrt-revert")?.click();
+  $id4("lrt-cz-revert").addEventListener("click", () => {
+    $id4("lrt-revert")?.click();
     setTimeout(refreshMarks, 300);
   });
-  $id3("lrt-cz-peek").addEventListener("click", () => peek(true));
-  $id3("lrt-cz-back").addEventListener("click", () => peek(false));
-  $id3("lrt-cz-tabreset").addEventListener("click", () => {
+  $id4("lrt-cz-peek").addEventListener("click", () => peek(true));
+  $id4("lrt-cz-back").addEventListener("click", () => peek(false));
+  $id4("lrt-cz-tabreset").addEventListener("click", () => {
     const sec = currentSec();
     if (sec && !resetRows(sec.querySelectorAll(".lrt-item.is-changed"))) toastr.info("Nothing changed on this tab.");
   });
@@ -13157,14 +14125,14 @@ function build3() {
       peek(false);
       return;
     }
-    if ($id3("lrt-search") === document.activeElement && $id3("lrt-search").value) return;
+    if ($id4("lrt-search") === document.activeElement && $id4("lrt-search").value) return;
     closeCustomize();
   });
 }
 function openCustomize(pg) {
   const first = !isBuilt();
   if (first) build3();
-  const cz = $id3("lrt-cz"), wasOpen = !cz.hidden;
+  const cz = $id4("lrt-cz"), wasOpen = !cz.hidden;
   cz.hidden = false;
   cz.classList.remove("is-peeking");
   document.documentElement.classList.add("lrt-cz-open");
@@ -13172,24 +14140,25 @@ function openCustomize(pg) {
     syncPanel();
     rebuild();
   }
-  if (pg || first || !wasOpen) showPage(pg || recall("lrt-cz-page") || "overview");
+  if (pg || first || !wasOpen) showPage(pg || "home");
 }
 function peek(on2) {
-  const cz = $id3("lrt-cz");
+  const cz = $id4("lrt-cz");
   if (!cz) return;
   cz.classList.toggle("is-peeking", on2);
   document.documentElement.classList.toggle("lrt-cz-open", !on2);
-  (on2 ? $id3("lrt-cz-back") : $id3("lrt-cz-peek"))?.focus();
+  (on2 ? $id4("lrt-cz-back") : $id4("lrt-cz-peek"))?.focus();
   if (!on2) schedule();
 }
 function closeCustomize() {
-  const cz = $id3("lrt-cz");
+  const cz = $id4("lrt-cz");
   if (!cz) return;
+  endTry();
   cz.hidden = true;
   cz.classList.remove("is-peeking");
   document.documentElement.classList.remove("lrt-cz-open");
 }
-var customizeOpen = () => !!$id3("lrt-cz") && !$id3("lrt-cz").hidden;
+var customizeOpen = () => !!$id4("lrt-cz") && !$id4("lrt-cz").hidden;
 function toggleCustomize() {
   customizeOpen() ? closeCustomize() : openCustomize();
 }
@@ -13342,7 +14311,7 @@ function positionPortrait() {
 }
 
 // src/features/worldband.js
-var $id4 = (id) => document.getElementById(id);
+var $id5 = (id) => document.getElementById(id);
 var cfg4 = () => ui()?.band || {};
 var enabled2 = () => document.documentElement.classList.contains("lrt-on") && !!store()?.enabled && !!cfg4().on;
 var esc5 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -13356,7 +14325,7 @@ var ctx3 = () => {
 var FOLD = ["extensionTopBarToggleConnectionProfiles", "extensionTopBarChatManager", "extensionTopBarNewChat", "extensionTopBarRenameChat", "extensionTopBarDeleteChat", "extensionTopBarCloseChat"];
 function latestTracker() {
   const chat = ctx3()?.chat ?? [];
-  for (let i = chat.length - 1; i >= 0 && i >= chat.length - 12; i--) {
+  for (let i = chat.length - 1; i >= 0; i--) {
     const t = chat[i]?.tracker;
     if (t && typeof t === "object" && Object.keys(t).length) return t;
   }
@@ -13419,6 +14388,8 @@ function gather() {
     place: pick2(t, "Location", "location"),
     weather: pick2(t, "Weather", "weather"),
     elapsed: pick2(t, "TimeElapsed", "timeElapsed"),
+    you: String(ctx3()?.name1 || ""),
+    npcs: t?.NPCs && typeof t.NPCs === "object" ? Object.keys(t.NPCs) : [],
     present: Array.isArray(t?.CharactersPresent) ? t.CharactersPresent.map(str).filter(Boolean) : str(t?.CharactersPresent).split(/\s*[,;]\s*/).filter(Boolean),
     lw: !!L2,
     events: active2,
@@ -13488,19 +14459,29 @@ function bandHtml(d) {
   const empty = !parts.length && !news;
   return { html: `<span class="lrt-band-items">${parts.join("")}</span>${news}`, empty };
 }
+var TIER_TONE = { world: "gold", news: "gold", cosmic: "gold", rumor: "violet", cast: "violet" };
+var MOOD_SHOW = 5;
 function sheetHtml(d) {
-  const chips = d.present.map((n) => `<span class="lrt-band-chip">${esc5(n)}</span>`).join("");
+  const you = d.you.toLowerCase();
+  const named = new Set(d.present.map((n) => n.toLowerCase()));
+  const others = d.npcs.filter((n) => !named.has(n.toLowerCase())).length;
+  const chips = d.present.map((n) => `<span class="lrt-band-chip">${esc5(n)}${n.toLowerCase() === you ? ' <span class="lrt-band-mu">(you)</span>' : ""}</span>`).join("") + (others ? `<span class="lrt-band-chip is-more" title="${esc5(d.npcs.join(", "))}">+${others} other${others > 1 ? "s" : ""}</span>` : "");
   const scene = `<section class="lrt-band-col"><h3>The scene</h3>
         ${d.place ? `<div class="lrt-band-big">${esc5(d.place)}</div>` : '<div class="lrt-band-none">No scene from Tracker yet.</div>'}
-        <div class="lrt-band-lines">${[d.time, d.weather, d.elapsed && `${d.elapsed} since the last reply`].filter(Boolean).map(esc5).join("<br>")}</div>
+        <div class="lrt-band-lines">${[d.time, d.weather, d.elapsed && `${/^\d/.test(d.elapsed) ? "+" : ""}${d.elapsed} since the last reply`].filter(Boolean).map(esc5).join("<br>")}</div>
         ${chips ? `<div class="lrt-band-chips">${chips}</div>` : ""}</section>`;
-  const mood = d.meters.length ? `<section class="lrt-band-col"><h3>World mood</h3>${d.meters.map((m) => `
-        <div class="lrt-band-meter"><div><span>${esc5(m.label)}</span><span>${m.low && m.high ? `${esc5(m.low)} ↔ ${esc5(m.high)}` : `${Math.round(m.value)}`}</span></div>
-        <div class="lrt-band-bar" role="img" aria-label="${esc5(m.label)} ${Math.round(m.value)} of 100"><i style="width:${Math.max(0, Math.min(100, m.value))}%"></i></div></div>`).join("")}</section>` : "";
+  const ms = d.meters.slice().sort((a, b) => Math.abs(b.value - (b.start ?? 50)) - Math.abs(a.value - (a.start ?? 50)));
+  const loud = ms[0];
+  const rest = ms.length - MOOD_SHOW;
+  const mood = ms.length ? `<section class="lrt-band-col"><h3>World mood</h3>${ms.slice(0, MOOD_SHOW).map((m) => `
+        <div class="lrt-band-meter"><div><span>${esc5(m.label)}</span><span>${m.low && m.high ? `${esc5(m.low)} ↔ ${esc5(m.high)}` : ""}</span></div>
+        <div class="lrt-band-bar" role="img" aria-label="${esc5(m.label)} ${Math.round(m.value)} of 100"><span class="${m === loud ? "is-loud" : ""}" style="width:${Math.max(2, Math.min(100, m.value))}%"></span></div></div>`).join("")}
+        ${rest > 0 ? `<div class="lrt-band-none">+${rest} more, holding steady</div>` : ""}</section>` : "";
   const evs = d.lw ? `<section class="lrt-band-col"><h3>Happening off-screen</h3>
-        ${d.events.length ? d.events.slice().reverse().map((ev) => `<div class="lrt-band-ev${ev.stage === "resolved" ? " is-over" : ""}">
+        ${d.events.length ? d.events.slice().reverse().map((ev) => `<div class="lrt-band-ev is-${TIER_TONE[ev.tier] || "gold"}${ev.stage === "resolved" ? " is-over" : ""}">
             <span class="lrt-band-evk">${esc5([TIER[ev.tier], ev.tier === "world" && ev.severity, STAGE[ev.stage]].filter(Boolean).join(" · "))}${ev.pulled ? " · in the story" : ""}</span>
-            <b>${esc5(ev.title)}</b><span class="lrt-band-evt">${esc5(stageText(ev))}</span></div>`).join("") : '<div class="lrt-band-none">Nothing happening right now.</div>'}
+            <span class="lrt-band-evh">${esc5(ev.title)}</span>${stageText(ev) ? `<span class="lrt-band-evt">${esc5(stageText(ev))}</span>` : ""}</div>`).join("") : '<div class="lrt-band-none">Nothing happening right now.</div>'}
+        ${d.writing && !d.writing.fail ? `<div class="lrt-band-none">Writing ${esc5(d.writing.label)}…</div>` : ""}
         ${d.pending ? `<div class="lrt-band-none">${d.pending} waiting for your OK.</div>` : ""}
         ${window.LivingWorld?.open ? '<button type="button" class="lrt-band-lw">Open Living World</button>' : ""}</section>` : "";
   return `<div class="lrt-band-grip" aria-hidden="true"></div>${scene}${mood}${evs}`;
@@ -13567,7 +14548,7 @@ function ensureMore(top) {
       const b = e.target.closest("button[data-press]");
       if (!b) return;
       toggleMenu(false);
-      $id4(b.dataset.press)?.click();
+      $id5(b.dataset.press)?.click();
     });
     document.body.appendChild(menu);
   }
@@ -13576,7 +14557,7 @@ function ensureMore(top) {
 function toggleMenu(open4 = menu.hidden) {
   if (!menu) return;
   if (open4) {
-    menu.innerHTML = FOLD.map($id4).filter((el2) => el2 && !el2.classList.contains("displayNone")).map((el2) => {
+    menu.innerHTML = FOLD.map($id5).filter((el2) => el2 && !el2.classList.contains("displayNone")).map((el2) => {
       const icon = [...el2.classList].filter((c) => /^fa-/.test(c)).join(" ");
       return `<button type="button" role="menuitem" data-press="${el2.id}"${el2.classList.contains("not-in-chat") ? " disabled" : ""}><i class="${icon}" aria-hidden="true"></i>${esc5(el2.title)}</button>`;
     }).join("");
@@ -13588,7 +14569,7 @@ function toggleMenu(open4 = menu.hidden) {
   more.setAttribute("aria-expanded", String(open4));
 }
 function place4() {
-  const top = $id4("extensionTopBar"), chat = $id4("chat");
+  const top = $id5("extensionTopBar"), chat = $id5("chat");
   const layout2 = cfg4().layout || "one";
   const one = layout2 === "one" && !!top;
   const only = layout2 === "band" && !!top;
@@ -13605,7 +14586,7 @@ function place4() {
   } else if (top) {
     if (top.nextElementSibling !== band) top.after(band);
   } else if (chat?.parentElement) {
-    const before = $id4("lw_ticker")?.parentElement === chat.parentElement ? $id4("lw_ticker") : chat;
+    const before = $id5("lw_ticker")?.parentElement === chat.parentElement ? $id5("lw_ticker") : chat;
     if (band.nextElementSibling !== before) chat.parentElement.insertBefore(band, before);
   }
   band.classList.toggle("is-inbar", inBar);
@@ -13639,7 +14620,7 @@ function placeSheet() {
     return;
   }
   const r = band.getBoundingClientRect();
-  const col = ($id4("sheld") || band).getBoundingClientRect();
+  const col = ($id5("sheld") || band).getBoundingClientRect();
   sheet.style.top = Math.round(r.bottom) + "px";
   sheet.style.left = Math.round(col.left + 12) + "px";
   sheet.style.width = Math.round(Math.max(320, col.width - 24)) + "px";
@@ -13757,12 +14738,12 @@ function watchBand() {
 // src/features/charpieces.js
 var CHAR_PIECES = ["avatar", "avhover", "avtreat", "around", "names", "mshover"];
 var STYLE_ID = "lrt-charpieces";
-var cache = /* @__PURE__ */ new Map();
+var cache2 = /* @__PURE__ */ new Map();
 var lastKey = "";
 var seq = 0;
 var fetchText = (path) => {
-  if (!cache.has(path)) cache.set(path, fetch(assetUrl(path)).then((r) => r.ok ? r.text() : "").catch(() => ""));
-  return cache.get(path);
+  if (!cache2.has(path)) cache2.set(path, fetch(assetUrl(path)).then((r) => r.ok ? r.text() : "").catch(() => ""));
+  return cache2.get(path);
 };
 var attr = (n) => `[ch_name="${String(n).replace(/["\\]/g, "\\$&")}"]`;
 function overridesByPiece(charPieces) {
@@ -13868,7 +14849,7 @@ function removeCharPieces() {
 }
 
 // src/theme/avcss.js
-var ROLE = {
+var ROLE2 = {
   accent: "var(--lrt-accent, #c9a14a)",
   warm: "var(--lrt-warm, var(--lrt-accent))",
   accent2: "var(--lrt-accent2, var(--lrt-accent))",
@@ -13878,7 +14859,7 @@ var ROLE = {
 };
 var LINES = ["solid", "double", "dashed", "dotted", "groove", "ridge", "inset", "outset"];
 function colour2(role, hex3, alpha) {
-  const base = role === "custom" ? okColor(hex3) || ROLE.accent : ROLE[role] || ROLE.accent;
+  const base = role === "custom" ? okColor(hex3) || ROLE2.accent : ROLE2[role] || ROLE2.accent;
   const a = num(alpha, 0, 100, 100);
   return a >= 100 ? base : `color-mix(in srgb, ${base} ${a}%, transparent)`;
 }
@@ -13919,8 +14900,41 @@ function previewCss(p, pieceOf2, kind, rules, S4) {
   for (const rule2 of rules) out.push(rule2.split(S4).join(PV));
   return out.join("\n");
 }
+function overFrameCss(p) {
+  const a = { ...AV_DEFAULTS, ...p.av || {} };
+  const S4 = "html.lrt-on:not(#lrtx):not(#lrty) #chat .mes .avatar img";
+  const d = [], shadows = [];
+  let outer = 0;
+  if (a.border) {
+    const L2 = lineOf(a, "");
+    const G3 = num(a.gap, 0, 40, 0);
+    if (L2.gradient) {
+      shadows.push(`0 0 0 ${px(G3)} transparent`, `0 0 0 ${px(G3 + L2.w)} ${L2.c}`);
+    } else d.push(`outline: ${px(L2.w)} ${L2.st} ${L2.c} !important; outline-offset: ${px(G3)} !important;`);
+    outer = G3 + L2.w;
+  }
+  if (a.ring2) {
+    const L2 = lineOf(a, "ring2");
+    const R5 = outer + num(a.ring2Gap, 0, 40, 2);
+    shadows.push(`0 0 0 ${px(R5 + L2.w)} ${L2.c}`);
+    if (R5 > 0) shadows.unshift(`0 0 0 ${px(R5)} var(--lrt-bg, transparent)`);
+  }
+  const G2 = num(a.glowSize, 0, 80, 14), ga = num(a.glowAlpha, 0, 100, 85);
+  const gc = (al) => colour2(a.glowColor, a.glowHex, al);
+  if (a.glow === "soft") shadows.push(`0 0 ${px(G2 * 0.43)} ${gc(ga)}`, `0 0 ${px(G2)} ${gc(ga * 0.53)}`);
+  if (a.glow === "strong") shadows.push(`0 0 ${px(G2 * 1.4)} ${px(G2 * 0.35)} ${gc(ga)}`);
+  if (a.glow === "drop") shadows.push(`0 ${px(G2 * 0.4)} ${px(G2)} rgb(0 0 0 / ${ga / 100})`);
+  if (a.glow === "hard") shadows.push(`${px(G2 * 0.35)} ${px(G2 * 0.35)} 0 ${a.glowColor === "accent" && !a.glowHex ? `rgb(0 0 0 / ${ga / 100})` : gc(ga)}`);
+  if (a.glow === "custom") {
+    const r = parseShadow(a.glowCss);
+    if (r.ok) shadows.push(r.value);
+  }
+  if (shadows.length) d.push(`box-shadow: ${shadows.join(", ")} !important;`);
+  return d.length ? `${S4} { ${d.join(" ")} }` : "";
+}
 function avatarCss(p, pieceOf2, kind) {
   const S0 = "html.lrt-on.lrt-avs:not(#lrtx) #chat .mes .avatar";
+  if (kind === "own" && isFamily("avatar", frameOf(p, pieceOf2))) return overFrameCss(p) + "\n" + previewCss(p, pieceOf2, kind, [], S0);
   if (kind === "none" || kind === "own") return previewCss(p, pieceOf2, kind, [], S0);
   const a = { ...AV_DEFAULTS, ...p.av || {} };
   const c = p.chat || {};
@@ -14003,16 +15017,18 @@ var EDGE = { quest: "--q-edge", mystic: "--my-line", amber: "--amb-bezel", ink: 
 var LINES2 = ["solid", "double", "dashed", "dotted", "groove", "ridge", "inset", "outset"];
 var px2 = (n) => `${+Number(n).toFixed(2)}px`;
 function colour3(role, hex3, alpha, look) {
-  const ROLE4 = {
+  const ROLE5 = {
     edge: `var(${EDGE[look] || "--lrt-line"}, var(--lrt-line, rgb(255 255 255 / .1)))`,
     accent: "var(--lrt-accent, #c9a14a)",
     warm: "var(--lrt-warm, var(--lrt-accent))",
     accent2: "var(--lrt-accent2, var(--lrt-accent))",
     text: "var(--lrt-text, #ddd)",
     line: "var(--lrt-line-strong, var(--SmartThemeBorderColor))",
-    speaker: "var(--lrt-speaker, var(--lrt-accent-line, var(--lrt-accent, #c9a14a)))"
+    speaker: "var(--lrt-speaker, var(--lrt-accent-line, var(--lrt-accent, #c9a14a)))",
+    quote: "var(--lrt-quote, var(--SmartThemeQuoteColor, var(--lrt-accent, #c9a14a)))"
+    // 3.81
   };
-  const base = role === "custom" ? okColor(hex3) || ROLE4.accent : ROLE4[role] || ROLE4.accent;
+  const base = role === "custom" ? okColor(hex3) || ROLE5.accent : ROLE5[role] || ROLE5.accent;
   const a = num(alpha, 0, 100, 100);
   return a >= 100 ? base : `color-mix(in srgb, ${base} ${a}%, transparent)`;
 }
@@ -14048,13 +15064,14 @@ function shadowOf(b, look) {
   }
   return "";
 }
+var overLine = (p) => LINE_DESIGNS.includes(pieceOf(p, "layout")) || !PORT_LOOKS.includes(p.look);
 function boxCss(p, { box, fam: fam2 }) {
-  const v = valuesOf2(p), b = v.box, look = p.look;
+  const v = valuesOf(p), b = v.box, look = p.look;
   const S4 = fam2 ? "html.lrt-on.lrt-famlay:not(#lrtx):not(#lrty) #chat .mes" : "html.lrt-on:not(.lrt-famlay):not(#lrtx) #chat .mes > .mes_block";
   const SR = fam2 ? 'html.lrt-on.lrt-famlay.lrt-cl-right:not(#lrtx):not(#lrty) #chat .mes[is_user="true"]' : 'html.lrt-on.lrt-cl-right:not(.lrt-famlay):not(#lrtx) #chat .mes[is_user="true"] > .mes_block';
   const LITE = fam2 ? "html.lrt-on.lrt-famlay.lrt-ph-lite-shadow:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes" : "html.lrt-on.lrt-ph-lite-shadow:not(.lrt-famlay):not(#lrtx):not(#lrty) #chat .mes > .mes_block";
   const PV2 = "#lrt-body .lrt-pv-mes", PVR = "#lrt-body .lrt-pv-user";
-  const own = presetOf2(look).box;
+  const own = presetOf(look).box;
   const drawn2 = LOOK_DRAWS.has(look) && !fam2;
   const rules = [], pv = [];
   const borderRules = (sel2, selR) => {
@@ -14085,6 +15102,13 @@ function boxCss(p, { box, fam: fam2 }) {
     if (box && sh && !(drawn2 && sameGroup(b, own, SHADOW_KEYS))) rules.push(`${S4} { box-shadow: ${sh} !important; }`, `@media (max-width: 1000px) { ${LITE} { box-shadow: none !important; } }`);
     if (sh) pv.push(`${PV2} { box-shadow: ${sh}; }`);
   }
+  if (fam2 && v.border === "look" && overLine(p)) {
+    const d = [], edge = okColor(b.dEdge), t = Number(b.dThick);
+    if (edge) d.push(`border-color: ${edge} !important;`);
+    if (Number.isFinite(t) && t >= 0) d.push(`border-width: ${px2(Math.min(t, 12))} !important;`);
+    if (d.length) rules.push(`html.lrt-on.lrt-famlay:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes { ${d.join(" ")} }`);
+  }
+  if (b.fill === "none") rules.push(`${S4} { background: transparent !important; background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`);
   const pad = Number(b.pad) || 0;
   if (pad > 0) {
     const pp = `${Math.round(pad * 0.75)}px ${pad}px`;
@@ -14116,14 +15140,14 @@ var FONTS2 = { ui: "var(--lrt-font-ui, var(--mainFontFamily))", chat: "var(--lrt
 var px3 = (n) => `${+Number(n).toFixed(2)}px`;
 var mix2 = (c, a) => a >= 100 ? c : `color-mix(in srgb, ${c} ${a}%, transparent)`;
 function colour4(role, hex3, alpha, area, modern) {
-  const ROLE4 = {
+  const ROLE5 = {
     edge: EDGE2[area] || (modern ? MODERN_EDGE : ST_EDGE),
     accent: "var(--lrt-accent, #c9a14a)",
     warm: "var(--lrt-warm, var(--lrt-accent))",
     text: "var(--lrt-text, #ddd)",
     line: "var(--lrt-line-strong, var(--SmartThemeBorderColor))"
   };
-  const base = role === "custom" ? okColor(hex3) || ROLE4.accent : ROLE4[role] || ROLE4.accent;
+  const base = role === "custom" ? okColor(hex3) || ROLE5.accent : ROLE5[role] || ROLE5.accent;
   return mix2(base, num(alpha, 0, 100, 100));
 }
 function fillOf(c, area, modern) {
@@ -14191,7 +15215,7 @@ function decls(c, area, modern) {
 }
 var bang = (list2) => list2.map((d) => d + " !important").join("; ");
 function compCss(p) {
-  const v = valuesOf4(p);
+  const v = valuesOf3(p);
   if (v.design !== "values") return overDesignCss(p, v);
   const c = { ...COMP_DEFAULTS, ...v.comp }, area = compArea(p), own = lookComp(ROW_LOOKS.includes(area) ? "none" : area, p);
   const S4 = "html.lrt-on:not(#lrtx):not(#lrty) #form_sheld #send_form";
@@ -14265,7 +15289,7 @@ var SPACES = { normal: "normal", wide: ".04em", wider: ".12em" };
 var SIZES = { small: ".82em", normal: "1em", large: "1.15em" };
 var px4 = (n) => `${+Number(n).toFixed(2)}px`;
 var mix3 = (c, a) => a >= 100 ? c : `color-mix(in srgb, ${c} ${a}%, transparent)`;
-var ROLE2 = {
+var ROLE3 = {
   line: "var(--lrt-line-strong, var(--SmartThemeBorderColor))",
   accentline: "var(--lrt-accent-line, var(--lrt-accent))",
   accent: "var(--lrt-accent, #c9a14a)",
@@ -14273,7 +15297,7 @@ var ROLE2 = {
   text: "var(--lrt-text, #ddd)",
   muted: "var(--lrt-muted, var(--lrt-text))"
 };
-var colour5 = (role, hex3, alpha) => mix3(role === "custom" ? okColor(hex3) || ROLE2.accent : ROLE2[role] || ROLE2.accent, num(alpha, 0, 100, 100));
+var colour5 = (role, hex3, alpha) => mix3(role === "custom" ? okColor(hex3) || ROLE3.accent : ROLE3[role] || ROLE3.accent, num(alpha, 0, 100, 100));
 function shadowOf3(c) {
   const S4 = num(c.shadowSize, 0, 80, 20), a = num(c.shadowAlpha, 0, 100, 40);
   const col = colour5(c.shadowColor, c.shadowHex, a);
@@ -14332,8 +15356,7 @@ function headDecls(c) {
 }
 var bang2 = (list2) => list2.map((x) => x + " !important").join("; ");
 function panCss(p) {
-  const v = valuesOf5(p);
-  if (v.design !== "values") return "";
+  const v = valuesOf4(p);
   const c = { ...PAN_DEFAULTS, ...v.pan };
   const pops = (p.iface?.popups || "follow") === "follow";
   const H = "html.lrt-on:not(#lrtx):not(#lrty)";
@@ -14356,7 +15379,7 @@ function panCss(p) {
 // src/theme/barcss.js
 var px5 = (n) => `${+Number(n).toFixed(2)}px`;
 var mix4 = (c, a) => a >= 100 ? c : `color-mix(in srgb, ${c} ${a}%, transparent)`;
-var ROLE3 = {
+var ROLE4 = {
   line: "var(--lrt-line-strong, var(--SmartThemeBorderColor))",
   accentline: "var(--lrt-accent-line, var(--lrt-accent))",
   accent: "var(--lrt-accent, #c9a14a)",
@@ -14364,7 +15387,7 @@ var ROLE3 = {
   text: "var(--lrt-text, #ddd)",
   muted: "var(--lrt-muted, var(--lrt-text))"
 };
-var colour6 = (role, hex3, alpha = 100) => mix4(role === "custom" ? okColor(hex3) || ROLE3.accent : ROLE3[role] || ROLE3.accent, num(alpha, 0, 100, 100));
+var colour6 = (role, hex3, alpha = 100) => mix4(role === "custom" ? okColor(hex3) || ROLE4.accent : ROLE4[role] || ROLE4.accent, num(alpha, 0, 100, 100));
 function barCss(p) {
   const b = { ...BAR_DEFAULTS, ...p.bar || {} }, out = [];
   const R5 = "html.lrt-on:where(.lrt-menu-rail) #top-settings-holder:not(#lrtx):not(#lrty)";
@@ -14669,11 +15692,11 @@ var FX = { left: 0, center: 0.5, right: 1 };
 function avImageCss(p) {
   const c = p.chat || {}, out = [];
   const fy = FY[c.avFocusY], fx = FX[c.avFocusX] ?? 0.5;
-  const zoom = num(c.avZoom, 100, 300, 100) / 100;
-  if (fy !== void 0 || zoom > 1) {
+  const zoom2 = num(c.avZoom, 100, 300, 100) / 100;
+  if (fy !== void 0 || zoom2 > 1) {
     const y = fy ?? 0.5, d = [`object-fit: cover`, `object-position: ${fx * 100}% ${y * 100}%`];
-    if (zoom > 1) {
-      const cut = (1 - 1 / zoom) * 100, r = (v) => +v.toFixed(2);
+    if (zoom2 > 1) {
+      const cut = (1 - 1 / zoom2) * 100, r = (v) => +v.toFixed(2);
       d.push(`object-view-box: inset(${r(cut * y)}% ${r(cut * (1 - fx))}% ${r(cut * (1 - y))}% ${r(cut * fx)}%)`);
     }
     out.push(`${IMG} { ${d.map((x) => x + " !important").join("; ")}; }`);

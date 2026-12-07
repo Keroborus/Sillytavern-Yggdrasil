@@ -2,7 +2,7 @@
 // Extensions drawer. Pages in a sidebar, each page's sections as tabs, a live preview on the pages
 // about the chat, and a gold dot and a reset arrow on every setting changed from the theme's start.
 
-import { PAGES, PREVIEW_PAGES, windowHtml } from './template.js';
+import { PAGES, PART_PAGES, PREVIEW_PAGES, windowHtml } from './template.js';
 import { bindWindow, commit, isBuilt, setBuilt, syncPanel } from './panel.js';
 import { DEFAULT_PROFILES, ICON_DEFAULTS, LAYOUT_DEFAULTS, isModern } from '../settings/defaults.js';
 import { active, effectiveId, layout, migrate, remigrate, store, ui } from '../settings/store.js';
@@ -12,8 +12,9 @@ import { assetUrl } from '../util/fresh.js';
 import { esc } from '../util/dom.js';
 import { frameOf, presetValue, setFrame, settle } from '../settings/avatar.js';
 import { partOf } from './partpanel.js';
+import { bindChoices, endTry, renderChoices } from './stylespanel.js';   // 3.82, 3.83
 import { pieceOf } from '../settings/registry.js';
-import { mountPreview, rebuild as rebuildPreview, schedule as schedulePreview, setFocus as setPreviewFocus } from './stpreview.js';
+import { mountPreview, rebuild as rebuildPreview, schedule as schedulePreview, setFocus as setPreviewFocus, setZoom as setPreviewZoom } from './stpreview.js';
 
 const $id = id => document.getElementById(id);
 const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
@@ -111,6 +112,7 @@ function refreshMarks() {
     }
     for (const pill of body.querySelectorAll('.lrt-cz-pill')) pill.classList.toggle('is-changed', !!counts[pill.dataset.page + '|' + pill.dataset.sec]);
     renderCards(counts);
+    renderChoices();   // 3.82
     syncPreview();
     const cur = currentSec();
     $id('lrt-cz-tabreset')?.toggleAttribute('disabled', !cur || !cur.querySelector('.lrt-item.is-changed'));
@@ -151,14 +153,84 @@ function renderCards(counts) {
 const syncPreview = () => schedulePreview();
 
 // -------------------------------------------------------- pages, tabs ---
-let page = 'overview';
+let page = 'home';
 const currentSec = () => $id('lrt-body')?.querySelector(`.lrt-tab-panel[data-tab-panel="${page}"] .lrt-sec.is-current`);
 const remember = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not available */ } };
 const recall = k => { try { return localStorage.getItem(k); } catch { return null; } };
 
-function showPage(id, secId, sel) {
+// 3.84: each part page holds its part's rows, moved from the old pages: { page: [section ids] }
+const PART_ROWS = {
+    'p-box': ['box', 'pcard', 'decor', 'chatparts', 'thinking'], 'p-avatar': ['avatars', 'avextras', 'details', 'banner', 'speakers', 'onechar'],
+    'p-names': ['name'], 'p-text': ['families', 'msgtext', 'speech', 'actions', 'uitext'], 'p-breaks': ['breaks'], 'p-comp': ['composer'],
+    'p-pan': ['iface', 'panels', 'panellooks'], 'p-bar': ['rail', 'railicons', 'railbtns'], 'p-bg': ['bgpic', 'scene', 'wallpaper', 'chattint'],
+    'p-icons': ['icons', 'iconswaps'], 'p-colours': ['palette', 'maincol', 'allcol'],
+};
+function moveRows(body) {
+    for (const [pg, secs] of Object.entries(PART_ROWS)) {
+        const panel = body.querySelector(`.lrt-tab-panel[data-tab-panel="${pg}"]`);
+        if (!panel) continue;
+        for (const id of secs) {
+            const sec = body.querySelector(`.lrt-tab-panel .lrt-sec[data-sec="${id}"]`);
+            if (!sec) continue;
+            sec.dataset.origPage = sec.closest('.lrt-tab-panel').dataset.tabPanel;
+            sec.classList.add('lrt-row-sec');
+            panel.append(sec);
+        }
+    }
+}
+const isPart = id => PART_PAGES.some(([, pid]) => pid === id);
+/** Open a part page's rows (Edit rows), and show one of them */
+export function showRows(on = true, secId) {
+    const panel = $id('lrt-body')?.querySelector(`.lrt-tab-panel[data-tab-panel="${page}"]`);
+    if (!panel || !isPart(page)) return;
+    // 3.84.1: Edit rows is an editor beside the preview (the gallery steps aside), not rows under it
     const body = $id('lrt-body');
-    if (!body.querySelector(`.lrt-tab-panel[data-tab-panel="${id}"]`)) id = 'overview';
+    panel.classList.toggle('show-rows', on);
+    body.classList.toggle('lrt-cz-editing', on);
+    const first = secId ? panel.querySelector(`.lrt-sec[data-sec="${secId}"]`) : panel.querySelector('.lrt-row-sec');
+    if (first) setPreviewFocus(first.dataset.origPage, first.dataset.sec);
+    body.querySelector('.lrt-cz-content').scrollTop = 0;
+    const sc = body.querySelector('.lrt-cz-scroll');
+    sc.scrollTop = 0;
+    if (on && secId && first) first.scrollIntoView({ block: 'start' });
+    refreshMarks();
+    schedulePreview();
+}
+function showPage(id, secId, sel) {
+    endTry();   // 3.83
+    const body = $id('lrt-body');
+    // 3.84: an old page|section (a link, the preview's parts) goes to the page that holds that section now
+    if (secId) { const at = body.querySelector(`.lrt-tab-panel .lrt-sec[data-sec="${secId}"]`)?.closest('.lrt-tab-panel')?.dataset.tabPanel; if (at) id = at; }
+    if (!body.querySelector(`.lrt-tab-panel[data-tab-panel="${id}"] > .lrt-sec`)) id = 'home';
+    if (isPart(id)) {
+        page = id;
+        clearSearch();
+        body.querySelectorAll('.lrt-nav').forEach(b => { const on = b.dataset.tab === id; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
+        body.querySelectorAll('.lrt-tab-panel').forEach(pn => { pn.hidden = pn.dataset.tabPanel !== id; });
+        body.dataset.page = id;
+        body.classList.add('lrt-cz-haspv', 'lrt-cz-partpg');
+        setPreviewZoom(['p-box', 'p-avatar', 'p-names', 'p-text', 'p-breaks', 'p-comp'].includes(id) ? 'chat' : 'all');
+        body.querySelector('.lrt-cz-tabs').innerHTML = '';
+        body.querySelector('.lrt-cz-tabhead').hidden = true;
+        remember('lrt-cz-page', id);
+        const panel = body.querySelector(`.lrt-tab-panel[data-tab-panel="${id}"]`);
+        const rowsOn = !!secId;
+        panel.classList.toggle('show-rows', rowsOn);
+        body.classList.toggle('lrt-cz-editing', rowsOn);
+        const first = panel.querySelector(secId ? `.lrt-sec[data-sec="${secId}"]` : '.lrt-row-sec');
+        if (first) setPreviewFocus(first.dataset.origPage, first.dataset.sec);
+        body.querySelector('.lrt-cz-scroll').scrollTop = 0; body.querySelector('.lrt-cz-content').scrollTop = 0;
+        refreshMarks();
+        if (secId && first) {
+            const hit = sel ? [...first.querySelectorAll(sel)].map(el => el.closest('.lrt-item') || el).find(el => el.offsetParent) : null;
+            (hit || first).scrollIntoView({ block: hit ? 'center' : 'start' });
+            if (hit) { hit.classList.remove('lrt-flash'); void hit.offsetWidth; hit.classList.add('lrt-flash'); setTimeout(() => hit.classList.remove('lrt-flash'), 1600); }
+        }
+        schedulePreview();
+        return;
+    }
+    body.classList.remove('lrt-cz-partpg', 'lrt-cz-editing');
+    setPreviewZoom('all');
     page = id;
     clearSearch();
     body.querySelectorAll('.lrt-nav').forEach(b => { const on = b.dataset.tab === id; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
@@ -187,7 +259,7 @@ function showTab(secId, sel) {
     secs.forEach(s => s.classList.toggle('is-current', s === sec));
     setPreviewParts(sec.dataset.sec);
     body.querySelectorAll('.lrt-cz-pill').forEach(b => { const on = b.dataset.sec === sec.dataset.sec; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
-    body.querySelector('.lrt-cz-tabhead').hidden = page === 'overview';
+    body.querySelector('.lrt-cz-tabhead').hidden = ['overview', 'home', 'themes', 'styles'].includes(page);
     remember('lrt-cz-tab-' + page, sec.dataset.sec);
     const scroll = body.querySelector('.lrt-cz-scroll');
     if (!sel) { scroll.scrollTop = 0; refreshMarks(); return; }
@@ -245,7 +317,9 @@ function loadCss() {
 function build() {
     loadCss();
     document.body.insertAdjacentHTML('beforeend', windowHtml());
+    moveRows($id('lrt-body'));   // 3.84: before the bindings and the first sync
     bindWindow();
+    bindChoices();   // 3.82
     setBuilt(refreshMarks);
     mountPreview($id('lrt-cz-stage'), w => goTo(w));
     const cz = $id('lrt-cz'), body = $id('lrt-body');
@@ -297,7 +371,7 @@ export function openCustomize(pg) {
     cz.classList.remove('is-peeking');
     document.documentElement.classList.add('lrt-cz-open');
     if (!wasOpen) { syncPanel(); rebuildPreview(); }
-    if (pg || first || !wasOpen) showPage(pg || recall('lrt-cz-page') || 'overview');
+    if (pg || first || !wasOpen) showPage(pg || 'home');   // 3.82: opens on Home
 }
 function peek(on) {
     const cz = $id('lrt-cz');
@@ -310,6 +384,7 @@ function peek(on) {
 export function closeCustomize() {
     const cz = $id('lrt-cz');
     if (!cz) return;
+    endTry();   // 3.83
     cz.hidden = true;
     cz.classList.remove('is-peeking');
     document.documentElement.classList.remove('lrt-cz-open');

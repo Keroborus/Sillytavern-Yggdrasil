@@ -13,6 +13,7 @@ import { isFamily, lookName, optionLabel, pieceOf } from '../settings/registry.j
 import { AVATAR_SHAPES, OWN_LOOKS } from '../settings/defaults.js';
 import { PORT_LOOKS } from '../settings/ports.js';
 import { ctx } from '../st.js';
+import { listable } from '../settings/picks.js';   // 3.80
 import { esc } from '../util/dom.js';
 import { commit, syncPanel } from './panel.js';
 
@@ -38,16 +39,18 @@ export const PARTS = {
         },
     },
     box: {
-        noun: 'message box', test: /^(box\.|chat\.(mesBorder|mesShadow)$)/, stylesKey: 'boxStyles',
+        noun: 'message box', test: /^(box\.|chat\.(mesBorder|mesShadow|style|mesSurface|mesEdge|userSide|cornerMirror)$|chat\.mesCorner(\.|$)|onbox\.shape)/, stylesKey: 'boxStyles',
         fromOf: B.fromOf, setFrom: (p, id) => { p.box.from = id; },
         changed: p => B.changedPaths(p), startFrom: (p, id, keep) => B.startFrom(p, id, keep),
         presetValue: (p, path) => B.presetValue(p, path), write: (p, path, v) => B.writePath(p, path, v),
         values: p => B.valuesOf(p), read: B.readPath,
         reasons: p => B.reasons(p), settle: () => '',
-        snapshot: p => { const v = B.valuesOf(p); return { border: v.border, depth: v.depth, box: { ...v.box, from: '' } }; },
-        LABEL: { 'box.pad': 'Space inside', 'chat.mesBorder': 'Border drawn from', 'chat.mesShadow': 'Depth drawn from', 'box.border': 'Border', 'box.line': 'Border line', 'box.thick': 'Border thickness', 'box.color': 'Border colour', 'box.alpha': 'Border strength', 'box.sides': 'Which sides', 'box.css': 'Custom border', 'box.inner': 'Inner line', 'box.shadow': 'Shadow or glow', 'box.shadowSize': 'Shadow size', 'box.shadowColor': 'Shadow colour', 'box.shadowCss': 'Custom shadow' },
+        snapshot: p => { const v = B.valuesOf(p); return { border: v.border, depth: v.depth, box: { ...v.box, from: '' }, msg: { ...v.msg }, shape: { ...v.shape } }; },
+        LABEL: { 'chat.style': 'Look', 'chat.mesSurface': 'Surface', 'chat.mesEdge': 'Paper edge', 'chat.userSide': 'Alternate sides', 'chat.mesCorner': 'Corners', 'chat.cornerMirror': 'Mirror corners', 'onbox.shape': 'Box shape', 'onbox.shapeDepth': 'Shape depth', 'onbox.shapeLine': 'Shape outline', 'onbox.shapeColor': 'Shape colour', 'onbox.shapeWidth': 'Shape thickness', 'onbox.shapeGlow': 'Shape glow', 'box.fill': 'Fill', 'box.pad': 'Space inside', 'chat.mesBorder': 'Border drawn from', 'chat.mesShadow': 'Depth drawn from', 'box.border': 'Border', 'box.line': 'Border line', 'box.thick': 'Border thickness', 'box.color': 'Border colour', 'box.alpha': 'Border strength', 'box.sides': 'Which sides', 'box.css': 'Custom border', 'box.inner': 'Inner line', 'box.shadow': 'Shadow or glow', 'box.shadowSize': 'Shadow size', 'box.shadowColor': 'Shadow colour', 'box.shadowCss': 'Custom shadow' },
         show(path, v) {
             const src = [['values', 'The rows'], ['look', "The design's own"]];
+            if (path === 'chat.mesCorner') { try { const c = JSON.parse(v); return c.mode === 'custom' ? `${c.tl} ${c.tr} ${c.br} ${c.bl}px${c.cut ? ', cut' : ''}` : 'Theme default'; } catch { return v; } }
+            if (path === 'box.fill') return v === 'none' ? 'None' : "The look's own";
             return name({ 'chat.mesBorder': [...src, ...B.BOX_BORDER_ART], 'chat.mesShadow': [...src, ...B.BOX_SHADOW_ART], 'box.line': B.BOX_LINES, 'box.color': B.BOX_COLORS, 'box.sides': B.BOX_SIDES, 'box.shadow': B.BOX_SHADOWS, 'box.shadowColor': B.BOX_COLORS }[path] || [], v);
         },
     },
@@ -113,8 +116,9 @@ export const PARTS = {
 };
 export const partOf = path => Object.values(PARTS).find(pt => pt.test.test(path));
 const myStyles = part => store()[part.stylesKey] || {};
-const styleName = (part, id) => id === 'none' ? 'Plain' : id?.startsWith('my:') ? (myStyles(part)[id.slice(3)]?.name || 'Your style') : lookName(id);
-const choicesFor = part => [['none', 'Plain'], ...OWN_LOOKS.map(id => [id, lookName(id)]), ...PORT_LOOKS.map(id => [id, lookName(id)]), ...Object.entries(myStyles(part)).map(([id, m]) => ['my:' + id, m.name || 'My style'])];
+const boxStyleName = id => B.BOX_STYLES.find(([k]) => k === id)?.[1];   // 3.81
+const styleName = (part, id) => id === 'none' ? 'Plain' : id?.startsWith('my:') ? (myStyles(part)[id.slice(3)]?.name || 'Your style') : boxStyleName(id) || lookName(id);
+const choicesFor = part => [['none', 'Plain'], ...(part === PARTS.box ? B.BOX_STYLES.map(([id, nm]) => [id, nm]) : []), ...OWN_LOOKS.map(id => [id, lookName(id)]), ...PORT_LOOKS.map(id => [id, lookName(id)]), ...Object.entries(listable(myStyles(part))).map(([id, m]) => ['my:' + id, m.name || 'My style'])];
 
 // ------------------------------------------------------------- sync ---
 /** Everything on these pages that isn't a plain bound control. Called from syncPanel and after each change */
@@ -310,7 +314,8 @@ export function bindParts() {
 export function styleChosen(p, look, keep = true) {
     p.look = look;
     for (const part of Object.values(PARTS)) {
-        if (part.fromOf(p) !== look || !keep) part.startFrom(p, look, keep);
+        const to = part === PARTS.box ? B.starterBox(look) : look;   // 3.81: the look's starter box
+        if (part.fromOf(p) !== to || !keep) part.startFrom(p, to, keep);
         part.settle(p, '');
     }
 }

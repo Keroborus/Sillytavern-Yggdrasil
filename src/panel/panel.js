@@ -26,6 +26,8 @@ import { VERSION } from '../settings/defaults.js';
 import { PORT_LOOKS } from '../settings/ports.js';
 import { drawingTakesColour, drawingTakesSize } from '../theme/text.js';
 import { isFamily, meetNeeds, optionLabel, partsOf, pieceOf, pieceOptions, recipe } from '../settings/registry.js';
+import { adoptStyles, stylesFor, syncAllPicks } from '../settings/picks.js';   // 3.80
+import { LINE_DESIGNS, STARTER_BOX, startFrom as startBox } from '../settings/box.js';   // 3.79, 3.81
 import { baseThemeActive, baseThemeInstalled, useBaseTheme } from '../features/basetheme.js';
 import { apply } from '../theme/apply.js';
 import { parseHex, readable } from '../util/color.js';
@@ -513,7 +515,7 @@ function syncMotion() {
 // every theme in the list, about 40 copies of a theme per step).
 let conflictTimer = 0;
 const queueConflicts = () => { clearTimeout(conflictTimer); conflictTimer = setTimeout(() => checkConflicts(), 400); };
-export function commit() { forgetShowing(); forgetUnsaved(); guardLocks(); guardPhoneShared(); save(); apply(); queueConflicts(); queueSyncSaved(); }
+export function commit() { forgetShowing(); forgetUnsaved(); guardLocks(); guardPhoneShared(); syncAllPicks(store()); save(); apply(); queueConflicts(); queueSyncSaved(); }
 
 // 3.62.2: a phone showing the computer's theme ("Same as the computer") never changes it. The first change made
 // on the phone (any dropdown, the Customize window…) is moved to a new theme for the phone, "<name> (phone)",
@@ -544,16 +546,19 @@ function guardPhoneShared() {
 // 3.50: locked themes. A change to a locked theme is undone at once; if it was the theme you are
 // editing, you are offered to keep the change as a new theme instead.
 let lockAsking = false;
-const sameTheme = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// 3.80: picks follow the theme's values (src/settings/picks.js), so they aren't compared
+const noPicks = p => { const { picks, ...rest } = p || {}; return rest; };
+const sameTheme = (a, b) => JSON.stringify(noPicks(a)) === JSON.stringify(noPicks(b));
 function guardLocks() {
     const s = store(), locks = s.locks ??= {};
     for (const [id, p] of Object.entries(s.profiles)) {
         if (!p.locked) continue;
         const l = locks[id] ??= { v: VERSION, p: structuredClone(p) };
         if (sameTheme(p, l.p)) continue;
-        const changed = structuredClone(p);
+        const changed = structuredClone(p), picks = p.picks;
         for (const k of Object.keys(p)) delete p[k];
         Object.assign(p, structuredClone(l.p));
+        if (picks) p.picks = picks;   // 3.80: recomputed from the restored values at the end of commit
         if (id === effectiveId()) offerLockedCopy(id, changed);
         else toastr.info(`"${p.name}" is locked, so it was left as it is.`);
     }
@@ -646,7 +651,7 @@ const P_UNITS = {
     'ctl.thick': 'px',
     'onbox.ornSize': 'px', 'onbox.ornInset': 'px', 'onbox.ornAlpha': '%', 'onbox.tabPad': 'px', 'onbox.shapeDepth': 'px', 'onbox.shapeWidth': 'px',
     'chat.avZoom': '%', 'chat.avTilt': '°',
-    'meta.pad': 'px', 'pcard.width': 'px', 'pcard.fade': '%', 'pcard.loreMax': '', 'colors.stripeA': '', 'breaks.dWidth': '%', 'breaks.dSpace': 'em', 'think.dSize': 'em', 'comp.dRadius': 'px', 'swc.size': 'px', 'swc.aSize': 'px', 'swc.gap': 'px',
+    'meta.pad': 'px', 'pcard.width': 'px', 'pcard.fade': '%', 'pcard.loreMax': '', 'colors.stripeA': '', 'breaks.dWidth': '%', 'breaks.dSpace': 'em', 'think.dSize': 'em', 'comp.dRadius': 'px', 'box.dThick': 'px', 'swc.size': 'px', 'swc.aSize': 'px', 'swc.gap': 'px',
     'pan.fillAlpha': '%', 'pan.blurSize': 'px', 'pan.thick': 'px', 'pan.alpha': '%', 'pan.shadowSize': 'px', 'pan.shadowAlpha': '%',
     'comp.fillAlpha': '%', 'comp.blurSize': 'px', 'comp.thick': 'px', 'comp.alpha': '%', 'comp.radius': 'px', 'comp.shadowSize': 'px', 'comp.shadowAlpha': '%',
 };
@@ -671,6 +676,7 @@ const VIRTUAL = {
     $hrcol: p => (drawingTakesColour(pieceOf(p, 'hr')) ? 'yes' : 'no'),
     $compdraw: p => (isFamily('composer', pieceOf(p, 'composer')) && p.iface?.composer !== 'values' ? 'yes' : 'no'),
     $thkdraw: p => (isFamily('thinking', pieceOf(p, 'thinking')) && p.chat?.thinking !== 'values' ? 'yes' : 'no'),
+    $boxd: p => (p.chat?.mesBorder !== 'look' || !isFamily('layout', pieceOf(p, 'layout')) ? 'no' : (LINE_DESIGNS.includes(pieceOf(p, 'layout')) || !PORT_LOOKS.includes(p.look)) ? 'line' : pieceOf(p, 'layout') === 'mosaic' ? 'tile' : 'plain'),   // 3.79
     $boxed: p => ['card', 'bubble', 'vn'].includes(messageLook(p)) ? 'yes' : 'no',
     $box: p => ['card', 'bubble', 'vn'].includes(messageLook(p)) || isFamily('layout', pieceOf(p, 'layout')) ? 'yes' : 'no',
     $avn: p => (avatarLook(p) === 'none' ? 'no' : 'yes'),   // 3.33
@@ -820,6 +826,7 @@ export async function applyStyle(look) {
         for (const k of Object.keys(p)) delete p[k];
         Object.assign(p, structuredClone(base), { name: keepName, builtin: false });
         remigrate();
+        if (STARTER_BOX[look]) startBox(p, STARTER_BOX[look], false);   // 3.81
     } else styleChosen(p, look, true);
     commit(); syncPanel();
     toastr.success(r === 2 ? `${p.name} now has all of ${styleLabel(look)}'s choices.` : `${p.name} now starts from ${styleLabel(look)}, with your changes kept.`);
@@ -842,10 +849,10 @@ export async function saveAsNewTheme() {
 }
 
 /** 3.72: a new theme of your own, made from a style (the styles are no longer copied into the theme list) */
-export async function newTheme() {
+export async function newTheme(look) {   // 3.82: look: the starter picked on the Themes page
     const s = store(), c = ctx(), p = active();
-    const pick = { look: p.look, name: '' };
-    const opts = FINISHES.map(([id, name]) => `<option value="${esc(id)}"${id === p.look ? ' selected' : ''}>${esc(name)}</option>`).join('');
+    const pick = { look: typeof look === 'string' && look ? look : p.look, name: '' };
+    const opts = FINISHES.map(([id, name]) => `<option value="${esc(id)}"${id === pick.look ? ' selected' : ''}>${esc(name)}</option>`).join('');
     const html = `<h3>New theme</h3>
       <p>A theme of your own, starting with every choice of a style. The style itself never changes.</p>
       <div class="lrt-newt" style="display:grid;grid-template-columns:auto 1fr;gap:.5em .8em;align-items:center;text-align:left">
@@ -870,6 +877,7 @@ export async function newTheme() {
     s.profiles[id] = t;
     if (isPhone()) s.phoneTheme = id; else s.active = id;
     remigrate();
+    if (STARTER_BOX[pick.look]) startBox(t, STARTER_BOX[pick.look], false);   // 3.81: the look's own box style
     await saveTheme(id);
     commit(); syncPanel(); syncSaved();
     toastr.success(`"${name}" made from ${styleLabel(pick.look)}.`);
@@ -982,7 +990,7 @@ export function bindDrawer() {
         commit(); syncPanel();
     });
     $('#lrt-export').on('click', () => {
-        const blob = new Blob([JSON.stringify({ yggdrasilProfile: true, profile: active() }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ yggdrasilProfile: true, profile: active(), styles: stylesFor(store(), active()) }, null, 2)], { type: 'application/json' });   // 3.80: with its styles
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = `Yggdrasil - ${active().name}.json`; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -1011,6 +1019,7 @@ export function bindDrawer() {
             if (!(data.yggdrasilProfile || data.asgardRailProfile) || !data.profile) throw new Error('not a Yggdrasil theme or recipe');
             const s = store(), id = uid();
             s.profiles[id] = { ...structuredClone(DEFAULT_PROFILES.gilded), ...data.profile, builtin: false, locked: false };
+            adoptStyles(s, s.profiles[id], data.styles, id);   // 3.80
             s.active = id; remigrate(); commit(); syncPanel();
             toastr.success('Theme imported');
         } catch (err) { toastr.error('Could not import: ' + err.message); }
@@ -1342,7 +1351,7 @@ export function bindWindow() {
         if (!q) { $('#lrt-search-none').prop('hidden', true); return; }
         const words = q.split(/\s+/);
         let n = 0;
-        body.find('.lrt-tab-panel .lrt-item').each(function () {
+        body.find('.lrt-tab-panel .lrt-item, .lrt-tab-panel .lrt-sc').each(function () {   // 3.82: style cards too
             const t = (this.textContent + ' ' + $(this).closest('.lrt-sec').find('> .lrt-sec-head').text()).toLowerCase();
             if (!words.every(w => t.includes(w))) return;
             n++;

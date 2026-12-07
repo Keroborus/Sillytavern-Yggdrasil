@@ -146,7 +146,7 @@ html.lrt-pc-layout-cyberdeck:not(#lrtx) #chat .mes_text {
     color: var(--deck-reply);
     font-size: calc((calc(var(--mainFontSize) * 1.0667)) * var(--lrt-text-k, 1));
     font-weight: 400;
-    line-height: 1.6;
+    line-height: calc(1.6 * var(--lrt-line-k, 1));
 }
 
 html.lrt-pc-layout-cyberdeck:not(#lrtx) #chat .mes[is_user="true"] .mes_text { color: var(--deck-foreground); }
@@ -161,7 +161,7 @@ html.lrt-pc-layout-cyberdeck:not(#lrtx) #chat .edit_textarea {
     background-color: var(--deck-well);
     color: var(--deck-foreground);
     font-size: calc(var(--mainFontSize) * 1.0667);
-    line-height: 1.6;
+    line-height: calc(1.6 * var(--lrt-line-k, 1));
 }
 
 html.lrt-pc-layout-cyberdeck:not(#lrtx) .mes_bias { color: var(--deck-muted); font-size: calc(var(--mainFontSize) * 0.8); font-weight: 400; }

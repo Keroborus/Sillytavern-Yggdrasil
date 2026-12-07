@@ -73,7 +73,7 @@ html.lrt-pc-layout-typewriter:not(#lrtx) #chat .mes_text {
     font-size: calc((var(--typewriter-text-size)) * var(--lrt-text-k, 1));
     font-variant-ligatures: none;
     font-weight: 400;
-    line-height: 1.7;
+    line-height: calc(1.7 * var(--lrt-line-k, 1));
     text-wrap: pretty;
 }
 

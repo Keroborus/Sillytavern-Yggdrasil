@@ -9,6 +9,7 @@
 //   p.chat.avFrame = 'ornate'                       Parchment's filigree frame
 //   p.av                                            everything else below (AV_DEFAULTS)
 
+import { listable } from './picks.js';   // 3.80
 import { ROW_LOOKS, OWN_LOOKS } from './defaults.js';
 import { PORT_LOOKS } from './ports.js';
 import { isFamily, optionLabel } from './registry.js';
@@ -84,7 +85,7 @@ const fullPreset = o => ({ kind: o.kind || 'picture', shape: o.shape || 'circle'
 
 /** The styles you can start from: [[id, label]] (Plain, Yggdrasil's, the brought-in ones, yours) */
 export function presetChoices(lookName) {
-    const mine = Object.entries(myStyles()).map(([id, m]) => ['my:' + id, m.name || 'My style']);
+    const mine = Object.entries(listable(myStyles())).map(([id, m]) => ['my:' + id, m.name || 'My style']);
     return [['none', 'Plain'], ...OWN_LOOKS.map(id => [id, lookName(id)]), ...PORT_LOOKS.map(id => [id, lookName(id)]), ...mine];
 }
 
@@ -228,7 +229,7 @@ export function reasons(p, pieceOf, aroundOf) {
     const famWhy = '';
     const ornWhy = v.frame === 'ornate' ? 'Parchment\'s frame draws its own lines' : '';
     const bWhy = ornWhy || (!a.border ? 'Border is off' : '');
-    const innerOff = cut ? 'Not with cut shapes' : v.frame === 'ornate' ? 'Parchment\'s frame already has inner lines' : '';
+    const innerOff = fam && k === 'own' ? 'The style\'s frame draws inside the picture itself' : cut ? 'Not with cut shapes' : v.frame === 'ornate' ? 'Parchment\'s frame already has inner lines' : '';
     const iWhy = innerOff || (!a.inner ? 'Inner border is off' : '');
     const own = (onWhy, more = '') => none ? NA : famWhy || onWhy || more;
     const custom = a.line === 'custom' ? parseLine(a.css) : null;

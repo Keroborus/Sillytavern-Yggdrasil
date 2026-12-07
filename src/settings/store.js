@@ -16,6 +16,7 @@ import { migrateSwc } from './swc.js';
 import { migrateOnbox } from './onbox.js';
 import { migratePcard, migrateLore } from './pcard.js';
 import { isFamily } from './registry.js';
+import { syncAllPicks } from './picks.js';   // 3.80
 const isFamilyAvatar = d => isFamily('avatar', d);
 /** 3.53, once per theme: Avatar → Size (shared by every theme) and Size in pixels (per theme) became one row,
  *  so a size other than the old default moves into a picture or letter with no size of its own; and a
@@ -362,13 +363,13 @@ export function store() {
     const { extensionSettings } = ctx();
     if (!extensionSettings[MODULE]) extensionSettings[MODULE] = structuredClone(DEFAULTS);
     const s = extensionSettings[MODULE];
-    if (!s.__migrated) { migrate(s); Object.defineProperty(s, '__migrated', { value: true, enumerable: false }); }
+    if (!s.__migrated) { migrate(s); Object.defineProperty(s, '__migrated', { value: true, enumerable: false }); syncAllPicks(s); }   // 3.80: picks need store() working, so after migrate
     if (!s.profiles[s.active]) s.active = Object.keys(s.profiles)[0];
     if (s.phoneTheme && !s.profiles[s.phoneTheme]) s.phoneTheme = '';
     return s;
 }
 // Re-run the fill-in after a profile is added from outside (import, restore).
-export function remigrate() { const s = store(); migrate(s); return s; }
+export function remigrate() { const s = store(); migrate(s); syncAllPicks(s); return s; }
 
 // ------------------------------------------------------ the theme showing ---
 // (3.0: one theme everywhere, switched by hand)

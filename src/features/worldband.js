@@ -29,7 +29,7 @@ const FOLD = ['extensionTopBarToggleConnectionProfiles', 'extensionTopBarChatMan
 // ------------------------------------------------------------------- data ---
 function latestTracker() {
     const chat = ctx()?.chat ?? [];
-    for (let i = chat.length - 1; i >= 0 && i >= chat.length - 12; i--) {
+    for (let i = chat.length - 1; i >= 0; i--) {   // 3.78.2: the newest anywhere, not only the last 12
         const t = chat[i]?.tracker;
         if (t && typeof t === 'object' && Object.keys(t).length) return t;
     }
@@ -79,6 +79,8 @@ function gather() {
         place: pick(t, 'Location', 'location'),
         weather: pick(t, 'Weather', 'weather'),
         elapsed: pick(t, 'TimeElapsed', 'timeElapsed'),
+        you: String(ctx()?.name1 || ''),
+        npcs: t?.NPCs && typeof t.NPCs === 'object' ? Object.keys(t.NPCs) : [],
         present: Array.isArray(t?.CharactersPresent) ? t.CharactersPresent.map(str).filter(Boolean) : str(t?.CharactersPresent).split(/\s*[,;]\s*/).filter(Boolean),
         lw: !!L,
         events: active,
@@ -153,19 +155,33 @@ function bandHtml(d) {
 }
 
 // ------------------------------------------------------------------ sheet ---
+// 3.78.2: drawn as the mockup was: tinted event cards coloured by kind, bars under each meter (the
+// loudest ones, the rest counted), "(you)" on your chip and a dashed chip for the others in the scene.
+const TIER_TONE = { world: 'gold', news: 'gold', cosmic: 'gold', rumor: 'violet', cast: 'violet' };
+const MOOD_SHOW = 5;
 function sheetHtml(d) {
-    const chips = d.present.map(n => `<span class="lrt-band-chip">${esc(n)}</span>`).join('');
+    const you = d.you.toLowerCase();
+    const named = new Set(d.present.map(n => n.toLowerCase()));
+    const others = d.npcs.filter(n => !named.has(n.toLowerCase())).length;
+    const chips = d.present.map(n => `<span class="lrt-band-chip">${esc(n)}${n.toLowerCase() === you ? ' <span class="lrt-band-mu">(you)</span>' : ''}</span>`).join('')
+        + (others ? `<span class="lrt-band-chip is-more" title="${esc(d.npcs.join(', '))}">+${others} other${others > 1 ? 's' : ''}</span>` : '');
     const scene = `<section class="lrt-band-col"><h3>The scene</h3>
         ${d.place ? `<div class="lrt-band-big">${esc(d.place)}</div>` : '<div class="lrt-band-none">No scene from Tracker yet.</div>'}
-        <div class="lrt-band-lines">${[d.time, d.weather, d.elapsed && `${d.elapsed} since the last reply`].filter(Boolean).map(esc).join('<br>')}</div>
+        <div class="lrt-band-lines">${[d.time, d.weather, d.elapsed && `${/^\d/.test(d.elapsed) ? '+' : ''}${d.elapsed} since the last reply`].filter(Boolean).map(esc).join('<br>')}</div>
         ${chips ? `<div class="lrt-band-chips">${chips}</div>` : ''}</section>`;
-    const mood = d.meters.length ? `<section class="lrt-band-col"><h3>World mood</h3>${d.meters.map(m => `
-        <div class="lrt-band-meter"><div><span>${esc(m.label)}</span><span>${m.low && m.high ? `${esc(m.low)} ↔ ${esc(m.high)}` : `${Math.round(m.value)}`}</span></div>
-        <div class="lrt-band-bar" role="img" aria-label="${esc(m.label)} ${Math.round(m.value)} of 100"><i style="width:${Math.max(0, Math.min(100, m.value))}%"></i></div></div>`).join('')}</section>` : '';
+    // the meters furthest from where they started come first; the rest are counted
+    const ms = d.meters.slice().sort((a, b) => Math.abs(b.value - (b.start ?? 50)) - Math.abs(a.value - (a.start ?? 50)));
+    const loud = ms[0];
+    const rest = ms.length - MOOD_SHOW;
+    const mood = ms.length ? `<section class="lrt-band-col"><h3>World mood</h3>${ms.slice(0, MOOD_SHOW).map(m => `
+        <div class="lrt-band-meter"><div><span>${esc(m.label)}</span><span>${m.low && m.high ? `${esc(m.low)} ↔ ${esc(m.high)}` : ''}</span></div>
+        <div class="lrt-band-bar" role="img" aria-label="${esc(m.label)} ${Math.round(m.value)} of 100"><span class="${m === loud ? 'is-loud' : ''}" style="width:${Math.max(2, Math.min(100, m.value))}%"></span></div></div>`).join('')}
+        ${rest > 0 ? `<div class="lrt-band-none">+${rest} more, holding steady</div>` : ''}</section>` : '';
     const evs = d.lw ? `<section class="lrt-band-col"><h3>Happening off-screen</h3>
-        ${d.events.length ? d.events.slice().reverse().map(ev => `<div class="lrt-band-ev${ev.stage === 'resolved' ? ' is-over' : ''}">
+        ${d.events.length ? d.events.slice().reverse().map(ev => `<div class="lrt-band-ev is-${TIER_TONE[ev.tier] || 'gold'}${ev.stage === 'resolved' ? ' is-over' : ''}">
             <span class="lrt-band-evk">${esc([TIER[ev.tier], ev.tier === 'world' && ev.severity, STAGE[ev.stage]].filter(Boolean).join(' · '))}${ev.pulled ? ' · in the story' : ''}</span>
-            <b>${esc(ev.title)}</b><span class="lrt-band-evt">${esc(stageText(ev))}</span></div>`).join('') : '<div class="lrt-band-none">Nothing happening right now.</div>'}
+            <span class="lrt-band-evh">${esc(ev.title)}</span>${stageText(ev) ? `<span class="lrt-band-evt">${esc(stageText(ev))}</span>` : ''}</div>`).join('') : '<div class="lrt-band-none">Nothing happening right now.</div>'}
+        ${d.writing && !d.writing.fail ? `<div class="lrt-band-none">Writing ${esc(d.writing.label)}…</div>` : ''}
         ${d.pending ? `<div class="lrt-band-none">${d.pending} waiting for your OK.</div>` : ''}
         ${window.LivingWorld?.open ? '<button type="button" class="lrt-band-lw">Open Living World</button>' : ''}</section>` : '';
     return `<div class="lrt-band-grip" aria-hidden="true"></div>${scene}${mood}${evs}`;
