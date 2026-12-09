@@ -10,6 +10,7 @@ import * as PN from '../settings/pan.js';
 import * as BR from '../settings/bar.js';
 import { active, store } from '../settings/store.js';
 import { isFamily, lookName, optionLabel, pieceOf } from '../settings/registry.js';
+import { builtInName } from '../settings/catalog.js';
 import { AVATAR_SHAPES, OWN_LOOKS } from '../settings/defaults.js';
 import { PORT_LOOKS } from '../settings/ports.js';
 import { ctx } from '../st.js';
@@ -117,8 +118,11 @@ export const PARTS = {
 export const partOf = path => Object.values(PARTS).find(pt => pt.test.test(path));
 const myStyles = part => store()[part.stylesKey] || {};
 const boxStyleName = id => B.BOX_STYLES.find(([k]) => k === id)?.[1];   // 3.81
-const styleName = (part, id) => id === 'none' ? 'Plain' : id?.startsWith('my:') ? (myStyles(part)[id.slice(3)]?.name || 'Your style') : boxStyleName(id) || lookName(id);
-const choicesFor = part => [['none', 'Plain'], ...(part === PARTS.box ? B.BOX_STYLES.map(([id, nm]) => [id, nm]) : []), ...OWN_LOOKS.map(id => [id, lookName(id)]), ...PORT_LOOKS.map(id => [id, lookName(id)]), ...Object.entries(listable(myStyles(part))).map(([id, m]) => ['my:' + id, m.name || 'My style'])];
+// 3.84.4: built-in styles are called what they are (catalog.js), the same as in the galleries
+const keyOf = part => Object.keys(PARTS).find(k => PARTS[k] === part);
+const builtName = (part, id) => builtInName(keyOf(part), id)[0];
+const styleName = (part, id) => id?.startsWith('my:') ? (myStyles(part)[id.slice(3)]?.name || 'Your style') : boxStyleName(id) || builtName(part, id);
+const choicesFor = part => [['none', builtName(part, 'none')], ...(part === PARTS.box ? B.BOX_STYLES.map(([id, nm]) => [id, nm]) : []), ...OWN_LOOKS.map(id => [id, builtName(part, id)]), ...PORT_LOOKS.map(id => [id, builtName(part, id)]), ...Object.entries(listable(myStyles(part))).map(([id, m]) => ['my:' + id, m.name || 'My style'])];
 
 // ------------------------------------------------------------- sync ---
 /** Everything on these pages that isn't a plain bound control. Called from syncPanel and after each change */

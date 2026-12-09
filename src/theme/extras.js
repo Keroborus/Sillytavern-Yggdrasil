@@ -206,7 +206,9 @@ export function extraClasses(p) {
     if (art && c.artHideMobile) on.add('lrt-art-hide-mobile');
     if (av === 'portrait' && c.rippleHideUser) on.add('lrt-ripple-hide-user');   // None beside your messages
     // 3.39: Border off: nothing else draws one either (Parchment's ornate frame keeps its own lines)
-    if (av !== 'own' && !p.av?.border && c.avFrame !== 'ornate') on.add('lrt-no-av-border');
+    // 3.84.6: …and not while a brought-in style's frame is on: it draws with the same layers (ink outline,
+    // holo ring, rose window, briar, tape, clip), which the user saw as the frames doing nothing
+    if (av !== 'own' && !p.av?.border && c.avFrame !== 'ornate' && !isFamily('avatar', pieceOf(p, 'avatar'))) on.add('lrt-no-av-border');
     if (c.justify) on.add('lrt-justify');
     if (c.details) on.add('lrt-hide-details');
     // 3.11: the thinking block (Theme default: Quiet, or a brought-in style's own)

@@ -39,7 +39,7 @@ export const ROW_PARTS = {
     names: {
         noun: 'Names', key: 'nameStyles', fromOf: N.fromOf, setFrom: (p, id) => { p.names ??= {}; p.names.from = id; },
         changed: p => N.changedPaths(p),
-        snapshot: p => ({ names: { ...N.valuesOf(p).names, from: '' } }),
+        snapshot: p => { const v = N.valuesOf(p); return { design: v.design, names: { ...v.names, from: '' } }; },
     },
     comp: {
         noun: 'Typing box', key: 'compStyles', fromOf: C.fromOf, setFrom: (p, id) => { p.comp ??= {}; p.comp.from = id; },

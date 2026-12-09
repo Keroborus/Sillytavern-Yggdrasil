@@ -15,7 +15,7 @@ export const SWC_DEFAULTS = {
     shape: 'own', fill: 'own', fillHex: '', border: 'own', borderHex: '', ink: 'own', inkHex: '',
     font: 'own', size: 0, bold: 'own', pad: { ...PAD_DEFAULT }, format: 'own',
 };
-export const SWC_LAYOUTS = [OWN1, ['around', '‹ 2/5 ›'], ['after', '‹ › 2/5'], ['before', '2/5 ‹ ›']];
+export const SWC_LAYOUTS = [OWN1, ['around', '‹ 2/5 ›'], ['after', '‹ › 2/5'], ['before', '2/5 ‹ ›'], ['numtop', '2/5 over ‹ ›'], ['numbottom', '‹ › over 2/5']];   // 3.84.9: stacked
 export const SWC_SIDES = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']];
 export const SWC_ASHAPES = [OWN1, ['plain', 'Plain'], ['square', 'Square'], ['rounded', 'Rounded'], ['round', 'Round'], ['plaque', 'Plaque'], ['slant', 'Slanted'], ['pixel', 'Pixel']];
 export const SWC_GLYPHS = [OWN1, ['chevron', '❯'], ['angle', '›'], ['caret', '▸'], ['arrow', '→'], ['custom', 'Your own']];

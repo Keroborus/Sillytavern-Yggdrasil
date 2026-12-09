@@ -2,6 +2,69 @@
 
 Newest first. The README describes the extension as it is now.
 
+## 3.84.9: decorations split up and shown on the portrait card; wax seal room; stacked swipes; sidebar
+
+- **Ornate details and Ornate chat bars are split up and moved:** Parchment's filigree corners are a Corner ornament ("Filigree (Parchment)", Message box → Decorations → Corner ornaments); its fleurons are **Names → Fleurons**; the gilded bars are **Typing box → Ornate chat bars**, on their own. "Ornate details" stays in Decorations only as **Parchment's gilding** (Parchment's own parts, rail and menus). Themes keep what they showed.
+- **Decorations show on the portrait card:** the card rested filigree corners, corner ornaments and wax seals, so on a theme with the card on (Modern) they never appeared. They now sit on the card's text side.
+- **Wax seals: Room above the seal**, extra space between the message and the seal so it doesn't sit over the text or buttons.
+- **Swipes: two stacked arrangements**, the number over the arrows or the arrows over the number.
+- **Sidebar:** Themes sits under Home, and the Chat, Around it and More headers stand out (larger, in the accent, with a rule).
+
+## 3.84.8: settings shared by every theme say so
+
+- Some settings aren't part of a theme: they're shared by every theme and save the moment you change them (the icon set, Panel looks, the world band, lore chips, the loading screen, phone and speed settings, Library cards). Changing one left Save greyed out with no word of why. Each such row now has an "all themes · saves itself" tag, and changing one shows "Saved for every theme" by Save for a moment. The Icons page's In use says the same.
+
+## 3.84.7: every part's cards show what you'll get, and trying them works everywhere
+
+- **Names** bring their font: Screen font, Pixel font, Handwritten and the rest were drawn in your theme's heading font. A brought-in name style also brings its design (Comic's caption box, Aphelion's foil, the gilt names), and glows that only their own theme defined get a stand-in. The Names page now also has **Where the name sits** (as the style has it, a tab on the box's top edge, or a folder tab above it).
+- **Names vs Text and fonts** say what each covers: Names is only the speaker's name; Text and fonts is the theme's fonts everywhere and the message text.
+- **Pointing at a card tries it** on Text and fonts, Scene breaks, Background, Icons and Colours too (it only worked on the six style parts).
+- **Scene breaks:** the list is the breaks that exist (24, each named for what it is), each card drawn by the break's own rules. Breaks that used to come out empty (most of the looks have no break of their own) are gone from the list; the four looks' drawn breaks (Signal blocks, Firefly, Rune sigil, Hatched gauge) now work on any theme, and a brought-in break no longer picks up the look's break sizes.
+- **Typing box, Panels and Rail and menu cards** are drawn in your theme's colours, in each look's material (corners, edge, finish). A style keeps your colours; the Colours page changes them.
+- **Console and Jewel panels:** the open rail button's icon shows (it took the accent and vanished into the accent fill).
+- **Rail and menu:** a brought-in rail (Papered column, Dark vellum, Typed page, Ruled sheet) no longer dresses the chat column on another theme.
+- **Background cards are pictures of the scenes**, and **Paw prints** shows (its prints were near-black, invisible on dark themes and under a background picture).
+- **Icon set cards show four of that set's own icons**; **Colours cards are a tiny message** in the palette (page, box, name, dialogue, text).
+- **Interface → World band** says it needs Living World and a Tracker, and its preview shows the band (with made-up news) over a message, not the whole screen. **Scrollbars** previews the chat in a short scrolling box.
+
+## 3.84.6: the brought-in avatar frames work on any theme; a tidier editor menu; clearer headings
+
+- **The brought-in avatar frames now show on Yggdrasil's own themes.** With the avatar's Border off, Yggdrasil hid the picture's extra layers, which is where these frames are drawn: Ink burst's ink outline, Holo ring, Gilded seal's gold seal, Briar cameo's frame, Rose window, the taped photo and the clipped print all came out bare. They're kept now.
+- **A frame brings its hover and print with it:** Ink burst's starburst, Briar cameo's climbing briar and rose, Holo ring's shimmer and so on, and the clipped print's greyscale. Taking the frame off takes them away.
+- **Ink burst's starburst grows with the avatar** and is no longer cut off by the picture's box.
+- **The taped photo, clipped print and scanline screen keep their square corners** (Yggdrasil rounded every small picture into a circle).
+- **Gilded seal's ring is pinned to the picture**, so it's centred whatever sets the picture's size or position.
+- **Holo ring's description** says what it is: a shimmering ring in your theme's colours (it's only a rainbow with Aphelion's own palettes).
+- **The editor's menu has two levels:** the part's sections (Box, Portrait card, Decorations, Buttons and swipes, Thinking), and under them the headings of the section you're in. Click a section, or scroll into it, and its headings show.
+- **Headings stand out in the editor:** a section is a large accent title with a rule under it; a heading inside it (The line you click, Arrows, Shape…) is bigger and bolder than the rows under it, with an accent bar.
+
+## 3.84.5: finding things in the editor; the preview shows the pagination; no gold rings
+
+- **Find in the editor.** Edit rows now has a "Find in Message box…" box (for whichever part you're on) that narrows the settings to the rows that match, and a menu of every heading in the part (BOX, Border, Space, Shape… PORTRAIT CARD, BUTTONS AND SWIPES…) to jump to; the heading you're in is lit as you scroll. Both stay in view above the settings.
+- **Padding rows say what they pad:** Space inside the box (its description says padding, so "padding" finds it), Swipe arrow padding, Swipe counter padding, Details padding and Name tab padding.
+- **The Message box preview shows the swipes and the swipe counter (pagination):** it now shows your message and the character's last one, which carries them.
+- **No more gold rings in the preview** round the part being edited; pointing at a part still outlines it.
+- **Gilded seal (Grimoire's avatar) sits straight:** its tick ring is centred on the picture at any avatar size.
+
+## 3.84.4: built-in styles called what they are; avatar cards that look like the avatar
+
+- **Every built-in style has a name and a description of what it looks like**, not the look it came from: for avatars, Plain circle, Lined circle, Clipped corner, Pointed arch, Neon hexagon, Deco octagon, Gilded seal, Taped photo and so on; for names, Engraved capitals, Readout, Screen font, Pixel font, Handwritten…; for the message box, typing box, panels and rail, what each is made of (Torn parchment, Night glass, Glow-edge glass, CRT screen, Leaded glass…). The look it came from is in the card's tooltip. The editor's "starts from" and Start from another style use the same names.
+- **Avatar cards show the avatar as drawn:** its shape (the cut shapes too), border colour and thickness, the gap, the outer ring, the glow, and the brought-in frames (the comic burst, scanlines, holo ring, gold seal, briar, rose window, taped photo, clipped print).
+- **Name cards use each style's own font and size.**
+
+## 3.84.3: one shape for browsing and editing; the scene fills the preview
+
+- **Browsing a part looks like editing it:** the part's card on the left (name, what it covers, + New style, In use) with the style cards scrolling under it, and the preview tall on the right. Edit rows swaps the style cards for the settings; **Back to styles** (top left of the settings) swaps them back.
+- **"Yours" is now "Current".**
+- **The scene fills the preview.** The preview tries the chat column at a few widths and keeps the one that shows the messages largest, centred, with your background edge to edge. It measures only what's drawn (a message row is the chat's full width even when its box is narrow), and fits again once pictures have loaded.
+- Nothing overlaps the style cards any more.
+
+## 3.84.2: a staged preview, and the part's card on the left
+
+- **The preview shows a small scene for the part, not your whole screen.** Message box, Avatar, Names and Text and fonts show two messages (the character's and yours) with nothing cut off: no rail, bar or typing box. Scene breaks shows the message with the break, Typing box the typing box under the end of a message. The scene is drawn with your real styles and framed as large as the space allows. Panels, Rail and menu, Background, Icons and Colours still show the whole screen.
+- **The left card holds the part:** its name, what it covers and + New style, then In use with Edit rows and Duplicate. The preview fills the rest of the width.
+- In the editor, the left becomes the settings and the preview stays where it is.
+
 ## 3.84.1: part pages closer to the mockup, Edit rows beside the preview
 
 - **The title row is above the preview:** the part's name and what it covers, with **+ New style** on the right. New style makes a style of your own from the one in use and opens its rows (for Text and fonts and Colours it saves the font set or palette).

@@ -104,8 +104,8 @@ export function compCss(p) {
             if (pv) out.push(`${sel} { background: ${fill} !important; }`);
             else {
                 // Parchment's ornate bar is drawn as a background image: keep it, change only the colour under it
-                out.push(`html.lrt-on:not(.lrt-ornate):not(#lrtx):not(#lrty) #form_sheld #send_form { background: ${fill} !important; background-image: none !important; }`);
-                out.push(`html.lrt-on.lrt-ornate:not(#lrtx):not(#lrty) #form_sheld #send_form { background-color: ${fill} !important; }`);
+                out.push(`html.lrt-on:not(.lrt-bars):not(#lrtx):not(#lrty) #form_sheld #send_form { background: ${fill} !important; background-image: none !important; }`);
+                out.push(`html.lrt-on.lrt-bars:not(#lrtx):not(#lrty) #form_sheld #send_form { background-color: ${fill} !important; }`);
             }
         }
         // the focus highlight: written with the border and shadow too, or theirs would cover the style's own

@@ -6,6 +6,12 @@
 
 import { PORT_LOOKS } from './ports.js';
 import { store } from './store.js';
+import { BUILTIN_FONT_SETS, LOOK_FONT_SET } from './pieces.js';
+import { isFamily } from './registry.js';
+
+// 3.84.7: a look's names, picked for another theme, bring that look's heading font (empty meant "this theme's
+// heading font", so Screen font or Pixel font on Modern came out in Modern's font)
+const lookFont = id => BUILTIN_FONT_SETS[LOOK_FONT_SET[id]]?.headingFont || '';
 
 export const NAMES_VALUES = {
     font: '', size: 1, weight: '600', case: 'none', spacing: 0, italic: false,
@@ -50,8 +56,8 @@ const OWN = {
 export const myNameStyles = () => store().nameStyles || {};
 export function presetOf(id) {
     if (id && id.startsWith('my:')) { const m = myNameStyles()[id.slice(3)]; if (m?.preset) return { design: m.preset.design || 'ygg', names: { ...NAMES_VALUES, ...m.preset.names } }; }
-    if (PORT_LOOKS.includes(id)) return { design: 'look', names: { ...NAMES_VALUES, ...(OWN[id] || {}) } };   // 3.76: its values, not blank
-    return { design: 'ygg', names: { ...NAMES_VALUES, ...(OWN[id] || OWN.none) } };
+    if (PORT_LOOKS.includes(id)) return { design: 'look', names: { ...NAMES_VALUES, ...(OWN[id] || {}), font: lookFont(id) } };   // 3.76: its values, not blank
+    return { design: 'ygg', names: { ...NAMES_VALUES, ...(OWN[id] || OWN.none), font: OWN[id] ? lookFont(id) : '' } };
 }
 /** What the style's own sheet draws, for the look in use */
 export const lookNames = look => ({ ...NAMES_VALUES, ...(OWN[look] || OWN.none) });
@@ -65,7 +71,9 @@ const same = (a, b) => (typeof a === 'number' || typeof b === 'number') ? Number
 export const presetValue = (p, path) => readPath(presetOf(fromOf(p)), path);
 export function changedPaths(p) {
     const now = valuesOf(p), pre = presetOf(fromOf(p));
-    return PRESET_PATHS.filter(path => !same(readPath(now, path), readPath(pre, path)));
+    // 3.84.7: an empty font on the theme's own look's names is that look's font (themes saved before then)
+    const ownFont = path => path === 'names.font' && !readPath(now, path) && fromOf(p) === p.look;
+    return PRESET_PATHS.filter(path => !ownFont(path) && !same(readPath(now, path), readPath(pre, path)));
 }
 export function writePath(p, path, v) { p.names ??= {}; p.names[path.slice(6)] = v; }
 export function startFrom(p, id, keep) {
@@ -78,6 +86,12 @@ export function startFrom(p, id, keep) {
         writePath(p, path, v);
     }
     p.names.from = id;
+    // 3.84.7: a brought-in style's names bring their design too (Comic's caption box, Aphelion's foil,
+    // Journal's ruled line…); any other style puts Yggdrasil's own back
+    const d = PORT_LOOKS.includes(id) ? id : presetOf(id).design;
+    p.pieces ??= {};
+    if (isFamily('names', d)) { if (p.pieces.names !== d) out.push('$design'); p.pieces.names = d; }
+    else if (isFamily('names', p.pieces.names)) { p.pieces.names = 'ygg'; out.push('$design'); }
     return out;
 }
 /** 3.41: once per theme. With "Custom name style" off the style drew the names, so the rows take the style's values. */

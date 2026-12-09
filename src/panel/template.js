@@ -301,8 +301,8 @@ const startSelects = () => `
 export const PART_PAGES = [
     ['box', 'p-box', 'Message box', 'fa-message', 'chat', 'The shell each message sits in: its look, fill, border, corners, shadow and space inside.'],
     ['avatar', 'p-avatar', 'Avatar', 'fa-circle-user', 'chat', 'The picture by each message: its kind, shape, frame, border and glow.'],
-    ['names', 'p-names', 'Names', 'fa-signature', 'chat', 'The name above each message: font, size, case, glow and underline.'],
-    ['text', 'p-text', 'Text and fonts', 'fa-font', 'chat', 'The font set, and the message text, dialogue and actions.'],
+    ['names', 'p-names', 'Names', 'fa-signature', 'chat', "Only the speaker's name on each message: its lettering (font, size, capitals, glow, underline), any name plate, and where it sits."],
+    ['text', 'p-text', 'Text and fonts', 'fa-font', 'chat', "The theme's fonts everywhere (headings, messages, menus), and how message text, dialogue and actions look. Names use the heading font unless Names picks its own."],
     ['breaks', 'p-breaks', 'Scene breaks', 'fa-minus', 'chat', 'The rule between scenes.'],
     ['comp', 'p-comp', 'Typing box', 'fa-keyboard', 'chat', 'Where you type, and its buttons.'],
     ['pan', 'p-pan', 'Panels', 'fa-window-maximize', 'around', "SillyTavern's settings panels, lists and pop-ups."],
@@ -317,7 +317,7 @@ function homePage() {
 }
 function partPages() {
     return PART_PAGES.map(([part, id, title, icon, , desc]) => page(id, title, '', section('gal-' + part, title, `
-        <div class="lrt-gal" data-part="${part}" data-title="${title}" data-icon="${icon}" data-desc="${desc.replace(/"/g, '&quot;')}"></div>`, { icon, cls: 'lrt-gal-sec' })).replace('class="lrt-tab-panel"', 'class="lrt-tab-panel lrt-part-page"')).join('');
+        <div class="lrt-gal" data-part="${part}" data-title="${title}" data-icon="${icon}" data-desc="${desc.replace(/"/g, '&quot;')}"></div>${part === 'names' ? '<div class="lrt-gal-place" data-seg="onbox.tab"></div>' : ''}`, { icon, cls: 'lrt-gal-sec' })).replace('class="lrt-tab-panel"', 'class="lrt-tab-panel lrt-part-page"')).join('');
 }
 function themesPage() {
     return page('themes', 'Themes', '', section('themes', 'Themes', `
@@ -384,7 +384,7 @@ function messagesPage() {
           ${partLine('box', 'inner', 'Inner line', 'A line inset into the box, like a frame inside a page', BOX_LINES, BOX_COLORS)}
           ${why('box.innerIn', pRange('box.innerIn', 'Inset', 'How far in from the edge', 0, 30, 1))}
           ${sub('Space')}
-          ${why('box.pad', pRange('box.pad', 'Space inside', 'Between the edge of the box and the text. 0: the style\'s own', 0, 40, 1))}
+          ${why('box.pad', pRange('box.pad', 'Space inside the box', 'Padding between the edge of the message box and its text. 0: the style\'s own', 0, 40, 1))}
           ${sub('Shape')}
           ${pSeg('onbox.shape', 'Box shape', 'Cut from the box, with its own outline. The box\'s border and shadow rest while a shape is on', BOX_SHAPES, { grid: true })}
           ${when('onbox.shape=banner,chamfer,notch,ticket', `
@@ -443,12 +443,12 @@ function messagesPage() {
           ${gSeg('lore.loreGroup', 'Order', 'Grouped: each lorebook\'s name, then its entries', LORE_GROUP)}
           ${item('Lorebooks left out', 'Click a lorebook to hide its chips (struck through: hidden). Lists the lorebooks this chat\'s replies used, then the rest', '<div class="lrt-lorehide" id="lrt-lorehide" role="group" aria-label="Lorebooks left out"></div>')}`)}`, { icon: 'fa-id-badge' })}
       ${section('decor', 'Decorations', `
-        <p class="lrt-note">Parchment's ornaments, for any style, in the theme's accent. On Parchment they are drawn into the paper itself.</p>
+        <p class="lrt-note">Ornaments for any style, in the theme's colours. Parchment's filigree is a Corner ornament below; its fleurons are under Names, and its gilded chat bars under Typing box.</p>
         <div>
-          ${toggle('lrt-ornate', 'Ornate details', 'Filigree in the corners of each message box and fleurons either side of the names (Parchment also gilds its lines and buttons)')}
-          ${toggle('lrt-bars', 'Ornate chat bars', 'A gilded Chat Top Bar and a parchment writing field')}
+          ${toggle('lrt-ornate', "Parchment's gilding", "Only on Parchment's own parts (its message box, names, typing box, rail and menus): gilded lines, filigree and fleurons drawn into the paper")}
           ${sub('Corner ornaments')}
           ${pSeg('onbox.orn', 'Corners', 'A small drawing in each corner of the message box, in any style', ORN_KINDS, { grid: true })}
+          ${when('onbox.orn=filigree', '<p class="lrt-note">Parchment\'s gold filigree, in the theme\'s accent. Not on a box drawn by a brought-in style, a box on the speaker\'s edge, or chats without a box.</p>')}
           ${when('onbox.orn=deco,gothic,hud,vine,dot', `
             ${pSeg('onbox.ornColor', 'Colour', '', ORN_COLORS, { grid: true })}
             ${when('onbox.ornColor=custom', pColour('onbox.ornHex', 'Your own colour', ''))}
@@ -461,6 +461,7 @@ function messagesPage() {
           <div id="lrt-seal-opts">
             ${item('Position', 'Where the seal sits at the foot of the box', `<select class="text_pole" data-seal="position">${opts(SEAL_POSITIONS)}</select>`)}
             ${item('Size', 'The seal\'s width on desktop (phones use 80%)', range('data-seal="size"', 28, 80, 1, 'id="lrt-seal-size-v"'))}
+            ${item('Room above the seal', 'Extra space between the message (and its buttons) and the seal, so it doesn\'t sit over anything', range('data-seal="gap"', 0, 80, 2, 'id="lrt-seal-gap-v"'))}
             ${sealSide('char', 'Character', 'waxChar')}
             ${sealSide('user', 'You', 'waxUser')}
           </div>
@@ -469,8 +470,8 @@ function messagesPage() {
       ${section('chatparts', 'Buttons and swipes', `
         ${pSelect('chat.swipes', 'Swipes', 'The arrows and count for other replies', SWIPE_STYLES)}
         ${sub('Layout')}
-        ${pSeg('swc.layout', 'Arrangement', 'Style\'s own, or the arrows and the number in one row', SWC_LAYOUTS)}
-        ${when('swc.layout=around,after,before', `
+        ${pSeg('swc.layout', 'Arrangement', 'Style\'s own; the arrows and the number in one row; or the number stacked over or under the arrows', SWC_LAYOUTS, { grid: true })}
+        ${when('swc.layout=around,after,before,numtop,numbottom', `
           ${pSeg('swc.side', 'Side', '', SWC_SIDES)}
           ${pRange('swc.gap', 'Space between', '', 0, 24, 1)}`)}
         ${sub('Arrows')}
@@ -489,7 +490,7 @@ function messagesPage() {
         ${pSeg('swc.aInk', 'Colour', '', SWC_INKS, { grid: true })}
         ${when('swc.aInk=custom', pColour('swc.aInkHex', 'Your own colour', ''))}
         ${pRange('swc.aSize', 'Size', '0 keeps the style\'s own', 0, 48, 1)}
-        ${sideBox('swc.aPad', 'Padding', 'Room inside each arrow\'s box')}
+        ${sideBox('swc.aPad', 'Swipe arrow padding', 'Room inside each swipe arrow\'s box')}
         ${sub('The number')}
         ${pSeg('swc.format', 'Format', 'How the count reads. 2 shows only the reply you are on', SWC_FORMATS, { grid: true })}
         ${pSeg('swc.shape', 'Shape', '', SWC_SHAPES, { grid: true })}
@@ -502,7 +503,7 @@ function messagesPage() {
         ${pSeg('swc.font', 'Font', '', SWC_FONTS, { grid: true })}
         ${pSeg('swc.bold', 'Weight', '', SWC_BOLDS)}
         ${pRange('swc.size', 'Size', '0 keeps the style\'s own', 0, 24, 1)}
-        ${sideBox('swc.pad', 'Padding', 'Room round the number')}
+        ${sideBox('swc.pad', 'Swipe counter padding', 'Room round the swipe number')}
         ${sub('Message buttons')}
         ${pSelect('chat.mesButtons', 'Message buttons', 'Edit, copy and the rest. The message\'s hover never moves or hides them', MES_BUTTONS)}
         ${pRange('chat.mesButtonSize', 'Button size', '', .6, 1.6, .05)}
@@ -561,6 +562,7 @@ function messagesPage() {
           ${pRange('chat.ctxThick', 'Line thickness', '', 1, 8, 1)}`)}`, { icon: 'fa-grip-lines' })}
       ${section('composer', 'Typing box', `
         ${partFrom('comp', 'typing box')}
+        ${toggle('lrt-bars', 'Ornate chat bars', 'Parchment\'s gilded bars: a gilded Chat Top Bar and a parchment writing field with filigree corners and gold buttons, on any style')}
         ${why('iface.composer', pSelect('iface.composer', 'Drawn from', 'The rows below, or a whole drawing from one of the styles (its buttons too)', COMPOSER_LIST))}
         ${when('$compdraw=yes', `
           <p class="lrt-note">A brought-in design keeps its own look and buttons. These change it; each starts as the design's own.</p>
@@ -685,7 +687,7 @@ function charactersPage() {
           ${when('meta.fill=custom', pColour('meta.fillHex', 'Your own fill', ''))}
           ${pSeg('meta.border', 'Border', '', META_BORDERS, { grid: true })}
           ${when('meta.border=custom', pColour('meta.borderHex', 'Your own border', ''))}
-          ${pRange('meta.pad', 'Padding', 'Extra room inside each pill or box', 0, 12, 1)}
+          ${pRange('meta.pad', 'Details padding', 'Extra room inside each details pill or box', 0, 12, 1)}
           ${pRange('meta.size', 'Size', 'Relative to the message text', .6, 1.4, .05)}
           ${pColour('meta.color', 'Colour', 'Leave empty for the muted text colour')}
           ${pSelect('meta.font', 'Font', '', META_FONTS)}
@@ -757,6 +759,7 @@ function fontsPage() {
       ${section('name', 'Name', `
         ${partFrom('names', 'name')}
         <p class="lrt-note">The speaker's name above each message. A brought-in style's name design (Characters → Details) draws its own and rests these.</p>
+        ${pToggle('decor.fleurons', 'Fleurons', 'A small gold flower either side of the name (Parchment\'s)')}
         ${why('names.font', item('Font family', 'Pick from the list, or type any font-family. Empty: the style\'s heading font', fontPicker('data-name="font"')))}
         ${why('names.size', item('Size', 'Relative to the message text', range('data-name="size"', .6, 3, .05, 'data-name-v="size"')))}
         ${why('names.weight', item('Weight', 'How heavy the letters are', `<select class="text_pole" data-name="weight">${opts(NAME_WEIGHTS)}</select>`))}
@@ -789,7 +792,7 @@ function fontsPage() {
           ${pSeg('onbox.tabInk', 'Name colour', '', TAB_INKS, { grid: true })}
           ${when('onbox.tabInk=custom', pColour('onbox.tabInkHex', 'Your own colour', ''))}
           ${pSeg('onbox.tabSide', 'Side', '', TAB_SIDES, { grid: true })}
-          ${pRange('onbox.tabPad', 'Padding at the sides', '', 0, 30, 1)}`)}`, { icon: 'fa-signature' })}
+          ${pRange('onbox.tabPad', 'Name tab padding', 'Room at the sides of the name tab', 0, 30, 1)}`)}`, { icon: 'fa-signature' })}
       ${section('msgtext', 'Message text', `
         ${pcSelect('text', 'Design', 'Dialogue, emphasis, quotes and code inside messages. Plain uses the colours and styles on these tabs')}
         ${colours('msgtext')}
@@ -979,6 +982,7 @@ function generalPage() {
         ${gSelect('wsp.per.bg', 'Backgrounds', '', WSP_PER)}
         <p class="lrt-note">Same as all follows Panel look above.</p>`, { icon: 'fa-table-columns' })}
       ${section('worldband', 'World band', `
+        <p class="lrt-note lrt-note-warn"><i class="fa-solid fa-circle-info"></i> Needs the <b>Living World</b> extension and a <b>Tracker</b> running in the chat: the band shows what they've written, so without them it stays hidden. The preview shows it with made-up news.</p>
         <p class="lrt-note">One line at the top of the chat: Tracker's time, place and weather, Living World's world mood and what's happening off-screen. Click it for the world sheet. Parts with nothing to show stay hidden.</p>
         ${gToggle('band.on', 'World band', '')}
         ${when('$band=on', `
@@ -1213,8 +1217,8 @@ function advancedPage() {
 // under "Fine-tune". Overview stays as a page (goTo('overview') still works) but has no sidebar button.
 export const PAGES = [
     ['home', 'Home', 'fa-house'],
+    ['themes', 'Themes', 'fa-layer-group'],   // 3.84.9: under Home
     ...PART_PAGES.map(([, id, title, icon]) => [id, title, icon]),
-    ['themes', 'Themes', 'fa-layer-group'],
     ['general', 'Interface', 'fa-table-columns'], ['speed', 'Speed and motion', 'fa-bolt'], ['phone', 'Phone', 'fa-mobile-screen'], ['library', 'Library', 'fa-book-open'], ['advanced', 'Advanced', 'fa-code'],
     // 3.84: their sections moved to the part pages; kept (with no button) so old links still find them
     ['overview', 'Overview', 'fa-gauge'], ['messages', 'Messages', 'fa-message'], ['characters', 'Characters', 'fa-user'], ['fonts', 'Fonts', 'fa-font'],
@@ -1304,10 +1308,10 @@ export function windowHtml() {
     <div class="lrt-cz-main">
       <nav class="lrt-cz-nav lrt-tabs" role="tablist" aria-label="Pages">${nav}${navActs}</nav>
       <div class="lrt-cz-content">
-       <div class="lrt-pp-top" id="lrt-pp-top"></div>
-       <div class="lrt-pp-now" id="lrt-pp-now"></div>
+       <div class="lrt-pp-side"><div class="lrt-pp-top" id="lrt-pp-top"></div><div class="lrt-pp-now" id="lrt-pp-now"></div></div>
        <div class="lrt-cz-col">
         <div class="lrt-ed-bar" id="lrt-ed-bar"></div>
+        <div class="lrt-ed-tools" id="lrt-ed-tools"></div>
         <div class="lrt-cz-top">
           <nav class="lrt-cz-tabs" role="tablist" aria-label="Tabs"></nav>
           <div class="lrt-cz-tabhead"><span class="lrt-cz-tabnote"></span><button type="button" class="menu_button lrt-cz-tabreset" id="lrt-cz-tabreset"><i class="fa-solid fa-rotate-left"></i>Reset tab</button></div>

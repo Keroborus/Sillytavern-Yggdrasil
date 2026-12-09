@@ -7,6 +7,7 @@
 //
 // The frame is laid out at a computer's size and scaled down to fit, so the computer layout shows.
 
+import { sampleBandHtml } from '../features/worldband.js';
 import { previewParts } from '../features/pcard.js';
 
 const V_W = 1180, V_H = 760;                     // the frame's width before scaling (a computer's layout starts at 1001px)
@@ -14,11 +15,29 @@ const ROOT_SKIP = ['lrt-cz-open'];
 let frame = null, doc = null, stage = null, ready = false;
 let map = new Map();                  // a style sheet on the page → its copy in the frame
 let focusSec = '', focusPage = '', goTo = () => {}, timer = 0, obs = null, built = false;
-// 3.84.1: 'chat' zooms onto the chat column (the chat parts' pages); 'all' fits the whole screen
+// 3.84.2: a part page shows a staged scene, not the whole screen: 'msgs' (two messages), 'breaks' (the
+// message with the scene break), 'comp' (the typing box under the end of a message); 'all' is the whole
+// screen. The frame is framed onto the scene's pieces, as large as the stage allows.
 let zoom = 'all';
+const SCENES = {
+    msgs: { show: '#chat > .mes[mesid="0"], #chat > .mes[mesid="1"]' },
+    box: { show: '#chat > .mes[mesid="1"], #chat > .mes[mesid="2"]' },   // 3.84.5: the last message has the swipes
+    breaks: { show: '#chat > .mes[mesid="2"]' },
+    comp: { show: '#form_sheld', above: 110, max: 1.2 },
+    // 3.84.7: Interface → World band and Scrollbars: the band (with made-up news) over the first message,
+    // and the chat in a short box so its scrollbar shows
+    band: { show: '#lrt-band, #chat > .mes[mesid="0"]', max: 1.3 },
+    scroll: { show: '#chat', max: 1.1, self: true },   // the box itself, not the messages scrolled out of it
+};
 // 3.84.1: the chat is scrolled for a part once (when its page opens), not on every change, so it doesn't jump
-let cardFor = null, ringFor = null;
-export function setZoom(m) { if (zoom === m) return; zoom = m; fit(); }
+let cardFor = null, ringFor = null, refit = 0;
+export function setZoom(m) {
+    if (m === 'chat') m = 'msgs';
+    if (zoom === m) return;
+    zoom = m; cardFor = ringFor = null;
+    if (doc) syncRoot();
+    fit();
+}
 
 // ------------------------------------------------------------------ sample ---
 const ctx = () => { try { return SillyTavern.getContext(); } catch { return {}; } };
@@ -172,7 +191,18 @@ const OWN_CSS = `
   body * { cursor: pointer !important; }
   .lrt-pvst-rings { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
   .lrt-pvst-ring { position: fixed; border: 3px solid var(--lrt-accent, #f3c46b); border-radius: 10px; box-shadow: 0 0 0 1px rgb(0 0 0 / .5), 0 0 24px color-mix(in srgb, var(--lrt-accent, #f3c46b) 45%, transparent); }
-  .lrt-pvst-hover { position: fixed; border: 2px dashed var(--lrt-accent, #f3c46b); border-radius: 8px; opacity: .8; }`;
+  .lrt-pvst-hover { position: fixed; border: 2px dashed var(--lrt-accent, #f3c46b); border-radius: 8px; opacity: .8; }
+  /* 3.84.2: the staged scenes. The chat lays out at full height (nothing scrolled or cut off), and only
+     the scene's pieces show: no bar, rail or menus, no typing box unless it's the scene */
+  html.lrt-pvst-scene #top-bar:not(#a), html.lrt-pvst-scene #top-settings-holder:not(#a), html.lrt-pvst-scene #sheldheader:not(#a),
+  html.lrt-pvst-scene .drawer-content:not(#a) { display: none !important; }
+  html.lrt-pvst-scene #sheld { position: absolute !important; top: 24px !important; bottom: auto !important; height: auto !important; max-height: none !important; }
+  html.lrt-pvst-scene #chat { height: auto !important; max-height: none !important; overflow: visible !important; flex: none !important; }
+  html.lrt-pvst-scene-msgs #chat > .mes[mesid="2"]:not(#a):not(#b), html.lrt-pvst-scene-box #chat > .mes[mesid="0"]:not(#a):not(#b), html.lrt-pvst-scene-breaks #chat > .mes:not([mesid="2"]):not(#a):not(#b),
+  html.lrt-pvst-scene-comp #chat > .mes:not([mesid="1"]):not(#a):not(#b), html.lrt-pvst-scene:not(.lrt-pvst-scene-comp) #form_sheld:not(#a):not(#b) { display: none !important; }
+  html.lrt-pvst-scene-comp #form_sheld { position: relative !important; bottom: auto !important; }
+  html.lrt-pvst-scene-band #chat > .mes:not([mesid="0"]):not(#a):not(#b) { display: none !important; }
+  html.lrt-pvst-scene-scroll:not(#a) #chat:not(#b) { height: 360px !important; max-height: 360px !important; overflow-y: scroll !important; }`;
 
 // ------------------------------------------------------ keeping in step ---
 function styleText(s) {
@@ -203,7 +233,7 @@ function syncHead() {
 }
 function syncRoot() {
     const h = document.documentElement, fh = doc.documentElement;
-    const cls = [...h.classList].filter(c => !ROOT_SKIP.includes(c)).concat('lrt-pvst-frame').join(' ');
+    const cls = [...h.classList].filter(c => !ROOT_SKIP.includes(c)).concat('lrt-pvst-frame', ...(SCENES[zoom] ? ['lrt-pvst-scene', 'lrt-pvst-scene-' + zoom] : []), ...(zoom === 'band' ? ['lrt-band-on'] : [])).join(' ');
     if (fh.className !== cls) fh.className = cls;
     const st = h.getAttribute('style') || '';
     if ((fh.getAttribute('style') || '') !== st) fh.setAttribute('style', st);
@@ -230,7 +260,7 @@ function syncCard() {
     const msgs = [...doc.querySelectorAll('#chat > .mes')];
     for (const el of msgs) { try { previewParts(el, el._lrtSample); } catch (e) { console.warn('[Yggdrasil] preview card', e); } }
     const chat = doc.getElementById('chat'), last = doc.querySelector('#chat > .mes[mesid="2"]');
-    if (!chat) return;
+    if (!chat || SCENES[zoom]) return;
     const want = focusPage === 'messages' && focusSec === 'pcard' && last ? Math.max(0, last.offsetTop - 8) : chat.scrollHeight;
     const key = focusPage + '|' + focusSec;
     if (cardFor === key) return;
@@ -241,9 +271,16 @@ export function syncNow() {
     if (!ready) return;
     syncHead(); syncRoot();
     if (!built) { buildBody(); cardFor = ringFor = null; }
+    // the sample band, only while its scene shows
+    const bandEl = doc.getElementById('lrt-band');
+    if (zoom === 'band' && !bandEl) {
+        const b = doc.createElement('div'); b.id = 'lrt-band'; b.innerHTML = sampleBandHtml();
+        doc.getElementById('chat')?.before(b);
+        doc.documentElement.classList.add('lrt-band-on');
+    } else if (zoom !== 'band' && bandEl) bandEl.remove();
     syncCard();
     syncPanel();
-    if (zoom === 'chat') fit();
+    if (SCENES[zoom]) fit();
     ringsSoon();
 }
 // panels slide in and pictures arrive: the rings are placed again a few times
@@ -279,8 +316,9 @@ function rings() {
     const box = doc.querySelector('.lrt-pvst-rings');
     if (!box) return;
     box.querySelectorAll('.lrt-pvst-ring').forEach(n => n.remove());
-    const sel = RING[focusPage + '|' + focusSec];
+    let sel = RING[focusPage + '|' + focusSec];
     if (!sel) return;
+    if (zoom === 'msgs') sel = sel.replace(/mesid="2"/g, 'mesid="0"');   // the two-message scene has no third
     const els = [...doc.querySelectorAll(sel)].filter(e => e.getClientRects().length).slice(0, 6);
     // the part in view (the chat scrolls inside the frame)
     // (by hand: scrollIntoView would scroll the window around the frame too)
@@ -291,7 +329,7 @@ function rings() {
         const cr = chat.getBoundingClientRect(), er = els[0].getBoundingClientRect();
         if (er.top < cr.top || er.bottom > cr.bottom) chat.scrollTop += (er.top - cr.top) - Math.max(0, (cr.height - er.height) / 2);
     }
-    for (const e of els) {
+    for (const e of []) {   // 3.84.5: no rings drawn (they hid what was changing); the chat still scrolls to the part
         const r = e.getBoundingClientRect(), pad = 4;
         if (r.width < 2 || r.height < 1) continue;
         const d = doc.createElement('div');
@@ -323,24 +361,88 @@ function hover(t) {
 }
 
 // ------------------------------------------------------------- the frame ---
+// the box around the scene's pieces and everything they draw outside themselves (a big avatar, a card)
+// 3.84.3: only what's painted counts: a message row is the chat's full width even when its box is narrow
+const NONE = /^(none|rgba\(0, 0, 0, 0\)|transparent)$/;
+function paints(n) {
+    const cs = doc.defaultView.getComputedStyle(n);
+    if (cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+    if (/^(IMG|SVG|CANVAS|VIDEO|HR|INPUT|TEXTAREA|BUTTON)$/i.test(n.tagName)) return true;
+    if (!NONE.test(cs.backgroundColor) || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none') return true;
+    if (parseFloat(cs.borderTopWidth) || parseFloat(cs.borderLeftWidth) || parseFloat(cs.borderRightWidth) || parseFloat(cs.borderBottomWidth)) return true;
+    return [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
+}
+function selfBounds(els) {
+    let l = Infinity, t = Infinity, r = -Infinity, btm = -Infinity;
+    for (const e of els) { const b = e.getBoundingClientRect(); l = Math.min(l, b.left); t = Math.min(t, b.top); r = Math.max(r, b.right); btm = Math.max(btm, b.bottom); }
+    return { l, t, r, btm };
+}
+function bounds(els) {
+    let l = Infinity, t = Infinity, r = -Infinity, btm = -Infinity;
+    for (const e of els) for (const n of [e, ...e.querySelectorAll('*')]) {
+        const b = n.getBoundingClientRect();
+        if (b.width < 1 || b.height < 1 || !paints(n)) continue;
+        l = Math.min(l, b.left); t = Math.min(t, b.top); r = Math.max(r, b.right); btm = Math.max(btm, b.bottom);
+    }
+    return { l, t, r, btm };
+}
 function fit() {
     if (!frame || !stage) return;
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     // at least a computer's size (V_W × V_H), filling the space it has
-    const sheld = zoom === 'chat' && built ? doc?.getElementById('sheld') : null;
-    if (sheld) {
-        // the chat column, as large as the stage allows (up to a little over real size), in the middle
-        frame.style.width = V_W + 'px';
-        const r = sheld.getBoundingClientRect();
-        const col = Math.max(320, r.width || 700);
-        const scale = Math.min(w / (col + 48), 1);
-        frame.style.height = Math.round(h / scale) + 'px';
-        const tx = Math.round((w - col * scale) / 2 - r.left * scale);
-        frame.style.transform = `translate(${tx}px, 0) scale(${scale})`;
-        setTimeout(rings, 30);
-        return;
+    const sc = SCENES[zoom];
+    const sheld = doc?.getElementById('sheld');
+    if (sc && built && doc && sheld) {
+        // 3.84.3: try the chat column at a few widths (narrow wraps the messages tall, wide makes them
+        // short) and keep the one that fills the stage best; the frame is then as wide as the stage
+        const els = [...doc.querySelectorAll(sc.show)].filter(e => e.getClientRects().length);
+        if (els.length) {
+            const pad = 32, max = sc.max || 1.6;
+            frame.style.width = '1400px';
+            frame.style.height = '1600px';
+            const at = cw => {
+                sheld.style.setProperty('width', cw + 'px', 'important');
+                sheld.style.setProperty('left', `calc(50% - ${cw / 2}px)`, 'important');
+                sheld.style.removeProperty('top');
+                for (const k of ['margin-left', 'margin-right']) sheld.style.setProperty(k, '0', 'important');
+                sheld.style.setProperty('right', 'auto', 'important');
+                const bx = sc.self ? selfBounds(els) : bounds(els); bx.t -= sc.above || 0;
+                return bx;
+            };
+            let best = null;
+            for (const cw of [560, 700, 860, 1040, 1240]) {
+                const bx = at(cw), bw = bx.r - bx.l, bh = bx.btm - bx.t;
+                if (!(bw > 0 && bh > 0)) continue;
+                const scale = Math.max(.35, Math.min((w - pad * 2) / bw, (h - pad * 2) / bh, max));
+                if (!best || scale > best.scale + .01) best = { cw, scale };
+            }
+            if (best) {
+                const { cw } = best;
+                let { scale } = best;
+                // the frame's own size can change the scene (a card sized to the screen's height): set it, measure
+                // again, and settle the scale from what it is now
+                let fw = 0, fh = 0, l, t, r, btm;
+                for (let i = 0; i < 3; i++) {
+                    const w2 = Math.max(1001, Math.ceil(w / scale) + 2, cw + 40), h2 = Math.max(1600, Math.ceil(h / scale) + 2);
+                    if (w2 === fw && h2 === fh) break;
+                    fw = w2; fh = h2;
+                    frame.style.width = fw + 'px'; frame.style.height = fh + 'px';
+                    ({ l, t, r, btm } = at(cw));
+                    scale = Math.max(.35, Math.min((w - pad * 2) / (r - l), (h - pad * 2) / (btm - t), max));
+                }
+                // move the column so what's painted sits in the frame's middle: the frame then covers the stage
+                const cs = doc.defaultView.getComputedStyle(sheld);
+                sheld.style.setProperty('left', Math.round(parseFloat(cs.left) + (fw / 2 - (l + r) / 2)) + 'px', 'important');
+                sheld.style.setProperty('top', Math.round(parseFloat(cs.top) + (fh / 2 - (t + btm) / 2)) + 'px', 'important');
+                const tx = Math.round((w - fw * scale) / 2), ty = Math.round((h - fh * scale) / 2);
+                frame.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+                setTimeout(rings, 30);
+                return;
+            }
+        }
     }
+    if (sheld) for (const k of ['width', 'left', 'top', 'right', 'margin-left', 'margin-right']) sheld.style.removeProperty(k);
     const scale = Math.min(w / V_W, h / V_H);
     frame.style.width = Math.round(w / scale) + 'px';
     frame.style.height = Math.round(h / scale) + 'px';
@@ -367,7 +469,7 @@ export function mountPreview(host, go) {
         doc.addEventListener('wheel', e => e.preventDefault(), { passive: false });
         syncNow();
         // pictures and style sheets arriving later move things: the rings follow
-        doc.addEventListener('load', () => setTimeout(rings, 30), true);
+        doc.addEventListener('load', () => { clearTimeout(refit); refit = setTimeout(() => (SCENES[zoom] ? fit() : rings()), 60); }, true);
     });
     host.append(frame);
     new ResizeObserver(fit).observe(host);
@@ -386,6 +488,8 @@ export function mountPreview(host, go) {
 export function setFocus(pg, sec) {
     if ((pg || '') !== focusPage || (sec || '') !== focusSec) cardFor = ringFor = null;
     focusPage = pg || ''; focusSec = sec || '';
+    const fz = { 'general|worldband': 'band', 'general|scrollbars': 'scroll' }[focusPage + '|' + focusSec];
+    if (fz) setZoom(fz); else if (zoom === 'band' || zoom === 'scroll') setZoom('all');
     if (!ready) return;
     syncCard();
     syncPanel();

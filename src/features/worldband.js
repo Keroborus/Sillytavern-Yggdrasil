@@ -379,6 +379,15 @@ export function updateBand() {
     placeWide();
     placeSheet();
 }
+/** 3.84.7: the band with made-up world news, for the Customize preview (it shows only with Living World and a tracker) */
+export function sampleBandHtml() {
+    const ev = { title: 'The bridge guard changes at dusk', stage: 'developing', tier: 'news' };
+    const d = { time: 'Evening, 7:40 pm', place: 'The old bridge', weather: 'Light rain', elapsed: '', you: '', npcs: [], present: [], lw: true, events: [ev], lead: ev, pending: 1, meters: [{ label: 'Tension', value: 62 }], writing: null };
+    let body = '';
+    try { body = bandHtml(d).html; } catch { body = ''; }
+    return '<span class="lrt-band-in"><button type="button" class="lrt-band-bar" aria-hidden="true" tabindex="-1"><i class="fa-solid fa-comments"></i></button>'
+        + `<button type="button" class="lrt-band-main" tabindex="-1"><span class="lrt-band-body">${body}</span><i class="fa-solid fa-chevron-down lrt-band-chev"></i></button></span>`;
+}
 export const BAND_STATE_CLASSES = ['lrt-band-on', 'lrt-band-onebar', 'lrt-band-only', 'lrt-band-barshow', 'lrt-band-noticker'];
 
 export function watchBand() {

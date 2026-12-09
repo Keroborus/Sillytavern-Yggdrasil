@@ -216,7 +216,8 @@ export const SAME_AS_OWN = { thinking: { aphelion: 'orbit', cyberdeck: 'terminal
 // where each part's choice is kept
 const PART_FIELD = {
     messages: p => p.pieces?.layout, names: p => p.pieces?.names, avatar: p => p.pieces?.avatar, text: p => p.pieces?.text,
-    hr: p => p.breaks?.style === 'values' ? 'none' : p.breaks?.style, thinking: p => p.chat?.thinking === 'values' ? 'none' : p.chat?.thinking, composer: p => p.iface?.composer === 'values' ? (p.comp?.from === 'none' || OWN_LOOKS.includes(p.comp?.from) ? p.comp.from : p.look) : p.iface?.composer, panels: p => p.iface?.panels === 'values' ? (p.pan?.from === 'none' || OWN_LOOKS.includes(p.pan?.from) ? p.pan.from : p.look) : p.iface?.panels,
+    // 3.84.7: a brought-in drawing replaces the break; the look's own break under it leaked its sizes into it
+    hr: p => p.breaks?.style === 'values' || PORT_LOOKS.includes(p.breaks?.style) ? 'none' : p.breaks?.style, thinking: p => p.chat?.thinking === 'values' ? 'none' : p.chat?.thinking, composer: p => p.iface?.composer === 'values' ? (p.comp?.from === 'none' || OWN_LOOKS.includes(p.comp?.from) ? p.comp.from : p.look) : p.iface?.composer, panels: p => p.iface?.panels === 'values' ? (p.pan?.from === 'none' || OWN_LOOKS.includes(p.pan?.from) ? p.pan.from : p.look) : p.iface?.panels,
     chrome: p => p.finish?.chrome,
 };
 /** Which of Yggdrasil's styles draws each part: { area: look id | 'none' }. The theme's own style unless

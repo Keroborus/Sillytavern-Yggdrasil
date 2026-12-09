@@ -607,7 +607,7 @@ html.lrt-fin-messages-asgard #chat .mes .mes_block{
   --SmartThemeBorderColor: color-mix(in srgb, var(--vr-rule) 55%, transparent);
   --vr-fg-rgb: 42, 32, 22;
   color: var(--vr-ink);
-  padding-bottom: calc(var(--vr-seal-size) + 16px);
+  padding-bottom: calc(var(--vr-seal-size) + 16px + var(--vr-seal-gap, 0px));
   background:
     var(--vr-paper-corners, linear-gradient(transparent, transparent)),
     var(--vr-grain) 0 0 / var(--vr-paper-size) var(--vr-paper-size) repeat,
@@ -836,7 +836,7 @@ html.lrt-fin-chrome-asgard.lrt-hide-stbg #bg_custom{ display: none !important; }
   html.lrt-fin-chrome-asgard #lrt-quick{ display: none !important; }
   html.lrt-fin-names-asgard #chat .mes .name_text{ font-size: 1.1em; letter-spacing: .1em; }
   html.lrt-own-asgard{ --vr-seal-inset: 14px; }
-  html.lrt-fin-messages-asgard #chat .mes .mes_block{ padding-bottom: calc(var(--vr-seal-size) * .8 + 12px); }
+  html.lrt-fin-messages-asgard #chat .mes .mes_block{ padding-bottom: calc(var(--vr-seal-size) * .8 + 12px + var(--vr-seal-gap, 0px)); }
   html.lrt-fin-messages-asgard #chat .mes .mes_block::after{ width: calc(var(--vr-seal-size) * .8); height: calc(var(--vr-seal-size) * .8); }
 }
 
@@ -1361,7 +1361,7 @@ html.lrt-fin-messages-asgard #chat .mes .swipes-counter{
 html.lrt-on.lrt-fin-messages-asgard #chat .mes{ --lrt-sw-r: 16px; --lrt-sw-b: 14px; }
 /* room for the seal as well as the swipes */
 html.lrt-fin-messages-asgard:not(.lrt-no-seals) #chat .mes[is_user="false"]:is(.last_mes, body.swipeAllMessages .mes) .mes_block{
-  padding-bottom: max(calc(var(--vr-seal-size) + 16px), calc(var(--lrt-sw) + var(--lrt-sw-count) + var(--lrt-sw-b) + 10px)) !important;
+  padding-bottom: max(calc(var(--vr-seal-size) + 16px + var(--vr-seal-gap, 0px)), calc(var(--lrt-sw) + var(--lrt-sw-count) + var(--lrt-sw-b) + 10px)) !important;
 }
 /* a seal in the bottom-right corner: sit the swipes just left of it */
 html.lrt-fin-messages-asgard:is(.lrt-seal-right, .lrt-seal-splitR):not(.lrt-no-seals) #chat .mes[is_user="false"]{

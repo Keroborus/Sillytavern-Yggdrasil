@@ -118,7 +118,7 @@ function refreshMarks() {
     $id('lrt-cz-tabreset')?.toggleAttribute('disabled', !cur || !cur.querySelector('.lrt-item.is-changed'));
     const id = effectiveId(), sv = savedOf(id), dirty = !sv || isUnsaved(id);
     const st = $id('lrt-cz-saved');
-    if (st) { st.innerHTML = !sv ? 'Not saved yet' : dirty ? '<i class="lrt-cz-dot" aria-hidden="true"></i>Unsaved changes' : 'All saved'; st.classList.toggle('is-dirty', !!sv && dirty); }
+    if (st && !st.dataset.flash) { st.innerHTML = !sv ? 'Not saved yet' : dirty ? '<i class="lrt-cz-dot" aria-hidden="true"></i>Unsaved changes' : 'All saved'; st.classList.toggle('is-dirty', !!sv && dirty); }
     $id('lrt-cz-revert')?.toggleAttribute('disabled', !sv || !dirty);
     $id('lrt-cz-save')?.toggleAttribute('disabled', !dirty);
     const titled = active().name + (sv && dirty ? ' •' : '');
@@ -178,6 +178,28 @@ function moveRows(body) {
         }
     }
 }
+// 3.84.8: settings shared by every theme (the icon set, panel looks, world band, lore chips, phone…) save
+// themselves as you change them and aren't part of a theme, so Save stays greyed for them; the user couldn't
+// tell. Each such row says so, and changing one says "Saved for every theme" by Save.
+function markShared(body) {
+    for (const el of body.querySelectorAll('.lrt-tab-panel [data-g], .lrt-tab-panel [data-gseg]')) {
+        const row = el.closest('.lrt-item');
+        const label = row?.querySelector('.lrt-item-text > b');
+        if (!label || label.querySelector('.lrt-shared')) continue;
+        label.insertAdjacentHTML('beforeend', ' <span class="lrt-shared" title="Shared by every theme. Saved as soon as you change it, so there\'s nothing to Save.">all themes · saves itself</span>');
+    }
+    let t = 0;
+    const said = () => {
+        const st = $id('lrt-cz-saved');
+        if (!st) return;
+        clearTimeout(t);
+        st.dataset.flash = '1';
+        st.innerHTML = '<i class="fa-solid fa-check"></i> Saved for every theme';
+        t = setTimeout(() => { delete st.dataset.flash; refreshMarks(); }, 2600);
+    };
+    body.addEventListener('change', e => { if (e.target.closest('[data-g]')) said(); });
+    body.addEventListener('click', e => { if (e.target.closest('[data-gseg] [data-v]')) said(); });
+}
 const isPart = id => PART_PAGES.some(([, pid]) => pid === id);
 /** Open a part page's rows (Edit rows), and show one of them */
 export function showRows(on = true, secId) {
@@ -209,7 +231,7 @@ function showPage(id, secId, sel) {
         body.querySelectorAll('.lrt-tab-panel').forEach(pn => { pn.hidden = pn.dataset.tabPanel !== id; });
         body.dataset.page = id;
         body.classList.add('lrt-cz-haspv', 'lrt-cz-partpg');
-        setPreviewZoom(['p-box', 'p-avatar', 'p-names', 'p-text', 'p-breaks', 'p-comp'].includes(id) ? 'chat' : 'all');
+        setPreviewZoom({ 'p-box': 'box', 'p-avatar': 'msgs', 'p-names': 'msgs', 'p-text': 'msgs', 'p-breaks': 'breaks', 'p-comp': 'comp' }[id] || 'all');
         body.querySelector('.lrt-cz-tabs').innerHTML = '';
         body.querySelector('.lrt-cz-tabhead').hidden = true;
         remember('lrt-cz-page', id);
@@ -318,6 +340,7 @@ function build() {
     loadCss();
     document.body.insertAdjacentHTML('beforeend', windowHtml());
     moveRows($id('lrt-body'));   // 3.84: before the bindings and the first sync
+    markShared($id('lrt-body'));   // 3.84.8
     bindWindow();
     bindChoices();   // 3.82
     setBuilt(refreshMarks);

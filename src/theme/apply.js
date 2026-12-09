@@ -16,7 +16,7 @@ import { updateBand, BAND_STATE_CLASSES } from '../features/worldband.js';
 import { schedulePaint } from '../features/speakers.js';
 import { scheduleArt } from '../features/art.js';
 import { FINISH_AREAS, ICON_DEFAULTS, ICON_SETS, LOOKS, OWN_LOOKS, SEAL_POSITIONS, isModern } from '../settings/defaults.js';
-import { BUILTIN_PALETTES, FINISHES, FX_LOOKS, completePalette, messageLook } from '../settings/pieces.js';
+import { BUILTIN_FONT_SETS, BUILTIN_PALETTES, FINISHES, FX_LOOKS, completePalette, messageLook } from '../settings/pieces.js';
 import { active, forgetShowing, layout, store } from '../settings/store.js';
 import { buildLayoutCss, buildVars, fontCss, nameCss, textColourCss } from './vars.js';
 import { breakCss, speechCss } from './text.js';
@@ -277,6 +277,14 @@ export function apply() {
     } else removeEl('lrt-font');
     // fonts picked from the Fonts tab's list load themselves
     for (const fam of [p.urls.headingFont, p.urls.chatFont, p.urls.uiFont, p.names?.font]) loadFont(findFont(fam));
+    // 3.84.7: a name font from another look's font set (Screen font, Pixel font…) that isn't in the list
+    // loads that set's stylesheet
+    const nf = p.names?.font;
+    if (nf && !findFont(nf)) {
+        const set = Object.entries(BUILTIN_FONT_SETS).find(([, f]) => f.headingFont === nf);
+        const href = okUrl(set?.[1].fontCss);
+        if (href) { const l = el('lrt-font-names', 'link'); l.rel = 'stylesheet'; if (l.getAttribute('href') !== href) l.setAttribute('href', href); }
+    } else removeEl('lrt-font-names');
 
     // Re-append so the order is always: stylesheets, variables, your CSS (yours wins).
     const vars = el('lrt-style-vars', 'style'); vars.textContent = [buildVars(p), buildLayoutCss(), sheetWidthCss(), wspCss(), nameCss(p), fontCss(p), breakCss(p, PORT_LOOKS.includes(pieceOf(p, 'hr')) ? pieceOf(p, 'hr') : ''), speechCss(p), extrasCss(p), textColourCss(p)].join('\n'); document.head.appendChild(vars);
@@ -318,12 +326,12 @@ export function apply() {
     const quiet = ['flat', 'chatapp', 'log'].includes(messageLook(p));   // layouts without a box for seals
     const parchMes = fin.messages === 'asgard', edgeBox = fin.messages === 'halcyon' || p.chat?.speakers === 'edge';
     cls('lrt-ornate', ornate);
-    cls('lrt-bars', ornate && p.bars !== false);
+    cls('lrt-bars', p.bars === true);   // 3.84.9: on its own (Typing box)
     // 3.46: Parchment's torn edge is Box → Paper edge's "Theme default"; any other edge (Clean too) replaces it
     cls('lrt-no-torn', parchMes && !!p.chat?.mesEdge && p.chat.mesEdge !== 'look');
     cls('lrt-no-seals', !parchMes || quiet || !sealsOn);
-    cls('lrt-dec-corners', ornate && !parchMes && !quiet && !edgeBox);
-    cls('lrt-dec-names', ornate && fin.names !== 'asgard');
+    cls('lrt-dec-corners', p.onbox?.orn === 'filigree' && !parchMes && !quiet && !edgeBox);   // 3.84.9: a Corner ornament
+    cls('lrt-dec-names', p.decor?.fleurons === true && fin.names !== 'asgard');   // 3.84.9: Names → Fleurons
     cls('lrt-dec-seals', sealsOn && !parchMes && !quiet && fin.messages !== 'halcyon');
     for (const [k] of SEAL_POSITIONS) cls('lrt-seal-' + k, sealsOn && (p.seals?.position || 'left') === k);
     // menu: icon rail or top bar (saved on this device; the CSS also checks the width)

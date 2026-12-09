@@ -74,6 +74,9 @@ export function onboxCss(p) {
         out.push(`${R} #chat .mes .lrt-orn { display: block; position: absolute; inset: ${i}px; z-index: -1; pointer-events: none; opacity: ${a / 100}; background: ${c};
   -webkit-mask: var(--lrt-orn-tl) left top / ${s}px ${s}px no-repeat, var(--lrt-orn-tr) right top / ${s}px ${s}px no-repeat, var(--lrt-orn-br) right bottom / ${s}px ${s}px no-repeat, var(--lrt-orn-bl) left bottom / ${s}px ${s}px no-repeat;
   mask: var(--lrt-orn-tl) left top / ${s}px ${s}px no-repeat, var(--lrt-orn-tr) right top / ${s}px ${s}px no-repeat, var(--lrt-orn-br) right bottom / ${s}px ${s}px no-repeat, var(--lrt-orn-bl) left bottom / ${s}px ${s}px no-repeat; }`);
+        // 3.84.9: on the portrait card too (it rested them), round the card's text side
+        out.push(`${R}.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block { position: relative !important; isolation: isolate; }`);
+        out.push(`${R}.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block > .lrt-orn, ${R}.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .lrt-orn { display: block !important; }`);
     }
 
     // ---- 3.56: the box's shape ----

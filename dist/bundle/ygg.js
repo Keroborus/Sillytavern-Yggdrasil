@@ -126,7 +126,7 @@ function wrapEvents() {
   const proto = EventTarget.prototype;
   const add2 = proto.addEventListener, remove = proto.removeEventListener;
   const map3 = /* @__PURE__ */ new WeakMap();
-  const keyOf = (type, opt) => type + "|" + (typeof opt === "boolean" ? opt : !!opt?.capture);
+  const keyOf2 = (type, opt) => type + "|" + (typeof opt === "boolean" ? opt : !!opt?.capture);
   proto.addEventListener = function lrtProbeAdd(type, listener, opt) {
     if (!listener || typeof listener !== "function" && typeof listener.handleEvent !== "function") return add2.call(this, type, listener, opt);
     let m = map3.get(listener);
@@ -134,7 +134,7 @@ function wrapEvents() {
       m = /* @__PURE__ */ new Map();
       map3.set(listener, m);
     }
-    const k = keyOf(type, opt);
+    const k = keyOf2(type, opt);
     let w = m.get(k);
     if (!w) {
       const fn = typeof listener === "function" ? listener : function(e) {
@@ -146,7 +146,7 @@ function wrapEvents() {
     return add2.call(this, type, w, opt);
   };
   proto.removeEventListener = function lrtProbeRemove(type, listener, opt) {
-    const w = listener && map3.get(listener)?.get(keyOf(type, opt));
+    const w = listener && map3.get(listener)?.get(keyOf2(type, opt));
     return remove.call(this, type, w || listener, opt);
   };
 }
@@ -1713,7 +1713,7 @@ var LOOK_FONT_SET = { asgard: "book", moonlit: "noto", tavern: "inter", halcyon:
 
 // src/settings/defaults.js
 var MODULE = "yggdrasil";
-var VERSION = "3.84.1";
+var VERSION = "3.84.9";
 var FONTS = {
   asgard: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap",
   moonlit: "https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&display=swap",
@@ -2307,6 +2307,7 @@ function profile(name2, colors, extra = {}) {
     urls: { bg: "", hideStBg: true, ...LOOK_FONTS[look], crest: "", sealChar: "", sealUser: "", paper: "" },
     ornate: true,
     bars: true,
+    decor: { v: 2, fleurons: true },
     torn: true,
     seals: { ...SEAL_DEFAULTS },
     fonts: { ...FONT_DEFAULTS },
@@ -2557,7 +2558,7 @@ var TAB_FILLS = [["box", "As the box"], ["surface", "Surface"], ["tint", "Tint"]
 var TAB_BORDERS = [["none", "None"], ["line", "Line"], ["accent", "Accent"], ["custom", "Your own"]];
 var TAB_INKS = [["own", "Name's own"], ["text", "Text"], ["accent", "Accent"], ["dark", "Dark"], ["custom", "Your own"]];
 var TAB_SIDES = [["start", "Left"], ["center", "Centre"], ["end", "Right"], ["speaker", "Speaker's side"]];
-var ORN_KINDS = [["none", "None"], ["deco", "Art Deco steps"], ["gothic", "Gothic tips"], ["hud", "HUD brackets"], ["vine", "Curl"], ["dot", "Diamond and dots"]];
+var ORN_KINDS = [["none", "None"], ["filigree", "Filigree (Parchment)"], ["deco", "Art Deco steps"], ["gothic", "Gothic tips"], ["hud", "HUD brackets"], ["vine", "Curl"], ["dot", "Diamond and dots"]];
 var BOX_SHAPES = [["none", "Style's own"], ["banner", "Banner"], ["chamfer", "Cut corners"], ["notch", "HUD notch"], ["ticket", "Ticket"], ["pixel", "Pixel steps"], ["deco", "Deco notches"]];
 var SHAPE_LINES = [["none", "None"], ["single", "Single"], ["double", "Double"]];
 var ORN_COLORS = [["accent", "Accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["custom", "Your own"]];
@@ -2805,7 +2806,8 @@ var PART_FIELD = {
   names: (p) => p.pieces?.names,
   avatar: (p) => p.pieces?.avatar,
   text: (p) => p.pieces?.text,
-  hr: (p) => p.breaks?.style === "values" ? "none" : p.breaks?.style,
+  // 3.84.7: a brought-in drawing replaces the break; the look's own break under it leaked its sizes into it
+  hr: (p) => p.breaks?.style === "values" || PORT_LOOKS.includes(p.breaks?.style) ? "none" : p.breaks?.style,
   thinking: (p) => p.chat?.thinking === "values" ? "none" : p.chat?.thinking,
   composer: (p) => p.iface?.composer === "values" ? p.comp?.from === "none" || OWN_LOOKS.includes(p.comp?.from) ? p.comp.from : p.look : p.iface?.composer,
   panels: (p) => p.iface?.panels === "values" ? p.pan?.from === "none" || OWN_LOOKS.includes(p.pan?.from) ? p.pan.from : p.look : p.iface?.panels,
@@ -3119,6 +3121,7 @@ function reasons(p, ctx4) {
 }
 
 // src/settings/names.js
+var lookFont = (id) => BUILTIN_FONT_SETS[LOOK_FONT_SET[id]]?.headingFont || "";
 var NAMES_VALUES = {
   font: "",
   size: 1,
@@ -3178,8 +3181,8 @@ function presetOf2(id) {
     const m = myNameStyles()[id.slice(3)];
     if (m?.preset) return { design: m.preset.design || "ygg", names: { ...NAMES_VALUES, ...m.preset.names } };
   }
-  if (PORT_LOOKS.includes(id)) return { design: "look", names: { ...NAMES_VALUES, ...OWN3[id] || {} } };
-  return { design: "ygg", names: { ...NAMES_VALUES, ...OWN3[id] || OWN3.none } };
+  if (PORT_LOOKS.includes(id)) return { design: "look", names: { ...NAMES_VALUES, ...OWN3[id] || {}, font: lookFont(id) } };
+  return { design: "ygg", names: { ...NAMES_VALUES, ...OWN3[id] || OWN3.none, font: OWN3[id] ? lookFont(id) : "" } };
 }
 var lookNames = (look) => ({ ...NAMES_VALUES, ...OWN3[look] || OWN3.none });
 var fromOf2 = (p) => p.names?.from || p.look;
@@ -3191,7 +3194,8 @@ var same2 = (a, b) => typeof a === "number" || typeof b === "number" ? Number(a)
 var presetValue2 = (p, path) => readPath2(presetOf2(fromOf2(p)), path);
 function changedPaths2(p) {
   const now = valuesOf2(p), pre = presetOf2(fromOf2(p));
-  return PRESET_PATHS2.filter((path) => !same2(readPath2(now, path), readPath2(pre, path)));
+  const ownFont = (path) => path === "names.font" && !readPath2(now, path) && fromOf2(p) === p.look;
+  return PRESET_PATHS2.filter((path) => !ownFont(path) && !same2(readPath2(now, path), readPath2(pre, path)));
 }
 function writePath2(p, path, v) {
   p.names ??= {};
@@ -3207,6 +3211,15 @@ function startFrom2(p, id, keep) {
     writePath2(p, path, v);
   }
   p.names.from = id;
+  const d = PORT_LOOKS.includes(id) ? id : presetOf2(id).design;
+  p.pieces ??= {};
+  if (isFamily("names", d)) {
+    if (p.pieces.names !== d) out.push("$design");
+    p.pieces.names = d;
+  } else if (isFamily("names", p.pieces.names)) {
+    p.pieces.names = "ygg";
+    out.push("$design");
+  }
   return out;
 }
 function migrateNames(p) {
@@ -3730,7 +3743,10 @@ var ROW_PARTS = {
       p.names.from = id;
     },
     changed: (p) => changedPaths2(p),
-    snapshot: (p) => ({ names: { ...valuesOf2(p).names, from: "" } })
+    snapshot: (p) => {
+      const v = valuesOf2(p);
+      return { design: v.design, names: { ...v.names, from: "" } };
+    }
   },
   comp: {
     noun: "Typing box",
@@ -3964,7 +3980,7 @@ function presetOf6(id) {
     const m = myStyles()[id.slice(3)];
     if (m?.preset) return fullPreset(m.preset);
   }
-  if (PORT_LOOKS.includes(id)) return fullPreset({ kind: "picture", shape: "circle", frame: isFamily("avatar", id) ? id : "", av: {} });
+  if (PORT_LOOKS.includes(id)) return fullPreset({ kind: "picture", shape: isFamily("avatar", id) ? "own" : "circle", frame: isFamily("avatar", id) ? id : "", av: {} });
   return fullPreset(OWN5[id] || OWN5.none);
 }
 var fullPreset = (o) => ({ kind: o.kind || "picture", shape: o.shape || "circle", radius: o.radius ?? 12, frame: o.frame || "", av: { ...AV_DEFAULTS, ...o.av || {}, from: "" } });
@@ -4015,6 +4031,10 @@ function setFrame(p, v) {
     p.chat.avFrame = v === "ornate" ? "ornate" : "none";
     if (p.chat.shape === "own") p.chat.shape = "circle";
     if (p.chat.avatar === "own") p.chat.avatar = "picture";
+  }
+  for (const k of ["avhover", "avtreat"]) {
+    if (isFamily(k, v)) p.pieces[k] = v;
+    else if (isFamily(k, p.pieces[k])) p.pieces[k] = "none";
   }
 }
 function startFrom6(p, id, keep, pieceOf2) {
@@ -4524,7 +4544,7 @@ var SWC_DEFAULTS = {
   pad: { ...PAD_DEFAULT },
   format: "own"
 };
-var SWC_LAYOUTS = [OWN14, ["around", "‹ 2/5 ›"], ["after", "‹ › 2/5"], ["before", "2/5 ‹ ›"]];
+var SWC_LAYOUTS = [OWN14, ["around", "‹ 2/5 ›"], ["after", "‹ › 2/5"], ["before", "2/5 ‹ ›"], ["numtop", "2/5 over ‹ ›"], ["numbottom", "‹ › over 2/5"]];
 var SWC_SIDES = [["left", "Left"], ["center", "Centre"], ["right", "Right"]];
 var SWC_ASHAPES = [OWN14, ["plain", "Plain"], ["square", "Square"], ["rounded", "Rounded"], ["round", "Round"], ["plaque", "Plaque"], ["slant", "Slanted"], ["pixel", "Pixel"]];
 var SWC_GLYPHS = [OWN14, ["chevron", "❯"], ["angle", "›"], ["caret", "▸"], ["arrow", "→"], ["custom", "Your own"]];
@@ -4901,6 +4921,7 @@ function migrate(s) {
     p.av = { ...AV_DEFAULTS, ...p.av };
     if (!p.av.from) p.av.from = p.look || "asgard";
     if (p.decorV !== 1) migrateDecor(p);
+    if (p.decor?.v !== 2) migrateDecor2(p);
     if (p.names?.v !== 2 && p.names?.v !== 3) p.names = migrateNames(p);
     if (p.names.v === 2) migrateNames3(p);
     if (!p.comp) p.comp = migrateComp(p);
@@ -4941,6 +4962,13 @@ function migrateDecor(p) {
     p.seals = { ...p.seals || {}, show: false };
   }
   p.decorV = 1;
+}
+function migrateDecor2(p) {
+  const orn2 = p.ornate !== false;
+  p.decor = { ...p.decor || {}, v: 2, fleurons: p.decor?.fleurons ?? orn2 };
+  p.onbox ??= {};
+  if (orn2 && (!p.onbox.orn || p.onbox.orn === "none")) p.onbox.orn = "filigree";
+  p.bars = orn2 && p.bars !== false;
 }
 function store() {
   const { extensionSettings } = ctx();
@@ -6782,8 +6810,8 @@ var startSelects = () => `
 var PART_PAGES = [
   ["box", "p-box", "Message box", "fa-message", "chat", "The shell each message sits in: its look, fill, border, corners, shadow and space inside."],
   ["avatar", "p-avatar", "Avatar", "fa-circle-user", "chat", "The picture by each message: its kind, shape, frame, border and glow."],
-  ["names", "p-names", "Names", "fa-signature", "chat", "The name above each message: font, size, case, glow and underline."],
-  ["text", "p-text", "Text and fonts", "fa-font", "chat", "The font set, and the message text, dialogue and actions."],
+  ["names", "p-names", "Names", "fa-signature", "chat", "Only the speaker's name on each message: its lettering (font, size, capitals, glow, underline), any name plate, and where it sits."],
+  ["text", "p-text", "Text and fonts", "fa-font", "chat", "The theme's fonts everywhere (headings, messages, menus), and how message text, dialogue and actions look. Names use the heading font unless Names picks its own."],
   ["breaks", "p-breaks", "Scene breaks", "fa-minus", "chat", "The rule between scenes."],
   ["comp", "p-comp", "Typing box", "fa-keyboard", "chat", "Where you type, and its buttons."],
   ["pan", "p-pan", "Panels", "fa-window-maximize", "around", "SillyTavern's settings panels, lists and pop-ups."],
@@ -6798,7 +6826,7 @@ function homePage() {
 }
 function partPages() {
   return PART_PAGES.map(([part, id, title, icon, , desc]) => page2(id, title, "", section("gal-" + part, title, `
-        <div class="lrt-gal" data-part="${part}" data-title="${title}" data-icon="${icon}" data-desc="${desc.replace(/"/g, "&quot;")}"></div>`, { icon, cls: "lrt-gal-sec" })).replace('class="lrt-tab-panel"', 'class="lrt-tab-panel lrt-part-page"')).join("");
+        <div class="lrt-gal" data-part="${part}" data-title="${title}" data-icon="${icon}" data-desc="${desc.replace(/"/g, "&quot;")}"></div>${part === "names" ? '<div class="lrt-gal-place" data-seg="onbox.tab"></div>' : ""}`, { icon, cls: "lrt-gal-sec" })).replace('class="lrt-tab-panel"', 'class="lrt-tab-panel lrt-part-page"')).join("");
 }
 function themesPage() {
   return page2("themes", "Themes", "", section("themes", "Themes", `
@@ -6862,7 +6890,7 @@ function messagesPage() {
           ${partLine("box", "inner", "Inner line", "A line inset into the box, like a frame inside a page", BOX_LINES, BOX_COLORS)}
           ${why("box.innerIn", pRange("box.innerIn", "Inset", "How far in from the edge", 0, 30, 1))}
           ${sub("Space")}
-          ${why("box.pad", pRange("box.pad", "Space inside", "Between the edge of the box and the text. 0: the style's own", 0, 40, 1))}
+          ${why("box.pad", pRange("box.pad", "Space inside the box", "Padding between the edge of the message box and its text. 0: the style's own", 0, 40, 1))}
           ${sub("Shape")}
           ${pSeg("onbox.shape", "Box shape", "Cut from the box, with its own outline. The box's border and shadow rest while a shape is on", BOX_SHAPES, { grid: true })}
           ${when("onbox.shape=banner,chamfer,notch,ticket", `
@@ -6921,12 +6949,12 @@ function messagesPage() {
           ${gSeg("lore.loreGroup", "Order", "Grouped: each lorebook's name, then its entries", LORE_GROUP)}
           ${item("Lorebooks left out", "Click a lorebook to hide its chips (struck through: hidden). Lists the lorebooks this chat's replies used, then the rest", '<div class="lrt-lorehide" id="lrt-lorehide" role="group" aria-label="Lorebooks left out"></div>')}`)}`, { icon: "fa-id-badge" })}
       ${section("decor", "Decorations", `
-        <p class="lrt-note">Parchment's ornaments, for any style, in the theme's accent. On Parchment they are drawn into the paper itself.</p>
+        <p class="lrt-note">Ornaments for any style, in the theme's colours. Parchment's filigree is a Corner ornament below; its fleurons are under Names, and its gilded chat bars under Typing box.</p>
         <div>
-          ${toggle("lrt-ornate", "Ornate details", "Filigree in the corners of each message box and fleurons either side of the names (Parchment also gilds its lines and buttons)")}
-          ${toggle("lrt-bars", "Ornate chat bars", "A gilded Chat Top Bar and a parchment writing field")}
+          ${toggle("lrt-ornate", "Parchment's gilding", "Only on Parchment's own parts (its message box, names, typing box, rail and menus): gilded lines, filigree and fleurons drawn into the paper")}
           ${sub("Corner ornaments")}
           ${pSeg("onbox.orn", "Corners", "A small drawing in each corner of the message box, in any style", ORN_KINDS, { grid: true })}
+          ${when("onbox.orn=filigree", `<p class="lrt-note">Parchment's gold filigree, in the theme's accent. Not on a box drawn by a brought-in style, a box on the speaker's edge, or chats without a box.</p>`)}
           ${when("onbox.orn=deco,gothic,hud,vine,dot", `
             ${pSeg("onbox.ornColor", "Colour", "", ORN_COLORS, { grid: true })}
             ${when("onbox.ornColor=custom", pColour("onbox.ornHex", "Your own colour", ""))}
@@ -6939,6 +6967,7 @@ function messagesPage() {
           <div id="lrt-seal-opts">
             ${item("Position", "Where the seal sits at the foot of the box", `<select class="text_pole" data-seal="position">${opts(SEAL_POSITIONS)}</select>`)}
             ${item("Size", "The seal's width on desktop (phones use 80%)", range('data-seal="size"', 28, 80, 1, 'id="lrt-seal-size-v"'))}
+            ${item("Room above the seal", "Extra space between the message (and its buttons) and the seal, so it doesn't sit over anything", range('data-seal="gap"', 0, 80, 2, 'id="lrt-seal-gap-v"'))}
             ${sealSide("char", "Character", "waxChar")}
             ${sealSide("user", "You", "waxUser")}
           </div>
@@ -6947,8 +6976,8 @@ function messagesPage() {
       ${section("chatparts", "Buttons and swipes", `
         ${pSelect("chat.swipes", "Swipes", "The arrows and count for other replies", SWIPE_STYLES)}
         ${sub("Layout")}
-        ${pSeg("swc.layout", "Arrangement", "Style's own, or the arrows and the number in one row", SWC_LAYOUTS)}
-        ${when("swc.layout=around,after,before", `
+        ${pSeg("swc.layout", "Arrangement", "Style's own; the arrows and the number in one row; or the number stacked over or under the arrows", SWC_LAYOUTS, { grid: true })}
+        ${when("swc.layout=around,after,before,numtop,numbottom", `
           ${pSeg("swc.side", "Side", "", SWC_SIDES)}
           ${pRange("swc.gap", "Space between", "", 0, 24, 1)}`)}
         ${sub("Arrows")}
@@ -6967,7 +6996,7 @@ function messagesPage() {
         ${pSeg("swc.aInk", "Colour", "", SWC_INKS, { grid: true })}
         ${when("swc.aInk=custom", pColour("swc.aInkHex", "Your own colour", ""))}
         ${pRange("swc.aSize", "Size", "0 keeps the style's own", 0, 48, 1)}
-        ${sideBox("swc.aPad", "Padding", "Room inside each arrow's box")}
+        ${sideBox("swc.aPad", "Swipe arrow padding", "Room inside each swipe arrow's box")}
         ${sub("The number")}
         ${pSeg("swc.format", "Format", "How the count reads. 2 shows only the reply you are on", SWC_FORMATS, { grid: true })}
         ${pSeg("swc.shape", "Shape", "", SWC_SHAPES, { grid: true })}
@@ -6980,7 +7009,7 @@ function messagesPage() {
         ${pSeg("swc.font", "Font", "", SWC_FONTS, { grid: true })}
         ${pSeg("swc.bold", "Weight", "", SWC_BOLDS)}
         ${pRange("swc.size", "Size", "0 keeps the style's own", 0, 24, 1)}
-        ${sideBox("swc.pad", "Padding", "Room round the number")}
+        ${sideBox("swc.pad", "Swipe counter padding", "Room round the swipe number")}
         ${sub("Message buttons")}
         ${pSelect("chat.mesButtons", "Message buttons", "Edit, copy and the rest. The message's hover never moves or hides them", MES_BUTTONS)}
         ${pRange("chat.mesButtonSize", "Button size", "", 0.6, 1.6, 0.05)}
@@ -7039,6 +7068,7 @@ function messagesPage() {
           ${pRange("chat.ctxThick", "Line thickness", "", 1, 8, 1)}`)}`, { icon: "fa-grip-lines" })}
       ${section("composer", "Typing box", `
         ${partFrom("comp", "typing box")}
+        ${toggle("lrt-bars", "Ornate chat bars", "Parchment's gilded bars: a gilded Chat Top Bar and a parchment writing field with filigree corners and gold buttons, on any style")}
         ${why("iface.composer", pSelect("iface.composer", "Drawn from", "The rows below, or a whole drawing from one of the styles (its buttons too)", COMPOSER_LIST))}
         ${when("$compdraw=yes", `
           <p class="lrt-note">A brought-in design keeps its own look and buttons. These change it; each starts as the design's own.</p>
@@ -7162,7 +7192,7 @@ function charactersPage() {
           ${when("meta.fill=custom", pColour("meta.fillHex", "Your own fill", ""))}
           ${pSeg("meta.border", "Border", "", META_BORDERS, { grid: true })}
           ${when("meta.border=custom", pColour("meta.borderHex", "Your own border", ""))}
-          ${pRange("meta.pad", "Padding", "Extra room inside each pill or box", 0, 12, 1)}
+          ${pRange("meta.pad", "Details padding", "Extra room inside each details pill or box", 0, 12, 1)}
           ${pRange("meta.size", "Size", "Relative to the message text", 0.6, 1.4, 0.05)}
           ${pColour("meta.color", "Colour", "Leave empty for the muted text colour")}
           ${pSelect("meta.font", "Font", "", META_FONTS)}
@@ -7243,6 +7273,7 @@ function fontsPage() {
       ${section("name", "Name", `
         ${partFrom("names", "name")}
         <p class="lrt-note">The speaker's name above each message. A brought-in style's name design (Characters → Details) draws its own and rests these.</p>
+        ${pToggle("decor.fleurons", "Fleurons", "A small gold flower either side of the name (Parchment's)")}
         ${why("names.font", item("Font family", "Pick from the list, or type any font-family. Empty: the style's heading font", fontPicker('data-name="font"')))}
         ${why("names.size", item("Size", "Relative to the message text", range('data-name="size"', 0.6, 3, 0.05, 'data-name-v="size"')))}
         ${why("names.weight", item("Weight", "How heavy the letters are", `<select class="text_pole" data-name="weight">${opts(NAME_WEIGHTS)}</select>`))}
@@ -7275,7 +7306,7 @@ function fontsPage() {
           ${pSeg("onbox.tabInk", "Name colour", "", TAB_INKS, { grid: true })}
           ${when("onbox.tabInk=custom", pColour("onbox.tabInkHex", "Your own colour", ""))}
           ${pSeg("onbox.tabSide", "Side", "", TAB_SIDES, { grid: true })}
-          ${pRange("onbox.tabPad", "Padding at the sides", "", 0, 30, 1)}`)}`, { icon: "fa-signature" })}
+          ${pRange("onbox.tabPad", "Name tab padding", "Room at the sides of the name tab", 0, 30, 1)}`)}`, { icon: "fa-signature" })}
       ${section("msgtext", "Message text", `
         ${pcSelect("text", "Design", "Dialogue, emphasis, quotes and code inside messages. Plain uses the colours and styles on these tabs")}
         ${colours("msgtext")}
@@ -7462,6 +7493,7 @@ function generalPage() {
         ${gSelect("wsp.per.bg", "Backgrounds", "", WSP_PER)}
         <p class="lrt-note">Same as all follows Panel look above.</p>`, { icon: "fa-table-columns" })}
       ${section("worldband", "World band", `
+        <p class="lrt-note lrt-note-warn"><i class="fa-solid fa-circle-info"></i> Needs the <b>Living World</b> extension and a <b>Tracker</b> running in the chat: the band shows what they've written, so without them it stays hidden. The preview shows it with made-up news.</p>
         <p class="lrt-note">One line at the top of the chat: Tracker's time, place and weather, Living World's world mood and what's happening off-screen. Click it for the world sheet. Parts with nothing to show stay hidden.</p>
         ${gToggle("band.on", "World band", "")}
         ${when("$band=on", `
@@ -7685,8 +7717,9 @@ function advancedPage() {
 }
 var PAGES = [
   ["home", "Home", "fa-house"],
-  ...PART_PAGES.map(([, id, title, icon]) => [id, title, icon]),
   ["themes", "Themes", "fa-layer-group"],
+  // 3.84.9: under Home
+  ...PART_PAGES.map(([, id, title, icon]) => [id, title, icon]),
   ["general", "Interface", "fa-table-columns"],
   ["speed", "Speed and motion", "fa-bolt"],
   ["phone", "Phone", "fa-mobile-screen"],
@@ -7776,10 +7809,10 @@ function windowHtml() {
     <div class="lrt-cz-main">
       <nav class="lrt-cz-nav lrt-tabs" role="tablist" aria-label="Pages">${nav}${navActs}</nav>
       <div class="lrt-cz-content">
-       <div class="lrt-pp-top" id="lrt-pp-top"></div>
-       <div class="lrt-pp-now" id="lrt-pp-now"></div>
+       <div class="lrt-pp-side"><div class="lrt-pp-top" id="lrt-pp-top"></div><div class="lrt-pp-now" id="lrt-pp-now"></div></div>
        <div class="lrt-cz-col">
         <div class="lrt-ed-bar" id="lrt-ed-bar"></div>
+        <div class="lrt-ed-tools" id="lrt-ed-tools"></div>
         <div class="lrt-cz-top">
           <nav class="lrt-cz-tabs" role="tablist" aria-label="Tabs"></nav>
           <div class="lrt-cz-tabhead"><span class="lrt-cz-tabnote"></span><button type="button" class="menu_button lrt-cz-tabreset" id="lrt-cz-tabreset"><i class="fa-solid fa-rotate-left"></i>Reset tab</button></div>
@@ -7944,7 +7977,7 @@ function asgardVars(p, col) {
   const sl = p.seals || SEAL_DEFAULTS;
   lines.push(`--vr-seal-char: ${cssUrl(u.sealChar) || sealUrl(sl.charIcon, col("waxChar"), sl.charLetter, sl.charFa)};`);
   lines.push(`--vr-seal-user: ${cssUrl(u.sealUser) || sealUrl(sl.userIcon, col("waxUser"), sl.userLetter, sl.userFa)};`);
-  lines.push(`--vr-seal-size: ${Math.max(24, Math.min(96, Number(sl.size) || 48))}px;`);
+  lines.push(`--vr-seal-size: ${Math.max(24, Math.min(96, Number(sl.size) || 48))}px;`, `--vr-seal-gap: ${Math.max(0, Math.min(80, Number(sl.gap) || 0))}px;`);
   const paper = cssUrl(u.paper);
   if (paper) lines.push(`--vr-grain: ${paper};`, `--vr-fibers: none;`);
   lines.push(`--SmartThemeBodyColor: ${col("text")} !important;`);
@@ -8078,9 +8111,11 @@ var nameColour2 = (role, hex3, a) => {
   const x = num(a, 0, 100, 100);
   return x >= 100 ? base : `color-mix(in srgb, ${base} ${x}%, transparent)`;
 };
+var GLOW_VARS = { "--tva-glow": "0 0 6px color-mix(in srgb, var(--lrt-accent) 70%, transparent)", "--amb-glow": "0 0 4px var(--lrt-accent), 0 0 12px color-mix(in srgb, var(--lrt-accent) 50%, transparent)", "--deck-voice-glow": "var(--lrt-accent)" };
+var glowWithFallback = (css3) => String(css3 || "").replace(/var\((--[\w-]+)\)/g, (m, v) => GLOW_VARS[v] ? `var(${v}, ${GLOW_VARS[v]})` : m);
 function nameDecls(n) {
   const font = okFont(n.font), S4 = num(n.glowSize, 0, 60, 8), gc = nameColour2(n.glowColor, n.glowHex, n.glowAlpha);
-  const glow = n.glow === "soft" ? `0 0 ${S4}px ${gc}` : n.glow === "strong" ? `0 0 ${(S4 * 0.6).toFixed(1)}px ${gc}, 0 0 ${(S4 * 1.6).toFixed(1)}px ${gc}` : n.glow === "shadow" ? `0 2px ${(S4 * 0.5).toFixed(1)}px rgb(0 0 0 / ${num(n.glowAlpha, 0, 100, 70) / 100})` : n.glow === "custom" && /^[^;{}<>]*$/.test(n.glowCss || "") && !/url\(/i.test(n.glowCss || "") ? n.glowCss : "none";
+  const glow = n.glow === "soft" ? `0 0 ${S4}px ${gc}` : n.glow === "strong" ? `0 0 ${(S4 * 0.6).toFixed(1)}px ${gc}, 0 0 ${(S4 * 1.6).toFixed(1)}px ${gc}` : n.glow === "shadow" ? `0 2px ${(S4 * 0.5).toFixed(1)}px rgb(0 0 0 / ${num(n.glowAlpha, 0, 100, 70) / 100})` : n.glow === "custom" && /^[^;{}<>]*$/.test(n.glowCss || "") && !/url\(/i.test(n.glowCss || "") ? glowWithFallback(n.glowCss) : "none";
   const ul = ["solid", "double", "dotted", "dashed", "wavy"].includes(n.ul) ? n.ul : "none";
   return {
     font: font ? `font-family: ${font} !important;` : "",
@@ -9273,6 +9308,7 @@ function restoreInto(p, t) {
   p.av = { ...AV_DEFAULTS, ...p.av };
   if (!p.av.from) p.av.from = p.look || "asgard";
   if (t.decorV !== 1) migrateDecor(p);
+  if (t.decor?.v !== 2) migrateDecor2(p);
   if (t.names?.v !== 2 && t.names?.v !== 3) {
     p.names = { ...t.names || {} };
     p.names = migrateNames(p);
@@ -9432,6 +9468,148 @@ function watchTabs() {
     toastr.warning("SillyTavern was opened in another tab. Reload or close this one: if it saves, it can put old settings back over your changes.", "Yggdrasil: old tab", { timeOut: 0, extendedTimeOut: 0, closeButton: true, tapToDismiss: false });
   };
   ch.postMessage({ type: "hello", at: me });
+}
+
+// src/settings/catalog.js
+var lookName2 = (id) => FINISHES.find(([k]) => k === id)?.[1] || id;
+var PRESET = {
+  box: (id) => presetOf(id),
+  avatar: (id) => presetOf6(id),
+  names: (id) => presetOf2(id),
+  comp: (id) => presetOf3(id, { look: "" }),
+  pan: (id) => presetOf4(id),
+  bar: (id) => presetOf5(id, { look: "" })
+  // 3.83: not the look itself, so the preset names its page and rail
+};
+var KEY = { box: "boxStyles", avatar: "avStyles", names: "nameStyles", comp: "compStyles", pan: "panStyles", bar: "barStyles" };
+var strip = (o) => JSON.stringify(o, (k, v) => k === "from" ? void 0 : v);
+var AVATAR_NAMES = {
+  none: ["Plain circle", "A round picture, no border"],
+  asgard: ["Ornate portrait", "A tall picture in a gold double frame"],
+  moonlit: ["Lined circle", "A round picture with a thin line around it"],
+  halcyon: ["Clipped corner", "A square picture with the top corner cut away and a faint accent edge"],
+  glass: ["Soft square", "A square with big rounded corners and a thin line"],
+  ink: ["Hairline circle", "A round picture with a barely-there line in the text colour"],
+  tva: ["Tight square", "A square with small rounded corners and a soft accent edge"],
+  amber: ["Rounded tile", "A square with rounded corners and a soft accent edge"],
+  mystic: ["Double halo", "A round picture, an accent ring, a dashed ring outside it and a soft glow"],
+  quest: ["Gold ring", "A round picture in a thick accent ring, set slightly apart"],
+  cathedral: ["Pointed arch", "An arched-window top, an accent edge and a faint glow"],
+  stream: ["Neon hexagon", "Six-sided, with a bright accent edge and glow"],
+  arcade: ["Pixel block", "A hard square with a thick border in the text colour"],
+  artdeco: ["Deco octagon", "Eight-sided, an accent edge and a second ring set out from it"],
+  tome: ["Faint ring", "A round picture with a thin, soft accent line"],
+  comic: ["Ink burst", "A thick ink outline with a drop shadow; a starburst pops behind it on hover"],
+  cyberdeck: ["Scanline screen", "A small rounded square with screen lines across it"],
+  aphelion: ["Holo ring", "A round picture inside a thin shimmering ring in your theme's warm, second-accent and dialogue colours"],
+  grimoire: ["Gilded seal", "A round picture in a gold seal with tick marks"],
+  thornfield: ["Briar cameo", "A round cameo where a briar and a rose climb the frame on hover"],
+  mosaic: ["Rose window", "A round picture in a small stained-glass rose"],
+  journal: ["Taped photo", "A tilted print with a white border, taped into the margin"],
+  typewriter: ["Clipped print", "A tilted greyscale print held by a paper clip"]
+};
+var NAME_NAMES = {
+  none: ["Plain", "SillyTavern's name, as it is"],
+  asgard: ["Engraved capitals", "Large, bold capitals, spaced out"],
+  moonlit: ["Small label", "Small bold capitals with a little spacing"],
+  tavern: ["Quiet", "A little smaller, semi-bold, as typed"],
+  halcyon: ["Readout", "Bold capitals in a technical face, widely spaced"],
+  glass: ["Clean", "Semi-bold and as typed, at the text size"],
+  ink: ["Bold serif", "Bold, as typed, a touch larger"],
+  tva: ["Lit label", "Bold capitals, very widely spaced, glowing"],
+  amber: ["Screen font", "Big capitals in a monitor font, glowing"],
+  mystic: ["Spaced bold", "Bold, as typed, letters spread apart"],
+  quest: ["Storybook", "Bold, as typed, in a storybook face"],
+  cathedral: ["Gilded", "Bold and slightly spaced, with a soft gold glow"],
+  stream: ["Neon tag", "Bold capitals, widely spaced, with a glow"],
+  arcade: ["Pixel font", "Small, in a blocky 8-bit face"],
+  artdeco: ["Tall capitals", "Thin, tall capitals, very widely spaced"],
+  tome: ["Book title", "Large, in an elegant book face"],
+  comic: ["Caption box", "Lettered in a tilted caption box"],
+  cyberdeck: ["Signal tag", "Capitals with a neon glow"],
+  aphelion: ["Foil", "Small capitals in holographic foil that shifts as you scroll"],
+  grimoire: ["Spellbook gilt", "Large gilt letters in the spellbook face, with a shine that sweeps across"],
+  thornfield: ["Romantic script", "Very large gilt letters in a romantic script"],
+  mosaic: ["Stained-glass face", "Bold and large, in the stained-glass face"],
+  journal: ["Handwritten", "Big, in handwriting"],
+  typewriter: ["Typed", "Typewriter capitals"]
+};
+var MADE_OF = {
+  none: ["Plain", "SillyTavern's own"],
+  asgard: ["Torn parchment", "Aged paper with torn edges and gilded rules"],
+  moonlit: ["Night glass", "Soft, blurred glass with rounded corners"],
+  tavern: ["Charcoal", "Solid charcoal with rounded corners"],
+  halcyon: ["Glow-edge glass", "Dark glass with a glowing accent edge"],
+  glass: ["Clear pane", "Frosted glass with a faint white edge and a soft shadow"],
+  ink: ["Paper sheet", "A flat sheet with a crisp hairline edge, no blur or glow"],
+  tva: ["Console", "A black grid screen in a bronze frame, with glowing labels"],
+  amber: ["CRT screen", "A rounded amber screen with scanlines and a thick edge"],
+  mystic: ["Rune glass", "Dark glass with a thin edge and a soft accent shadow"],
+  quest: ["Jewel panel", "A rounded jewel-tone panel with gold trim"],
+  cathedral: ["Gilt line", "Deep navy with a gold line and a fainter one inset"],
+  stream: ["Neon cut", "Black glass with cut corners and a neon line"],
+  arcade: ["Pixel box", "Chunky stepped edges with a thick dark border"],
+  artdeco: ["Deco frame", "Onyx with stepped gold corners and a second line inset"],
+  tome: ["Indigo page", "Deep indigo with a barely-there edge"],
+  comic: ["Inked panel", "Comic panels lifted off newsprint"],
+  cyberdeck: ["Cut-corner neon", "Cut corners and neon edges that strike on hover"],
+  aphelion: ["Satin plate", "Deep-space satin plates"],
+  grimoire: ["Dark vellum", "A page of dark vellum with a gold vine"],
+  thornfield: ["Papered column", "A dark papered column hung with gilt"],
+  mosaic: ["Leaded glass", "Ribboned panes of coloured glass"],
+  journal: ["Ruled sheet", "A ruled notebook sheet"],
+  typewriter: ["Typed page", "A typed manuscript page"]
+};
+var BOX_NAMES = {
+  moonlit: ["Speaker stripe", "Soft night glass with a thick line in the speaker's colour down the avatar side"],
+  tavern: ["Charcoal bubble", "Solid charcoal bubbles with rounded corners"]
+};
+var NAMED = { avatar: AVATAR_NAMES, names: NAME_NAMES, box: BOX_NAMES };
+function builtInName(part, id) {
+  return NAMED[part]?.[id] || MADE_OF[id] || [lookName2(id), ""];
+}
+var NO_FOLD = /* @__PURE__ */ new Set(["comp", "pan", "bar"]);
+var cache = null;
+function builtIns() {
+  if (cache) return cache;
+  cache = {};
+  for (const part of Object.keys(PRESET)) {
+    const out = [], seen = /* @__PURE__ */ new Map();
+    const add2 = (id, name2, desc, from) => {
+      let key2;
+      try {
+        key2 = strip(PRESET[part](id));
+      } catch {
+        return;
+      }
+      if (from && (OWN_LOOKS.includes(from) ? NO_FOLD.has(part) : part === "bar")) key2 += "|" + from;
+      if (seen.has(key2)) {
+        seen.get(key2).sameAs.push(id);
+        return;
+      }
+      const e = { id, name: name2, from, desc, sameAs: [], look: from ? lookName2(from) : "" };
+      seen.set(key2, e);
+      out.push(e);
+    };
+    add2("none", ...builtInName(part, "none"), "");
+    if (part === "box") for (const [id, name2, desc] of BOX_STYLES) add2(id, name2, desc, "");
+    for (const id of OWN_LOOKS) add2(id, ...builtInName(part, id), id);
+    for (const id of PORT_LOOKS) {
+      if (["box", "pan", "comp"].includes(part)) add2(id, "Brought-in design", "Comic, Cyberdeck and the other brought-in styles draw their own", id);
+      else add2(id, ...builtInName(part, id), id);
+    }
+    cache[part] = out;
+  }
+  return cache;
+}
+function yours(s, part, owned = false) {
+  const lib = s[KEY[part]] || {};
+  return Object.entries(owned ? lib : listable(lib)).map(([id, st]) => ({ id: "my:" + id, name: st.name || "Your style", owner: st.owner || "", base: st.base || "" })).reverse();
+}
+function styleLabel(s, part, id) {
+  if (!id) return "";
+  if (id.startsWith("my:")) return s[KEY[part]]?.[id.slice(3)]?.name || "Your style";
+  return builtIns()[part]?.find((e) => e.id === id || e.sameAs.includes(id))?.name || lookName2(id);
 }
 
 // src/panel/partpanel.js
@@ -9609,8 +9787,10 @@ var PARTS = {
 var partOf = (path) => Object.values(PARTS).find((pt) => pt.test.test(path));
 var myStyles2 = (part) => store()[part.stylesKey] || {};
 var boxStyleName = (id) => BOX_STYLES.find(([k]) => k === id)?.[1];
-var styleName = (part, id) => id === "none" ? "Plain" : id?.startsWith("my:") ? myStyles2(part)[id.slice(3)]?.name || "Your style" : boxStyleName(id) || lookName(id);
-var choicesFor = (part) => [["none", "Plain"], ...part === PARTS.box ? BOX_STYLES.map(([id, nm]) => [id, nm]) : [], ...OWN_LOOKS.map((id) => [id, lookName(id)]), ...PORT_LOOKS.map((id) => [id, lookName(id)]), ...Object.entries(listable(myStyles2(part))).map(([id, m]) => ["my:" + id, m.name || "My style"])];
+var keyOf = (part) => Object.keys(PARTS).find((k) => PARTS[k] === part);
+var builtName = (part, id) => builtInName(keyOf(part), id)[0];
+var styleName = (part, id) => id?.startsWith("my:") ? myStyles2(part)[id.slice(3)]?.name || "Your style" : boxStyleName(id) || builtName(part, id);
+var choicesFor = (part) => [["none", builtName(part, "none")], ...part === PARTS.box ? BOX_STYLES.map(([id, nm]) => [id, nm]) : [], ...OWN_LOOKS.map((id) => [id, builtName(part, id)]), ...PORT_LOOKS.map((id) => [id, builtName(part, id)]), ...Object.entries(listable(myStyles2(part))).map(([id, m]) => ["my:" + id, m.name || "My style"])];
 function syncParts() {
   const body = $id2("lrt-body");
   if (!body?.querySelector(".lrt-avfrom")) return;
@@ -9923,11 +10103,11 @@ function syncPanel() {
   for (const [k] of URL_FIELDS) $(`[data-url="${k}"]`).val(p.urls[k] || "");
   $("#lrt-hidebg").prop("checked", !!p.urls.hideStBg);
   $("#lrt-ornate").prop("checked", p.ornate !== false);
-  $("#lrt-bars").prop("checked", p.bars !== false).prop("disabled", p.ornate === false);
+  $("#lrt-bars").prop("checked", p.bars === true);
   const sl = p.seals;
   $("#lrt-seals-show").prop("checked", sl.show !== false);
   $("#lrt-seal-opts").toggle(sl.show !== false);
-  for (const key2 of ["position", "size", "charIcon", "userIcon", "charLetter", "userLetter", "charFa", "userFa"]) $(`[data-seal="${key2}"]`).val(sl[key2]);
+  for (const key2 of ["position", "size", "gap", "charIcon", "userIcon", "charLetter", "userLetter", "charFa", "userFa"]) $(`[data-seal="${key2}"]`).val(sl[key2]);
   $("#lrt-seal-size-v").text(sl.size + "px");
   $("#lrt-letter-char").toggle(sl.charIcon === "letter");
   $("#lrt-letter-user").toggle(sl.userIcon === "letter");
@@ -10768,13 +10948,13 @@ function fontSetState(p) {
 }
 function fillPieceSelect(sel2, lib, current3, edited, ownLabel) {
   sel2.empty();
-  const built4 = /* @__PURE__ */ new Map();
+  const built5 = /* @__PURE__ */ new Map();
   for (const [id, v] of Object.entries(lib)) if (v.builtin) {
     const k = v.group || "Built in";
-    if (!built4.has(k)) built4.set(k, []);
-    built4.get(k).push([id, v]);
+    if (!built5.has(k)) built5.set(k, []);
+    built5.get(k).push([id, v]);
   }
-  const groups = [...built4, ["Yours", Object.entries(lib).filter(([, v]) => !v.builtin)]];
+  const groups = [...built5, ["Yours", Object.entries(lib).filter(([, v]) => !v.builtin)]];
   for (const [label2, rows] of groups) {
     if (!rows.length) continue;
     const g = $("<optgroup>").attr("label", label2);
@@ -10795,10 +10975,10 @@ function syncPieces() {
   $("#lrt-palette-del").toggle(!!store().palettes[p.palette]);
   $("#lrt-fontset-del").toggle(!!store().fontSets[p.fontSet]);
 }
-var styleLabel = (look) => FINISHES.find(([id]) => id === look)?.[1] || look;
+var styleLabel2 = (look) => FINISHES.find(([id]) => id === look)?.[1] || look;
 var styleTheme = (look) => DEFAULT_PROFILES[isModern(look) ? look : "gilded"] || Object.values(DEFAULT_PROFILES).find((t) => t.look === look);
 async function applyStyle(look) {
-  const p = active(), c = ctx(), name2 = esc2(p.name), sty = esc2(styleLabel(look));
+  const p = active(), c = ctx(), name2 = esc2(p.name), sty = esc2(styleLabel2(look));
   const html = `<h3>Apply ${sty} to ${name2}?</h3>
       <p>Styles are built in and never change; this changes the theme <b>${name2}</b>.</p>
       <p><b>Keep my changes:</b> every part starts from ${sty}; the rows you changed stay, and so do your palette and fonts.</p>
@@ -10817,7 +10997,7 @@ async function applyStyle(look) {
   } else styleChosen(p, look, true);
   commit();
   syncPanel();
-  toastr.success(r === 2 ? `${p.name} now has all of ${styleLabel(look)}'s choices.` : `${p.name} now starts from ${styleLabel(look)}, with your changes kept.`);
+  toastr.success(r === 2 ? `${p.name} now has all of ${styleLabel2(look)}'s choices.` : `${p.name} now starts from ${styleLabel2(look)}, with your changes kept.`);
   return true;
 }
 async function saveAsNewTheme() {
@@ -10864,8 +11044,8 @@ async function newTheme(look) {
   const base = styleTheme(pick3.look);
   if (!base) return;
   const names = new Set(Object.values(s.profiles).map((t2) => t2.name));
-  let name2 = String(pick3.name).trim().slice(0, 40) || styleLabel(pick3.look);
-  for (let n = 2; names.has(name2); n++) name2 = `${(String(pick3.name).trim() || styleLabel(pick3.look)).slice(0, 36)} ${n}`;
+  let name2 = String(pick3.name).trim().slice(0, 40) || styleLabel2(pick3.look);
+  for (let n = 2; names.has(name2); n++) name2 = `${(String(pick3.name).trim() || styleLabel2(pick3.look)).slice(0, 36)} ${n}`;
   const id = uid(), t = structuredClone(base);
   Object.assign(t, { name: name2, builtin: false, locked: false });
   for (const k of ["avPx", "avPxPhone"]) if (Number(p.chat?.[k])) {
@@ -10881,7 +11061,7 @@ async function newTheme(look) {
   commit();
   syncPanel();
   syncSaved();
-  toastr.success(`"${name2}" made from ${styleLabel(pick3.look)}.`);
+  toastr.success(`"${name2}" made from ${styleLabel2(pick3.look)}.`);
 }
 function bindDrawer() {
   $(document).on("change", ".lrt-q-look", async function() {
@@ -11734,6 +11914,10 @@ function bindWindow() {
       v = Number(v);
       $("#lrt-seal-size-v").text(v + "px");
     }
+    if (key2 === "gap") {
+      v = Number(v);
+      $("#lrt-seal-gap-v").text(v + "px");
+    }
     if (/Letter$/.test(key2)) v = v.trim().slice(0, 2);
     if (/Fa$/.test(key2)) {
       v = v.trim().slice(0, 60);
@@ -11808,59 +11992,90 @@ function bindWindow() {
   syncCharPieces();
 }
 
-// src/settings/catalog.js
-var lookName2 = (id) => FINISHES.find(([k]) => k === id)?.[1] || id;
-var PRESET = {
-  box: (id) => presetOf(id),
-  avatar: (id) => presetOf6(id),
-  names: (id) => presetOf2(id),
-  comp: (id) => presetOf3(id, { look: "" }),
-  pan: (id) => presetOf4(id),
-  bar: (id) => presetOf5(id, { look: "" })
-  // 3.83: not the look itself, so the preset names its page and rail
-};
-var KEY = { box: "boxStyles", avatar: "avStyles", names: "nameStyles", comp: "compStyles", pan: "panStyles", bar: "barStyles" };
-var strip = (o) => JSON.stringify(o, (k, v) => k === "from" ? void 0 : v);
-var NO_FOLD = /* @__PURE__ */ new Set(["comp", "pan", "bar"]);
-var cache = null;
-function builtIns() {
-  if (cache) return cache;
-  cache = {};
-  for (const part of Object.keys(PRESET)) {
-    const out = [], seen = /* @__PURE__ */ new Map();
-    const add2 = (id, name2, desc, from) => {
-      let key2;
-      try {
-        key2 = strip(PRESET[part](id));
-      } catch {
-        return;
-      }
-      if (from && (OWN_LOOKS.includes(from) ? NO_FOLD.has(part) : part === "bar")) key2 += "|" + from;
-      if (seen.has(key2)) {
-        seen.get(key2).sameAs.push(id);
-        return;
-      }
-      const e = { id, name: name2, from, desc, sameAs: [] };
-      seen.set(key2, e);
-      out.push(e);
-    };
-    add2("none", "Plain", "SillyTavern's own", "");
-    if (part === "box") for (const [id, name2, desc] of BOX_STYLES) add2(id, name2, desc, "");
-    for (const id of OWN_LOOKS) add2(id, lookName2(id), "", id);
-    for (const id of PORT_LOOKS) add2(id, ["box", "pan", "comp"].includes(part) ? "The brought-in design's own" : lookName2(id), "", id);
-    cache[part] = out;
-  }
-  return cache;
+// src/panel/breaks.js
+var V = (o) => ({ style: "values", line: "solid", fade: false, orn: "none", glyph: "✦", color: "", width: 60, space: 1.4, thick: 1, size: 1, ...o });
+var fromLook = (id) => V(DEFAULT_PROFILES[id]?.breaks || {});
+var BREAKS = [
+  ["look", "Theme's own", "Whatever this theme's look draws", { style: "look" }],
+  ["v-line", "Single line", "A plain thin line", V({})],
+  ["v-double", "Double line", "Two thin lines", V({ line: "double" })],
+  ["v-fade", "Fading line", "A line that fades out at both ends", V({ fade: true, width: 80 })],
+  ["v-orn", "Line with a star", "A line broken by a ✦ in the middle", V({ orn: "one" })],
+  ["v-three", "Three stars", "Three ✦ and no line", V({ line: "none", orn: "three" })],
+  ["v-space", "Blank space", "Just a gap between the scenes", V({ line: "none", orn: "none" })],
+  ["cathedral", "Tapered crosses", "A line thick in the middle, with ✠ and dots", fromLook("cathedral")],
+  ["stream", "Tick gauge", "A long line with small ticks and heavy ends", fromLook("stream")],
+  ["arcade", "Pixel hearts", "A thick dotted line with three ♥", fromLook("arcade")],
+  ["artdeco", "Deco steps", "Three stacked lines, each shorter, with a ◆", fromLook("artdeco")],
+  ["tome", "Tapered diamond", "A line thick in the middle with a ◆", fromLook("tome")],
+  ["amber", "Signal blocks", "Three bars of colour between fading lines", { style: "amber" }],
+  ["quest", "Firefly", "A glowing dot between two fading lines", { style: "quest" }],
+  ["mystic", "Rune sigil", "A rune circle between two fading lines", { style: "mystic" }],
+  ["tva", "Hatched gauge", "A hatched block between two lines", { style: "tva" }],
+  ["comic", "Dotted rule", "A row of halftone dots", { style: "comic" }],
+  ["cyberdeck", "Circuit trace", "A circuit line with little components in the middle", { style: "cyberdeck" }],
+  ["aphelion", "Orbit", "A thin beam of light", { style: "aphelion" }],
+  ["grimoire", "Moon phases", "The moon waxing and waning along a line", { style: "grimoire" }],
+  ["thornfield", "Rose on a stem", "A rose on a thorny stem", { style: "thornfield" }],
+  ["mosaic", "Quatrefoil", "A stained-glass flower between two lines", { style: "mosaic" }],
+  ["journal", "Pen squiggle", "A hand-drawn wave of ink", { style: "journal" }],
+  ["typewriter", "Typed #", "A typed # in the middle", { style: "typewriter" }]
+];
+var DRAWN_LOOKS = ["amber", "quest", "mystic", "tva"];
+var PORTS = ["comic", "cyberdeck", "aphelion", "grimoire", "thornfield", "mosaic", "journal", "typewriter"];
+var SAME = ["line", "fade", "orn"];
+function breakOf(p) {
+  const b = p.breaks || {};
+  if (!b.style || b.style === "look") return "look";
+  if (b.style !== "values") return BREAKS.some(([id]) => id === b.style) ? b.style : "";
+  const hit = BREAKS.find(([, , , v]) => v.style === "values" && SAME.every((k) => String(v[k]) === String(b[k] ?? V({})[k])) && (v.orn === "none" || v.glyph === b.glyph));
+  return hit?.[0] || "";
 }
-function yours(s, part, owned = false) {
-  const lib = s[KEY[part]] || {};
-  return Object.entries(owned ? lib : listable(lib)).map(([id, st]) => ({ id: "my:" + id, name: st.name || "Your style", owner: st.owner || "", base: st.base || "" })).reverse();
+function setBreak(p, id) {
+  const e = BREAKS.find(([k]) => k === id);
+  if (!e) return;
+  p.breaks = { ...p.breaks || {}, ...structuredClone(e[3]) };
 }
-function styleLabel2(s, part, id) {
-  if (!id) return "";
-  if (id.startsWith("my:")) return s[KEY[part]]?.[id.slice(3)]?.name || "Your style";
-  return builtIns()[part]?.find((e) => e.id === id || e.sameAs.includes(id))?.name || lookName2(id);
+var breakName = (id) => BREAKS.find(([k]) => k === id)?.[1] || "Your own rows";
+var SCOPE = (id) => `.lrt-brk-th[data-b="${id}"]`;
+var built3 = false;
+function ensureBreakThumbCss() {
+  if (built3) return;
+  built3 = true;
+  const css3 = BREAKS.filter(([, , , v]) => v.style === "values").map(([id, , , v]) => dividerCss(v, `${SCOPE(id)} hr`, "var(--lrt-accent)"));
+  const style = document.createElement("style");
+  style.id = "lrt-brk-th-css";
+  style.textContent = css3.join("\n");
+  document.head.append(style);
+  const rules = (text4, test, rewrite2) => {
+    const out = [];
+    for (const m of text4.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const sel2 = m[1].trim();
+      if (test(sel2)) out.push(`${rewrite2(sel2)} { ${m[2]} }`);
+    }
+    return out.join("\n");
+  };
+  const vars = (text4, sel2) => {
+    const m = text4.match(new RegExp(sel2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{([^{}]*)\\}"));
+    return m ? (m[1].match(/--[\w-]+\s*:(?:url\("[^"]*"\)|[^;])+;/g) || []).join(" ") : "";
+  };
+  const add2 = (text4) => {
+    style.textContent += "\n" + text4;
+  };
+  for (const id of PORTS) fetch(assetUrl(`css/pieces/hr/${id}.css`)).then((r) => r.ok ? r.text() : "").then((t) => add2(rules(
+    t.replace(/\/\*[\s\S]*?\*\//g, ""),
+    (s) => s.includes(`lrt-pc-hr-${id}`) && !s.includes("mes_reasoning hr"),
+    (s) => s === `html.lrt-pc-hr-${id}` ? SCOPE(id) : s.replace(new RegExp(`html\\.lrt-pc-hr-${id}(?::not\\(#lrtx\\))*\\s*(?::is\\(\\.mes_text, \\.mes_reasoning\\)\\s*)?hr`, "g"), `${SCOPE(id)} hr`)
+  ))).catch(() => {
+  });
+  for (const id of DRAWN_LOOKS) fetch(assetUrl(`css/looks/${id}.css`)).then((r) => r.ok ? r.text() : "").then((t) => {
+    t = t.replace(/\/\*[\s\S]*?\*\//g, "");
+    add2(`${SCOPE(id)} { ${vars(t, `html.lrt-fin-chrome-${id}`)} }`);
+    add2(rules(t, (s) => s.includes(`lrt-fin-hr-${id}`), (s) => s.replace(new RegExp(`html\\.lrt-fin-hr-${id}[^\\s]*\\s+#chat\\s+\\.mes_text\\s+hr`, "g"), `${SCOPE(id)} hr`)));
+  }).catch(() => {
+  });
 }
+var breakThumb = (id) => `<span class="lrt-brk-th" data-b="${id}">${id === "look" ? `<i class="lrt-brk-own">this theme's</i>` : "<hr>"}</span>`;
 
 // src/panel/stylespanel.js
 var $id3 = (id) => document.getElementById(id);
@@ -11899,6 +12114,37 @@ function boxThumb(id) {
   const one = (w, mine) => `<i class="lrt-th-msg" style="width:${w}%;${mine && right ? "align-self:flex-end;" : ""}background:${mine ? "var(--lrt-bubble-user, " + fill + ")" : fill};${line}${inner}border-radius:${radius};box-shadow:${shadow};"></i>`;
   return `<span class="lrt-th-box">${one(bubble ? 72 : 92, false)}${one(bubble ? 52 : 92, true)}</span>`;
 }
+var AV_CLIP = {
+  angled: "polygon(0 0, 78% 0, 100% 22%, 100% 100%, 0 100%)",
+  hex: "polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%)",
+  diamond: "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+  shield: "polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%)",
+  gothic: "polygon(0 100%, 0 45%, 1.5% 36%, 6% 27.2%, 13.4% 19%, 23.4% 11.6%, 35.7% 5.2%, 50% 0, 64.3% 5.2%, 76.6% 11.6%, 86.6% 19%, 94% 27.2%, 98.5% 36%, 100% 45%, 100% 100%)",
+  octagon: "polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%)",
+  pentagon: "polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%)",
+  star: "polygon(50% 0, 62% 34%, 98% 35%, 69% 57%, 79% 92%, 50% 72%, 21% 92%, 31% 57%, 2% 35%, 38% 34%)",
+  tilted: "polygon(14% 0, 100% 14%, 86% 100%, 0 86%)"
+};
+var PIC = "background: radial-gradient(circle at 50% 36%, #e6c3a2 0 17%, transparent 18%), radial-gradient(ellipse 46% 40% at 50% 100%, #7b6aa6 0 98%, transparent 100%), linear-gradient(160deg, #46577e, #232a40);";
+var AV_FRAME = {
+  ornate: (w, h) => `<span class="lrt-avt" style="width:${w}px;height:${h}px;${PIC}border-radius:2px;box-shadow:0 0 0 2px var(--lrt-accent),0 0 0 4px var(--lrt-bg, #111),0 0 0 5px var(--lrt-accent)"></span>`,
+  comic: () => `<span class="lrt-avt-burst"></span><span class="lrt-avt" style="width:42px;height:42px;${PIC}border-radius:50%;border:2.5px solid #111;box-shadow:3px 3px 0 #111"></span>`,
+  cyberdeck: () => `<span class="lrt-avt" style="width:44px;height:44px;${PIC}border-radius:6px"><i class="lrt-avt-scan"></i></span>`,
+  aphelion: () => `<span class="lrt-avt" style="width:44px;height:44px;${PIC}border-radius:50%;box-shadow:0 0 0 2px #0000,0 0 0 4px #0000"><i class="lrt-avt-holo"></i></span>`,
+  grimoire: () => `<span class="lrt-avt" style="width:40px;height:40px;${PIC}border-radius:50%;box-shadow:0 0 0 1.5px #c9a457,0 0 0 5px #15121c,0 0 0 6.5px #c9a457"><i class="lrt-avt-ticks"></i></span>`,
+  thornfield: () => `<span class="lrt-avt" style="width:40px;height:46px;${PIC}border-radius:50%;box-shadow:0 0 0 2px #b08a4a,0 0 0 5px #3a1426;outline:2px dotted #6a8a3a;outline-offset:5px"></span><span class="lrt-avt-rose"></span>`,
+  mosaic: () => `<span class="lrt-avt" style="width:40px;height:40px;${PIC}border-radius:50%;box-shadow:0 0 0 2px #1a1a1a"><i class="lrt-avt-rosewin"></i></span>`,
+  journal: () => `<span class="lrt-avt" style="width:36px;height:44px;${PIC}border:3px solid #fff;border-bottom-width:9px;transform:rotate(-5deg);box-shadow:0 2px 5px rgb(0 0 0/.5)"><i class="lrt-avt-tape"></i></span>`,
+  typewriter: () => `<span class="lrt-avt" style="width:38px;height:44px;${PIC}filter:grayscale(1);border:3px solid #fff;transform:rotate(4deg);box-shadow:0 1px 3px rgb(0 0 0/.5)"><i class="lrt-avt-clip"></i></span>`
+};
+function loadFontCss(id, url) {
+  if (!url || !/^https:\/\//.test(url) || document.querySelector(`link[data-lrt-fs="${CSS.escape(id)}"]`)) return;
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = url;
+  l.dataset.lrtFs = id;
+  document.head.append(l);
+}
 function avatarThumb(id) {
   let pre;
   try {
@@ -11906,10 +12152,21 @@ function avatarThumb(id) {
   } catch {
     return "";
   }
-  const a = pre.av || {}, shape2 = { circle: "50%", rounded: "28%", square: "6px", tall: "10px" }[pre.shape] ?? "50%";
-  const ring2 = a.border ? `box-shadow: 0 0 0 ${Math.min(+a.thick || 2, 4)}px ${roleColour(a.color, a.hex, a.alpha)}${a.glow && a.glow !== "none" ? ", 0 0 12px var(--lrt-accent)" : ""};` : a.glow && a.glow !== "none" ? "box-shadow: 0 0 12px var(--lrt-accent);" : "";
-  const tall = pre.kind === "portrait" || pre.shape === "tall";
-  return `<span class="lrt-th-av" style="border-radius:${tall ? "10px" : shape2};${tall ? "width:34px;height:48px;" : ""}${ring2}"></span>${pre.frame ? '<small class="lrt-th-tag">framed</small>' : ""}`;
+  if (AV_FRAME[pre.frame]) return `<span class="lrt-th-avbox">${AV_FRAME[pre.frame](34, 46)}</span>`;
+  const a = pre.av || {}, tall = pre.kind === "portrait" || pre.shape === "tall";
+  const w = tall ? 34 : 44, h = tall ? 48 : 44;
+  const cut = !tall && AV_CLIP[pre.shape];
+  const radius = tall ? "8px" : { circle: "50%", rounded: `${Math.round((+pre.radius || 12) * 44 / 64)}px`, square: "2px" }[pre.shape] ?? "50%";
+  const line = a.border ? roleColour(a.color, a.hex, a.alpha) : "";
+  const t = a.border ? Math.max(1, Math.min(+a.thick || 1, 4)) : 0, gap = Math.min(+a.gap || 0, 3);
+  const glow = a.glow && a.glow !== "none" ? `filter:drop-shadow(0 0 ${Math.round((+a.glowSize || 14) / 2.5)}px ${roleColour(a.glowColor, a.glowHex, Math.max(+a.glowAlpha || 60, 50))});` : "";
+  const ring2 = a.ring2 ? `outline:${Math.max(1, +a.ring2Thick || 1)}px ${a.ring2Line === "dashed" ? "dashed" : a.ring2Line === "dotted" ? "dotted" : "solid"} ${roleColour(a.ring2Color, a.ring2Hex, a.ring2Alpha)};outline-offset:${Math.min(+a.ring2Gap || 2, 5) + t + gap}px;` : "";
+  if (cut) {
+    const inner = `<span class="lrt-avt" style="position:absolute;inset:${t + gap}px;${PIC}clip-path:${cut}"></span>`;
+    return `<span class="lrt-th-avbox"><span style="position:relative;display:block;width:${w}px;height:${h}px;${glow}"><span style="position:absolute;inset:0;clip-path:${cut};background:${line || "transparent"}"></span>${gap ? `<span style="position:absolute;inset:${t}px;clip-path:${cut};background:var(--lrt-bg, #111)"></span>` : ""}${inner}</span></span>`;
+  }
+  const ring3 = t ? `box-shadow:${gap ? `0 0 0 ${gap}px var(--lrt-bg, #111),` : ""}0 0 0 ${t + gap}px ${line};` : "";
+  return `<span class="lrt-th-avbox"><span class="lrt-avt" style="width:${w}px;height:${h}px;${PIC}border-radius:${radius};${ring3}${ring2}${glow}"></span></span>`;
 }
 function namesThumb(id) {
   let pre;
@@ -11919,10 +12176,14 @@ function namesThumb(id) {
     return "";
   }
   const n = pre.names || pre || {};
-  const font = n.font ? `font-family:${safe(n.font)};` : "font-family:var(--lrt-head-font, inherit);";
+  const look = id === "none" || id?.startsWith?.("my:") ? "" : id, fs = look ? BUILTIN_FONT_SETS[LOOK_FONT_SET[look]] : null;
+  if (fs?.fontCss && $id3("lrt-body")?.dataset.page === "p-names") loadFontCss(LOOK_FONT_SET[look], fs.fontCss);
+  const font = n.font ? `font-family:${safe(n.font).replace(/"/g, "'")};` : fs?.headingFont ? `font-family:${safe(fs.headingFont).replace(/"/g, "'")};` : "font-family:var(--lrt-head-font, inherit);";
+  const size = `font-size:${Math.round(17 * Math.min(Math.max(+n.size || 1, 0.7), 1.8))}px;`;
   const tcase = n.case === "small-caps" ? "font-variant:small-caps;" : n.case && n.case !== "none" ? `text-transform:${safe(n.case)};` : "";
   const glow = n.glow && n.glow !== "none" ? "text-shadow:0 0 8px var(--lrt-accent);" : "";
-  return `<span class="lrt-th-name" style="${font}${tcase}${glow}font-weight:${safe(n.weight) || 600};${n.italic ? "font-style:italic;" : ""}letter-spacing:${Number(n.spacing) || 0}em">Evie</span>`;
+  const mark3 = { comic: " lrt-thn-caption", aphelion: " lrt-thn-foil", grimoire: " lrt-thn-gilt", thornfield: " lrt-thn-gilt" }[id] || "";
+  return `<span class="lrt-th-name${mark3}" style="${font}${size}${tcase}${glow}font-weight:${safe(n.weight) || 600};${n.italic ? "font-style:italic;" : ""}letter-spacing:${Number(n.spacing) || 0}em">Evie</span>`;
 }
 function compThumb(id) {
   let pre;
@@ -11937,20 +12198,53 @@ function compThumb(id) {
   const line = c.border ? `border: ${Math.min(+c.thick || 1, 3)}px solid ${roleColour(c.color, c.hex, c.alpha)};` : "border: 1px solid transparent;";
   return `<span class="lrt-th-comp" style="border-radius:${radius};${line}"><i></i></span>`;
 }
+var cA = "var(--lrt-accent)";
+var cT = "var(--lrt-text)";
+var cS = "var(--lrt-surface, #2a2a2e)";
+var cL = "var(--lrt-line-strong, #666)";
+var MAT = {
+  none: { r: 8, edge: `1px solid ${cL}` },
+  asgard: { r: 2, edge: `1px solid ${cA}`, extra: `box-shadow:inset 0 0 0 3px ${cS}, inset 0 0 0 4px color-mix(in srgb, ${cA} 50%, transparent);`, clip: "polygon(0 4%, 8% 0, 20% 3%, 35% 0, 52% 4%, 70% 0, 86% 3%, 100% 0, 100% 96%, 90% 100%, 72% 97%, 55% 100%, 38% 96%, 20% 100%, 6% 97%, 0 100%)" },
+  moonlit: { r: 14, edge: `1px solid color-mix(in srgb, ${cT} 16%, transparent)`, extra: `background:color-mix(in srgb, ${cS} 70%, transparent);backdrop-filter:blur(4px);` },
+  tavern: { r: 999, edge: "0" },
+  halcyon: { r: 4, edge: `1px solid ${cA}`, extra: `box-shadow:0 0 8px color-mix(in srgb, ${cA} 60%, transparent);` },
+  glass: { r: 16, edge: "1px solid rgb(255 255 255 / .22)", extra: `background:color-mix(in srgb, ${cS} 55%, transparent);box-shadow:0 6px 16px rgb(0 0 0 / .3);` },
+  ink: { r: 0, edge: `1px solid color-mix(in srgb, ${cT} 60%, transparent)` },
+  tva: { r: 2, edge: `3px solid color-mix(in srgb, ${cA} 70%, #5a4020)`, extra: `background:repeating-linear-gradient(0deg, transparent 0 5px, color-mix(in srgb, ${cA} 10%, transparent) 5px 6px), #0d0d0d;` },
+  amber: { r: 10, edge: `3px solid color-mix(in srgb, ${cA} 40%, #222)`, extra: `background:repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / .25) 2px 3px), ${cS};` },
+  mystic: { r: 12, edge: `1px solid color-mix(in srgb, ${cA} 45%, transparent)`, extra: `box-shadow:0 0 10px color-mix(in srgb, ${cA} 25%, transparent);` },
+  quest: { r: 14, edge: `1px solid ${cA}`, extra: `background:linear-gradient(160deg, color-mix(in srgb, ${cS} 85%, ${cA}), ${cS});` },
+  cathedral: { r: 2, edge: `1px solid ${cA}`, extra: `box-shadow:inset 0 0 0 3px ${cS}, inset 0 0 0 4px color-mix(in srgb, ${cA} 45%, transparent);` },
+  stream: { r: 0, edge: `1px solid ${cA}`, extra: `box-shadow:0 0 6px ${cA};`, clip: "polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)" },
+  arcade: { r: 0, edge: "3px solid #111", extra: `box-shadow:3px 3px 0 #111;` },
+  artdeco: { r: 0, edge: `1px solid ${cA}`, extra: `box-shadow:inset 0 0 0 3px ${cS}, inset 0 0 0 4px ${cA};`, clip: "polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)" },
+  tome: { r: 8, edge: `1px solid color-mix(in srgb, ${cA} 25%, transparent)` },
+  comic: { r: 2, edge: "2px solid #111", extra: "box-shadow:3px 3px 0 #111;" },
+  cyberdeck: { r: 0, edge: `1px solid ${cA}`, extra: `box-shadow:0 0 6px ${cA};`, clip: "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)" },
+  aphelion: { r: 10, edge: `1px solid color-mix(in srgb, ${cT} 25%, transparent)`, extra: `background:linear-gradient(160deg, color-mix(in srgb, ${cS} 80%, #fff), ${cS});` },
+  grimoire: { r: 2, edge: `1px solid ${cA}`, extra: `box-shadow:inset 0 0 0 3px ${cS}, inset 0 0 0 4px color-mix(in srgb, ${cA} 40%, transparent);` },
+  thornfield: { r: 3, edge: `1px solid ${cA}` },
+  mosaic: { r: 4, edge: "3px solid #1a1a1a" },
+  journal: { r: 2, edge: `1px solid ${cL}`, extra: `background:repeating-linear-gradient(0deg, ${cS} 0 7px, color-mix(in srgb, ${cT} 18%, ${cS}) 7px 8px);` },
+  typewriter: { r: 1, edge: "0", extra: "box-shadow:0 2px 6px rgb(0 0 0 / .4);" }
+};
+var matCss = (id) => {
+  const m = MAT[id] || MAT.none;
+  return `background:${cS};border:${m.edge};border-radius:${m.r >= 999 ? "999px" : m.r + "px"};${m.clip ? `clip-path:${m.clip};` : ""}${m.extra || ""}`;
+};
 function lookThumb(part, id) {
   const s = store(), st = id?.startsWith?.("my:") ? s[ROW_PARTS[part].key]?.[id.slice(3)] : null;
-  const look = st ? st.base && !st.base.startsWith("my:") ? st.base : "" : id === "none" ? "" : id;
-  const c = look && DEFAULT_PROFILES[look]?.colors || {};
-  const bg = safe(c.surface || c.bubbleChar) || "var(--lrt-surface, #2a2a2e)", ac = safe(c.gold) || "var(--lrt-accent)", tx = safe(c.text) || "var(--lrt-text)", pg = safe(c.bg) || "var(--lrt-bg, #111)";
-  if (part === "bar") return `<span class="lrt-th-page" style="background:${pg}"><span class="lrt-th-rail" style="background:${bg};border-right:1px solid ${ac}"><i style="background:${ac}"></i><i style="background:${tx}"></i><i style="background:${tx}"></i></span></span>`;
-  if (part === "pan") return `<span class="lrt-th-page" style="background:${pg}"><span class="lrt-th-panel" style="background:${bg};border:1px solid ${ac}"><b style="background:${ac}"></b><i style="background:${tx}"></i><i style="background:${tx}"></i></span></span>`;
-  return `<span class="lrt-th-comp" style="border-radius:10px;background:${bg};border:1px solid ${ac}"><i style="background:${tx}"></i></span>`;
+  const look = st ? st.base && !st.base.startsWith("my:") ? st.base : "none" : id;
+  const m = matCss(look), pg = "var(--lrt-bg, #111)";
+  if (part === "bar") return `<span class="lrt-th-page" style="background:${pg}"><span class="lrt-th-rail" style="${m}"><i style="background:${cA}"></i><i style="background:${cT}"></i><i style="background:${cT}"></i></span></span>`;
+  if (part === "pan") return `<span class="lrt-th-page" style="background:${pg}"><span class="lrt-th-panel" style="${m}"><b style="background:${cA}"></b><i style="background:${cT}"></i><i style="background:${cT}"></i></span></span>`;
+  return `<span class="lrt-th-comp" style="${m}"><i style="background:${cT}"></i></span>`;
 }
 function plainThumb(part, id) {
   const ic = { pan: "fa-window-maximize", bar: "fa-bars" }[part] || "fa-swatchbook";
   return `<i class="fa-solid ${ic} lrt-hc-ic" aria-hidden="true"></i>`;
 }
-var THUMB = { box: boxThumb, avatar: avatarThumb, names: namesThumb, comp: (id) => OWN_LOOKS.includes(id) || id === "none" ? lookThumb("comp", id) : compThumb(id), pan: (id) => lookThumb("pan", id), bar: (id) => lookThumb("bar", id) };
+var THUMB = { box: boxThumb, avatar: avatarThumb, names: namesThumb, comp: (id) => OWN_LOOKS.includes(id) || id === "none" || MAT[id] ? lookThumb("comp", id) : compThumb(id), pan: (id) => lookThumb("pan", id), bar: (id) => lookThumb("bar", id) };
 var thumb = (part, id) => {
   try {
     return (THUMB[part] || ((x) => plainThumb(part, x)))(id);
@@ -11975,7 +12269,7 @@ var originOf = (s, part, id) => {
   }
   const st = s[ROW_PARTS[part].key]?.[id.slice(3)];
   if (!st) return "yours";
-  return st.owner ? `this theme's own${st.base ? ", from " + styleLabel2(s, part, st.base) : ""}` : "yours";
+  return st.owner ? `this theme's own${st.base ? ", from " + styleLabel(s, part, st.base) : ""}` : "yours";
 };
 var SELECT = {
   text: () => document.querySelector(".lrt-q-fontset"),
@@ -11985,38 +12279,74 @@ var SELECT = {
   icons: () => document.querySelector('#lrt-body select[data-g="icons.set"]')
 };
 function selectChoices(part) {
+  if (part === "breaks") return { sel: null, cur: breakOf(active()), mine: [], built: BREAKS.map(([id, name2, note]) => ({ id, name: name2, note })) };
   const sel2 = SELECT[part]?.();
   if (!sel2) return { sel: null, cur: "", mine: [], built: [] };
   const s = store(), mineKeys = part === "text" ? s.fontSets || {} : part === "colours" ? s.palettes || {} : {};
-  const mine = [], built4 = [];
+  const mine = [], built5 = [];
   for (const o of sel2.options) {
     if (o.disabled || !o.value && part !== "colours" && part !== "text") continue;
     if (!o.value) continue;
     const e = { id: o.value, name: o.textContent.replace(/ \(changed\)$/, ""), note: o.parentElement?.tagName === "OPTGROUP" ? o.parentElement.label : "" };
-    (mineKeys[o.value] ? mine : built4).push(e);
+    (mineKeys[o.value] ? mine : built5).push(e);
   }
-  return { sel: sel2, cur: sel2.value, mine, built: built4 };
+  return { sel: sel2, cur: sel2.value, mine, built: built5 };
+}
+var ICON_PICK = ["gear", "user", "book", "image"];
+var iconCache = {};
+function iconThumb(id) {
+  if (id === "fa") return `<span class="lrt-th-icons">${ICON_PICK.map((n) => `<i class="fa-solid fa-${n}"></i>`).join("")}</span>`;
+  const got = iconCache[id];
+  if (!got) {
+    iconCache[id] = "loading";
+    const path = isFamily("icons", id) ? `css/pieces/icons/${id}.css` : `css/icons/${id}.css`;
+    fetch(assetUrl(path)).then((r) => r.ok ? r.text() : "").then((t) => {
+      const urls = [];
+      if (path.includes("pieces")) {
+        const names = { gear: /--i-(?:settings|gear|cog)\b/, user: /--i-(?:user|circle-user)\b/, book: /--i-(?:book|book-open)\b/, image: /--i-(?:image|images)\b/ };
+        for (const n of ICON_PICK) {
+          const m = t.match(new RegExp(names[n].source + '\\s*:\\s*(url\\("[^"]*"\\))'));
+          if (m) urls.push(m[1]);
+        }
+        if (urls.length < 4) for (const m of t.matchAll(/--i-[\w-]+\s*:\s*(url\("[^"]*"\))/g)) {
+          if (urls.length >= 4) break;
+          if (!urls.includes(m[1])) urls.push(m[1]);
+        }
+      } else {
+        for (const n of ICON_PICK) {
+          const m = t.match(new RegExp("\\.fa-" + n + '[ ,{][^{]*\\{\\s*--lrt-ic:\\s*(url\\("[^"]*"\\))'));
+          if (m) urls.push(m[1]);
+        }
+      }
+      iconCache[id] = urls;
+      renderChoices();
+    }).catch(() => {
+      iconCache[id] = [];
+    });
+    return '<span class="lrt-th-icons"></span>';
+  }
+  if (!Array.isArray(got)) return '<span class="lrt-th-icons"></span>';
+  return `<span class="lrt-th-icons">${got.map((u) => `<i class="lrt-ic-mask" style="-webkit-mask-image:${esc2(u)};mask-image:${esc2(u)}"></i>`).join("")}</span>`;
 }
 function choiceThumb(part, id) {
   const q = (v) => safe(v).replace(/"/g, "'");
   if (part === "colours") {
-    const c = store().palettes?.[id]?.colors || BUILTIN_PALETTES[id]?.colors || {};
-    return `<span class="lrt-th-sw">${["bg", "surface", "gold", "quote", "text"].map((k) => `<i style="background:${safe(c[k]) || "transparent"}"></i>`).join("")}</span>`;
+    const raw = store().palettes?.[id]?.colors || BUILTIN_PALETTES[id]?.colors;
+    if (!raw) return "";
+    const c = completePalette(structuredClone(raw)), k = (x) => safe(c[x]) || "transparent";
+    return `<span class="lrt-th-pal" style="background:${k("bg")}"><span style="background:${k("bubbleChar")};border-color:${k("rule")}"><b style="color:${k("gold")}">Evie</b><i style="color:${k("text")}"><q style="color:${k("quote")}">"Stay."</q> she says</i></span><span class="lrt-th-pal-u" style="background:${k("bubbleUser")}"></span></span>`;
   }
   if (part === "text") {
     const f = store().fontSets?.[id] || BUILTIN_FONT_SETS[id] || {};
-    if (f.fontCss && $id3("lrt-body")?.dataset.page === "p-text" && !document.querySelector(`link[data-lrt-fs="${CSS.escape(id)}"]`) && /^https:\/\//.test(f.fontCss)) {
-      const l = document.createElement("link");
-      l.rel = "stylesheet";
-      l.href = f.fontCss;
-      l.dataset.lrtFs = id;
-      document.head.append(l);
-    }
+    if (f.fontCss && $id3("lrt-body")?.dataset.page === "p-text") loadFontCss(id, f.fontCss);
     return `<span class="lrt-th-font"><b style="font-family:${q(f.headingFont)}">Evie</b><i style="font-family:${q(f.chatFont)}">"It would be rude."</i></span>`;
   }
-  if (part === "breaks") return `<span class="lrt-th-hr"><i></i><b>${id === "values" ? "" : "✦"}</b><i></i></span>`;
-  if (part === "bg") return `<i class="fa-solid ${id === "none" ? "fa-ban" : "fa-mountain-sun"} lrt-hc-ic"></i>`;
-  if (part === "icons") return '<span class="lrt-th-icons"><i class="fa-solid fa-gear"></i><i class="fa-solid fa-user"></i><i class="fa-solid fa-book"></i><i class="fa-solid fa-image"></i></span>';
+  if (part === "breaks") {
+    ensureBreakThumbCss();
+    return breakThumb(id);
+  }
+  if (part === "bg") return id === "none" ? '<i class="fa-solid fa-ban lrt-hc-ic"></i>' : id === "look" ? `<i class="lrt-brk-own">this theme's</i>` : `<img class="lrt-th-scene" src="${assetUrl(`assets/scenes/${id}.webp`)}" alt="" loading="lazy">`;
+  if (part === "icons") return iconThumb(id);
   return "";
 }
 function renderChoices() {
@@ -12026,6 +12356,7 @@ function renderChoices() {
   renderThemePick(s);
   renderHome(s, p);
   for (const el2 of body.querySelectorAll(".lrt-gal[data-part]")) renderGallery(el2, s, p);
+  for (const el2 of body.querySelectorAll(".lrt-gal-place")) renderPlace(el2);
   renderThemes(s, p);
 }
 function renderThemePick(s) {
@@ -12042,10 +12373,18 @@ function renderThemePick(s) {
 function inUse(s, p, part) {
   if (ROWS.has(part)) {
     const id = picked(p, part);
-    return { id, name: styleLabel2(s, part, id), origin: originOf(s, part, id), thumb: thumb(part, id), n: ROW_PARTS[part].changed(p).length, rest: restOf(p, part) };
+    return { id, name: styleLabel(s, part, id), origin: originOf(s, part, id), thumb: thumb(part, id), n: ROW_PARTS[part].changed(p).length, rest: restOf(p, part) };
+  }
+  if (part === "breaks") {
+    const id = breakOf(p);
+    return { id, name: breakName(id), origin: id ? "built in" : "set on the rows", thumb: choiceThumb(part, id), n: 0, rest: "" };
   }
   const c = selectChoices(part), e = [...c.mine, ...c.built].find((x) => x.id === c.cur);
   const own = { text: "This theme's own fonts", colours: "This theme's own colours" }[part];
+  if (part === "icons") {
+    const e2 = [...c.mine, ...c.built].find((x) => x.id === c.cur);
+    return { id: c.cur, name: e2?.name || "—", origin: "for every theme, saved as you pick (not part of a theme)", thumb: choiceThumb(part, c.cur), n: 0, rest: "" };
+  }
   return { id: c.cur, name: e?.name || own || "—", origin: c.mine.some((x) => x.id === c.cur) ? "yours" : e?.note || (e ? "built in" : "changed from its set"), thumb: choiceThumb(part, c.cur), n: 0, rest: "" };
 }
 function renderHome(s, p) {
@@ -12072,7 +12411,7 @@ function card(part, e, cur2, s) {
   const mine = e.id.startsWith("my:"), owned = mine && !!s[ROW_PARTS[part]?.key]?.[e.id.slice(3)]?.owner;
   const th = ROWS.has(part) ? thumb(part, e.id) : choiceThumb(part, e.id);
   return `<div class="lrt-sc${on2 ? " is-on" : ""}" data-part="${part}" data-id="${esc2(e.id)}">
-        <button type="button" class="lrt-sc-use" data-use="${esc2(e.id)}" title="${on2 ? "In use" : "Use this for the " + esc2(PART_NAME[part].toLowerCase())}" aria-pressed="${on2}">
+        <button type="button" class="lrt-sc-use" data-use="${esc2(e.id)}" title="${on2 ? "In use" : "Use this for the " + esc2(PART_NAME[part].toLowerCase())}${e.tip ? " · " + esc2(e.tip) : ""}" aria-pressed="${on2}">
           <span class="lrt-sc-thumb">${th}</span>
           <span class="lrt-sc-meta"><b>${esc2(e.name)}${on2 ? ' <i class="fa-solid fa-check"></i>' : ""}</b><small>${esc2(e.note)}</small></span>
         </button>
@@ -12081,18 +12420,18 @@ function card(part, e, cur2, s) {
 }
 function renderGallery(el2, s, p) {
   const part = el2.dataset.part, id = effectiveId(), u = inUse(s, p, part);
-  let mine, built4, cur2 = u.id;
+  let mine, built5, cur2 = u.id;
   if (ROWS.has(part)) {
     mine = yours(s, part, true).filter((y) => !y.owner || y.owner === id).map((y) => ({ id: y.id, name: y.name, note: y.owner ? "this theme's own" : "yours" }));
-    built4 = builtIns()[part].map((e) => ({ id: e.id, name: e.name, note: e.desc || (e.from ? e.sameAs.length ? `${lookName3(e.from)} and ${e.sameAs.length} more` : lookName3(e.from) : "built in") }));
-    if (!cur2.startsWith("my:") && !built4.some((e) => e.id === cur2)) cur2 = builtIns()[part].find((b) => b.sameAs.includes(cur2))?.id || cur2;
-  } else ({ mine, built: built4 } = selectChoices(part));
+    built5 = builtIns()[part].map((e) => ({ id: e.id, name: e.name, note: e.desc || "built in", tip: e.from ? `From ${[e.from, ...e.sameAs].map(lookName3).join(", ")}` : "" }));
+    if (!cur2.startsWith("my:") && !built5.some((e) => e.id === cur2)) cur2 = builtIns()[part].find((b) => b.sameAs.includes(cur2))?.id || cur2;
+  } else ({ mine, built: built5 } = selectChoices(part));
   if (el2.closest(".lrt-tab-panel") && !el2.closest(".lrt-tab-panel").hidden) renderTop(el2, s, p, u);
   const html = `
       ${u.rest ? `<div class="lrt-gal-rest"><i class="fa-solid fa-moon"></i><span>${esc2(REST_NOTE[u.rest])}</span>${u.rest === "pcard" ? '<button type="button" class="menu_button lrt-cz-tool" data-pcardoff="1">Turn the portrait card off</button>' : '<button type="button" class="menu_button lrt-cz-tool" data-goto="p-box|box">Go to Design</button>'}</div>` : ""}
-      ${mine.length ? `<div class="lrt-gal-row"><h4 class="lrt-gal-h">Yours</h4><span>${mine.length} style${mine.length === 1 ? "" : "s"}</span></div><div class="lrt-scs">${mine.map((e) => card(part, e, cur2, s)).join("")}</div>` : ""}
+      ${mine.length ? `<div class="lrt-gal-row"><h4 class="lrt-gal-h">Current</h4><span>${mine.length} style${mine.length === 1 ? "" : "s"}</span></div><div class="lrt-scs">${mine.map((e) => card(part, e, cur2, s)).join("")}</div>` : ""}
       <div class="lrt-gal-row"><h4 class="lrt-gal-h">Built in</h4><span>${{ box: "one from each look that draws a box", text: "font sets", colours: "palettes", breaks: "every look's scene break", bg: "scenes", icons: "icon sets" }[part] || "one from each look"}</span></div>
-      <div class="lrt-scs">${built4.map((e) => card(part, e, cur2, s)).join("")}</div>
+      <div class="lrt-scs">${built5.map((e) => card(part, e, cur2, s)).join("")}</div>
       <p class="lrt-note">${ROWS.has(part) ? "Point at a style to try it in the preview and your chat; click to use it. " : "Click to use it. "}Edit rows opens this part's detailed settings beside the preview.</p>`;
   if (el2.dataset.html !== html) {
     el2.innerHTML = html;
@@ -12111,16 +12450,105 @@ function renderTop(el2, s, p, u) {
   };
   put($id3("lrt-pp-top"), `<h2><i class="fa-solid ${esc2(el2.dataset.icon)}"></i>${esc2(el2.dataset.title)}</h2><span class="lrt-pp-desc">${esc2(el2.dataset.desc)}</span><span class="lrt-pp-sp"></span>
         ${canNew ? `<button type="button" class="menu_button lrt-cz-tool lrt-pp-new" data-newstyle="${part}" title="${ROWS.has(part) ? "A new style of your own, starting from the one in use, and open its rows" : "Save the one in use as your own, to use on any theme"}"><i class="fa-solid fa-plus"></i>New style</button>` : ""}`);
-  const changed2 = u.n ? `${u.n} row${u.n === 1 ? "" : "s"} changed from ${esc2(styleLabel2(s, part, ROW_PARTS[part].fromOf(p)))}. ` : "";
+  const changed2 = u.n ? `${u.n} row${u.n === 1 ? "" : "s"} changed from ${esc2(styleLabel(s, part, ROW_PARTS[part].fromOf(p)))}. ` : "";
   put($id3("lrt-pp-now"), `<small>In use</small><b>${esc2(u.name)}</b>
         <em>${esc2(u.origin)}. ${changed2}${ROWS.has(part) && !u.n && !String(u.id).startsWith("my:") ? "Change any row and it becomes your own style." : ""}</em>
         <span class="lrt-gal-acts">
           <button type="button" class="menu_button lrt-cz-tool${editing2 ? " is-on" : ""}" data-rows="1" aria-expanded="${!!editing2}"><i class="fa-solid fa-sliders"></i>${editing2 ? "Done" : "Edit rows"}</button>
           ${ROWS.has(part) ? `<button type="button" class="menu_button lrt-cz-tool" data-keep="${part}" title="Keep the ${esc2(PART_NAME[part].toLowerCase())} as it is now as a style of your own, to use on any theme"><i class="fa-solid fa-copy"></i>Duplicate</button>` : ""}
         </span>`);
-  put($id3("lrt-ed-bar"), `<span><small>Editing</small><b title="${esc2(u.name)}">${esc2(u.name)}</b></span><span class="lrt-pp-sp"></span>
-        ${ROWS.has(part) ? `<button type="button" class="menu_button lrt-cz-tool" data-keep="${part}"><i class="fa-solid fa-copy"></i>Save as a style</button>` : ""}
-        <button type="button" class="menu_button lrt-cz-tool lrt-ed-done" data-rows="1"><i class="fa-solid fa-check"></i>Done</button>`);
+  renderEdTools(el2.closest(".lrt-tab-panel"));
+  put($id3("lrt-ed-bar"), `<button type="button" class="menu_button lrt-cz-tool lrt-ed-done" data-rows="1" title="Back to the styles for the ${esc2(PART_NAME[part].toLowerCase())}"><i class="fa-solid fa-arrow-left"></i>Back to styles</button>
+        <span><small>Editing</small><b title="${esc2(u.name)}">${esc2(u.name)}</b></span><span class="lrt-pp-sp"></span>
+        ${ROWS.has(part) ? `<button type="button" class="menu_button lrt-cz-tool" data-keep="${part}"><i class="fa-solid fa-copy"></i>Save as a style</button>` : ""}`);
+}
+function renderEdTools(panel) {
+  const box = $id3("lrt-ed-tools");
+  if (!box || !panel || box.dataset.page === panel.dataset.tabPanel) return;
+  box.dataset.page = panel.dataset.tabPanel;
+  document.querySelectorAll("#lrt-body .lrt-ed-miss").forEach((n) => n.classList.remove("lrt-ed-miss"));
+  const heads = [];
+  for (const sec of panel.querySelectorAll(":scope > .lrt-row-sec")) {
+    const t = sec.querySelector(":scope > .lrt-sec-head span")?.textContent.trim();
+    if (!sec.id) sec.id = "lrt-rs-" + sec.dataset.sec;
+    heads.push({ id: sec.id, t, top: true, sec: sec.id });
+    sec.querySelectorAll("h5.lrt-subhead, .lrt-sub > h5").forEach((h, i) => {
+      if (!h.id) h.id = `lrt-rs-${sec.dataset.sec}-${i}`;
+      heads.push({ id: h.id, t: h.textContent.trim(), sec: sec.id });
+    });
+  }
+  box.innerHTML = `<label class="lrt-ed-find"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Find in ${esc2(panel.querySelector(".lrt-gal")?.dataset.title || "this part")}…" aria-label="Find in this part"><button type="button" class="lrt-ed-clear" title="Clear" hidden><i class="fa-solid fa-xmark"></i></button></label>
+        <nav class="lrt-ed-jump" aria-label="Jump to">
+          <div class="lrt-ed-tops">${heads.filter((h) => h.t && h.top).map((h) => `<button type="button" class="is-top" data-jump="${esc2(h.id)}" data-sec="${esc2(h.sec)}">${esc2(h.t)}</button>`).join("")}</div>
+          <div class="lrt-ed-subs">${heads.filter((h) => h.t && !h.top).map((h) => `<button type="button" data-jump="${esc2(h.id)}" data-sec="${esc2(h.sec)}" hidden>${esc2(h.t)}</button>`).join("")}</div>
+        </nav>
+        <p class="lrt-ed-none" hidden>Nothing here matches. Try the search at the top for every part.</p>`;
+}
+function findInPart(q) {
+  const panel = $id3("lrt-body")?.querySelector(".lrt-tab-panel.show-rows:not([hidden])");
+  if (!panel) return;
+  const words2 = q.toLowerCase().split(/\s+/).filter(Boolean);
+  let any = false;
+  for (const sec of panel.querySelectorAll(":scope > .lrt-row-sec")) {
+    let secHit = false;
+    sec.querySelectorAll(".lrt-item, .lrt-sc").forEach((it) => {
+      const hit = !words2.length || words2.every((w) => it.textContent.toLowerCase().includes(w));
+      it.classList.toggle("lrt-ed-miss", !hit);
+      secHit ||= hit;
+    });
+    sec.querySelectorAll("h5.lrt-subhead").forEach((h) => {
+      let n = h.nextElementSibling, hit = false;
+      while (n && !n.matches("h5.lrt-subhead")) {
+        if (n.matches(".lrt-item:not(.lrt-ed-miss)") || n.querySelector?.(".lrt-item:not(.lrt-ed-miss)")) hit = true;
+        n = n.nextElementSibling;
+      }
+      h.classList.toggle("lrt-ed-miss", !!words2.length && !hit);
+    });
+    sec.classList.toggle("lrt-ed-miss", !!words2.length && !secHit);
+    any ||= secHit;
+  }
+  const tools = $id3("lrt-ed-tools");
+  tools?.querySelector(".lrt-ed-none")?.toggleAttribute("hidden", any || !words2.length);
+  tools?.querySelector(".lrt-ed-clear")?.toggleAttribute("hidden", !words2.length);
+  tools?.querySelector(".lrt-ed-jump")?.toggleAttribute("hidden", !!words2.length);
+  $id3("lrt-body").querySelector(".lrt-cz-scroll").scrollTop = 0;
+}
+function markJump() {
+  const sc = $id3("lrt-body")?.querySelector(".lrt-cz-scroll"), nav = $id3("lrt-ed-tools")?.querySelector(".lrt-ed-jump");
+  if (!sc || !nav || !$id3("lrt-body").classList.contains("lrt-cz-editing")) return;
+  const top = sc.getBoundingClientRect().top + 12;
+  const past = (b) => {
+    const el2 = document.getElementById(b.dataset.jump);
+    return el2 && el2.offsetParent && el2.getBoundingClientRect().top <= top;
+  };
+  const tops = [...nav.querySelectorAll(".lrt-ed-tops [data-jump]")];
+  const curTop = tops.filter(past).pop() || tops[0];
+  const secId = curTop?.dataset.sec;
+  const subs = [...nav.querySelectorAll(".lrt-ed-subs [data-jump]")];
+  subs.forEach((b) => {
+    b.hidden = b.dataset.sec !== secId;
+  });
+  const curSub = subs.filter((b) => !b.hidden && past(b)).pop();
+  for (const b of [...tops, ...subs]) b.classList.toggle("is-on", b === curTop || b === curSub);
+  nav.querySelector(".lrt-ed-subs").toggleAttribute("hidden", !subs.some((b) => !b.hidden));
+}
+var PLACE_THUMB = {
+  own: '<span class="lrt-th-place"><b>Evie</b><i></i></span>',
+  edge: '<span class="lrt-th-place is-edge"><i><b>Evie</b></i></span>',
+  above: '<span class="lrt-th-place is-above"><b>Evie</b><i></i></span>'
+};
+var PLACE_NOTE = { own: "Where the message box style puts it, usually above the text", edge: "In a tab that sits across the box's top edge", above: "In a folder tab standing on top of the box" };
+function renderPlace(el2) {
+  const seg = document.querySelector(`#lrt-body [data-seg="${el2.dataset.seg}"]`);
+  if (!seg) return;
+  const cur2 = seg.querySelector('[aria-checked="true"]')?.dataset.v || "own";
+  const html = `<div class="lrt-gal-row"><h4 class="lrt-gal-h">Where the name sits</h4><span>the tab's shape, fill and colours are under Edit rows</span></div>
+      <div class="lrt-scs">${[...seg.querySelectorAll("[data-v]")].map((b) => `<div class="lrt-sc${b.dataset.v === cur2 ? " is-on" : ""}"><button type="button" class="lrt-sc-use" data-place="${esc2(b.dataset.v)}" aria-pressed="${b.dataset.v === cur2}">
+          <span class="lrt-sc-thumb">${PLACE_THUMB[b.dataset.v] || ""}</span><span class="lrt-sc-meta"><b>${esc2(b.textContent.trim())}${b.dataset.v === cur2 ? ' <i class="fa-solid fa-check"></i>' : ""}</b><small>${esc2(PLACE_NOTE[b.dataset.v] || "")}</small></span></button></div>`).join("")}</div>`;
+  if (el2.dataset.html !== html) {
+    el2.innerHTML = html;
+    el2.dataset.html = html;
+  }
 }
 function swatches(p) {
   const c = p.colors || {};
@@ -12162,7 +12590,7 @@ function useStyle(part, id) {
     const st = s[R5.key]?.[cur2.slice(3)];
     if (st?.owner) {
       delete st.owner;
-      toastr.info(`Your ${PART_NAME[part].toLowerCase()} is kept under Yours as "${st.name}".`);
+      toastr.info(`Your ${PART_NAME[part].toLowerCase()} is kept under Current as "${st.name}".`);
     }
   }
   PT2.startFrom(p, id, false);
@@ -12171,6 +12599,12 @@ function useStyle(part, id) {
   syncPanel();
 }
 function useChoice(part, id) {
+  if (part === "breaks") {
+    setBreak(active(), id);
+    commit();
+    syncPanel();
+    return;
+  }
   const sel2 = SELECT[part]?.();
   if (!sel2) return;
   sel2.value = id;
@@ -12185,7 +12619,7 @@ async function newStyle(part) {
 }
 async function keepStyle(part) {
   const p = active(), R5 = ROW_PARTS[part];
-  const nm = await ctx().Popup.show.input("Save as a style", `A name for this ${PART_NAME[part].toLowerCase()} style. It shows under Yours on every theme.`, `${p.name} ${PART_NAME[part].toLowerCase()}`);
+  const nm = await ctx().Popup.show.input("Save as a style", `A name for this ${PART_NAME[part].toLowerCase()} style. It shows under Current on every theme.`, `${p.name} ${PART_NAME[part].toLowerCase()}`);
   if (!nm) return false;
   const s = store(), nid = "s" + Math.random().toString(36).slice(2, 8);
   (s[R5.key] ??= {})[nid] = { name: String(nm).trim().slice(0, 40), part, preset: R5.snapshot(p) };
@@ -12225,13 +12659,53 @@ function restoreTry() {
     for (const k of Object.keys(p)) delete p[k];
     Object.assign(p, structuredClone(trying.snap));
   }
+  if (trying.ui) store().ui.icons = structuredClone(trying.ui);
 }
+var setIn = (o, path, v) => {
+  const ks = path.split(".");
+  let t = o;
+  for (const k of ks.slice(0, -1)) t = t[k] ??= {};
+  t[ks.at(-1)] = v;
+};
+var TRY_SET = {
+  text: (p, id) => {
+    const f = store().fontSets?.[id] || BUILTIN_FONT_SETS[id];
+    if (!f) return;
+    p.urls ??= {};
+    for (const k of FONT_SET_KEYS) p.urls[k] = f[k] || "";
+    p.fontSet = id;
+  },
+  colours: (p, id) => {
+    const pal2 = store().palettes?.[id] || BUILTIN_PALETTES[id];
+    if (!pal2) return;
+    const kept = Object.fromEntries(["paper", "head", "chatText", "userText", "userQuote", "userEm"].filter((k) => p.colors?.[k] && !pal2.colors?.[k]).map((k) => [k, p.colors[k]]));
+    p.colors = { ...completePalette(structuredClone(pal2.colors)), ...kept };
+    p.palette = id;
+  },
+  breaks: (p, id) => setBreak(p, id),
+  bg: (p, id) => setIn(p, "glass.scene", id),
+  icons: (p, id) => {
+    store().ui.icons ??= {};
+    store().ui.icons.set = id;
+  }
+};
 function tryStyle(part, id) {
   const p = active();
   if (trying && trying.key === part + "|" + id) return;
   if (trying) restoreTry();
   else trying = { pid: effectiveId(), snap: structuredClone(p) };
   trying.key = part + "|" + id;
+  if (part === "icons" && !trying.ui) trying.ui = structuredClone(store().ui.icons || {});
+  if (TRY_SET[part]) {
+    try {
+      TRY_SET[part](p, id);
+    } catch (err) {
+      console.warn("[Yggdrasil] try style", err);
+    }
+    apply();
+    document.getElementById("lrt-body")?.classList.add("lrt-trying");
+    return;
+  }
   if (picked(p, part) === id) {
     apply();
     return;
@@ -12261,18 +12735,48 @@ function switchTheme(id) {
   $(sel2).trigger("change");
 }
 function bindChoices() {
+  const bodyEl = $id3("lrt-body");
+  bodyEl.addEventListener("input", (e) => {
+    if (e.target.closest(".lrt-ed-find")) findInPart(e.target.value);
+  });
+  bodyEl.addEventListener("click", (e) => {
+    const j = e.target.closest("[data-jump]");
+    if (j) {
+      const t = document.getElementById(j.dataset.jump);
+      t?.scrollIntoView({ block: "start", behavior: "smooth" });
+      setTimeout(markJump, 450);
+      return;
+    }
+    if (e.target.closest(".lrt-ed-clear")) {
+      const inp = $id3("lrt-ed-tools").querySelector("input");
+      inp.value = "";
+      findInPart("");
+      inp.focus();
+    }
+  });
+  bodyEl.querySelector(".lrt-cz-scroll")?.addEventListener("scroll", () => requestAnimationFrame(markJump), { passive: true });
   const body = $id3("lrt-body");
   body.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-use], [data-keep], [data-ren], [data-del], [data-theme], [data-newfrom], [data-press], [data-pcardoff], [data-rows], [data-newstyle]");
+    const t = e.target.closest("[data-use], [data-keep], [data-ren], [data-del], [data-theme], [data-newfrom], [data-press], [data-pcardoff], [data-rows], [data-newstyle], [data-place]");
     if (!t || !body.contains(t)) return;
     const part = t.closest("[data-part]")?.dataset.part;
     if (t.dataset.use) {
       endTry();
       if (ROWS.has(part)) useStyle(part, t.dataset.use);
       else useChoice(part, t.dataset.use);
-    } else if (t.dataset.rows) showRows(!$id3("lrt-body").classList.contains("lrt-cz-editing"));
-    else if (t.dataset.newstyle) newStyle(t.dataset.newstyle);
-    else if (t.dataset.keep) keepStyle(t.dataset.keep);
+    } else if (t.dataset.rows) {
+      const inp = $id3("lrt-ed-tools")?.querySelector("input");
+      if (inp?.value) {
+        inp.value = "";
+        findInPart("");
+      }
+      showRows(!$id3("lrt-body").classList.contains("lrt-cz-editing"));
+      requestAnimationFrame(markJump);
+    } else if (t.dataset.newstyle) newStyle(t.dataset.newstyle);
+    else if (t.dataset.place) {
+      document.querySelector(`#lrt-body [data-seg="onbox.tab"] [data-v="${CSS.escape(t.dataset.place)}"]`)?.click();
+      setTimeout(renderChoices, 60);
+    } else if (t.dataset.keep) keepStyle(t.dataset.keep);
     else if (t.dataset.ren) renameStyle(part, t.dataset.ren);
     else if (t.dataset.del) deleteStyle(part, t.dataset.del);
     else if (t.dataset.theme) switchTheme(t.dataset.theme);
@@ -12298,7 +12802,7 @@ function bindChoices() {
     clearTimeout(endTimer);
     clearTimeout(tryTimer);
     const part = c.closest("[data-part]")?.dataset.part, id = c.dataset.use;
-    if (!ROWS.has(part)) return;
+    if (!ROWS.has(part) && !TRY_SET[part]) return;
     tryTimer = setTimeout(() => tryStyle(part, id), 140);
   });
   body.addEventListener("mouseout", (e) => {
@@ -12308,18 +12812,454 @@ function bindChoices() {
   });
 }
 
+// src/features/worldband.js
+var $id4 = (id) => document.getElementById(id);
+var cfg2 = () => ui()?.band || {};
+var enabled2 = () => document.documentElement.classList.contains("lrt-on") && !!store()?.enabled && !!cfg2().on;
+var esc3 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var ctx2 = () => {
+  try {
+    return SillyTavern.getContext();
+  } catch {
+    return null;
+  }
+};
+var FOLD = ["extensionTopBarToggleConnectionProfiles", "extensionTopBarChatManager", "extensionTopBarNewChat", "extensionTopBarRenameChat", "extensionTopBarDeleteChat", "extensionTopBarCloseChat"];
+function latestTracker() {
+  const chat = ctx2()?.chat ?? [];
+  for (let i = chat.length - 1; i >= 0; i--) {
+    const t = chat[i]?.tracker;
+    if (t && typeof t === "object" && Object.keys(t).length) return t;
+  }
+  return null;
+}
+var str = (v) => (Array.isArray(v) ? v.join(", ") : typeof v === "string" || typeof v === "number" ? String(v) : "").trim();
+var pick2 = (t, ...keys) => {
+  for (const k of keys) {
+    const v = str(t?.[k]);
+    if (v) return v;
+  }
+  return "";
+};
+function lw() {
+  const L2 = window.LivingWorld;
+  if (!L2?.state) return null;
+  try {
+    const set2 = L2.settings?.() || {};
+    if (set2.enabled === false) return null;
+    const st = L2.state();
+    return st ? { st, set: set2 } : null;
+  } catch {
+    return null;
+  }
+}
+var pretty = (id) => {
+  const s = String(id).replace(/[-_]+/g, " ").trim();
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+};
+function meters(L2) {
+  if (!L2 || L2.set?.meters?.on === false) return [];
+  try {
+    const m = window.LivingWorld?.meters?.();
+    if (Array.isArray(m)) return m.filter((x) => Number.isFinite(x?.value));
+  } catch {
+  }
+  return Object.entries(L2.st.meters || {}).filter(([, v]) => Number.isFinite(v)).map(([id, value]) => ({ id, label: pretty(id), value }));
+}
+function writing2(L2) {
+  if (!L2) return null;
+  try {
+    const p = window.LivingWorld?.progress?.();
+    const on2 = window.LivingWorld?.generating?.();
+    if (p && p.done && p.done !== "ok") return { fail: p.done === "stopped" ? "Stopped" : "Couldn't write it", msg: String(p.msg || "") };
+    if (on2 || p && !p.done) return { label: String(p?.label || "an event") };
+  } catch {
+  }
+  return null;
+}
+var STAGE = { breaking: "Breaking", developing: "Developing", resolved: "Over" };
+var TIER = { news: "News", rumor: "Rumor", cast: "Cast", world: "World", cosmic: "Cosmic" };
+var stageText = (ev) => (ev.stage === "developing" ? ev.text?.developing : ev.stage === "resolved" ? ev.text?.resolved : ev.text?.breaking) || "";
+function gather() {
+  const t = latestTracker();
+  const L2 = lw();
+  const active2 = (L2?.st?.active || []).filter((e) => e && e.title);
+  const live = active2.filter((e) => e.stage !== "resolved");
+  return {
+    time: pick2(t, "Time", "time"),
+    place: pick2(t, "Location", "location"),
+    weather: pick2(t, "Weather", "weather"),
+    elapsed: pick2(t, "TimeElapsed", "timeElapsed"),
+    you: String(ctx2()?.name1 || ""),
+    npcs: t?.NPCs && typeof t.NPCs === "object" ? Object.keys(t.NPCs) : [],
+    present: Array.isArray(t?.CharactersPresent) ? t.CharactersPresent.map(str).filter(Boolean) : str(t?.CharactersPresent).split(/\s*[,;]\s*/).filter(Boolean),
+    lw: !!L2,
+    events: active2,
+    lead: live[live.length - 1] || active2[active2.length - 1] || null,
+    pending: (L2?.st?.pending || []).length,
+    meters: meters(L2),
+    writing: writing2(L2)
+  };
+}
+function hourOf(time) {
+  const m = String(time).toLowerCase().match(/(\d{1,2}):(\d{2})\s*(am|pm)?/);
+  if (!m) return null;
+  let h = Number(m[1]) % 12;
+  if (m[3] === "pm") h += 12;
+  else if (!m[3]) h = Number(m[1]);
+  return h;
+}
+var timeIcon = (time) => {
+  const h = hourOf(time);
+  return h === null ? "fa-clock" : h >= 6 && h < 19 ? "fa-sun" : "fa-moon";
+};
+function weatherIcon(w) {
+  const s = String(w).toLowerCase();
+  if (/thunder|storm|lightning/.test(s)) return "fa-cloud-bolt";
+  if (/snow|sleet|blizzard|flurr/.test(s)) return "fa-snowflake";
+  if (/rain|drizzle|shower|downpour/.test(s)) return "fa-cloud-rain";
+  if (/fog|mist|haze|smog/.test(s)) return "fa-smog";
+  if (/wind|gust|breez/.test(s)) return "fa-wind";
+  if (/overcast|cloud|grey|gray/.test(s)) return "fa-cloud";
+  if (/clear|sun|bright|fair/.test(s)) return "fa-sun";
+  return "fa-cloud-sun";
+}
+function splitTime(time) {
+  const m = time.match(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?/i);
+  if (m) {
+    const rest = (time.slice(0, m.index) + " " + time.slice(m.index + m[0].length)).replace(/\s*[;,]\s*(?=[;,]|$)/g, "").replace(/^[\s;,\-–·]+|[\s;,\-–·]+$/g, "").replace(/\s{2,}/g, " ");
+    return [m[0].trim(), rest];
+  }
+  const i = time.search(/[;,]|\s\(|\s-\s/);
+  return i > 0 ? [time.slice(0, i).trim(), time.slice(i).replace(/^[;,\s-]+/, "").trim()] : [time, ""];
+}
+var loudest = (ms) => ms.slice().sort((a, b) => Math.abs(b.value - 50) - Math.abs(a.value - 50))[0];
+var segs = (v, n = 5) => {
+  const on2 = Math.round(v / 100 * n);
+  return Array.from({ length: n }, (_, i) => `<i class="${i < on2 ? "on" : ""}"></i>`).join("");
+};
+function bandHtml(d) {
+  const c = cfg2(), parts = [];
+  if (c.time !== false && d.time) {
+    const [a, b] = splitTime(d.time);
+    parts.push(`<span class="lrt-band-it lrt-band-time" title="${esc3(d.time)}"><i class="fa-solid ${timeIcon(d.time)}" aria-hidden="true"></i><b>${esc3(a)}</b>${b ? `<span class="lrt-band-mu">${esc3(b)}</span>` : ""}</span>`);
+  }
+  if (c.place !== false && d.place) parts.push(`<span class="lrt-band-it lrt-band-place" title="${esc3(d.place)}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${esc3(d.place)}</span></span>`);
+  if (c.weather !== false && d.weather) parts.push(`<span class="lrt-band-it lrt-band-weather" title="${esc3(d.weather)}"><i class="fa-solid ${weatherIcon(d.weather)}" aria-hidden="true"></i><span>${esc3(d.weather)}</span></span>`);
+  if (c.mood !== false && d.meters.length) {
+    const m = loudest(d.meters);
+    parts.push(`<span class="lrt-band-it lrt-band-mood" title="${esc3(m.label)}: ${Math.round(m.value)} of 100"><span class="lrt-band-mu">${esc3(m.label)}</span><span class="lrt-band-segs" role="img" aria-label="${esc3(m.label)} ${Math.round(m.value)} of 100">${segs(m.value)}</span></span>`);
+  }
+  let news = "";
+  const chip = c.events !== false && d.writing ? d.writing.fail ? `<span class="lrt-band-wait is-fail" title="${esc3(d.writing.msg)}"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${esc3(d.writing.fail)}</span>` : `<span class="lrt-band-wait is-writing"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i> Writing ${esc3(d.writing.label)}…</span>` : "";
+  if (c.events !== false && d.lead) {
+    const ev = d.lead, more2 = d.events.length - 1;
+    news = `<span class="lrt-band-news" title="${esc3(TIER[ev.tier] || "")} · ${esc3(STAGE[ev.stage] || "")}: ${esc3(stageText(ev))}"><span class="lrt-band-tag is-${esc3(ev.stage || "breaking")}">${esc3(STAGE[ev.stage] || "Breaking")}</span><span class="lrt-band-title">${esc3(ev.title)}</span>${more2 > 0 ? `<span class="lrt-band-mu">+${more2}</span>` : ""}${d.pending ? `<span class="lrt-band-wait" title="Waiting for your OK">${d.pending} waiting</span>` : ""}${chip}</span>`;
+  } else if (c.events !== false && (d.pending || chip)) {
+    news = `<span class="lrt-band-news">${d.pending ? `<span class="lrt-band-wait">${d.pending} waiting for your OK</span>` : ""}${chip}</span>`;
+  }
+  const empty = !parts.length && !news;
+  return { html: `<span class="lrt-band-items">${parts.join("")}</span>${news}`, empty };
+}
+var TIER_TONE = { world: "gold", news: "gold", cosmic: "gold", rumor: "violet", cast: "violet" };
+var MOOD_SHOW = 5;
+function sheetHtml(d) {
+  const you = d.you.toLowerCase();
+  const named = new Set(d.present.map((n) => n.toLowerCase()));
+  const others = d.npcs.filter((n) => !named.has(n.toLowerCase())).length;
+  const chips = d.present.map((n) => `<span class="lrt-band-chip">${esc3(n)}${n.toLowerCase() === you ? ' <span class="lrt-band-mu">(you)</span>' : ""}</span>`).join("") + (others ? `<span class="lrt-band-chip is-more" title="${esc3(d.npcs.join(", "))}">+${others} other${others > 1 ? "s" : ""}</span>` : "");
+  const scene = `<section class="lrt-band-col"><h3>The scene</h3>
+        ${d.place ? `<div class="lrt-band-big">${esc3(d.place)}</div>` : '<div class="lrt-band-none">No scene from Tracker yet.</div>'}
+        <div class="lrt-band-lines">${[d.time, d.weather, d.elapsed && `${/^\d/.test(d.elapsed) ? "+" : ""}${d.elapsed} since the last reply`].filter(Boolean).map(esc3).join("<br>")}</div>
+        ${chips ? `<div class="lrt-band-chips">${chips}</div>` : ""}</section>`;
+  const ms = d.meters.slice().sort((a, b) => Math.abs(b.value - (b.start ?? 50)) - Math.abs(a.value - (a.start ?? 50)));
+  const loud = ms[0];
+  const rest = ms.length - MOOD_SHOW;
+  const mood = ms.length ? `<section class="lrt-band-col"><h3>World mood</h3>${ms.slice(0, MOOD_SHOW).map((m) => `
+        <div class="lrt-band-meter"><div><span>${esc3(m.label)}</span><span>${m.low && m.high ? `${esc3(m.low)} ↔ ${esc3(m.high)}` : ""}</span></div>
+        <div class="lrt-band-bar" role="img" aria-label="${esc3(m.label)} ${Math.round(m.value)} of 100"><span class="${m === loud ? "is-loud" : ""}" style="width:${Math.max(2, Math.min(100, m.value))}%"></span></div></div>`).join("")}
+        ${rest > 0 ? `<div class="lrt-band-none">+${rest} more, holding steady</div>` : ""}</section>` : "";
+  const evs = d.lw ? `<section class="lrt-band-col"><h3>Happening off-screen</h3>
+        ${d.events.length ? d.events.slice().reverse().map((ev) => `<div class="lrt-band-ev is-${TIER_TONE[ev.tier] || "gold"}${ev.stage === "resolved" ? " is-over" : ""}">
+            <span class="lrt-band-evk">${esc3([TIER[ev.tier], ev.tier === "world" && ev.severity, STAGE[ev.stage]].filter(Boolean).join(" · "))}${ev.pulled ? " · in the story" : ""}</span>
+            <span class="lrt-band-evh">${esc3(ev.title)}</span>${stageText(ev) ? `<span class="lrt-band-evt">${esc3(stageText(ev))}</span>` : ""}</div>`).join("") : '<div class="lrt-band-none">Nothing happening right now.</div>'}
+        ${d.writing && !d.writing.fail ? `<div class="lrt-band-none">Writing ${esc3(d.writing.label)}…</div>` : ""}
+        ${d.pending ? `<div class="lrt-band-none">${d.pending} waiting for your OK.</div>` : ""}
+        ${window.LivingWorld?.open ? '<button type="button" class="lrt-band-lw">Open Living World</button>' : ""}</section>` : "";
+  return `<div class="lrt-band-grip" aria-hidden="true"></div>${scene}${mood}${evs}`;
+}
+var band = null;
+var sheet = null;
+var more = null;
+var menu = null;
+var wide = null;
+var sig = "";
+var sheetSig = "";
+function ensure() {
+  if (band) return;
+  band = document.createElement("div");
+  band.id = "lrt-band";
+  band.setAttribute("role", "region");
+  band.setAttribute("aria-label", "The world");
+  band.innerHTML = '<span class="lrt-band-in"><button type="button" class="lrt-band-bar" aria-pressed="false" title="Show the chat bar: chat name, search and its buttons" aria-label="Show the chat bar"><i class="fa-solid fa-comments" aria-hidden="true"></i></button><button type="button" class="lrt-band-main" aria-expanded="false" aria-controls="lrt-band-sheet"><span class="lrt-band-body"></span><i class="fa-solid fa-chevron-down lrt-band-chev" aria-hidden="true"></i></button></span>';
+  band.querySelector(".lrt-band-main").addEventListener("click", () => toggleSheet());
+  band.querySelector(".lrt-band-bar").addEventListener("click", () => {
+    const h = document.documentElement.classList, show2 = !h.contains("lrt-band-barshow");
+    h.toggle("lrt-band-barshow", show2);
+    band.querySelector(".lrt-band-bar").setAttribute("aria-pressed", String(show2));
+    placeWide();
+  });
+  wide = document.createElement("div");
+  wide.id = "lrt-band-wide";
+  wide.setAttribute("aria-hidden", "true");
+  document.body.appendChild(wide);
+  sheet = document.createElement("div");
+  sheet.id = "lrt-band-sheet";
+  sheet.hidden = true;
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-label", "The world");
+  sheet.addEventListener("click", (e) => {
+    if (e.target.closest(".lrt-band-lw")) {
+      toggleSheet(false);
+      try {
+        window.LivingWorld.open();
+      } catch {
+      }
+    }
+  });
+  document.body.appendChild(sheet);
+}
+function ensureMore(top) {
+  if (!more) {
+    more = document.createElement("button");
+    more.type = "button";
+    more.id = "lrt-band-more";
+    more.className = "fa-solid fa-ellipsis right_menu_button";
+    more.title = "More: chat files, profiles, new, rename, delete, close";
+    more.setAttribute("aria-label", "More chat actions");
+    more.setAttribute("aria-haspopup", "menu");
+    more.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+    menu = document.createElement("div");
+    menu.id = "lrt-band-menu";
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    menu.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-press]");
+      if (!b) return;
+      toggleMenu(false);
+      $id4(b.dataset.press)?.click();
+    });
+    document.body.appendChild(menu);
+  }
+  if (more.parentElement !== top) top.appendChild(more);
+}
+function toggleMenu(open4 = menu.hidden) {
+  if (!menu) return;
+  if (open4) {
+    menu.innerHTML = FOLD.map($id4).filter((el2) => el2 && !el2.classList.contains("displayNone")).map((el2) => {
+      const icon = [...el2.classList].filter((c) => /^fa-/.test(c)).join(" ");
+      return `<button type="button" role="menuitem" data-press="${el2.id}"${el2.classList.contains("not-in-chat") ? " disabled" : ""}><i class="${icon}" aria-hidden="true"></i>${esc3(el2.title)}</button>`;
+    }).join("");
+    const r = more.getBoundingClientRect();
+    menu.style.top = Math.round(r.bottom + 6) + "px";
+    menu.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+  }
+  menu.hidden = !open4;
+  more.setAttribute("aria-expanded", String(open4));
+}
+function place3() {
+  const top = $id4("extensionTopBar"), chat = $id4("chat");
+  const layout2 = cfg2().layout || "one";
+  const one = layout2 === "one" && !!top;
+  const only = layout2 === "band" && !!top;
+  const inBar = one && !isPhone();
+  const h = document.documentElement.classList;
+  h.toggle("lrt-band-onebar", one);
+  h.toggle("lrt-band-only", only);
+  if (!only) h.remove("lrt-band-barshow");
+  if (inBar) {
+    const anchor2 = top.querySelector("#extensionTopBarSearchInput");
+    if (band.parentElement !== top || band.nextElementSibling !== anchor2) top.insertBefore(band, anchor2 || null);
+  } else if (only) {
+    if (band.nextElementSibling !== top) top.before(band);
+  } else if (top) {
+    if (top.nextElementSibling !== band) top.after(band);
+  } else if (chat?.parentElement) {
+    const before = $id4("lw_ticker")?.parentElement === chat.parentElement ? $id4("lw_ticker") : chat;
+    if (band.nextElementSibling !== before) chat.parentElement.insertBefore(band, before);
+  }
+  band.classList.toggle("is-inbar", inBar);
+  band.classList.toggle("has-bar", only);
+  const full2 = !inBar && !isPhone() && cfg2().width !== "chat";
+  band.classList.toggle("is-full", full2);
+  if (one) ensureMore(top);
+  else more?.remove();
+  placeWide();
+}
+function railEdges() {
+  const h = document.documentElement;
+  if (!h.classList.contains("lrt-menu-rail") || h.classList.contains("lrt-rail-h")) return [0, 0];
+  const sp = parseFloat(getComputedStyle(h).getPropertyValue("--lrt-rail-space")) || 0;
+  return h.classList.contains("lrt-rail-right") ? [0, sp] : [sp, 0];
+}
+function placeWide() {
+  if (!wide) return;
+  const on2 = band?.classList.contains("is-full") && !band.classList.contains("is-empty") && band.isConnected;
+  wide.hidden = !on2;
+  if (!on2) return;
+  const r = band.getBoundingClientRect();
+  const [l, rr] = railEdges();
+  Object.assign(wide.style, { top: Math.round(r.top) + "px", height: Math.round(r.height) + "px", left: l + "px", right: rr + "px" });
+}
+function placeSheet() {
+  if (!sheet || sheet.hidden) return;
+  if (isPhone()) {
+    sheet.style.left = sheet.style.width = "";
+    sheet.style.top = Math.max(0, Math.round((window.visualViewport?.height || innerHeight) - sheet.offsetHeight)) + "px";
+    return;
+  }
+  const r = band.getBoundingClientRect();
+  const col = ($id4("sheld") || band).getBoundingClientRect();
+  sheet.style.top = Math.round(r.bottom) + "px";
+  sheet.style.left = Math.round(col.left + 12) + "px";
+  sheet.style.width = Math.round(Math.max(320, col.width - 24)) + "px";
+}
+function toggleSheet(open4 = sheet.hidden) {
+  if (!sheet) return;
+  if (open4) {
+    sheetSig = "";
+    renderSheet(gather());
+  }
+  sheet.hidden = !open4;
+  band.querySelector(".lrt-band-main")?.setAttribute("aria-expanded", String(open4));
+  band.classList.toggle("is-open", open4);
+  placeSheet();
+}
+function renderSheet(d) {
+  const s = JSON.stringify(d);
+  if (s === sheetSig) return;
+  sheetSig = s;
+  sheet.innerHTML = sheetHtml(d);
+}
+function teardown2() {
+  band?.remove();
+  sheet?.remove();
+  more?.remove();
+  menu?.remove();
+  wide?.remove();
+  band = sheet = more = menu = wide = null;
+  sig = sheetSig = "";
+  const h = document.documentElement.classList;
+  h.remove(...BAND_STATE_CLASSES);
+}
+var DROP = [".lrt-band-time .lrt-band-mu", ".lrt-band-mood", ".lrt-band-weather", ".lrt-band-place"];
+function fit() {
+  const body = band?.querySelector(".lrt-band-body");
+  if (!body) return;
+  for (const el2 of body.querySelectorAll(".is-fit-off, .is-first")) el2.classList.remove("is-fit-off", "is-first");
+  if (!isPhone()) {
+    for (const sel2 of DROP) {
+      if (body.scrollWidth <= body.clientWidth + 1) break;
+      body.querySelector(sel2)?.classList.add("is-fit-off");
+    }
+  }
+  body.querySelector(".lrt-band-it:not(.is-fit-off)")?.classList.add("is-first");
+}
+function updateBand() {
+  if (!enabled2() || !ctx2()?.getCurrentChatId?.()) {
+    if (band) teardown2();
+    return;
+  }
+  ensure();
+  const d = gather();
+  const s = JSON.stringify([d, cfg2()]);
+  if (s !== sig) {
+    sig = s;
+    const { html, empty } = bandHtml(d);
+    band.querySelector(".lrt-band-body").innerHTML = html;
+    band.classList.toggle("is-empty", empty);
+    if (!sheet.hidden) renderSheet(d);
+  }
+  const h = document.documentElement.classList;
+  h.add("lrt-band-on");
+  h.toggle("lrt-band-noticker", cfg2().events !== false && cfg2().ticker !== "keep" && d.lw);
+  place3();
+  fit();
+  placeWide();
+  placeSheet();
+}
+function sampleBandHtml() {
+  const ev = { title: "The bridge guard changes at dusk", stage: "developing", tier: "news" };
+  const d = { time: "Evening, 7:40 pm", place: "The old bridge", weather: "Light rain", elapsed: "", you: "", npcs: [], present: [], lw: true, events: [ev], lead: ev, pending: 1, meters: [{ label: "Tension", value: 62 }], writing: null };
+  let body = "";
+  try {
+    body = bandHtml(d).html;
+  } catch {
+    body = "";
+  }
+  return `<span class="lrt-band-in"><button type="button" class="lrt-band-bar" aria-hidden="true" tabindex="-1"><i class="fa-solid fa-comments"></i></button><button type="button" class="lrt-band-main" tabindex="-1"><span class="lrt-band-body">${body}</span><i class="fa-solid fa-chevron-down lrt-band-chev"></i></button></span>`;
+}
+var BAND_STATE_CLASSES = ["lrt-band-on", "lrt-band-onebar", "lrt-band-only", "lrt-band-barshow", "lrt-band-noticker"];
+function watchBand() {
+  let t = 0;
+  const soon = () => {
+    clearTimeout(t);
+    t = setTimeout(updateBand, 120);
+  };
+  try {
+    const { eventSource, event_types: E } = ctx2();
+    for (const k of ["CHAT_CHANGED", "MESSAGE_RECEIVED", "MESSAGE_EDITED", "MESSAGE_SWIPED", "MESSAGE_DELETED", "MESSAGE_UPDATED", "CHARACTER_MESSAGE_RENDERED", "GENERATION_ENDED"]) {
+      if (E?.[k]) eventSource.on(E[k], soon);
+    }
+    if (E?.CHAT_CHANGED) eventSource.on(E.CHAT_CHANGED, () => {
+      if (sheet && !sheet.hidden) toggleSheet(false);
+    });
+  } catch {
+  }
+  setInterval(() => {
+    if (band && !document.hidden) updateBand();
+  }, 4e3);
+  window.addEventListener("resize", () => {
+    if (band) {
+      place3();
+      fit();
+      placeWide();
+      placeSheet();
+    }
+  });
+  document.addEventListener("livingworld:changed", soon);
+  document.addEventListener("click", (e) => {
+    if (menu && !menu.hidden && !e.target.closest("#lrt-band-menu, #lrt-band-more")) toggleMenu(false);
+    if (sheet && !sheet.hidden && !e.target.closest("#lrt-band-sheet, #lrt-band")) toggleSheet(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (menu && !menu.hidden) {
+      toggleMenu(false);
+      more?.focus();
+    } else if (sheet && !sheet.hidden) {
+      toggleSheet(false);
+      band.querySelector(".lrt-band-main")?.focus();
+    }
+  });
+  updateBand();
+}
+
 // src/features/meta.js
 import { timestampToMoment } from "../../../../../utils.js";
 var PLACES = ["avatar", "name", "under", "footer", "fade"];
 var LABEL = { num: "Message", time: "Sent", gen: "Reply took", tok: "Tokens" };
 var ICON = { num: "fa-hashtag", time: "fa-clock", gen: "fa-stopwatch", tok: "fa-coins" };
-var esc3 = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
-var cfg2 = null;
-var sig = "";
+var esc4 = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+var cfg3 = null;
+var sig2 = "";
 var watcher = null;
 var relTimer = 0;
 function placeNow() {
-  if (cfg2?.place !== "fade") return cfg2?.place;
+  if (cfg3?.place !== "fade") return cfg3?.place;
   const h = document.documentElement.classList;
   return h.contains("lrt-pcd") && h.contains("lrt-pcd-flat") ? "flat" : "fade";
 }
@@ -12347,9 +13287,9 @@ function tokCount(m, mes) {
 function stripHtml(mes) {
   const id = Number(mes.getAttribute("mesid"));
   const m = ctx().chat?.[id];
-  const c = cfg2, parts = [];
+  const c = cfg3, parts = [];
   const add2 = (k, text4, title, extra = "") => {
-    if (text4) parts.push(`<span class="lrt-md-i lrt-md-${k}" title="${esc3(title)}"${extra}><i class="fa-solid ${ICON[k]}" aria-hidden="true"></i><span class="lrt-md-l">${LABEL[k]}</span><span class="lrt-md-v">${esc3(text4)}</span></span>`);
+    if (text4) parts.push(`<span class="lrt-md-i lrt-md-${k}" title="${esc4(title)}"${extra}><i class="fa-solid ${ICON[k]}" aria-hidden="true"></i><span class="lrt-md-l">${LABEL[k]}</span><span class="lrt-md-v">${esc4(text4)}</span></span>`);
   };
   if (c.num && Number.isFinite(id)) add2("num", (NUM[c.numFmt] || NUM.hash)(id), "Message number");
   if (c.time) {
@@ -12364,7 +13304,7 @@ function stripHtml(mes) {
   return parts.join("");
 }
 function paint(mes) {
-  if (!cfg2 || !mes || mes.getAttribute("is_system") === "true") return;
+  if (!cfg3 || !mes || mes.getAttribute("is_system") === "true") return;
   let el2 = mes.querySelector(":scope .lrt-md");
   const place5 = placeNow();
   const host = place5 === "avatar" ? mes.querySelector(".mesAvatarWrapper") : place5 === "fade" ? mes.querySelector(".mesAvatarWrapper .lrt-pcd-foot") || mes.querySelector(".mesAvatarWrapper") : place5 === "name" ? mes.querySelector(".ch_name .alignItemsBaseline") || mes.querySelector(".ch_name") : place5 === "flat" ? mes.querySelector(".ch_name > .flex1") || mes.querySelector(".ch_name") : mes.querySelector(".mes_block");
@@ -12407,10 +13347,10 @@ function watch(mes) {
   }
 }
 function paintMeta(mes) {
-  if (cfg2) paint(mes);
+  if (cfg3) paint(mes);
 }
 function paintAll() {
-  if (!cfg2) return;
+  if (!cfg3) return;
   document.querySelectorAll("#chat > .mes").forEach(paint);
 }
 function clearAll() {
@@ -12453,9 +13393,9 @@ function updateMeta(p) {
     root2.style.setProperty("--lrt-md-pad", `${Math.max(0, Math.min(16, Number(m.pad) || 0))}px`);
   } else for (const v of ["--lrt-md-size", "--lrt-md-font", "--lrt-md-color", "--lrt-md-c", "--lrt-md-fill", "--lrt-md-line", "--lrt-md-pad"]) root2.style.removeProperty(v);
   const next = on2 ? JSON.stringify(m) : "";
-  if (next === sig) return;
-  sig = next;
-  cfg2 = on2 ? { ...m } : null;
+  if (next === sig2) return;
+  sig2 = next;
+  cfg3 = on2 ? { ...m } : null;
   clearAll();
   if (on2) {
     ensureCss();
@@ -12491,7 +13431,7 @@ function initMeta() {
   }
   const chat = document.getElementById("chat");
   if (chat) new MutationObserver((recs) => {
-    if (!cfg2) return;
+    if (!cfg3) return;
     for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("mes")) paint(n);
   }).observe(chat, { childList: true });
 }
@@ -12519,7 +13459,7 @@ function closeLoreCard({ refocus = false } = {}) {
   a?.setAttribute("aria-expanded", "false");
   if (refocus) a?.focus();
 }
-function place3() {
+function place4() {
   if (!pop4 || !anchor) return;
   if (!anchor.isConnected) {
     closeLoreCard();
@@ -12587,7 +13527,7 @@ async function openLoreCard(btn3, x) {
         <div class="lrt-lp-main"><p class="lrt-lp-note">Reading the entry…</p></div>
         ${lk?.openEntry || lk?.openWorkspace ? '<div class="lrt-lp-foot"><button type="button" class="lrt-lp-open"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Open in Lorekeeper</button></div>' : ""}`;
   document.body.append(pop4);
-  place3();
+  place4();
   pop4.querySelector(".lrt-lp-x").addEventListener("click", () => closeLoreCard({ refocus: true }));
   pop4.querySelector(".lrt-lp-open")?.addEventListener("click", async () => {
     closeLoreCard();
@@ -12610,7 +13550,7 @@ async function openLoreCard(btn3, x) {
   const onScroll2 = (ev) => {
     if (!pop4?.contains(ev.target)) isPhone() ? null : closeLoreCard();
   };
-  const onResize = () => place3();
+  const onResize = () => place4();
   document.addEventListener("keydown", onKey3, true);
   document.addEventListener("pointerdown", onDown, true);
   document.addEventListener("scroll", onScroll2, true);
@@ -12638,18 +13578,18 @@ async function openLoreCard(btn3, x) {
   }
   if (pop4 !== mine) return;
   pop4.querySelector(".lrt-lp-main").innerHTML = bodyHtml(x, e);
-  place3();
+  place4();
 }
 
 // src/features/pcard.js
-var esc4 = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+var esc5 = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 var cssUrl3 = (u) => `url("${String(u).replace(/["\\\n\r]/g, encodeURIComponent)}")`;
 var fullSize2 = (src) => {
   const m = String(src).match(/\/thumbnail\?type=(avatar|persona)&file=([^&]+)/);
   return m ? (m[1] === "avatar" ? "/characters/" : "/User Avatars/") + m[2] : src;
 };
-var cfg3 = null;
-var sig2 = "";
+var cfg4 = null;
+var sig3 = "";
 var watcher2 = null;
 var phoneMq = null;
 var PAGE2 = 5;
@@ -12678,7 +13618,7 @@ function footOf(mes) {
   return foot;
 }
 function swipeHtml(mes, m) {
-  if (cfg3.swipes !== "numbers" || !m || m.is_user || m.is_system) return "";
+  if (cfg4.swipes !== "numbers" || !m || m.is_user || m.is_system) return "";
   const shown2 = mes.classList.contains("swipes_visible") || mes.classList.contains("last_swipe");
   if (!shown2 || document.body.classList.contains("hideAllSwipeButtons")) return "";
   const n = Math.max(1, Array.isArray(m.swipes) ? m.swipes.length : 1);
@@ -12725,7 +13665,7 @@ function probing(fn) {
 }
 function buttonsHtml(mes) {
   const out = [], places = mactPlaces();
-  const proxy = (sel2, label2, icons) => `<button type="button" class="lrt-pcd-btn" data-pcd="proxy" data-sel="${esc4(sel2)}" aria-label="${esc4(label2)}" title="${esc4(label2)}"><i class="${esc4(icons)}" aria-hidden="true"></i></button>`;
+  const proxy = (sel2, label2, icons) => `<button type="button" class="lrt-pcd-btn" data-pcd="proxy" data-sel="${esc5(sel2)}" aria-label="${esc5(label2)}" title="${esc5(label2)}"><i class="${esc5(icons)}" aria-hidden="true"></i></button>`;
   if (places) for (const x of shownByMact(mes, places)) out.push(proxy(x.sel, x.label, x.icons));
   else for (const [sel2, label2, icon] of DIRECT) {
     const b = mes.querySelector(`.mes_buttons ${sel2}`);
@@ -12770,13 +13710,13 @@ function editHtml(mes) {
     if (!sel2) continue;
     const label2 = (b.getAttribute("title") || "").trim() || sel2.replace("mes_edit_", "");
     const off = b.classList.contains("disabled");
-    out.push(`<button type="button" class="lrt-pcd-btn${sel2 === "mes_edit_done" ? " is-primary" : ""}" data-pcd="edit" data-sel=".${sel2}" aria-label="${esc4(label2)}" title="${esc4(label2)}"${off ? " disabled" : ""}><i class="${esc4(iconsOf(b))}" aria-hidden="true"></i></button>`);
+    out.push(`<button type="button" class="lrt-pcd-btn${sel2 === "mes_edit_done" ? " is-primary" : ""}" data-pcd="edit" data-sel=".${sel2}" aria-label="${esc5(label2)}" title="${esc5(label2)}"${off ? " disabled" : ""}><i class="${esc5(iconsOf(b))}" aria-hidden="true"></i></button>`);
   }
   return `<div class="lrt-pcd-btns lrt-pcd-editbtns" role="group" aria-label="Editing">${out.join("")}</div>`;
 }
 function actsOf(mes, m) {
   let acts = mes.querySelector(":scope > .lrt-pcd-acts");
-  if (cfg3.actions === "st") {
+  if (cfg4.actions === "st") {
     acts?.remove();
     return;
   }
@@ -12798,7 +13738,7 @@ function actsOf(mes, m) {
 }
 function artOf(mes) {
   const src = mes.querySelector(".mesAvatarWrapper .avatar img")?.src;
-  if (!cfg3.art || !src) {
+  if (!cfg4.art || !src) {
     mes.style.removeProperty("--lrt-pcd-art");
     return;
   }
@@ -12809,35 +13749,35 @@ var whyText = (x) => x.constant ? "always on" : x.why?.by ? `“${x.why.key}” 
 function loreOf(mes, m) {
   const block = mes.querySelector(":scope > .mes_block");
   let row = block?.querySelector(":scope > .lrt-lore");
-  const raw = cfg3.lore && m && !m.is_user && Array.isArray(m.extra?.lore_used) ? m.extra.lore_used : null;
-  const list2 = raw ? raw.filter((x) => !cfg3.loreHide.has(x.world)) : null;
+  const raw = cfg4.lore && m && !m.is_user && Array.isArray(m.extra?.lore_used) ? m.extra.lore_used : null;
+  const list2 = raw ? raw.filter((x) => !cfg4.loreHide.has(x.world)) : null;
   const always = list2 ? list2.filter((x) => x.constant) : [];
   const picked2 = list2 ? list2.filter((x) => !x.constant) : [];
   const chip = (x) => {
     const why2 = whyText(x), tip = `${x.world} · ${x.title}${why2 ? `
 Brought in by ${why2}` : ""}`;
-    const small = cfg3.loreWhy === "chip" && x.why?.key ? `<small class="lrt-lore-why">${esc4(x.why.by ? `via ${x.why.by}` : x.why.key)}</small>` : "";
-    return `<button type="button" class="lrt-lore-chip" data-pcd="lore"${cfg3.loreClick === "card" ? ' aria-haspopup="dialog" aria-expanded="false"' : ""} data-book="${esc4(x.world)}" data-uid="${esc4(x.uid)}" title="${esc4(cfg3.loreWhy === "off" ? `${x.world} · ${x.title}` : tip)}">${esc4(x.title)}${small}</button>`;
+    const small = cfg4.loreWhy === "chip" && x.why?.key ? `<small class="lrt-lore-why">${esc5(x.why.by ? `via ${x.why.by}` : x.why.key)}</small>` : "";
+    return `<button type="button" class="lrt-lore-chip" data-pcd="lore"${cfg4.loreClick === "card" ? ' aria-haspopup="dialog" aria-expanded="false"' : ""} data-book="${esc5(x.world)}" data-uid="${esc5(x.uid)}" title="${esc5(cfg4.loreWhy === "off" ? `${x.world} · ${x.title}` : tip)}">${esc5(x.title)}${small}</button>`;
   };
-  let all2 = cfg3.loreAlways === "show" ? picked2.concat(always) : picked2;
-  if (cfg3.loreGroup === "book") {
+  let all2 = cfg4.loreAlways === "show" ? picked2.concat(always) : picked2;
+  if (cfg4.loreGroup === "book") {
     const order = [...new Set(all2.map((x) => x.world))];
     all2 = order.flatMap((w) => all2.filter((x) => x.world === w));
   }
   const open4 = mes.dataset.lrtLoreOpen === "1";
-  const cut = cfg3.loreMax > 0 && all2.length > cfg3.loreMax && !open4 ? cfg3.loreMax : all2.length;
+  const cut = cfg4.loreMax > 0 && all2.length > cfg4.loreMax && !open4 ? cfg4.loreMax : all2.length;
   let chips = [], book = null;
   for (const x of all2.slice(0, cut)) {
-    if (cfg3.loreGroup === "book" && x.world !== book) {
+    if (cfg4.loreGroup === "book" && x.world !== book) {
       if (book !== null) chips.push('<span class="lrt-lore-br" aria-hidden="true"></span>');
       book = x.world;
-      chips.push(`<span class="lrt-lore-book">${esc4(book)}</span>`);
+      chips.push(`<span class="lrt-lore-book">${esc5(book)}</span>`);
     }
     chips.push(chip(x));
   }
-  if (cut < all2.length) chips.push(`<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="false" title="${esc4(all2.slice(cut).map((x) => x.title).join(", "))}">+${all2.length - cut} more</button>`);
-  else if (open4 && cfg3.loreMax > 0 && all2.length > cfg3.loreMax) chips.push('<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="true">Show fewer</button>');
-  if (cfg3.loreAlways === "fold" && always.length) chips.push(`<span class="lrt-lore-chip lrt-lore-fold" tabindex="0" title="${esc4(always.map((x) => `${x.world} · ${x.title}`).join("\n"))}">+${always.length} always on</span>`);
+  if (cut < all2.length) chips.push(`<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="false" title="${esc5(all2.slice(cut).map((x) => x.title).join(", "))}">+${all2.length - cut} more</button>`);
+  else if (open4 && cfg4.loreMax > 0 && all2.length > cfg4.loreMax) chips.push('<button type="button" class="lrt-lore-chip lrt-lore-more" data-pcd="lore-more" aria-expanded="true">Show fewer</button>');
+  if (cfg4.loreAlways === "fold" && always.length) chips.push(`<span class="lrt-lore-chip lrt-lore-fold" tabindex="0" title="${esc5(always.map((x) => `${x.world} · ${x.title}`).join("\n"))}">+${always.length} always on</span>`);
   if (!chips.length) {
     row?.remove();
     return;
@@ -12849,7 +13789,7 @@ Brought in by ${why2}` : ""}`;
     const after = block.querySelector(":scope > .mes_text");
     after ? after.after(row) : block.append(row);
   }
-  row.classList.toggle("is-grouped", cfg3.loreGroup === "book");
+  row.classList.toggle("is-grouped", cfg4.loreGroup === "book");
   const html = `<span class="lrt-lore-h"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Lore used</span>${chips.join("")}`;
   if (row.dataset.html !== html) {
     row.dataset.html = html;
@@ -12857,10 +13797,10 @@ Brought in by ${why2}` : ""}`;
   }
 }
 function paint2(mes) {
-  if (!cfg3 || !mes?.classList?.contains("mes")) return;
+  if (!cfg4 || !mes?.classList?.contains("mes")) return;
   const id = Number(mes.getAttribute("mesid"));
   const m = Number.isFinite(id) ? ctx().chat?.[id] : null;
-  if (cfg3.card) {
+  if (cfg4.card) {
     const had = !!mes.querySelector(":scope > .mesAvatarWrapper .lrt-pcd-foot");
     footOf(mes);
     if (!had) paintMeta(mes);
@@ -12872,20 +13812,20 @@ function paint2(mes) {
 }
 function previewParts(el2, m) {
   if (!el2) return;
-  if (!cfg3) {
+  if (!cfg4) {
     el2.querySelectorAll(":scope .lrt-pcd-foot, :scope > .lrt-pcd-acts, :scope .lrt-lore").forEach((x) => x.remove());
     return;
   }
-  if (cfg3.card) {
+  if (cfg4.card) {
     footOf(el2);
     actsOf(el2, m);
     artOf(el2);
   } else el2.querySelectorAll(":scope .lrt-pcd-foot, :scope > .lrt-pcd-acts").forEach((x) => x.remove());
-  if (cfg3.lore) loreOf(el2, m);
+  if (cfg4.lore) loreOf(el2, m);
   else el2.querySelector(":scope > .mes_block > .lrt-lore")?.remove();
 }
 function paintAll2() {
-  if (!cfg3) return;
+  if (!cfg4) return;
   document.querySelectorAll("#chat > .mes").forEach(paint2);
 }
 function clearAll2() {
@@ -13005,7 +13945,7 @@ async function toSwipe(mes, target2) {
 }
 async function onClick(e) {
   const btn3 = e.target.closest?.("[data-pcd]");
-  if (!btn3 || !cfg3) return;
+  if (!btn3 || !cfg4) return;
   const mes = btn3.closest(".mes");
   if (!mes) return;
   e.preventDefault();
@@ -13022,7 +13962,7 @@ async function onClick(e) {
     } else if (kind === "more") {
       const list2 = moreButtons(mes);
       mes._lrtMore = list2;
-      openPop2(btn3, list2.length ? list2.map((x, i) => `<button type="button" role="menuitem" data-pcd="item" data-i="${i}"><i class="${esc4(x.icons)}" aria-hidden="true"></i><span>${esc4(x.label)}</span></button>`).join("") : '<p class="lrt-pcd-none">No other actions</p>', "lrt-pcd-menu");
+      openPop2(btn3, list2.length ? list2.map((x, i) => `<button type="button" role="menuitem" data-pcd="item" data-i="${i}"><i class="${esc5(x.icons)}" aria-hidden="true"></i><span>${esc5(x.label)}</span></button>`).join("") : '<p class="lrt-pcd-none">No other actions</p>', "lrt-pcd-menu");
     } else if (kind === "item") {
       const x = mes._lrtMore?.[Number(btn3.dataset.i)];
       closePop2();
@@ -13057,7 +13997,7 @@ async function onClick(e) {
     } else if (kind === "lore") {
       const book = btn3.dataset.book, uid2 = Number(btn3.dataset.uid);
       const lk = window.Lorekeeper;
-      if (cfg3.loreClick === "card") {
+      if (cfg4.loreClick === "card") {
         const m3 = ctx().chat?.[Number(mes.getAttribute("mesid"))];
         const x = (m3?.extra?.lore_used || []).find((i) => i.world === book && Number(i.uid) === uid2) || { world: book, uid: uid2, title: btn3.firstChild?.textContent || "" };
         await openLoreCard(btn3, x);
@@ -13073,7 +14013,7 @@ async function onClick(e) {
 }
 var ROOT = () => [...document.documentElement.classList].filter((c) => c === "lrt-pcd" || c.startsWith("lrt-pcd-") || c === "lrt-lore-on");
 function flatNow() {
-  return !!cfg3?.card && cfg3.phone === "flat" && !!phoneMq?.matches;
+  return !!cfg4?.card && cfg4.phone === "flat" && !!phoneMq?.matches;
 }
 function updatePcard(p, famLayout = false, shared = null) {
   const v = p ? { ...p.pcard || {}, ...shared || {} } : null;
@@ -13101,11 +14041,11 @@ function updatePcard(p, famLayout = false, shared = null) {
     fade: Math.max(10, Math.min(90, Number(v.fade) || 42)),
     shapeK: PCARD_SHAPE_K[v.shape] || 1.5
   } : null;
-  cfg3 = next;
+  cfg4 = next;
   if (!phoneMq) {
     phoneMq = matchMedia(`(max-width: ${PHONE_MAX}px)`);
     phoneMq.addEventListener?.("change", () => {
-      if (!cfg3) return;
+      if (!cfg4) return;
       setRoot();
       paintAll();
     });
@@ -13121,8 +14061,8 @@ function updatePcard(p, famLayout = false, shared = null) {
     root2.style.removeProperty("--lrt-pcd-k");
   }
   const s = next ? JSON.stringify(next, (k, v2) => v2 instanceof Set ? [...v2].sort() : v2) : "";
-  if (s === sig2) return;
-  sig2 = s;
+  if (s === sig3) return;
+  sig3 = s;
   clearAll2();
   if (next) {
     ensureCss2();
@@ -13130,7 +14070,7 @@ function updatePcard(p, famLayout = false, shared = null) {
   }
 }
 function setRoot() {
-  const root2 = document.documentElement, c = cfg3;
+  const root2 = document.documentElement, c = cfg4;
   const want = c ? [
     c.card ? "lrt-pcd" : "",
     c.card ? `lrt-pcd-act-${c.actions}` : "",
@@ -13175,7 +14115,7 @@ function initPcard() {
   if (!chat) return;
   chat.addEventListener("click", onClick, true);
   new MutationObserver((recs) => {
-    if (!cfg3) return;
+    if (!cfg4) return;
     for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("mes")) paint2(n);
   }).observe(chat, { childList: true });
 }
@@ -13195,16 +14135,32 @@ var goTo = () => {
 };
 var timer2 = 0;
 var obs = null;
-var built3 = false;
+var built4 = false;
 var zoom = "all";
+var SCENES2 = {
+  msgs: { show: '#chat > .mes[mesid="0"], #chat > .mes[mesid="1"]' },
+  box: { show: '#chat > .mes[mesid="1"], #chat > .mes[mesid="2"]' },
+  // 3.84.5: the last message has the swipes
+  breaks: { show: '#chat > .mes[mesid="2"]' },
+  comp: { show: "#form_sheld", above: 110, max: 1.2 },
+  // 3.84.7: Interface → World band and Scrollbars: the band (with made-up news) over the first message,
+  // and the chat in a short box so its scrollbar shows
+  band: { show: '#lrt-band, #chat > .mes[mesid="0"]', max: 1.3 },
+  scroll: { show: "#chat", max: 1.1, self: true }
+  // the box itself, not the messages scrolled out of it
+};
 var cardFor = null;
 var ringFor = null;
+var refit = 0;
 function setZoom(m) {
+  if (m === "chat") m = "msgs";
   if (zoom === m) return;
   zoom = m;
-  fit();
+  cardFor = ringFor = null;
+  if (doc) syncRoot();
+  fit2();
 }
-var ctx2 = () => {
+var ctx3 = () => {
   try {
     return SillyTavern.getContext();
   } catch {
@@ -13212,7 +14168,7 @@ var ctx2 = () => {
   }
 };
 function people() {
-  const c = ctx2();
+  const c = ctx3();
   const liveChar = [...document.querySelectorAll('#chat > .mes[is_user="false"]:not([is_system="true"])')].pop();
   const liveUser = [...document.querySelectorAll('#chat > .mes[is_user="true"]')].pop();
   const ch = c.characters?.[c.characterId];
@@ -13287,7 +14243,7 @@ function messageEl(m, who) {
     det.dataset.state = on2 ? "done" : "none";
     if (on2) det.dataset.hasContent = "true";
     else delete det.dataset.hasContent;
-    det.open = on2 && (ctx2().powerUserSettings?.reasoning?.auto_expand ?? true);
+    det.open = on2 && (ctx3().powerUserSettings?.reasoning?.auto_expand ?? true);
     const body = det.querySelector(".mes_reasoning");
     if (body) body.innerHTML = m.reasoning || "";
     const title = det.querySelector(".mes_reasoning_header_title");
@@ -13380,7 +14336,7 @@ function buildBody() {
   }
   b.append(s);
   b.insertAdjacentHTML("beforeend", '<div class="lrt-pvst-rings"></div>');
-  built3 = true;
+  built4 = true;
   requestAnimationFrame(() => {
     const c = doc.getElementById("chat");
     if (c) c.scrollTop = c.scrollHeight;
@@ -13393,7 +14349,18 @@ var OWN_CSS = `
   body * { cursor: pointer !important; }
   .lrt-pvst-rings { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
   .lrt-pvst-ring { position: fixed; border: 3px solid var(--lrt-accent, #f3c46b); border-radius: 10px; box-shadow: 0 0 0 1px rgb(0 0 0 / .5), 0 0 24px color-mix(in srgb, var(--lrt-accent, #f3c46b) 45%, transparent); }
-  .lrt-pvst-hover { position: fixed; border: 2px dashed var(--lrt-accent, #f3c46b); border-radius: 8px; opacity: .8; }`;
+  .lrt-pvst-hover { position: fixed; border: 2px dashed var(--lrt-accent, #f3c46b); border-radius: 8px; opacity: .8; }
+  /* 3.84.2: the staged scenes. The chat lays out at full height (nothing scrolled or cut off), and only
+     the scene's pieces show: no bar, rail or menus, no typing box unless it's the scene */
+  html.lrt-pvst-scene #top-bar:not(#a), html.lrt-pvst-scene #top-settings-holder:not(#a), html.lrt-pvst-scene #sheldheader:not(#a),
+  html.lrt-pvst-scene .drawer-content:not(#a) { display: none !important; }
+  html.lrt-pvst-scene #sheld { position: absolute !important; top: 24px !important; bottom: auto !important; height: auto !important; max-height: none !important; }
+  html.lrt-pvst-scene #chat { height: auto !important; max-height: none !important; overflow: visible !important; flex: none !important; }
+  html.lrt-pvst-scene-msgs #chat > .mes[mesid="2"]:not(#a):not(#b), html.lrt-pvst-scene-box #chat > .mes[mesid="0"]:not(#a):not(#b), html.lrt-pvst-scene-breaks #chat > .mes:not([mesid="2"]):not(#a):not(#b),
+  html.lrt-pvst-scene-comp #chat > .mes:not([mesid="1"]):not(#a):not(#b), html.lrt-pvst-scene:not(.lrt-pvst-scene-comp) #form_sheld:not(#a):not(#b) { display: none !important; }
+  html.lrt-pvst-scene-comp #form_sheld { position: relative !important; bottom: auto !important; }
+  html.lrt-pvst-scene-band #chat > .mes:not([mesid="0"]):not(#a):not(#b) { display: none !important; }
+  html.lrt-pvst-scene-scroll:not(#a) #chat:not(#b) { height: 360px !important; max-height: 360px !important; overflow-y: scroll !important; }`;
 function styleText(s) {
   const t = s.textContent;
   if (t.trim() || !s.sheet) return t;
@@ -13435,7 +14402,7 @@ function syncHead() {
 }
 function syncRoot() {
   const h = document.documentElement, fh = doc.documentElement;
-  const cls = [...h.classList].filter((c) => !ROOT_SKIP.includes(c)).concat("lrt-pvst-frame").join(" ");
+  const cls = [...h.classList].filter((c) => !ROOT_SKIP.includes(c)).concat("lrt-pvst-frame", ...SCENES2[zoom] ? ["lrt-pvst-scene", "lrt-pvst-scene-" + zoom] : [], ...zoom === "band" ? ["lrt-band-on"] : []).join(" ");
   if (fh.className !== cls) fh.className = cls;
   const st = h.getAttribute("style") || "";
   if ((fh.getAttribute("style") || "") !== st) fh.setAttribute("style", st);
@@ -13468,7 +14435,7 @@ function syncCard() {
     }
   }
   const chat = doc.getElementById("chat"), last2 = doc.querySelector('#chat > .mes[mesid="2"]');
-  if (!chat) return;
+  if (!chat || SCENES2[zoom]) return;
   const want = focusPage === "messages" && focusSec === "pcard" && last2 ? Math.max(0, last2.offsetTop - 8) : chat.scrollHeight;
   const key2 = focusPage + "|" + focusSec;
   if (cardFor === key2) return;
@@ -13479,13 +14446,21 @@ function syncNow() {
   if (!ready) return;
   syncHead();
   syncRoot();
-  if (!built3) {
+  if (!built4) {
     buildBody();
     cardFor = ringFor = null;
   }
+  const bandEl = doc.getElementById("lrt-band");
+  if (zoom === "band" && !bandEl) {
+    const b = doc.createElement("div");
+    b.id = "lrt-band";
+    b.innerHTML = sampleBandHtml();
+    doc.getElementById("chat")?.before(b);
+    doc.documentElement.classList.add("lrt-band-on");
+  } else if (zoom !== "band" && bandEl) bandEl.remove();
   syncCard();
   syncPanel2();
-  if (zoom === "chat") fit();
+  if (SCENES2[zoom]) fit2();
   ringsSoon();
 }
 var ringsSoon = () => {
@@ -13499,7 +14474,7 @@ function schedule() {
   }, 90);
 }
 function rebuild() {
-  built3 = false;
+  built4 = false;
   schedule();
 }
 var RING2 = {
@@ -13526,12 +14501,13 @@ var RING2 = {
   "general|chat": "#chat"
 };
 function rings() {
-  if (!ready || !built3) return;
+  if (!ready || !built4) return;
   const box = doc.querySelector(".lrt-pvst-rings");
   if (!box) return;
   box.querySelectorAll(".lrt-pvst-ring").forEach((n) => n.remove());
-  const sel2 = RING2[focusPage + "|" + focusSec];
+  let sel2 = RING2[focusPage + "|" + focusSec];
   if (!sel2) return;
+  if (zoom === "msgs") sel2 = sel2.replace(/mesid="2"/g, 'mesid="0"');
   const els = [...doc.querySelectorAll(sel2)].filter((e) => e.getClientRects().length).slice(0, 6);
   const chat = doc.getElementById("chat");
   const key2 = focusPage + "|" + focusSec;
@@ -13540,7 +14516,7 @@ function rings() {
     const cr = chat.getBoundingClientRect(), er = els[0].getBoundingClientRect();
     if (er.top < cr.top || er.bottom > cr.bottom) chat.scrollTop += er.top - cr.top - Math.max(0, (cr.height - er.height) / 2);
   }
-  for (const e of els) {
+  for (const e of []) {
     const r = e.getBoundingClientRect(), pad = 4;
     if (r.width < 2 || r.height < 1) continue;
     const d = doc.createElement("div");
@@ -13578,22 +14554,92 @@ function hover(t) {
   Object.assign(d.style, { left: `${r.left - 2}px`, top: `${r.top - 2}px`, width: `${r.width + 4}px`, height: `${r.height + 4}px` });
   box.append(d);
 }
-function fit() {
+var NONE = /^(none|rgba\(0, 0, 0, 0\)|transparent)$/;
+function paints(n) {
+  const cs = doc.defaultView.getComputedStyle(n);
+  if (cs.visibility === "hidden" || +cs.opacity === 0) return false;
+  if (/^(IMG|SVG|CANVAS|VIDEO|HR|INPUT|TEXTAREA|BUTTON)$/i.test(n.tagName)) return true;
+  if (!NONE.test(cs.backgroundColor) || cs.backgroundImage !== "none" || cs.boxShadow !== "none") return true;
+  if (parseFloat(cs.borderTopWidth) || parseFloat(cs.borderLeftWidth) || parseFloat(cs.borderRightWidth) || parseFloat(cs.borderBottomWidth)) return true;
+  return [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+}
+function selfBounds(els) {
+  let l = Infinity, t = Infinity, r = -Infinity, btm = -Infinity;
+  for (const e of els) {
+    const b = e.getBoundingClientRect();
+    l = Math.min(l, b.left);
+    t = Math.min(t, b.top);
+    r = Math.max(r, b.right);
+    btm = Math.max(btm, b.bottom);
+  }
+  return { l, t, r, btm };
+}
+function bounds(els) {
+  let l = Infinity, t = Infinity, r = -Infinity, btm = -Infinity;
+  for (const e of els) for (const n of [e, ...e.querySelectorAll("*")]) {
+    const b = n.getBoundingClientRect();
+    if (b.width < 1 || b.height < 1 || !paints(n)) continue;
+    l = Math.min(l, b.left);
+    t = Math.min(t, b.top);
+    r = Math.max(r, b.right);
+    btm = Math.max(btm, b.bottom);
+  }
+  return { l, t, r, btm };
+}
+function fit2() {
   if (!frame2 || !stage) return;
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
-  const sheld = zoom === "chat" && built3 ? doc?.getElementById("sheld") : null;
-  if (sheld) {
-    frame2.style.width = V_W + "px";
-    const r = sheld.getBoundingClientRect();
-    const col = Math.max(320, r.width || 700);
-    const scale2 = Math.min(w / (col + 48), 1);
-    frame2.style.height = Math.round(h / scale2) + "px";
-    const tx = Math.round((w - col * scale2) / 2 - r.left * scale2);
-    frame2.style.transform = `translate(${tx}px, 0) scale(${scale2})`;
-    setTimeout(rings, 30);
-    return;
+  const sc = SCENES2[zoom];
+  const sheld = doc?.getElementById("sheld");
+  if (sc && built4 && doc && sheld) {
+    const els = [...doc.querySelectorAll(sc.show)].filter((e) => e.getClientRects().length);
+    if (els.length) {
+      const pad = 32, max = sc.max || 1.6;
+      frame2.style.width = "1400px";
+      frame2.style.height = "1600px";
+      const at = (cw) => {
+        sheld.style.setProperty("width", cw + "px", "important");
+        sheld.style.setProperty("left", `calc(50% - ${cw / 2}px)`, "important");
+        sheld.style.removeProperty("top");
+        for (const k of ["margin-left", "margin-right"]) sheld.style.setProperty(k, "0", "important");
+        sheld.style.setProperty("right", "auto", "important");
+        const bx = sc.self ? selfBounds(els) : bounds(els);
+        bx.t -= sc.above || 0;
+        return bx;
+      };
+      let best = null;
+      for (const cw of [560, 700, 860, 1040, 1240]) {
+        const bx = at(cw), bw = bx.r - bx.l, bh = bx.btm - bx.t;
+        if (!(bw > 0 && bh > 0)) continue;
+        const scale2 = Math.max(0.35, Math.min((w - pad * 2) / bw, (h - pad * 2) / bh, max));
+        if (!best || scale2 > best.scale + 0.01) best = { cw, scale: scale2 };
+      }
+      if (best) {
+        const { cw } = best;
+        let { scale: scale2 } = best;
+        let fw = 0, fh = 0, l, t, r, btm;
+        for (let i = 0; i < 3; i++) {
+          const w2 = Math.max(1001, Math.ceil(w / scale2) + 2, cw + 40), h2 = Math.max(1600, Math.ceil(h / scale2) + 2);
+          if (w2 === fw && h2 === fh) break;
+          fw = w2;
+          fh = h2;
+          frame2.style.width = fw + "px";
+          frame2.style.height = fh + "px";
+          ({ l, t, r, btm } = at(cw));
+          scale2 = Math.max(0.35, Math.min((w - pad * 2) / (r - l), (h - pad * 2) / (btm - t), max));
+        }
+        const cs = doc.defaultView.getComputedStyle(sheld);
+        sheld.style.setProperty("left", Math.round(parseFloat(cs.left) + (fw / 2 - (l + r) / 2)) + "px", "important");
+        sheld.style.setProperty("top", Math.round(parseFloat(cs.top) + (fh / 2 - (t + btm) / 2)) + "px", "important");
+        const tx = Math.round((w - fw * scale2) / 2), ty = Math.round((h - fh * scale2) / 2);
+        frame2.style.transform = `translate(${tx}px, ${ty}px) scale(${scale2})`;
+        setTimeout(rings, 30);
+        return;
+      }
+    }
   }
+  if (sheld) for (const k of ["width", "left", "top", "right", "margin-left", "margin-right"]) sheld.style.removeProperty(k);
   const scale = Math.min(w / V_W, h / V_H);
   frame2.style.width = Math.round(w / scale) + "px";
   frame2.style.height = Math.round(h / scale) + "px";
@@ -13613,7 +14659,7 @@ function mountPreview(host, go) {
     doc.getElementById("lrt-pvst-base").href = location.href;
     doc.getElementById("lrt-pvst-own").textContent = OWN_CSS;
     map2 = /* @__PURE__ */ new Map();
-    built3 = false;
+    built4 = false;
     ready = true;
     doc.addEventListener("click", (e) => {
       e.preventDefault();
@@ -13626,11 +14672,14 @@ function mountPreview(host, go) {
     doc.addEventListener("mouseleave", () => hover(null));
     doc.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
     syncNow();
-    doc.addEventListener("load", () => setTimeout(rings, 30), true);
+    doc.addEventListener("load", () => {
+      clearTimeout(refit);
+      refit = setTimeout(() => SCENES2[zoom] ? fit2() : rings(), 60);
+    }, true);
   });
   host.append(frame2);
-  new ResizeObserver(fit).observe(host);
-  fit();
+  new ResizeObserver(fit2).observe(host);
+  fit2();
   obs = new MutationObserver((recs) => {
     if (recs.some((r) => r.target.closest?.("#lrt-cz"))) return;
     schedule();
@@ -13647,6 +14696,9 @@ function setFocus(pg, sec) {
   if ((pg || "") !== focusPage || (sec || "") !== focusSec) cardFor = ringFor = null;
   focusPage = pg || "";
   focusSec = sec || "";
+  const fz = { "general|worldband": "band", "general|scrollbars": "scroll" }[focusPage + "|" + focusSec];
+  if (fz) setZoom(fz);
+  else if (zoom === "band" || zoom === "scroll") setZoom("all");
   if (!ready) return;
   syncCard();
   syncPanel2();
@@ -13654,7 +14706,7 @@ function setFocus(pg, sec) {
 }
 
 // src/panel/customize.js
-var $id4 = (id) => document.getElementById(id);
+var $id5 = (id) => document.getElementById(id);
 var getPath3 = (obj, path) => path.split(".").reduce((o, k) => o == null ? void 0 : o[k], obj);
 function setPath2(obj, path, v) {
   const keys = path.split("."), last2 = keys.pop();
@@ -13769,7 +14821,7 @@ var isChanged = (b) => {
   }
 };
 function refreshMarks() {
-  const body = $id4("lrt-body");
+  const body = $id5("lrt-body");
   if (!body) return;
   const counts2 = {};
   for (const row of body.querySelectorAll(".lrt-tab-panel .lrt-item")) {
@@ -13800,15 +14852,15 @@ function refreshMarks() {
   renderChoices();
   syncPreview();
   const cur2 = currentSec();
-  $id4("lrt-cz-tabreset")?.toggleAttribute("disabled", !cur2 || !cur2.querySelector(".lrt-item.is-changed"));
+  $id5("lrt-cz-tabreset")?.toggleAttribute("disabled", !cur2 || !cur2.querySelector(".lrt-item.is-changed"));
   const id = effectiveId(), sv = savedOf(id), dirty = !sv || isUnsaved(id);
-  const st = $id4("lrt-cz-saved");
-  if (st) {
+  const st = $id5("lrt-cz-saved");
+  if (st && !st.dataset.flash) {
     st.innerHTML = !sv ? "Not saved yet" : dirty ? '<i class="lrt-cz-dot" aria-hidden="true"></i>Unsaved changes' : "All saved";
     st.classList.toggle("is-dirty", !!sv && dirty);
   }
-  $id4("lrt-cz-revert")?.toggleAttribute("disabled", !sv || !dirty);
-  $id4("lrt-cz-save")?.toggleAttribute("disabled", !dirty);
+  $id5("lrt-cz-revert")?.toggleAttribute("disabled", !sv || !dirty);
+  $id5("lrt-cz-save")?.toggleAttribute("disabled", !dirty);
   const titled = active().name + (sv && dirty ? " •" : "");
   const note = body.querySelector(".lrt-cz-tabnote");
   if (note) note.textContent = "Editing " + titled;
@@ -13827,7 +14879,7 @@ var CARD_TEXT = {
   advanced: "URL variables, custom CSS, base theme, backup"
 };
 function renderCards(counts2) {
-  const box = $id4("lrt-cards");
+  const box = $id5("lrt-cards");
   if (!box) return;
   box.innerHTML = PAGES.filter(([id]) => !["overview", "library", "advanced"].includes(id)).map(([id, label2, icon]) => {
     const n = counts2[id] || 0;
@@ -13836,7 +14888,7 @@ function renderCards(counts2) {
 }
 var syncPreview = () => schedule();
 var page3 = "home";
-var currentSec = () => $id4("lrt-body")?.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"] .lrt-sec.is-current`);
+var currentSec = () => $id5("lrt-body")?.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"] .lrt-sec.is-current`);
 var remember = (k, v) => {
   try {
     localStorage.setItem(k, v);
@@ -13876,11 +14928,37 @@ function moveRows(body) {
     }
   }
 }
+function markShared(body) {
+  for (const el2 of body.querySelectorAll(".lrt-tab-panel [data-g], .lrt-tab-panel [data-gseg]")) {
+    const row = el2.closest(".lrt-item");
+    const label2 = row?.querySelector(".lrt-item-text > b");
+    if (!label2 || label2.querySelector(".lrt-shared")) continue;
+    label2.insertAdjacentHTML("beforeend", ` <span class="lrt-shared" title="Shared by every theme. Saved as soon as you change it, so there's nothing to Save.">all themes · saves itself</span>`);
+  }
+  let t = 0;
+  const said = () => {
+    const st = $id5("lrt-cz-saved");
+    if (!st) return;
+    clearTimeout(t);
+    st.dataset.flash = "1";
+    st.innerHTML = '<i class="fa-solid fa-check"></i> Saved for every theme';
+    t = setTimeout(() => {
+      delete st.dataset.flash;
+      refreshMarks();
+    }, 2600);
+  };
+  body.addEventListener("change", (e) => {
+    if (e.target.closest("[data-g]")) said();
+  });
+  body.addEventListener("click", (e) => {
+    if (e.target.closest("[data-gseg] [data-v]")) said();
+  });
+}
 var isPart2 = (id) => PART_PAGES.some(([, pid]) => pid === id);
 function showRows(on2 = true, secId) {
-  const panel = $id4("lrt-body")?.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"]`);
+  const panel = $id5("lrt-body")?.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"]`);
   if (!panel || !isPart2(page3)) return;
-  const body = $id4("lrt-body");
+  const body = $id5("lrt-body");
   panel.classList.toggle("show-rows", on2);
   body.classList.toggle("lrt-cz-editing", on2);
   const first = secId ? panel.querySelector(`.lrt-sec[data-sec="${secId}"]`) : panel.querySelector(".lrt-row-sec");
@@ -13894,7 +14972,7 @@ function showRows(on2 = true, secId) {
 }
 function showPage(id, secId, sel2) {
   endTry();
-  const body = $id4("lrt-body");
+  const body = $id5("lrt-body");
   if (secId) {
     const at = body.querySelector(`.lrt-tab-panel .lrt-sec[data-sec="${secId}"]`)?.closest(".lrt-tab-panel")?.dataset.tabPanel;
     if (at) id = at;
@@ -13913,7 +14991,7 @@ function showPage(id, secId, sel2) {
     });
     body.dataset.page = id;
     body.classList.add("lrt-cz-haspv", "lrt-cz-partpg");
-    setZoom(["p-box", "p-avatar", "p-names", "p-text", "p-breaks", "p-comp"].includes(id) ? "chat" : "all");
+    setZoom({ "p-box": "box", "p-avatar": "msgs", "p-names": "msgs", "p-text": "msgs", "p-breaks": "breaks", "p-comp": "comp" }[id] || "all");
     body.querySelector(".lrt-cz-tabs").innerHTML = "";
     body.querySelector(".lrt-cz-tabhead").hidden = true;
     remember("lrt-cz-page", id);
@@ -13967,7 +15045,7 @@ function setPreviewParts(sec) {
   setFocus(page3, sec);
 }
 function showTab(secId, sel2) {
-  const body = $id4("lrt-body");
+  const body = $id5("lrt-body");
   const panel = body.querySelector(`.lrt-tab-panel[data-tab-panel="${page3}"]`);
   const secs2 = [...panel.querySelectorAll(":scope > .lrt-sec")];
   const sec = secs2.find((s) => s.dataset.sec === secId) || secs2[0];
@@ -13997,7 +15075,7 @@ function showTab(secId, sel2) {
   setTimeout(() => hit.classList.remove("lrt-flash"), 1600);
 }
 function clearSearch() {
-  const s = $id4("lrt-search");
+  const s = $id5("lrt-search");
   if (s?.value) {
     s.value = "";
     $(s).trigger("input");
@@ -14041,7 +15119,7 @@ async function resetAll() {
 }
 var cssLoaded = false;
 function loadCss() {
-  if (cssLoaded || $id4("lrt-css-customize")) return;
+  if (cssLoaded || $id5("lrt-css-customize")) return;
   cssLoaded = true;
   const l = document.createElement("link");
   l.id = "lrt-css-customize";
@@ -14052,30 +15130,31 @@ function loadCss() {
 function build3() {
   loadCss();
   document.body.insertAdjacentHTML("beforeend", windowHtml());
-  moveRows($id4("lrt-body"));
+  moveRows($id5("lrt-body"));
+  markShared($id5("lrt-body"));
   bindWindow();
   bindChoices();
   setBuilt(refreshMarks);
-  mountPreview($id4("lrt-cz-stage"), (w) => goTo2(w));
-  const cz = $id4("lrt-cz"), body = $id4("lrt-body");
+  mountPreview($id5("lrt-cz-stage"), (w) => goTo2(w));
+  const cz = $id5("lrt-cz"), body = $id5("lrt-body");
   cz.addEventListener("mousedown", (e) => {
     if (e.target === cz) closeCustomize();
   });
-  $id4("lrt-cz-close").addEventListener("click", closeCustomize);
-  $id4("lrt-cz-export").addEventListener("click", () => $id4("lrt-export")?.click());
-  $id4("lrt-cz-import").addEventListener("click", () => $id4("lrt-file")?.click());
-  $id4("lrt-cz-reset").addEventListener("click", resetAll);
-  $id4("lrt-cz-save").addEventListener("click", () => {
-    $id4("lrt-save")?.click();
+  $id5("lrt-cz-close").addEventListener("click", closeCustomize);
+  $id5("lrt-cz-export").addEventListener("click", () => $id5("lrt-export")?.click());
+  $id5("lrt-cz-import").addEventListener("click", () => $id5("lrt-file")?.click());
+  $id5("lrt-cz-reset").addEventListener("click", resetAll);
+  $id5("lrt-cz-save").addEventListener("click", () => {
+    $id5("lrt-save")?.click();
     setTimeout(refreshMarks, 300);
   });
-  $id4("lrt-cz-revert").addEventListener("click", () => {
-    $id4("lrt-revert")?.click();
+  $id5("lrt-cz-revert").addEventListener("click", () => {
+    $id5("lrt-revert")?.click();
     setTimeout(refreshMarks, 300);
   });
-  $id4("lrt-cz-peek").addEventListener("click", () => peek(true));
-  $id4("lrt-cz-back").addEventListener("click", () => peek(false));
-  $id4("lrt-cz-tabreset").addEventListener("click", () => {
+  $id5("lrt-cz-peek").addEventListener("click", () => peek(true));
+  $id5("lrt-cz-back").addEventListener("click", () => peek(false));
+  $id5("lrt-cz-tabreset").addEventListener("click", () => {
     const sec = currentSec();
     if (sec && !resetRows(sec.querySelectorAll(".lrt-item.is-changed"))) toastr.info("Nothing changed on this tab.");
   });
@@ -14125,14 +15204,14 @@ function build3() {
       peek(false);
       return;
     }
-    if ($id4("lrt-search") === document.activeElement && $id4("lrt-search").value) return;
+    if ($id5("lrt-search") === document.activeElement && $id5("lrt-search").value) return;
     closeCustomize();
   });
 }
 function openCustomize(pg) {
   const first = !isBuilt();
   if (first) build3();
-  const cz = $id4("lrt-cz"), wasOpen = !cz.hidden;
+  const cz = $id5("lrt-cz"), wasOpen = !cz.hidden;
   cz.hidden = false;
   cz.classList.remove("is-peeking");
   document.documentElement.classList.add("lrt-cz-open");
@@ -14143,22 +15222,22 @@ function openCustomize(pg) {
   if (pg || first || !wasOpen) showPage(pg || "home");
 }
 function peek(on2) {
-  const cz = $id4("lrt-cz");
+  const cz = $id5("lrt-cz");
   if (!cz) return;
   cz.classList.toggle("is-peeking", on2);
   document.documentElement.classList.toggle("lrt-cz-open", !on2);
-  (on2 ? $id4("lrt-cz-back") : $id4("lrt-cz-peek"))?.focus();
+  (on2 ? $id5("lrt-cz-back") : $id5("lrt-cz-peek"))?.focus();
   if (!on2) schedule();
 }
 function closeCustomize() {
-  const cz = $id4("lrt-cz");
+  const cz = $id5("lrt-cz");
   if (!cz) return;
   endTry();
   cz.hidden = true;
   cz.classList.remove("is-peeking");
   document.documentElement.classList.remove("lrt-cz-open");
 }
-var customizeOpen = () => !!$id4("lrt-cz") && !$id4("lrt-cz").hidden;
+var customizeOpen = () => !!$id5("lrt-cz") && !$id5("lrt-cz").hidden;
 function toggleCustomize() {
   customizeOpen() ? closeCustomize() : openCustomize();
 }
@@ -14308,431 +15387,6 @@ function positionPortrait() {
   box.style.left = Math.round(left + (free - w) / 2) + "px";
   box.style.top = top0 + Math.max(20, Math.round((h - ph - 50) / 2)) + "px";
   box.querySelector(".lrt-portrait-frame").style.height = Math.round(ph) + "px";
-}
-
-// src/features/worldband.js
-var $id5 = (id) => document.getElementById(id);
-var cfg4 = () => ui()?.band || {};
-var enabled2 = () => document.documentElement.classList.contains("lrt-on") && !!store()?.enabled && !!cfg4().on;
-var esc5 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var ctx3 = () => {
-  try {
-    return SillyTavern.getContext();
-  } catch {
-    return null;
-  }
-};
-var FOLD = ["extensionTopBarToggleConnectionProfiles", "extensionTopBarChatManager", "extensionTopBarNewChat", "extensionTopBarRenameChat", "extensionTopBarDeleteChat", "extensionTopBarCloseChat"];
-function latestTracker() {
-  const chat = ctx3()?.chat ?? [];
-  for (let i = chat.length - 1; i >= 0; i--) {
-    const t = chat[i]?.tracker;
-    if (t && typeof t === "object" && Object.keys(t).length) return t;
-  }
-  return null;
-}
-var str = (v) => (Array.isArray(v) ? v.join(", ") : typeof v === "string" || typeof v === "number" ? String(v) : "").trim();
-var pick2 = (t, ...keys) => {
-  for (const k of keys) {
-    const v = str(t?.[k]);
-    if (v) return v;
-  }
-  return "";
-};
-function lw() {
-  const L2 = window.LivingWorld;
-  if (!L2?.state) return null;
-  try {
-    const set2 = L2.settings?.() || {};
-    if (set2.enabled === false) return null;
-    const st = L2.state();
-    return st ? { st, set: set2 } : null;
-  } catch {
-    return null;
-  }
-}
-var pretty = (id) => {
-  const s = String(id).replace(/[-_]+/g, " ").trim();
-  return s ? s[0].toUpperCase() + s.slice(1) : s;
-};
-function meters(L2) {
-  if (!L2 || L2.set?.meters?.on === false) return [];
-  try {
-    const m = window.LivingWorld?.meters?.();
-    if (Array.isArray(m)) return m.filter((x) => Number.isFinite(x?.value));
-  } catch {
-  }
-  return Object.entries(L2.st.meters || {}).filter(([, v]) => Number.isFinite(v)).map(([id, value]) => ({ id, label: pretty(id), value }));
-}
-function writing2(L2) {
-  if (!L2) return null;
-  try {
-    const p = window.LivingWorld?.progress?.();
-    const on2 = window.LivingWorld?.generating?.();
-    if (p && p.done && p.done !== "ok") return { fail: p.done === "stopped" ? "Stopped" : "Couldn't write it", msg: String(p.msg || "") };
-    if (on2 || p && !p.done) return { label: String(p?.label || "an event") };
-  } catch {
-  }
-  return null;
-}
-var STAGE = { breaking: "Breaking", developing: "Developing", resolved: "Over" };
-var TIER = { news: "News", rumor: "Rumor", cast: "Cast", world: "World", cosmic: "Cosmic" };
-var stageText = (ev) => (ev.stage === "developing" ? ev.text?.developing : ev.stage === "resolved" ? ev.text?.resolved : ev.text?.breaking) || "";
-function gather() {
-  const t = latestTracker();
-  const L2 = lw();
-  const active2 = (L2?.st?.active || []).filter((e) => e && e.title);
-  const live = active2.filter((e) => e.stage !== "resolved");
-  return {
-    time: pick2(t, "Time", "time"),
-    place: pick2(t, "Location", "location"),
-    weather: pick2(t, "Weather", "weather"),
-    elapsed: pick2(t, "TimeElapsed", "timeElapsed"),
-    you: String(ctx3()?.name1 || ""),
-    npcs: t?.NPCs && typeof t.NPCs === "object" ? Object.keys(t.NPCs) : [],
-    present: Array.isArray(t?.CharactersPresent) ? t.CharactersPresent.map(str).filter(Boolean) : str(t?.CharactersPresent).split(/\s*[,;]\s*/).filter(Boolean),
-    lw: !!L2,
-    events: active2,
-    lead: live[live.length - 1] || active2[active2.length - 1] || null,
-    pending: (L2?.st?.pending || []).length,
-    meters: meters(L2),
-    writing: writing2(L2)
-  };
-}
-function hourOf(time) {
-  const m = String(time).toLowerCase().match(/(\d{1,2}):(\d{2})\s*(am|pm)?/);
-  if (!m) return null;
-  let h = Number(m[1]) % 12;
-  if (m[3] === "pm") h += 12;
-  else if (!m[3]) h = Number(m[1]);
-  return h;
-}
-var timeIcon = (time) => {
-  const h = hourOf(time);
-  return h === null ? "fa-clock" : h >= 6 && h < 19 ? "fa-sun" : "fa-moon";
-};
-function weatherIcon(w) {
-  const s = String(w).toLowerCase();
-  if (/thunder|storm|lightning/.test(s)) return "fa-cloud-bolt";
-  if (/snow|sleet|blizzard|flurr/.test(s)) return "fa-snowflake";
-  if (/rain|drizzle|shower|downpour/.test(s)) return "fa-cloud-rain";
-  if (/fog|mist|haze|smog/.test(s)) return "fa-smog";
-  if (/wind|gust|breez/.test(s)) return "fa-wind";
-  if (/overcast|cloud|grey|gray/.test(s)) return "fa-cloud";
-  if (/clear|sun|bright|fair/.test(s)) return "fa-sun";
-  return "fa-cloud-sun";
-}
-function splitTime(time) {
-  const m = time.match(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?/i);
-  if (m) {
-    const rest = (time.slice(0, m.index) + " " + time.slice(m.index + m[0].length)).replace(/\s*[;,]\s*(?=[;,]|$)/g, "").replace(/^[\s;,\-–·]+|[\s;,\-–·]+$/g, "").replace(/\s{2,}/g, " ");
-    return [m[0].trim(), rest];
-  }
-  const i = time.search(/[;,]|\s\(|\s-\s/);
-  return i > 0 ? [time.slice(0, i).trim(), time.slice(i).replace(/^[;,\s-]+/, "").trim()] : [time, ""];
-}
-var loudest = (ms) => ms.slice().sort((a, b) => Math.abs(b.value - 50) - Math.abs(a.value - 50))[0];
-var segs = (v, n = 5) => {
-  const on2 = Math.round(v / 100 * n);
-  return Array.from({ length: n }, (_, i) => `<i class="${i < on2 ? "on" : ""}"></i>`).join("");
-};
-function bandHtml(d) {
-  const c = cfg4(), parts = [];
-  if (c.time !== false && d.time) {
-    const [a, b] = splitTime(d.time);
-    parts.push(`<span class="lrt-band-it lrt-band-time" title="${esc5(d.time)}"><i class="fa-solid ${timeIcon(d.time)}" aria-hidden="true"></i><b>${esc5(a)}</b>${b ? `<span class="lrt-band-mu">${esc5(b)}</span>` : ""}</span>`);
-  }
-  if (c.place !== false && d.place) parts.push(`<span class="lrt-band-it lrt-band-place" title="${esc5(d.place)}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${esc5(d.place)}</span></span>`);
-  if (c.weather !== false && d.weather) parts.push(`<span class="lrt-band-it lrt-band-weather" title="${esc5(d.weather)}"><i class="fa-solid ${weatherIcon(d.weather)}" aria-hidden="true"></i><span>${esc5(d.weather)}</span></span>`);
-  if (c.mood !== false && d.meters.length) {
-    const m = loudest(d.meters);
-    parts.push(`<span class="lrt-band-it lrt-band-mood" title="${esc5(m.label)}: ${Math.round(m.value)} of 100"><span class="lrt-band-mu">${esc5(m.label)}</span><span class="lrt-band-segs" role="img" aria-label="${esc5(m.label)} ${Math.round(m.value)} of 100">${segs(m.value)}</span></span>`);
-  }
-  let news = "";
-  const chip = c.events !== false && d.writing ? d.writing.fail ? `<span class="lrt-band-wait is-fail" title="${esc5(d.writing.msg)}"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${esc5(d.writing.fail)}</span>` : `<span class="lrt-band-wait is-writing"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i> Writing ${esc5(d.writing.label)}…</span>` : "";
-  if (c.events !== false && d.lead) {
-    const ev = d.lead, more2 = d.events.length - 1;
-    news = `<span class="lrt-band-news" title="${esc5(TIER[ev.tier] || "")} · ${esc5(STAGE[ev.stage] || "")}: ${esc5(stageText(ev))}"><span class="lrt-band-tag is-${esc5(ev.stage || "breaking")}">${esc5(STAGE[ev.stage] || "Breaking")}</span><span class="lrt-band-title">${esc5(ev.title)}</span>${more2 > 0 ? `<span class="lrt-band-mu">+${more2}</span>` : ""}${d.pending ? `<span class="lrt-band-wait" title="Waiting for your OK">${d.pending} waiting</span>` : ""}${chip}</span>`;
-  } else if (c.events !== false && (d.pending || chip)) {
-    news = `<span class="lrt-band-news">${d.pending ? `<span class="lrt-band-wait">${d.pending} waiting for your OK</span>` : ""}${chip}</span>`;
-  }
-  const empty = !parts.length && !news;
-  return { html: `<span class="lrt-band-items">${parts.join("")}</span>${news}`, empty };
-}
-var TIER_TONE = { world: "gold", news: "gold", cosmic: "gold", rumor: "violet", cast: "violet" };
-var MOOD_SHOW = 5;
-function sheetHtml(d) {
-  const you = d.you.toLowerCase();
-  const named = new Set(d.present.map((n) => n.toLowerCase()));
-  const others = d.npcs.filter((n) => !named.has(n.toLowerCase())).length;
-  const chips = d.present.map((n) => `<span class="lrt-band-chip">${esc5(n)}${n.toLowerCase() === you ? ' <span class="lrt-band-mu">(you)</span>' : ""}</span>`).join("") + (others ? `<span class="lrt-band-chip is-more" title="${esc5(d.npcs.join(", "))}">+${others} other${others > 1 ? "s" : ""}</span>` : "");
-  const scene = `<section class="lrt-band-col"><h3>The scene</h3>
-        ${d.place ? `<div class="lrt-band-big">${esc5(d.place)}</div>` : '<div class="lrt-band-none">No scene from Tracker yet.</div>'}
-        <div class="lrt-band-lines">${[d.time, d.weather, d.elapsed && `${/^\d/.test(d.elapsed) ? "+" : ""}${d.elapsed} since the last reply`].filter(Boolean).map(esc5).join("<br>")}</div>
-        ${chips ? `<div class="lrt-band-chips">${chips}</div>` : ""}</section>`;
-  const ms = d.meters.slice().sort((a, b) => Math.abs(b.value - (b.start ?? 50)) - Math.abs(a.value - (a.start ?? 50)));
-  const loud = ms[0];
-  const rest = ms.length - MOOD_SHOW;
-  const mood = ms.length ? `<section class="lrt-band-col"><h3>World mood</h3>${ms.slice(0, MOOD_SHOW).map((m) => `
-        <div class="lrt-band-meter"><div><span>${esc5(m.label)}</span><span>${m.low && m.high ? `${esc5(m.low)} ↔ ${esc5(m.high)}` : ""}</span></div>
-        <div class="lrt-band-bar" role="img" aria-label="${esc5(m.label)} ${Math.round(m.value)} of 100"><span class="${m === loud ? "is-loud" : ""}" style="width:${Math.max(2, Math.min(100, m.value))}%"></span></div></div>`).join("")}
-        ${rest > 0 ? `<div class="lrt-band-none">+${rest} more, holding steady</div>` : ""}</section>` : "";
-  const evs = d.lw ? `<section class="lrt-band-col"><h3>Happening off-screen</h3>
-        ${d.events.length ? d.events.slice().reverse().map((ev) => `<div class="lrt-band-ev is-${TIER_TONE[ev.tier] || "gold"}${ev.stage === "resolved" ? " is-over" : ""}">
-            <span class="lrt-band-evk">${esc5([TIER[ev.tier], ev.tier === "world" && ev.severity, STAGE[ev.stage]].filter(Boolean).join(" · "))}${ev.pulled ? " · in the story" : ""}</span>
-            <span class="lrt-band-evh">${esc5(ev.title)}</span>${stageText(ev) ? `<span class="lrt-band-evt">${esc5(stageText(ev))}</span>` : ""}</div>`).join("") : '<div class="lrt-band-none">Nothing happening right now.</div>'}
-        ${d.writing && !d.writing.fail ? `<div class="lrt-band-none">Writing ${esc5(d.writing.label)}…</div>` : ""}
-        ${d.pending ? `<div class="lrt-band-none">${d.pending} waiting for your OK.</div>` : ""}
-        ${window.LivingWorld?.open ? '<button type="button" class="lrt-band-lw">Open Living World</button>' : ""}</section>` : "";
-  return `<div class="lrt-band-grip" aria-hidden="true"></div>${scene}${mood}${evs}`;
-}
-var band = null;
-var sheet = null;
-var more = null;
-var menu = null;
-var wide = null;
-var sig3 = "";
-var sheetSig = "";
-function ensure() {
-  if (band) return;
-  band = document.createElement("div");
-  band.id = "lrt-band";
-  band.setAttribute("role", "region");
-  band.setAttribute("aria-label", "The world");
-  band.innerHTML = '<span class="lrt-band-in"><button type="button" class="lrt-band-bar" aria-pressed="false" title="Show the chat bar: chat name, search and its buttons" aria-label="Show the chat bar"><i class="fa-solid fa-comments" aria-hidden="true"></i></button><button type="button" class="lrt-band-main" aria-expanded="false" aria-controls="lrt-band-sheet"><span class="lrt-band-body"></span><i class="fa-solid fa-chevron-down lrt-band-chev" aria-hidden="true"></i></button></span>';
-  band.querySelector(".lrt-band-main").addEventListener("click", () => toggleSheet());
-  band.querySelector(".lrt-band-bar").addEventListener("click", () => {
-    const h = document.documentElement.classList, show2 = !h.contains("lrt-band-barshow");
-    h.toggle("lrt-band-barshow", show2);
-    band.querySelector(".lrt-band-bar").setAttribute("aria-pressed", String(show2));
-    placeWide();
-  });
-  wide = document.createElement("div");
-  wide.id = "lrt-band-wide";
-  wide.setAttribute("aria-hidden", "true");
-  document.body.appendChild(wide);
-  sheet = document.createElement("div");
-  sheet.id = "lrt-band-sheet";
-  sheet.hidden = true;
-  sheet.setAttribute("role", "dialog");
-  sheet.setAttribute("aria-label", "The world");
-  sheet.addEventListener("click", (e) => {
-    if (e.target.closest(".lrt-band-lw")) {
-      toggleSheet(false);
-      try {
-        window.LivingWorld.open();
-      } catch {
-      }
-    }
-  });
-  document.body.appendChild(sheet);
-}
-function ensureMore(top) {
-  if (!more) {
-    more = document.createElement("button");
-    more.type = "button";
-    more.id = "lrt-band-more";
-    more.className = "fa-solid fa-ellipsis right_menu_button";
-    more.title = "More: chat files, profiles, new, rename, delete, close";
-    more.setAttribute("aria-label", "More chat actions");
-    more.setAttribute("aria-haspopup", "menu");
-    more.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleMenu();
-    });
-    menu = document.createElement("div");
-    menu.id = "lrt-band-menu";
-    menu.setAttribute("role", "menu");
-    menu.hidden = true;
-    menu.addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-press]");
-      if (!b) return;
-      toggleMenu(false);
-      $id5(b.dataset.press)?.click();
-    });
-    document.body.appendChild(menu);
-  }
-  if (more.parentElement !== top) top.appendChild(more);
-}
-function toggleMenu(open4 = menu.hidden) {
-  if (!menu) return;
-  if (open4) {
-    menu.innerHTML = FOLD.map($id5).filter((el2) => el2 && !el2.classList.contains("displayNone")).map((el2) => {
-      const icon = [...el2.classList].filter((c) => /^fa-/.test(c)).join(" ");
-      return `<button type="button" role="menuitem" data-press="${el2.id}"${el2.classList.contains("not-in-chat") ? " disabled" : ""}><i class="${icon}" aria-hidden="true"></i>${esc5(el2.title)}</button>`;
-    }).join("");
-    const r = more.getBoundingClientRect();
-    menu.style.top = Math.round(r.bottom + 6) + "px";
-    menu.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
-  }
-  menu.hidden = !open4;
-  more.setAttribute("aria-expanded", String(open4));
-}
-function place4() {
-  const top = $id5("extensionTopBar"), chat = $id5("chat");
-  const layout2 = cfg4().layout || "one";
-  const one = layout2 === "one" && !!top;
-  const only = layout2 === "band" && !!top;
-  const inBar = one && !isPhone();
-  const h = document.documentElement.classList;
-  h.toggle("lrt-band-onebar", one);
-  h.toggle("lrt-band-only", only);
-  if (!only) h.remove("lrt-band-barshow");
-  if (inBar) {
-    const anchor2 = top.querySelector("#extensionTopBarSearchInput");
-    if (band.parentElement !== top || band.nextElementSibling !== anchor2) top.insertBefore(band, anchor2 || null);
-  } else if (only) {
-    if (band.nextElementSibling !== top) top.before(band);
-  } else if (top) {
-    if (top.nextElementSibling !== band) top.after(band);
-  } else if (chat?.parentElement) {
-    const before = $id5("lw_ticker")?.parentElement === chat.parentElement ? $id5("lw_ticker") : chat;
-    if (band.nextElementSibling !== before) chat.parentElement.insertBefore(band, before);
-  }
-  band.classList.toggle("is-inbar", inBar);
-  band.classList.toggle("has-bar", only);
-  const full2 = !inBar && !isPhone() && cfg4().width !== "chat";
-  band.classList.toggle("is-full", full2);
-  if (one) ensureMore(top);
-  else more?.remove();
-  placeWide();
-}
-function railEdges() {
-  const h = document.documentElement;
-  if (!h.classList.contains("lrt-menu-rail") || h.classList.contains("lrt-rail-h")) return [0, 0];
-  const sp = parseFloat(getComputedStyle(h).getPropertyValue("--lrt-rail-space")) || 0;
-  return h.classList.contains("lrt-rail-right") ? [0, sp] : [sp, 0];
-}
-function placeWide() {
-  if (!wide) return;
-  const on2 = band?.classList.contains("is-full") && !band.classList.contains("is-empty") && band.isConnected;
-  wide.hidden = !on2;
-  if (!on2) return;
-  const r = band.getBoundingClientRect();
-  const [l, rr] = railEdges();
-  Object.assign(wide.style, { top: Math.round(r.top) + "px", height: Math.round(r.height) + "px", left: l + "px", right: rr + "px" });
-}
-function placeSheet() {
-  if (!sheet || sheet.hidden) return;
-  if (isPhone()) {
-    sheet.style.left = sheet.style.width = "";
-    sheet.style.top = Math.max(0, Math.round((window.visualViewport?.height || innerHeight) - sheet.offsetHeight)) + "px";
-    return;
-  }
-  const r = band.getBoundingClientRect();
-  const col = ($id5("sheld") || band).getBoundingClientRect();
-  sheet.style.top = Math.round(r.bottom) + "px";
-  sheet.style.left = Math.round(col.left + 12) + "px";
-  sheet.style.width = Math.round(Math.max(320, col.width - 24)) + "px";
-}
-function toggleSheet(open4 = sheet.hidden) {
-  if (!sheet) return;
-  if (open4) {
-    sheetSig = "";
-    renderSheet(gather());
-  }
-  sheet.hidden = !open4;
-  band.querySelector(".lrt-band-main")?.setAttribute("aria-expanded", String(open4));
-  band.classList.toggle("is-open", open4);
-  placeSheet();
-}
-function renderSheet(d) {
-  const s = JSON.stringify(d);
-  if (s === sheetSig) return;
-  sheetSig = s;
-  sheet.innerHTML = sheetHtml(d);
-}
-function teardown2() {
-  band?.remove();
-  sheet?.remove();
-  more?.remove();
-  menu?.remove();
-  wide?.remove();
-  band = sheet = more = menu = wide = null;
-  sig3 = sheetSig = "";
-  const h = document.documentElement.classList;
-  h.remove(...BAND_STATE_CLASSES);
-}
-var DROP = [".lrt-band-time .lrt-band-mu", ".lrt-band-mood", ".lrt-band-weather", ".lrt-band-place"];
-function fit2() {
-  const body = band?.querySelector(".lrt-band-body");
-  if (!body) return;
-  for (const el2 of body.querySelectorAll(".is-fit-off, .is-first")) el2.classList.remove("is-fit-off", "is-first");
-  if (!isPhone()) {
-    for (const sel2 of DROP) {
-      if (body.scrollWidth <= body.clientWidth + 1) break;
-      body.querySelector(sel2)?.classList.add("is-fit-off");
-    }
-  }
-  body.querySelector(".lrt-band-it:not(.is-fit-off)")?.classList.add("is-first");
-}
-function updateBand() {
-  if (!enabled2() || !ctx3()?.getCurrentChatId?.()) {
-    if (band) teardown2();
-    return;
-  }
-  ensure();
-  const d = gather();
-  const s = JSON.stringify([d, cfg4()]);
-  if (s !== sig3) {
-    sig3 = s;
-    const { html, empty } = bandHtml(d);
-    band.querySelector(".lrt-band-body").innerHTML = html;
-    band.classList.toggle("is-empty", empty);
-    if (!sheet.hidden) renderSheet(d);
-  }
-  const h = document.documentElement.classList;
-  h.add("lrt-band-on");
-  h.toggle("lrt-band-noticker", cfg4().events !== false && cfg4().ticker !== "keep" && d.lw);
-  place4();
-  fit2();
-  placeWide();
-  placeSheet();
-}
-var BAND_STATE_CLASSES = ["lrt-band-on", "lrt-band-onebar", "lrt-band-only", "lrt-band-barshow", "lrt-band-noticker"];
-function watchBand() {
-  let t = 0;
-  const soon = () => {
-    clearTimeout(t);
-    t = setTimeout(updateBand, 120);
-  };
-  try {
-    const { eventSource, event_types: E } = ctx3();
-    for (const k of ["CHAT_CHANGED", "MESSAGE_RECEIVED", "MESSAGE_EDITED", "MESSAGE_SWIPED", "MESSAGE_DELETED", "MESSAGE_UPDATED", "CHARACTER_MESSAGE_RENDERED", "GENERATION_ENDED"]) {
-      if (E?.[k]) eventSource.on(E[k], soon);
-    }
-    if (E?.CHAT_CHANGED) eventSource.on(E.CHAT_CHANGED, () => {
-      if (sheet && !sheet.hidden) toggleSheet(false);
-    });
-  } catch {
-  }
-  setInterval(() => {
-    if (band && !document.hidden) updateBand();
-  }, 4e3);
-  window.addEventListener("resize", () => {
-    if (band) {
-      place4();
-      fit2();
-      placeWide();
-      placeSheet();
-    }
-  });
-  document.addEventListener("livingworld:changed", soon);
-  document.addEventListener("click", (e) => {
-    if (menu && !menu.hidden && !e.target.closest("#lrt-band-menu, #lrt-band-more")) toggleMenu(false);
-    if (sheet && !sheet.hidden && !e.target.closest("#lrt-band-sheet, #lrt-band")) toggleSheet(false);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (menu && !menu.hidden) {
-      toggleMenu(false);
-      more?.focus();
-    } else if (sheet && !sheet.hidden) {
-      toggleSheet(false);
-      band.querySelector(".lrt-band-main")?.focus();
-    }
-  });
-  updateBand();
 }
 
 // src/features/charpieces.js
@@ -15232,8 +15886,8 @@ function compCss(p) {
     if (groups.includes("fill")) {
       if (pv) out.push(`${sel2} { background: ${fill} !important; }`);
       else {
-        out.push(`html.lrt-on:not(.lrt-ornate):not(#lrtx):not(#lrty) #form_sheld #send_form { background: ${fill} !important; background-image: none !important; }`);
-        out.push(`html.lrt-on.lrt-ornate:not(#lrtx):not(#lrty) #form_sheld #send_form { background-color: ${fill} !important; }`);
+        out.push(`html.lrt-on:not(.lrt-bars):not(#lrtx):not(#lrty) #form_sheld #send_form { background: ${fill} !important; background-image: none !important; }`);
+        out.push(`html.lrt-on.lrt-bars:not(#lrtx):not(#lrty) #form_sheld #send_form { background-color: ${fill} !important; }`);
       }
     }
     if (["focus", "border", "shadow"].some((g) => groups.includes(g))) {
@@ -15459,9 +16113,9 @@ var BUTTON_SHAPES = ["plaque", "slant", "pixel"];
 
 // src/theme/ctlcss.js
 var R = "html.lrt-on:not(#lrtx):not(#lrty)";
-var SCOPE = `${R} :is(.drawer-content, .popup, #lrt-body, dialog, #extensions_settings, #extensions_settings2)`;
-var FIELD = `${SCOPE} :is(.text_pole, input[type=text], input[type=search], input[type=number], input[type=url], input[type=password], textarea, select)`;
-var BTN = `${SCOPE} .menu_button`;
+var SCOPE2 = `${R} :is(.drawer-content, .popup, #lrt-body, dialog, #extensions_settings, #extensions_settings2)`;
+var FIELD = `${SCOPE2} :is(.text_pole, input[type=text], input[type=search], input[type=number], input[type=url], input[type=password], textarea, select)`;
+var BTN = `${SCOPE2} .menu_button`;
 var MONO = 'var(--lrt-font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace)';
 var LINE = {
   faint: "var(--lrt-line)",
@@ -15517,8 +16171,8 @@ function ctlCss(c) {
   if (c.focus === "ring") out.push(`${FIELD}:focus-visible { border-color: var(--lrt-accent) !important; outline: 0 !important; box-shadow: 0 0 0 3px var(--lrt-accent-soft) !important; }`);
   else if (c.focus === "glow") out.push(`${FIELD}:focus-visible { border-color: var(--lrt-accent) !important; outline: 0 !important; box-shadow: 0 0 8px color-mix(in srgb, var(--lrt-accent) 35%, transparent) !important; }`);
   if (c.ticks === "accent" || c.ticks === "text") {
-    out.push(`${SCOPE} input[type=checkbox] { accent-color: var(--lrt-${c.ticks}); }`);
-    out.push(`${SCOPE} input[type=range] { accent-color: var(--lrt-accent); }`);
+    out.push(`${SCOPE2} input[type=checkbox] { accent-color: var(--lrt-${c.ticks}); }`);
+    out.push(`${SCOPE2} input[type=range] { accent-color: var(--lrt-accent); }`);
   }
   return out.filter(Boolean);
 }
@@ -15606,7 +16260,8 @@ function paint3(d, c, k, shape2, under) {
 }
 function swcCss(p) {
   const c = { ...SWC_DEFAULTS, ...p.swc || {} }, out = [];
-  const row = ["around", "after", "before"].includes(c.layout);
+  const stack = ["numtop", "numbottom"].includes(c.layout);
+  const row = ["around", "after", "before"].includes(c.layout) || stack;
   {
     const d = [], size = num(c.aSize, 0, 48, 0), ap = pads(c.aPad);
     if (BUTTON_SHAPES.includes(c.aShape)) d.push(...buttonShape(c.aShape, c.aBorder === "accent" ? "var(--lrt-accent)" : void 0), "width: auto", "min-width: var(--lrt-sw)");
@@ -15680,6 +16335,10 @@ function swcCss(p) {
     out.push(`${B} > .swipe_right { order: 2 !important; }`);
     out.push(`${B} > .swipes-counter { order: ${c.layout === "around" ? 1 : c.layout === "after" ? 3 : -1} !important; align-self: center !important; height: auto !important; min-height: 0 !important; width: auto !important; white-space: nowrap !important; }`);
     out.push(`${B} > .swipes-counter[hidden] { display: none !important; }`);
+    if (stack) {
+      out.push(`${B} { flex-wrap: wrap !important; width: max-content !important; max-width: calc(var(--lrt-sw) * 2 + ${gap}px + 40px) !important; row-gap: ${Math.max(2, Math.round(gap / 2))}px !important; }`);
+      out.push(`${B} > .swipes-counter { order: ${c.layout === "numtop" ? -1 : 3} !important; flex: 0 0 100% !important; width: 100% !important; text-align: center !important; justify-content: center !important; }`);
+    }
   }
   return out.join("\n");
 }
@@ -15769,6 +16428,8 @@ function onboxCss(p) {
     out.push(`${R4} #chat .mes .lrt-orn { display: block; position: absolute; inset: ${i}px; z-index: -1; pointer-events: none; opacity: ${a / 100}; background: ${c};
   -webkit-mask: var(--lrt-orn-tl) left top / ${s}px ${s}px no-repeat, var(--lrt-orn-tr) right top / ${s}px ${s}px no-repeat, var(--lrt-orn-br) right bottom / ${s}px ${s}px no-repeat, var(--lrt-orn-bl) left bottom / ${s}px ${s}px no-repeat;
   mask: var(--lrt-orn-tl) left top / ${s}px ${s}px no-repeat, var(--lrt-orn-tr) right top / ${s}px ${s}px no-repeat, var(--lrt-orn-br) right bottom / ${s}px ${s}px no-repeat, var(--lrt-orn-bl) left bottom / ${s}px ${s}px no-repeat; }`);
+    out.push(`${R4}.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block { position: relative !important; isolation: isolate; }`);
+    out.push(`${R4}.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mes_block > .lrt-orn, ${R4}.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .lrt-orn { display: block !important; }`);
   }
   if (["banner", "chamfer", "notch", "ticket", "pixel", "deco"].includes(o.shape)) {
     const D = num(o.shapeDepth, 4, 60, 18);
@@ -16131,7 +16792,7 @@ function extraClasses(p) {
   if (art && c.artHideUser) on2.add("lrt-art-hide-user");
   if (art && c.artHideMobile) on2.add("lrt-art-hide-mobile");
   if (av === "portrait" && c.rippleHideUser) on2.add("lrt-ripple-hide-user");
-  if (av !== "own" && !p.av?.border && c.avFrame !== "ornate") on2.add("lrt-no-av-border");
+  if (av !== "own" && !p.av?.border && c.avFrame !== "ornate" && !isFamily("avatar", pieceOf(p, "avatar"))) on2.add("lrt-no-av-border");
   if (c.justify) on2.add("lrt-justify");
   if (c.details) on2.add("lrt-hide-details");
   if (c.thinking === "values") {
@@ -17097,6 +17758,16 @@ function apply() {
     if (f.getAttribute("href") !== fontHref) f.setAttribute("href", fontHref);
   } else removeEl("lrt-font");
   for (const fam2 of [p.urls.headingFont, p.urls.chatFont, p.urls.uiFont, p.names?.font]) loadFont(findFont(fam2));
+  const nf = p.names?.font;
+  if (nf && !findFont(nf)) {
+    const set2 = Object.entries(BUILTIN_FONT_SETS).find(([, f]) => f.headingFont === nf);
+    const href = okUrl(set2?.[1].fontCss);
+    if (href) {
+      const l2 = el("lrt-font-names", "link");
+      l2.rel = "stylesheet";
+      if (l2.getAttribute("href") !== href) l2.setAttribute("href", href);
+    }
+  } else removeEl("lrt-font-names");
   const vars = el("lrt-style-vars", "style");
   vars.textContent = [buildVars(p), buildLayoutCss(), sheetWidthCss(), wspCss(), nameCss(p), fontCss(p), breakCss(p, PORT_LOOKS.includes(pieceOf(p, "hr")) ? pieceOf(p, "hr") : ""), speechCss(p), extrasCss(p), textColourCss(p)].join("\n");
   document.head.appendChild(vars);
@@ -17140,11 +17811,11 @@ function apply() {
   const quiet = ["flat", "chatapp", "log"].includes(messageLook(p));
   const parchMes = fin.messages === "asgard", edgeBox = fin.messages === "halcyon" || p.chat?.speakers === "edge";
   cls("lrt-ornate", ornate);
-  cls("lrt-bars", ornate && p.bars !== false);
+  cls("lrt-bars", p.bars === true);
   cls("lrt-no-torn", parchMes && !!p.chat?.mesEdge && p.chat.mesEdge !== "look");
   cls("lrt-no-seals", !parchMes || quiet || !sealsOn);
-  cls("lrt-dec-corners", ornate && !parchMes && !quiet && !edgeBox);
-  cls("lrt-dec-names", ornate && fin.names !== "asgard");
+  cls("lrt-dec-corners", p.onbox?.orn === "filigree" && !parchMes && !quiet && !edgeBox);
+  cls("lrt-dec-names", p.decor?.fleurons === true && fin.names !== "asgard");
   cls("lrt-dec-seals", sealsOn && !parchMes && !quiet && fin.messages !== "halcyon");
   for (const [k] of SEAL_POSITIONS) cls("lrt-seal-" + k, sealsOn && (p.seals?.position || "left") === k);
   cls("lrt-menu-rail", menuMode() === "rail");

@@ -9,7 +9,7 @@
 // settings (JSON, so SillyTavern's settings save, skips it); the settings keep savedAt { id: time } so a settings
 // file written by an old tab is still noticed. store().savedInFile marks this.
 
-import { migrateDecor, migrate353, store } from '../settings/store.js';
+import { migrateDecor, migrateDecor2, migrate353, store } from '../settings/store.js';
 import { AV_DEFAULTS, migrateAv } from '../settings/avatar.js';
 import { BOX_DEFAULTS, migrateBox } from '../settings/box.js';
 import { migrateNames, migrateNames3 } from '../settings/names.js';
@@ -137,6 +137,7 @@ function restoreInto(p, t) {
     p.av = { ...AV_DEFAULTS, ...p.av };
     if (!p.av.from) p.av.from = p.look || 'asgard';
     if (t.decorV !== 1) migrateDecor(p);
+    if (t.decor?.v !== 2) migrateDecor2(p);   // 3.84.9
     if (t.names?.v !== 2 && t.names?.v !== 3) { p.names = { ...(t.names || {}) }; p.names = migrateNames(p); }
     if (p.names?.v === 2) migrateNames3(p);   // 3.76
     if (!t.comp) p.comp = migrateComp(p);

@@ -124,11 +124,11 @@ export function syncPanel() {
     for (const [k] of URL_FIELDS) $(`[data-url="${k}"]`).val(p.urls[k] || '');
     $('#lrt-hidebg').prop('checked', !!p.urls.hideStBg);
     $('#lrt-ornate').prop('checked', p.ornate !== false);
-    $('#lrt-bars').prop('checked', p.bars !== false).prop('disabled', p.ornate === false);
+    $('#lrt-bars').prop('checked', p.bars === true);   // 3.84.9: on its own
     const sl = p.seals;
     $('#lrt-seals-show').prop('checked', sl.show !== false);
     $('#lrt-seal-opts').toggle(sl.show !== false);
-    for (const key of ['position', 'size', 'charIcon', 'userIcon', 'charLetter', 'userLetter', 'charFa', 'userFa']) $(`[data-seal="${key}"]`).val(sl[key]);
+    for (const key of ['position', 'size', 'gap', 'charIcon', 'userIcon', 'charLetter', 'userLetter', 'charFa', 'userFa']) $(`[data-seal="${key}"]`).val(sl[key]);
     $('#lrt-seal-size-v').text(sl.size + 'px');
     $('#lrt-letter-char').toggle(sl.charIcon === 'letter');
     $('#lrt-letter-user').toggle(sl.userIcon === 'letter');
@@ -1464,6 +1464,7 @@ export function bindWindow() {
         const key = this.dataset.seal;
         let v = this.value;
         if (key === 'size') { v = Number(v); $('#lrt-seal-size-v').text(v + 'px'); }
+        if (key === 'gap') { v = Number(v); $('#lrt-seal-gap-v').text(v + 'px'); }
         if (/Letter$/.test(key)) v = v.trim().slice(0, 2);
         if (/Fa$/.test(key)) {
             v = v.trim().slice(0, 60);

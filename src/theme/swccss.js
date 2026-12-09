@@ -45,7 +45,8 @@ function paint(d, c, k, shape, under) {
 
 export function swcCss(p) {
     const c = { ...SWC_DEFAULTS, ...(p.swc || {}) }, out = [];
-    const row = ['around', 'after', 'before'].includes(c.layout);
+    const stack = ['numtop', 'numbottom'].includes(c.layout);
+    const row = ['around', 'after', 'before'].includes(c.layout) || stack;
 
     // ---- the arrows ----
     {
@@ -128,6 +129,11 @@ export function swcCss(p) {
         out.push(`${B} > .swipes-counter { order: ${c.layout === 'around' ? 1 : c.layout === 'after' ? 3 : -1} !important; align-self: center !important; height: auto !important; min-height: 0 !important; width: auto !important; white-space: nowrap !important; }`);
         // a hidden counter (a message with one reply) leaves no gap
         out.push(`${B} > .swipes-counter[hidden] { display: none !important; }`);
+        // 3.84.9: stacked: the number on its own line, over or under the two arrows
+        if (stack) {
+            out.push(`${B} { flex-wrap: wrap !important; width: max-content !important; max-width: calc(var(--lrt-sw) * 2 + ${gap}px + 40px) !important; row-gap: ${Math.max(2, Math.round(gap / 2))}px !important; }`);
+            out.push(`${B} > .swipes-counter { order: ${c.layout === 'numtop' ? -1 : 3} !important; flex: 0 0 100% !important; width: 100% !important; text-align: center !important; justify-content: center !important; }`);
+        }
     }
     return out.join('\n');
 }

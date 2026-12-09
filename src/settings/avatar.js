@@ -78,7 +78,8 @@ export function presetOf(id) {
         const m = myStyles()[id.slice(3)];
         if (m?.preset) return fullPreset(m.preset);
     }
-    if (PORT_LOOKS.includes(id)) return fullPreset({ kind: 'picture', shape: 'circle', frame: isFamily('avatar', id) ? id : '', av: {} });
+    // 3.84.6: a brought-in frame keeps its own shape (the taped and clipped prints are square, not circles)
+    if (PORT_LOOKS.includes(id)) return fullPreset({ kind: 'picture', shape: isFamily('avatar', id) ? 'own' : 'circle', frame: isFamily('avatar', id) ? id : '', av: {} });
     return fullPreset(OWN[id] || OWN.none);
 }
 const fullPreset = o => ({ kind: o.kind || 'picture', shape: o.shape || 'circle', radius: o.radius ?? 12, frame: o.frame || '', av: { ...AV_DEFAULTS, ...(o.av || {}), from: '' } });
@@ -143,6 +144,12 @@ export function setFrame(p, v) {
         p.chat.avFrame = v === 'ornate' ? 'ornate' : 'none';
         if (p.chat.shape === 'own') p.chat.shape = 'circle';
         if (p.chat.avatar === 'own') p.chat.avatar = 'picture';
+    }
+    // 3.84.6: a brought-in frame's hover (the comic burst, the briar and rose…) and print treatment (the
+    // typewriter's greyscale) are pieces of their own: they come and go with the frame
+    for (const k of ['avhover', 'avtreat']) {
+        if (isFamily(k, v)) p.pieces[k] = v;
+        else if (isFamily(k, p.pieces[k])) p.pieces[k] = 'none';
     }
 }
 /** Start the avatar from a style. keep: rows you changed stay as they are. Returns the paths it changed */

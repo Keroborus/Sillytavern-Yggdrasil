@@ -161,7 +161,7 @@ export function asgardVars(p, col) {
     const sl = p.seals || SEAL_DEFAULTS;
     lines.push(`--vr-seal-char: ${cssUrl(u.sealChar) || sealUrl(sl.charIcon, col('waxChar'), sl.charLetter, sl.charFa)};`);
     lines.push(`--vr-seal-user: ${cssUrl(u.sealUser) || sealUrl(sl.userIcon, col('waxUser'), sl.userLetter, sl.userFa)};`);
-    lines.push(`--vr-seal-size: ${Math.max(24, Math.min(96, Number(sl.size) || 48))}px;`);
+    lines.push(`--vr-seal-size: ${Math.max(24, Math.min(96, Number(sl.size) || 48))}px;`, `--vr-seal-gap: ${Math.max(0, Math.min(80, Number(sl.gap) || 0))}px;`);   // 3.84.9: room above the seal
     const paper = cssUrl(u.paper);
     if (paper) lines.push(`--vr-grain: ${paper};`, `--vr-fibers: none;`);
 
@@ -322,9 +322,12 @@ export function textColourCss(p) {
 // window's preview name gets all of them.
 const NAME_ROLE = { accent: 'var(--lrt-accent)', warm: 'var(--lrt-warm, var(--lrt-accent))', accent2: 'var(--lrt-accent2, var(--lrt-accent))', text: 'var(--lrt-text)', line: 'var(--lrt-line-strong)', speaker: 'var(--lrt-speaker, var(--lrt-accent))' };
 const nameColour = (role, hex, a) => { const base = role === 'custom' ? (okColor(hex) || NAME_ROLE.accent) : NAME_ROLE[role] || NAME_ROLE.accent; const x = num(a, 0, 100, 100); return x >= 100 ? base : `color-mix(in srgb, ${base} ${x}%, transparent)`; };
+// 3.84.7: a look's own glow is a variable only its sheet sets; on any other theme it gets a stand-in
+const GLOW_VARS = { '--tva-glow': '0 0 6px color-mix(in srgb, var(--lrt-accent) 70%, transparent)', '--amb-glow': '0 0 4px var(--lrt-accent), 0 0 12px color-mix(in srgb, var(--lrt-accent) 50%, transparent)', '--deck-voice-glow': 'var(--lrt-accent)' };
+export const glowWithFallback = css => String(css || '').replace(/var\((--[\w-]+)\)/g, (m, v) => GLOW_VARS[v] ? `var(${v}, ${GLOW_VARS[v]})` : m);
 function nameDecls(n) {
     const font = okFont(n.font), S = num(n.glowSize, 0, 60, 8), gc = nameColour(n.glowColor, n.glowHex, n.glowAlpha);
-    const glow = n.glow === 'soft' ? `0 0 ${S}px ${gc}` : n.glow === 'strong' ? `0 0 ${(S * .6).toFixed(1)}px ${gc}, 0 0 ${(S * 1.6).toFixed(1)}px ${gc}` : n.glow === 'shadow' ? `0 2px ${(S * .5).toFixed(1)}px rgb(0 0 0 / ${num(n.glowAlpha, 0, 100, 70) / 100})` : n.glow === 'custom' && /^[^;{}<>]*$/.test(n.glowCss || '') && !/url\(/i.test(n.glowCss || '') ? n.glowCss : 'none';
+    const glow = n.glow === 'soft' ? `0 0 ${S}px ${gc}` : n.glow === 'strong' ? `0 0 ${(S * .6).toFixed(1)}px ${gc}, 0 0 ${(S * 1.6).toFixed(1)}px ${gc}` : n.glow === 'shadow' ? `0 2px ${(S * .5).toFixed(1)}px rgb(0 0 0 / ${num(n.glowAlpha, 0, 100, 70) / 100})` : n.glow === 'custom' && /^[^;{}<>]*$/.test(n.glowCss || '') && !/url\(/i.test(n.glowCss || '') ? glowWithFallback(n.glowCss) : 'none';
     const ul = ['solid', 'double', 'dotted', 'dashed', 'wavy'].includes(n.ul) ? n.ul : 'none';
     return {
         font: font ? `font-family: ${font} !important;` : '',

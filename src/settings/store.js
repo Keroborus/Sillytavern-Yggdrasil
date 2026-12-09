@@ -306,6 +306,7 @@ export function migrate(s) {
         if (!p.av.from) p.av.from = p.look || 'asgard';
         // 3.40.1: decorations work with every style now; on the others they were never shown, so start them off
         if (p.decorV !== 1) migrateDecor(p);
+        if (p.decor?.v !== 2) migrateDecor2(p);   // 3.84.9
         // 3.41: the names as plain values ("Custom name style" off: the rows take the style's own)
         if (p.names?.v !== 2 && p.names?.v !== 3) p.names = migrateNames(p);
         if (p.names.v === 2) migrateNames3(p);   // 3.76: a brought-in name design's rows take its values
@@ -359,6 +360,16 @@ export function migrateDecor(p) {
     p.decorV = 1;
 }
 
+/** 3.84.9: "Ornate details" and "Ornate chat bars" are split up: the filigree corners are a Corner ornament,
+ *  the fleurons a Names option, the chat bars a Typing box option; "Ornate details" (p.ornate) stays only as
+ *  Parchment's own gilding (its parts, rail and menus) */
+export function migrateDecor2(p) {
+    const orn = p.ornate !== false;
+    p.decor = { ...(p.decor || {}), v: 2, fleurons: p.decor?.fleurons ?? orn };
+    p.onbox ??= {};
+    if (orn && (!p.onbox.orn || p.onbox.orn === 'none')) p.onbox.orn = 'filigree';
+    p.bars = orn && p.bars !== false;
+}
 export function store() {
     const { extensionSettings } = ctx();
     if (!extensionSettings[MODULE]) extensionSettings[MODULE] = structuredClone(DEFAULTS);
