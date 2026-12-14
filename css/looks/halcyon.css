@@ -69,19 +69,19 @@ html.lrt-fin-chrome-halcyon ::selection { color: #ffffff; background: color-mix(
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='M16 2.5l11.5 6.6v13.8L16 29.5 4.5 22.9V9.1z'/%3E%3Ccircle cx='16' cy='16' r='4.8'/%3E%3C/svg%3E") center / 30px no-repeat;
   }
   html.lrt-fin-chrome-halcyon.lrt-fx:where(.lrt-menu-rail) #top-settings-holder::before { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lrt-accent) 70%, transparent)); }
-  html.lrt-fin-panels-halcyon:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle { border-radius: var(--lrt-radius); }
-  html.lrt-fin-panels-halcyon:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover { background: color-mix(in srgb, var(--lrt-accent) 8%, transparent); }
+  html.lrt-fin-chrome-halcyon:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle { border-radius: var(--lrt-radius); }
+  html.lrt-fin-chrome-halcyon:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover { background: color-mix(in srgb, var(--lrt-accent) 8%, transparent); }
   /* the open panel's icon: a short bar on the rail's outer edge */
-  html.lrt-fin-panels-halcyon:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
+  html.lrt-fin-chrome-halcyon:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
     background: var(--lrt-accent-soft);
     box-shadow: inset 3px 0 0 var(--lrt-accent), var(--hc-glow-soft);
   }
-  html.lrt-fin-panels-halcyon.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset -3px 0 0 var(--lrt-accent), var(--hc-glow-soft); }
-  html.lrt-fin-panels-halcyon.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 -3px 0 var(--lrt-accent), var(--hc-glow-soft); }
-  html.lrt-fin-panels-halcyon.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 3px 0 var(--lrt-accent), var(--hc-glow-soft); }
+  html.lrt-fin-chrome-halcyon.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset -3px 0 0 var(--lrt-accent), var(--hc-glow-soft); }
+  html.lrt-fin-chrome-halcyon.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 -3px 0 var(--lrt-accent), var(--hc-glow-soft); }
+  html.lrt-fin-chrome-halcyon.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 3px 0 var(--lrt-accent), var(--hc-glow-soft); }
 }
-html.lrt-fin-panels-halcyon #top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
-html.lrt-fin-panels-halcyon.lrt-fx #top-settings-holder .drawer-icon.openIcon { text-shadow: 0 0 10px color-mix(in srgb, var(--lrt-accent) 60%, transparent); }
+html.lrt-fin-chrome-halcyon #top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
+html.lrt-fin-chrome-halcyon.lrt-fx #top-settings-holder .drawer-icon.openIcon { text-shadow: 0 0 10px color-mix(in srgb, var(--lrt-accent) 60%, transparent); }
 
 /* ---------- Top bar (phones and tablets, and "Top bar on every screen") ---------- */
 html.lrt-fin-chrome-halcyon #top-bar {
@@ -92,7 +92,7 @@ html.lrt-fin-chrome-halcyon #top-bar {
   box-shadow: none;
 }
 @media (max-width: 1000px) {
-  html.lrt-fin-panels-halcyon #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 -2px 0 var(--lrt-accent); }
+  html.lrt-fin-chrome-halcyon #top-settings-holder .drawer-toggle:has(.openIcon) { box-shadow: inset 0 -2px 0 var(--lrt-accent); }
 }
 
 /* ---------- Messages: the Comms log ----------
@@ -223,12 +223,12 @@ html.lrt-fin-composer-halcyon.lrt-fx #send_form:focus-within { box-shadow: inset
 html.lrt-fin-composer-halcyon #send_textarea { border-radius: 2px; }
 html.lrt-fin-composer-halcyon #send_textarea::placeholder { font-family: var(--hc-mono); font-size: 13px; letter-spacing: .02em; color: var(--lrt-faint); }
 html.lrt-fin-composer-halcyon #options_button,
-html.lrt-fin-panels-halcyon #extensionsMenuButton,
+html.lrt-fin-composer-halcyon #extensionsMenuButton,
 html.lrt-fin-chrome-halcyon #addEmojiButton,
 html.lrt-fin-composer-halcyon #mes_impersonate,
 html.lrt-fin-composer-halcyon #mes_continue { border-radius: var(--lrt-radius); }
 html.lrt-fin-composer-halcyon #options_button:hover,
-html.lrt-fin-panels-halcyon #extensionsMenuButton:hover,
+html.lrt-fin-composer-halcyon #extensionsMenuButton:hover,
 html.lrt-fin-chrome-halcyon #addEmojiButton:hover,
 html.lrt-fin-composer-halcyon #mes_impersonate:hover,
 html.lrt-fin-composer-halcyon #mes_continue:hover { color: var(--lrt-accent); background: var(--lrt-accent-soft); }

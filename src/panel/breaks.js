@@ -76,7 +76,7 @@ export function ensureBreakThumbCss() {
     const vars = (text, sel) => { const m = text.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^{}]*)\\}')); return m ? (m[1].match(/--[\w-]+\s*:(?:url\("[^"]*"\)|[^;])+;/g) || []).join(' ') : ''; };
     const add = text => { style.textContent += '\n' + text; };
     for (const id of PORTS) fetch(assetUrl(`css/pieces/hr/${id}.css`)).then(r => r.ok ? r.text() : '').then(t => add(rules(t.replace(/\/\*[\s\S]*?\*\//g, ''),
-        s => s.includes(`lrt-pc-hr-${id}`) && !s.includes('mes_reasoning hr'),
+        s => s.includes(`lrt-pc-hr-${id}`) && !s.includes('mes_reasoning hr') && !s.includes('lrt-pc-text-'),
         s => s === `html.lrt-pc-hr-${id}` ? SCOPE(id) : s.replace(new RegExp(`html\\.lrt-pc-hr-${id}(?::not\\(#lrtx\\))*\\s*(?::is\\(\\.mes_text, \\.mes_reasoning\\)\\s*)?hr`, 'g'), `${SCOPE(id)} hr`)))).catch(() => {});
     for (const id of DRAWN_LOOKS) fetch(assetUrl(`css/looks/${id}.css`)).then(r => r.ok ? r.text() : '').then(t => {
         t = t.replace(/\/\*[\s\S]*?\*\//g, '');

@@ -47,7 +47,21 @@ export const BREAK_SHAPES = { line: { line: 'solid' }, double: { line: 'double' 
 export function breakCss(p, drawing = '') {
     const b = p.breaks || {};
     if (b.style === 'values') return dividerCss(b, `${MES} hr`, 'var(--lrt-break-look)');
-    return drawing ? overDrawingCss(b, drawing) : '';   // 3.76: a brought-in drawing, with the rows that fit over it
+    return placeCss(b, drawing) + '\n' + (drawing ? overDrawingCss(b, drawing) : '');   // 3.76: a brought-in drawing, with the rows that fit over it
+}
+
+// 3.85: where a break sits (left, centre, right) and how long it is. The drawings set "margin: 1em 0" and
+// left their width to whatever the look gave an <hr> (Modern: 60%), so they sat at the left of the message.
+// Every break that isn't drawn from the rows is now placed here; the length is the drawing's own unless one
+// is picked. Journal's break on its own ruled page is fixed to the page's rows and margin, so it's left alone.
+export const BREAK_ALIGNS = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']];
+const sides = a => (a === 'left' ? ['0', 'auto'] : a === 'right' ? ['auto', '0'] : ['auto', 'auto']);
+function placeCss(b, id) {
+    const page = id === 'journal' ? ':not(.lrt-pc-text-journal)' : '';
+    const HR = `html.lrt-on${page}:not(#lrtx):not(#lrty):not(#lrtz) :is(.mes_text, .mes_reasoning) hr`;
+    const [l, r] = sides(b.align);
+    const w = Number(b.dWidth) || 0;
+    return `${HR} { margin-left: ${l} !important; margin-right: ${r} !important; text-align: ${b.align === 'left' || b.align === 'right' ? b.align : 'center'} !important;${w ? ` width: ${num(w, 10, 100, 100)}% !important; max-width: 100% !important;` : ''} }`;
 }
 
 // 3.76: a brought-in style's drawing keeps its shape; its width, the space around it and (where the drawing
@@ -67,11 +81,8 @@ export const drawingTakesSize = id => !DRAWING_FIXED_SIZE.includes(id);
 function overDrawingCss(b, id) {
     const HR = 'html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) :is(.mes_text, .mes_reasoning) hr';
     const d = [];
-    const w = Number(b.dWidth) || 0, sp = Number(b.dSpace) || 0, c = okColor(b.dColor);
-    if (drawingTakesSize(id)) {
-        if (w) d.push(`width: ${num(w, 10, 100, 100)}% !important; margin-left: auto !important; margin-right: auto !important;`);
-        if (sp) d.push(`margin-top: ${num(sp, .2, 4, 1)}em !important; margin-bottom: ${num(sp, .2, 4, 1)}em !important;`);
-    }
+    const sp = Number(b.dSpace) || 0, c = okColor(b.dColor);
+    if (drawingTakesSize(id) && sp) d.push(`margin-top: ${num(sp, .2, 4, 1)}em !important; margin-bottom: ${num(sp, .2, 4, 1)}em !important;`);
     if (c && DRAWING_COLOUR[id]) d.push(DRAWING_COLOUR[id](c));
     return d.length ? `${HR} { ${d.join(' ')} }` : '';
 }
@@ -85,7 +96,7 @@ export function dividerCss(b, hr, fallback) {
     const g = glyphFor(b.glyph);
     const lineH = line === 'double' ? t * 2 + 3 : line === 'steps' ? t * 3 + 6 : line === 'ticks' ? t + 6 : line === 'taper' ? t + 2 : t;
     const tall = orn !== 'none' ? `max(${lineH}px, ${sz * 1.2}em)` : `${lineH}px`;
-    const out = [`${hr} { display: block !important; position: relative !important; overflow: visible !important; box-sizing: border-box !important; width: ${w}% !important; height: ${line === 'none' && orn === 'none' ? '0' : tall} !important; margin: ${line === 'none' && orn === 'none' ? sp * 1.5 : sp}em auto !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; color: ${c} !important; background: none !important; }`,
+    const out = [`${hr} { display: block !important; position: relative !important; overflow: visible !important; box-sizing: border-box !important; width: ${w}% !important; height: ${line === 'none' && orn === 'none' ? '0' : tall} !important; margin: ${line === 'none' && orn === 'none' ? sp * 1.5 : sp}em ${sides(b.align)[1]} ${line === 'none' && orn === 'none' ? sp * 1.5 : sp}em ${sides(b.align)[0]} !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; color: ${c} !important; background: none !important; }`,
         `${hr}::before, ${hr}::after { content: none !important; }`];
     if (line !== 'none') {
         const seg = { solid: c, dashed: `repeating-linear-gradient(90deg, ${c} 0 ${t * 4}px, transparent ${t * 4}px ${t * 7}px)`, dotted: `repeating-linear-gradient(90deg, ${c} 0 ${t}px, transparent ${t}px ${t * 3}px)` };

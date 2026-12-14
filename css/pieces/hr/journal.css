@@ -23,7 +23,7 @@ html.lrt-pc-hr-journal:not(#lrtx) :is(.mes_text, .mes_reasoning) hr {
     opacity: 0.85;
 }
 
-html.lrt-pc-hr-journal:not(#lrtx) #chat .mes_text > hr {
+html.lrt-pc-hr-journal.lrt-pc-text-journal:not(#lrtx) #chat .mes_text > hr {
     position: relative;
     box-sizing: border-box;
     width: calc(100% + var(--journal-bleed));
@@ -34,9 +34,9 @@ html.lrt-pc-hr-journal:not(#lrtx) #chat .mes_text > hr {
     opacity: 1;
 }
 
-html.lrt-pc-hr-journal:not(#lrtx) #chat .mes_text > hr:last-child { height: var(--journal-row); }
+html.lrt-pc-hr-journal.lrt-pc-text-journal:not(#lrtx) #chat .mes_text > hr:last-child { height: var(--journal-row); }
 
-html.lrt-pc-hr-journal:not(#lrtx) #chat .mes_text > hr::before {
+html.lrt-pc-hr-journal.lrt-pc-text-journal:not(#lrtx) #chat .mes_text > hr::before {
     content: "";
     position: absolute;
     top: calc(var(--journal-rule-y) - var(--journal-row) / 2 - 7px);

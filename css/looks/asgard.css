@@ -43,15 +43,15 @@ html.lrt-fin-chrome-asgard ::selection{ background: color-mix(in srgb, var(--vr-
    To change one, replace its code with another icon's Unicode value
    from fontawesome.com. A selector that doesn't match is simply ignored. */
 
-html.lrt-fin-panels-asgard #ai-config-button .drawer-icon::before{ content: "\f1de"; } /* sliders */
-html.lrt-fin-panels-asgard #sys-settings-button .drawer-icon::before{ content: "\f1e6"; } /* plug */
-html.lrt-fin-panels-asgard #advanced-formatting-button .drawer-icon::before{ content: "\f036"; } /* align-left */
-html.lrt-fin-panels-asgard #WI-SP-button .drawer-icon::before{ content: "\f518"; } /* book-open */
-html.lrt-fin-panels-asgard #user-settings-button .drawer-icon::before{ content: "\f013"; } /* gear */
-html.lrt-fin-panels-asgard #backgrounds-button .drawer-icon::before{ content: "\f03e"; } /* image */
-html.lrt-fin-panels-asgard #extensions-settings-button .drawer-icon::before{ content: "\f12e"; } /* puzzle-piece */
-html.lrt-fin-panels-asgard #persona-management-button .drawer-icon::before{ content: "\f630"; } /* masks-theater */
-html.lrt-fin-panels-asgard #rightNavHolder .drawer-icon::before{ content: "\f0c0"; } /* users */
+html.lrt-fin-chrome-asgard #ai-config-button .drawer-icon::before{ content: "\f1de"; } /* sliders */
+html.lrt-fin-chrome-asgard #sys-settings-button .drawer-icon::before{ content: "\f1e6"; } /* plug */
+html.lrt-fin-chrome-asgard #advanced-formatting-button .drawer-icon::before{ content: "\f036"; } /* align-left */
+html.lrt-fin-chrome-asgard #WI-SP-button .drawer-icon::before{ content: "\f518"; } /* book-open */
+html.lrt-fin-chrome-asgard #user-settings-button .drawer-icon::before{ content: "\f013"; } /* gear */
+html.lrt-fin-chrome-asgard #backgrounds-button .drawer-icon::before{ content: "\f03e"; } /* image */
+html.lrt-fin-chrome-asgard #extensions-settings-button .drawer-icon::before{ content: "\f12e"; } /* puzzle-piece */
+html.lrt-fin-chrome-asgard #persona-management-button .drawer-icon::before{ content: "\f630"; } /* masks-theater */
+html.lrt-fin-chrome-asgard #rightNavHolder .drawer-icon::before{ content: "\f0c0"; } /* users */
 
 html.lrt-fin-composer-asgard #options_button::before{ content: "\f550"; } /* bars-staggered */
 html.lrt-fin-composer-asgard #send_but::before{ content: "\f062"; } /* arrow-up */
@@ -77,7 +77,7 @@ html.lrt-fin-composer-asgard #send_but::before{ content: "\f062"; } /* arrow-up 
 /* The icon fills its whole box. SillyTavern closes open drawers on any
    mouse-down that isn't on a .drawer-icon, so a click on the box around a
    smaller icon used to close the drawer and then reopen it (a "double click"). */
-html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle > .drawer-icon{
+html.lrt-fin-chrome-asgard #top-settings-holder .drawer-toggle > .drawer-icon{
   display: flex;
   align-items: center;
   justify-content: center;
@@ -87,12 +87,12 @@ html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle > .drawer-icon{
   height: 100%;
 }
 
-html.lrt-fin-panels-asgard #top-settings-holder .drawer-icon{
+html.lrt-fin-chrome-asgard #top-settings-holder .drawer-icon{
   opacity: .6;
   transition: opacity .15s ease, color .15s ease;
 }
-html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle:hover .drawer-icon{ opacity: 1; }
-html.lrt-fin-panels-asgard #top-settings-holder .drawer-icon.openIcon{
+html.lrt-fin-chrome-asgard #top-settings-holder .drawer-toggle:hover .drawer-icon{ opacity: 1; }
+html.lrt-fin-chrome-asgard #top-settings-holder .drawer-icon.openIcon{
   opacity: 1;
   color: var(--vr-accent);
 }
@@ -192,7 +192,7 @@ html.lrt-fin-composer-asgard #rightSendForm{
 }
 
 html.lrt-fin-composer-asgard #options_button,
-html.lrt-fin-panels-asgard #extensionsMenuButton,
+html.lrt-fin-composer-asgard #extensionsMenuButton,
 html.lrt-fin-chrome-asgard #addEmojiButton,
 html.lrt-fin-composer-asgard #mes_impersonate,
 html.lrt-fin-composer-asgard #mes_continue,
@@ -214,7 +214,7 @@ html.lrt-fin-composer-asgard #send_but{
 }
 html.lrt-fin-chrome-asgard #addEmojiButton > *{ font-size: inherit; line-height: inherit; }
 html.lrt-fin-composer-asgard #options_button:hover,
-html.lrt-fin-panels-asgard #extensionsMenuButton:hover,
+html.lrt-fin-composer-asgard #extensionsMenuButton:hover,
 html.lrt-fin-chrome-asgard #addEmojiButton:hover,
 html.lrt-fin-composer-asgard #mes_impersonate:hover,
 html.lrt-fin-composer-asgard #mes_continue:hover,
@@ -297,12 +297,12 @@ html.lrt-fin-composer-asgard #send_textarea::placeholder{ opacity: .45; letter-s
     z-index: 3010;
   }
 
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer{
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer{
     width: 100%;
     display: flex;
     justify-content: center;
   }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{
     position: relative;
     display: flex;
     align-items: center;
@@ -313,21 +313,21 @@ html.lrt-fin-composer-asgard #send_textarea::placeholder{ opacity: .45; letter-s
     padding: 0;
     transition: background .15s ease;
   }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-icon{
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-icon{
     position: static;
     margin: 0;
     padding: 0;
     font-size: 17px;
     line-height: 1;
   }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover{ background: var(--vr-hover); }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover{ background: var(--vr-hover); }
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
     background: color-mix(in srgb, var(--vr-accent) 12%, transparent);
     box-shadow: inset 3px 0 0 var(--vr-accent);
   }
 
   /* Label that slides out beside the rail on hover */
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{
     content: attr(title);
     position: absolute;
     left: calc(100% + 6px);
@@ -349,7 +349,7 @@ html.lrt-fin-composer-asgard #send_textarea::placeholder{ opacity: .45; letter-s
     transition: opacity .12s ease;
     z-index: 3020;
   }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover .drawer-icon[title]::after{ opacity: 1; }
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover .drawer-icon[title]::after{ opacity: 1; }
 
   html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #sheld{
     top: 0 !important;
@@ -381,7 +381,7 @@ html.lrt-fin-composer-asgard #send_textarea::placeholder{ opacity: .45; letter-s
 
 @media (min-width: 1001px) and (max-height: 560px) {
   html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder{ padding: 4px 0; }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ height: 38px; }
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ height: 38px; }
 }
 
 /* ---------- 1000px and below: phones and tablets ---------- */
@@ -405,13 +405,13 @@ html.lrt-fin-composer-asgard #send_textarea::placeholder{ opacity: .45; letter-s
     justify-content: stretch;
     align-items: stretch;
   }
-  html.lrt-fin-panels-asgard #top-settings-holder .drawer{
+  html.lrt-fin-chrome-asgard #top-settings-holder .drawer{
     flex: 1 1 0;
     min-width: 0;
     display: flex;
     justify-content: center;
   }
-  html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle{
+  html.lrt-fin-chrome-asgard #top-settings-holder .drawer-toggle{
     position: relative;
     display: flex;
     align-items: center;
@@ -421,14 +421,14 @@ html.lrt-fin-composer-asgard #send_textarea::placeholder{ opacity: .45; letter-s
     margin: 0;
     padding: 0;
   }
-  html.lrt-fin-panels-asgard #top-settings-holder .drawer-icon{
+  html.lrt-fin-chrome-asgard #top-settings-holder .drawer-icon{
     position: static;
     margin: 0;
     padding: 0;
     font-size: 18px;
     line-height: 1;
   }
-  html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle:has(.openIcon){
+  html.lrt-fin-chrome-asgard #top-settings-holder .drawer-toggle:has(.openIcon){
     background: color-mix(in srgb, var(--vr-accent) 12%, transparent);
     box-shadow: inset 0 -3px 0 var(--vr-accent);
   }
@@ -556,8 +556,8 @@ html.lrt-fin-composer-asgard #send_textarea::placeholder{ opacity: .45; letter-s
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.lrt-fin-panels-asgard #top-settings-holder .drawer-icon,
-  html.lrt-fin-panels-asgard #top-settings-holder .drawer-toggle,
+  html.lrt-fin-chrome-asgard #top-settings-holder .drawer-icon,
+  html.lrt-fin-chrome-asgard #top-settings-holder .drawer-toggle,
   html.lrt-fin-composer-asgard #send_textarea,
   html.lrt-fin-composer-asgard #send_but{ transition: none; }
 }
@@ -827,9 +827,9 @@ html.lrt-fin-chrome-asgard.lrt-hide-stbg #bg_custom{ display: none !important; }
   }
   /* quick theme switcher: bottom of the rail */
   html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #lrt-quick{ margin-top: auto; }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #lrt-quick .drawer-toggle{ cursor: pointer; }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #lrt-quick .drawer-icon{ opacity: .6; }
-  html.lrt-fin-panels-asgard:where(.lrt-menu-rail) #lrt-quick:hover .drawer-icon{ opacity: 1; color: var(--vr-accent); }
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #lrt-quick .drawer-toggle{ cursor: pointer; }
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #lrt-quick .drawer-icon{ opacity: .6; }
+  html.lrt-fin-chrome-asgard:where(.lrt-menu-rail) #lrt-quick:hover .drawer-icon{ opacity: 1; color: var(--vr-accent); }
 }
 
 @media (max-width: 1000px) {
@@ -946,7 +946,7 @@ html.lrt-fin-messages-asgard.lrt-ornate #chat .mes .mes_block .mes_button{
       var(--lrt-rail-fill, linear-gradient(90deg, var(--vr-stripe-deep), var(--vr-stripe-solid)));
     box-shadow: 4px 0 18px rgba(0, 0, 0, .45);
   }
-  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ width: calc(100% - var(--vr-bar)); margin-right: var(--vr-bar); }
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ width: calc(100% - var(--vr-bar)); margin-right: var(--vr-bar); }
 
   /* crown with a gilded flourish beneath it */
   html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder::before{
@@ -959,17 +959,17 @@ html.lrt-fin-messages-asgard.lrt-ornate #chat .mes .mes_block .mes_button{
     filter: drop-shadow(0 0 6px color-mix(in srgb, var(--vr-gold) 45%, transparent));
   }
 
-  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover .drawer-icon{ color: var(--vr-gold-hi); }
-  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:hover .drawer-icon{ color: var(--vr-gold-hi); }
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
     background: linear-gradient(90deg, color-mix(in srgb, var(--vr-gold) 22%, transparent), color-mix(in srgb, var(--vr-gold) 6%, transparent));
     box-shadow: inset 3px 0 0 var(--vr-gold), inset 4px 0 0 var(--vr-gold-lo);
   }
-  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-icon.openIcon{
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-icon.openIcon{
     color: var(--vr-gold-hi);
     text-shadow: 0 0 8px color-mix(in srgb, var(--vr-gold) 70%, transparent);
   }
   /* small gold lozenge pointing into the page from the open item */
-  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after{
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after{
     content: "";
     position: absolute;
     right: -10px;
@@ -983,7 +983,7 @@ html.lrt-fin-messages-asgard.lrt-ornate #chat .mes .mes_block .mes_button{
   }
 
   /* hover labels: framed plaques */
-  html.lrt-fin-panels-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{
+  html.lrt-fin-chrome-asgard.lrt-ornate:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{
     left: calc(100% + 14px);
     background: var(--vr-stripe-solid);
     padding: 6px 14px;
@@ -1002,11 +1002,11 @@ html.lrt-fin-messages-asgard.lrt-ornate #chat .mes .mes_block .mes_button{
     background: var(--vr-stripe-solid);
     border-bottom: 1px solid var(--SmartThemeBorderColor);
   }
-  html.lrt-fin-panels-asgard.lrt-ornate #top-settings-holder .drawer-toggle:has(.openIcon){
+  html.lrt-fin-chrome-asgard.lrt-ornate #top-settings-holder .drawer-toggle:has(.openIcon){
     background: linear-gradient(0deg, color-mix(in srgb, var(--vr-gold) 22%, transparent), transparent);
     box-shadow: inset 0 -2px 0 var(--vr-gold);
   }
-  html.lrt-fin-panels-asgard.lrt-ornate #top-settings-holder .drawer-icon.openIcon{
+  html.lrt-fin-chrome-asgard.lrt-ornate #top-settings-holder .drawer-icon.openIcon{
     color: var(--vr-gold-hi);
     text-shadow: 0 0 8px color-mix(in srgb, var(--vr-gold) 70%, transparent);
   }
@@ -1047,7 +1047,7 @@ html.lrt-fin-composer-asgard.lrt-ornate #send_but{
   text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
 }
 html.lrt-fin-composer-asgard.lrt-ornate #options_button:hover,
-html.lrt-fin-panels-asgard.lrt-ornate #extensionsMenuButton:hover,
+html.lrt-fin-composer-asgard.lrt-ornate #extensionsMenuButton:hover,
 html.lrt-fin-chrome-asgard.lrt-ornate #addEmojiButton:hover,
 html.lrt-fin-composer-asgard.lrt-ornate #mes_impersonate:hover,
 html.lrt-fin-composer-asgard.lrt-ornate #mes_continue:hover,
@@ -1160,8 +1160,8 @@ html.lrt-fin-chrome-asgard.lrt-ornate input[type="checkbox"]:checked{ accent-col
   html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #toast-container.toast-top-left{ left: 12px; }
   html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #toast-container.toast-top-right{ right: calc(var(--vr-rail-space) + 12px); }
   html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #lrt-menu{ left: auto; right: calc(var(--vr-rail-w) + 10px); }
-  html.lrt-fin-panels-asgard.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{ left: auto; right: calc(100% + 6px); }
-  html.lrt-fin-panels-asgard.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){ box-shadow: inset -3px 0 0 var(--vr-accent); }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{ left: auto; right: calc(100% + 6px); }
+  html.lrt-fin-chrome-asgard.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){ box-shadow: inset -3px 0 0 var(--vr-accent); }
 
   html.lrt-fin-chrome-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder{
     border-left: 0;
@@ -1170,14 +1170,14 @@ html.lrt-fin-chrome-asgard.lrt-ornate input[type="checkbox"]:checked{ accent-col
       var(--lrt-rail-fill, linear-gradient(270deg, var(--vr-stripe-deep), var(--vr-stripe-solid)));
     box-shadow: -4px 0 18px rgba(0, 0, 0, .45);
   }
-  html.lrt-fin-panels-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ margin-right: 0; margin-left: var(--vr-bar); }
+  html.lrt-fin-chrome-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle{ margin-right: 0; margin-left: var(--vr-bar); }
   html.lrt-fin-chrome-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder::before{ margin: 6px 0 8px var(--vr-bar); }
-  html.lrt-fin-panels-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
+  html.lrt-fin-chrome-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon){
     background: linear-gradient(270deg, color-mix(in srgb, var(--vr-gold) 22%, transparent), color-mix(in srgb, var(--vr-gold) 6%, transparent));
     box-shadow: inset -3px 0 0 var(--vr-gold), inset -4px 0 0 var(--vr-gold-lo);
   }
-  html.lrt-fin-panels-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after{ right: auto; left: -10px; }
-  html.lrt-fin-panels-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{ left: auto; right: calc(100% + 14px); }
+  html.lrt-fin-chrome-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon)::after{ right: auto; left: -10px; }
+  html.lrt-fin-chrome-asgard.lrt-ornate.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder .drawer-icon[title]::after{ left: auto; right: calc(100% + 14px); }
 
   /* ---------- Rail hiding ----------
      Moved with left/right, never transform: a transform on the rail would

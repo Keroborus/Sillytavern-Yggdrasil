@@ -40,7 +40,7 @@ html.lrt-fin-chrome-tome ::selection { background: color-mix(in srgb, var(--lrt-
 /* ---------- Panels ---------- */
 html.lrt-fin-panels-tome.lrt-panels .drawer-content { border: 1px solid var(--lib-line); border-radius: 16px; }
 html.lrt-fin-panels-tome.lrt-panels .drawer-content :is(h3, h4) { font-family: var(--lrt-font-head); font-weight: 600; letter-spacing: .01em; }
-html.lrt-fin-panels-tome #top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
+html.lrt-fin-chrome-tome #top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
 
 /* ---------- Side portrait ---------- */
 html.lrt-fin-avatar-tome #lrt-portrait .lrt-portrait-frame { border: 1px solid var(--lib-line); border-radius: 16px; box-shadow: var(--lrt-shadow); overflow: hidden; }

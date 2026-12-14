@@ -146,7 +146,7 @@ function restoreInto(p, t) {
     if (!t.box) p.box = migrateBox(p);
     for (const k of ['ctl', 'scr', 'typ', 'swc', 'onbox', 'pcard']) if (!t[k]) delete p[k];
     if (!t.v353frame) { delete p.v353frame; migrate353(p, store().layout); }
-    migrateCtl(p); migrateSwc(p); migrateOnbox(p); migratePcard(p); if (p.meta) { if (!t.meta?.v) delete p.meta.v; migrateMeta(p); }
+    migrateCtl(p); migrateSwc(p); migrateOnbox(p); migratePcard(p, store().ui?.lore?.lore); if (p.meta) { if (!t.meta?.v) delete p.meta.v; migrateMeta(p); }
     p.box = { ...BOX_DEFAULTS, ...p.box };
     if (!p.box.from) p.box.from = p.look || 'asgard';
     return p;

@@ -6,7 +6,7 @@ import { BUILTIN_FONT_SETS, BUILTIN_PALETTES, FONT_CSS, LOOK_FONT_SET, SCENES, c
 import { PORT_FINISHES, PORT_LOOKS, PORT_THEMES } from './ports.js';
 
 export const MODULE = 'yggdrasil';
-export const VERSION = '3.84.9';
+export const VERSION = '3.85.1';
 
 export const FONTS = {
     asgard: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap',
@@ -150,9 +150,10 @@ export const FONT_STYLES = [['', 'Theme default'], ['normal', 'Upright'], ['ital
 export const NAME_CASES = [['none', 'As written'], ['uppercase', 'UPPERCASE'], ['small-caps', 'Small caps'], ['capitalize', 'Capitalised']];
 
 // Scene breaks (--- or *** in a message). 'look' keeps each look's own divider.
-export const BREAK_DEFAULTS = { style: 'look', line: 'solid', fade: false, orn: 'none', glyph: '✦', color: '', width: 60, space: 1.4, thick: 1, size: 1, dWidth: 0, dSpace: 0, dColor: '' };   // 3.76: d*: over a brought-in drawing (0 / empty: its own)
+export const BREAK_DEFAULTS = { style: 'look', line: 'solid', fade: false, orn: 'none', glyph: '✦', color: '', width: 60, space: 1.4, thick: 1, size: 1, dWidth: 0, dSpace: 0, dColor: '', align: 'center' };   // 3.76: d*: over a brought-in drawing (0 / empty: its own)
 // 3.48: the rows of a scene break
 export const BREAK_LINES = [['none', 'None'], ['solid', 'Solid'], ['double', 'Double'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['steps', 'Deco steps'], ['ticks', 'HUD ticks'], ['taper', 'Tapered']];   // 3.56: steps, ticks, taper
+export const BREAK_LENGTHS = [['0', 'Own'], ['100', 'Full'], ['75', '¾'], ['50', 'Half'], ['25', '¼']];   // 3.85
 export const BREAK_ORNS = [['none', 'None'], ['one', 'One in the middle'], ['three', 'Three in a row'], ['dots', 'With dots either side']];
 export const BREAK_STYLES = [
     ['look', "Theme default"],
@@ -204,7 +205,7 @@ export const IF_SELECT = [['look', 'Theme default'], ['accent', 'Accent'], ['ink
 export const IF_FOCUS = [['look', 'Theme default'], ['ring', 'Accent ring'], ['glow', 'Soft glow'], ['dashed', 'Dashed outline']];
 export const IF_TYPING = [['look', 'Theme default'], ['quiet', 'Quiet italic'], ['pill', 'A small pill'], ['terminal', 'Terminal, with a cursor']];
 // 3.15: one icon set everywhere (Decision 3), the same for every theme: ui().icons
-export const ICON_SETS = [['fa', 'The theme\'s own (Font Awesome, or a style\'s icons)'], ['lucide', 'Lucide: clean outlines'], ['tabler', 'Tabler: rounder outlines'], ['phosphor', 'Phosphor: light and even'], ['phosphor-bold', 'Phosphor Bold'], ['phosphor-duotone', 'Phosphor Duotone: two tones'], ['phosphor-fill', 'Phosphor Fill: solid shapes']];
+export const ICON_SETS = [['fa', 'Font Awesome (or a brought-in style\'s own icons)'], ['lucide', 'Lucide: clean outlines'], ['tabler', 'Tabler: rounder outlines'], ['phosphor', 'Phosphor: light and even'], ['phosphor-bold', 'Phosphor Bold: heavier outlines'], ['phosphor-duotone', 'Phosphor Duotone: two tones'], ['phosphor-fill', 'Phosphor Fill: solid shapes']];
 export const ICON_AREAS = [['top', 'Top bar and menu'], ['mes', 'Message buttons'], ['comp', 'Message box'], ['pan', 'Panels, dialogs and notices']];
 export const ICON_DEFAULTS = { set: 'fa', size: 1, top: true, mes: true, comp: true, pan: true, swaps: [], rail: {}, railFollow: true };   // 3.69: railFollow   // 3.59: swaps, single icons swapped
 // 3.33: corners are Theme default or your own four sizes in pixels (top left, top right, bottom right,

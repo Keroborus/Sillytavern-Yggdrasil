@@ -32,7 +32,7 @@ html.lrt-fin-text-artdeco #chat .mes_text :is(h1, h2, h3, h4) { font-family: var
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
 }
-html.lrt-fin-panels-artdeco #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+html.lrt-fin-chrome-artdeco #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
 
 /* ---------- Panels ---------- */
 html.lrt-fin-panels-artdeco.lrt-panels .drawer-content { border: 1px solid var(--ad-line); border-radius: 0; box-shadow: inset 0 0 0 4px var(--lrt-glass, var(--lrt-surface)), inset 0 0 0 5px var(--ad-line-soft), var(--lrt-shadow); }

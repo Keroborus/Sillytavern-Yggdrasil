@@ -304,6 +304,22 @@ for (const [id, group, name] of [
 // 3.11: CharredButter's colourways, grouped by family in the picker
 for (const [id, v] of Object.entries(PORT_PALETTES)) BUILTIN_PALETTES[id] ??= P(v.label, v.colors, v.family);
 
+// 3.85: palettes grouped by what they look like, not by the theme they came with
+const PAL_GROUPS = {
+    Gilded: 'Gold leaf', Moonlit: 'Soft night', Tavern: 'Charcoal', Holographic: 'Cool tech', Glass: 'Frosted', Ink: 'Ink and paper',
+    'Control Panel': 'Console', 'Amber Terminal': 'Screen glow', Mystic: 'Deep jewel', 'Fantasy Quest': 'Storybook', Library: 'Bookish',
+    'Gilded Gothic': 'Gothic', 'Neon Stream': 'Neon', 'Art Deco': 'Deco', Comic: 'Bright print', Cyberdeck: 'Neon terminal',
+    Aphelion: 'Deep space', Grimoire: 'Pigments', Thornfield: 'Wine and gilt', Mosaic: 'Gemstones', Journal: 'Notebook ink', Typewriter: 'Typed page',
+};
+const PAL_NAMES = { moonlit: 'Grey and gold', thornfield: 'Wine and gilt', typewriter: 'Typed page', amber: 'Amber', library: 'Old Library' };
+for (const [id, v] of Object.entries(BUILTIN_PALETTES)) {
+    const g = PAL_GROUPS[v.group];
+    if (!g && !PAL_NAMES[id]) continue;
+    const tail = PAL_NAMES[id] || String(v.name).replace(/^[^:]*:\s*/, '');
+    v.group = g || v.group;
+    v.name = tail === v.group ? tail : `${v.group}: ${tail}`;
+}
+
 // --------------------------------------------------------------- font sets ---
 export const FONT_CSS = {
     book: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap',
@@ -361,7 +377,14 @@ export const BUILTIN_FONT_SETS = {
     artdeco: F('Deco: Limelight and Josefin Sans', FONT_CSS.artdeco, '"Limelight", Georgia, serif', '"Josefin Sans", system-ui, sans-serif', '"Josefin Sans", system-ui, sans-serif'),
     tome: F('Library: Cormorant Garamond and Inter', FONT_CSS.tome, '"Cormorant Garamond", Garamond, Georgia, serif', '"Inter", system-ui, sans-serif', '"Inter", system-ui, sans-serif'),
 };// 3.11: the brought-in themes' fonts
-for (const [id, [name, css, head, chat, ui]] of Object.entries(PORT_FONT_SETS)) BUILTIN_FONT_SETS[id] ??= { ...F(name, css, head, chat, ui), group: 'CharredButter' };
+for (const [id, [name, css, head, chat, ui]] of Object.entries(PORT_FONT_SETS)) BUILTIN_FONT_SETS[id] ??= F(name, css, head, chat, ui);
+// 3.85: font sets called by their feel and their fonts, not by the theme they came with
+const FONT_NAMES = {
+    arcane: 'Engraved', quest: 'Fantasy', cathedral: 'Gothic capitals', stream: 'Techno', arcade: 'Pixel', tome: 'Elegant serif',
+    comic: 'Comic lettering', cyberdeck: 'Techno mono', aphelion: 'Wide sci-fi', grimoire: 'Spellbook', thornfield: 'Swash capitals', mosaic: 'Medieval',
+    reverie: 'Gentle serif', catppuccin: 'Friendly rounded',
+};
+for (const [id, word] of Object.entries(FONT_NAMES)) if (BUILTIN_FONT_SETS[id]) BUILTIN_FONT_SETS[id].name = String(BUILTIN_FONT_SETS[id].name).replace(/^[^:]*:/, word + ':');
 
 export const FONT_SET_KEYS = ['fontCss', 'headingFont', 'chatFont', 'uiFont'];
 // the font set each original look used

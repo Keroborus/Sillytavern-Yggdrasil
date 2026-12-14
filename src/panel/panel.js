@@ -673,6 +673,7 @@ const VIRTUAL = {
     // 3.76: a brought-in scene-break drawing, and which rows fit over it
     $hrdraw: p => (PORT_LOOKS.includes(pieceOf(p, 'hr')) ? 'yes' : 'no'),
     $hrsize: p => (PORT_LOOKS.includes(pieceOf(p, 'hr')) && drawingTakesSize(pieceOf(p, 'hr')) ? 'yes' : 'no'),
+    $hrown: p => (p.breaks?.style !== 'values' && drawingTakesSize(pieceOf(p, 'hr')) ? 'yes' : 'no'),   // 3.85: a length for any break not drawn from the rows
     $hrcol: p => (drawingTakesColour(pieceOf(p, 'hr')) ? 'yes' : 'no'),
     $compdraw: p => (isFamily('composer', pieceOf(p, 'composer')) && p.iface?.composer !== 'values' ? 'yes' : 'no'),
     $thkdraw: p => (isFamily('thinking', pieceOf(p, 'thinking')) && p.chat?.thinking !== 'values' ? 'yes' : 'no'),
@@ -683,7 +684,7 @@ const VIRTUAL = {
     $avpx: p => (Number(p.chat?.avPx) >= 16 ? 'on' : 'off'),   // 3.19
     $lay: p => (isFamily('layout', pieceOf(p, 'layout')) ? 'fam' : 'ygg'),   // 3.17
     $stripe: p => p.chat?.stripe === 'on' || p.chat?.stripe === true ? 'on' : 'off',
-    $lore: () => (ui().lore?.lore ? 'on' : 'off'),
+    $lore: p => (p.pcard?.loreShow ? 'on' : 'off'),   // 3.85.1: per theme
     $wsp: () => (anyWspSet() ? 'on' : 'off'),
     $band: () => (ui().band?.on ? 'on' : 'off'),   // 3.78: the world band   // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
     $icons: () => (['lucide', 'tabler', 'phosphor', 'phosphor-bold', 'phosphor-duotone', 'phosphor-fill'].includes(ui().icons?.set) ? 'on' : 'off'),   // 3.15: global, not the theme's
@@ -785,7 +786,7 @@ function fillPieceSelect(sel, lib, current, edited, ownLabel) {
     sel.empty();
     // 3.11: built-ins grouped by where they came from (Yggdrasil's own, then each brought-in family)
     const built = new Map();
-    for (const [id, v] of Object.entries(lib)) if (v.builtin) { const k = v.group || 'Built in'; if (!built.has(k)) built.set(k, []); built.get(k).push([id, v]); }
+    for (const [id, v] of Object.entries(lib)) if (v.builtin) { const k = v.group || 'Ready-made'; if (!built.has(k)) built.set(k, []); built.get(k).push([id, v]); }
     const groups = [...built, ['Yours', Object.entries(lib).filter(([, v]) => !v.builtin)]];
     for (const [label, rows] of groups) {
         if (!rows.length) continue;
@@ -919,6 +920,8 @@ export function bindDrawer() {
     $(document).on('change', '.lrt-q-fontset', function () {
         const set = fontSets()[this.value]; if (!set) return;
         const p = active();
+        // 3.85: Text and fonts is everything but the speaker's name: a name drawn in the heading font keeps the font it had
+        if (p.names && !p.names.font && p.urls?.headingFont) p.names.font = p.urls.headingFont;
         for (const k of FONT_SET_KEYS) p.urls[k] = set[k] || '';
         p.fontSet = this.value; commit(); syncPanel();
     });

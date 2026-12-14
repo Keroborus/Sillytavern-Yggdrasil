@@ -4,11 +4,12 @@
 
 import { BOX_SHAPES, SHAPE_LINES, TAB_PLACES, TAB_SHAPES, TAB_FILLS, TAB_BORDERS, TAB_INKS, TAB_SIDES, ORN_KINDS, ORN_COLORS } from '../settings/onbox.js';
 import { ICON_SET_CHOICES } from '../theme/icons.js';
+import { BREAK_ALIGNS } from '../theme/text.js';
 import { PCARD_ACTIONS, PCARD_SHAPES, PCARD_SWIPES, PCARD_PHONES, LORE_ALWAYS, LORE_WHY, LORE_GROUP, LORE_CLICK } from '../settings/pcard.js';
 import { SWC_LAYOUTS, SWC_SIDES, SWC_ASHAPES, SWC_GLYPHS, SWC_SHAPES, SWC_FILLS, SWC_BORDERS, SWC_INKS, SWC_FONTS, SWC_BOLDS, SWC_FORMATS } from '../settings/swc.js';
 import { CTL_FILLS, CTL_BORDERS, CTL_COLORS, CTL_CORNERS, CTL_SHADOWS, CTL_INKS, CTL_FONTS, CTL_CASES, CTL_BSHAPES, CTL_HOVERS, CTL_FOCUS, CTL_TICKS, SCR_SHOWS, SCR_WIDTHS, SCR_COLORS, SCR_TRACKS, SCR_CORNERS, TYP_SHAPES, TYP_COLORS, TYP_FONTS, TYP_TYPES, TYP_SIZES, TYP_CURSORS } from '../settings/ctl.js';
 import { SEAL_ICONS } from '../ornaments.js';
-import { USER_SIDES, ALIGNS, AVATAR_STYLES, AVATAR_SHAPES, ART_STYLES, AV_FRAMES, AV_RINGS, STRIPE_EDGES, BG_PATTERNS, BG_SCENES, THINKING_STYLES, WALL_FX, AMBIENTS, ICON_SETS, ICON_AREAS, DRAW_LEVELS, IF_COMPOSERS, IF_PANELS, IF_CORNERS, IF_HEADERS, IF_POPUPS, IF_LISTS, IF_SELECT, IF_FOCUS, SWIPE_STYLES, MES_BUTTONS, SPEAKER_MARKS, MES_SURFACES, MES_EDGES, AV_CORNERS, DROP_CAPS, INDENTS, INKS, MES_IMAGES, MOTION_LEVELS, MOTION_SECTIONS, CORNER_SHAPES, CORNER_WHICH, MES_BORDERS, MES_CORNERS, MES_SHADOWS, STRIPES, BREAK_GLYPHS, BREAK_STYLES, BREAK_LINES, BREAK_ORNS, THINK_SHOWS, THINK_HEADERS, THINK_MARKERS, THINK_FONTS, THINK_COLORS, THINK_LINES, THINK_DFONTS, THINK_DITALICS, CHAT_STYLES, CTX_STYLES, LOOKS, QR_ROWS, FONT_CASES, FONT_STYLES, FONT_WEIGHTS, NAME_CASES, NAME_WEIGHTS, SEAL_COLOR_KEYS, SEAL_POSITIONS, SPEECH_MARKS, THOUGHT_MARKS, THOUGHT_SOURCES, URL_FIELDS, VERSION, colorFieldsFor, PAPER_LOOKS, COLOR_GROUPS, isModern, FINISH_AREAS, OWN_LOOKS, GLASS_SEES, GLASS_BLURS, ROOMY, AV_FOCUS_Y, AV_FOCUS_X, AV_TILT_ALTS, PT_TOPS, META_PLACES, META_ARRANGES, META_SHAPES, META_SEPS, META_FILLS, META_BORDERS, META_FONTS, META_ALIGNS, META_NUM_FMTS, META_TIME_FMTS, META_TOK_FMTS } from '../settings/defaults.js';
+import { USER_SIDES, ALIGNS, AVATAR_STYLES, AVATAR_SHAPES, ART_STYLES, AV_FRAMES, AV_RINGS, STRIPE_EDGES, BG_PATTERNS, BG_SCENES, THINKING_STYLES, WALL_FX, AMBIENTS, ICON_SETS, ICON_AREAS, DRAW_LEVELS, IF_COMPOSERS, IF_PANELS, IF_CORNERS, IF_HEADERS, IF_POPUPS, IF_LISTS, IF_SELECT, IF_FOCUS, SWIPE_STYLES, MES_BUTTONS, SPEAKER_MARKS, MES_SURFACES, MES_EDGES, AV_CORNERS, DROP_CAPS, INDENTS, INKS, MES_IMAGES, MOTION_LEVELS, MOTION_SECTIONS, CORNER_SHAPES, CORNER_WHICH, MES_BORDERS, MES_CORNERS, MES_SHADOWS, STRIPES, BREAK_GLYPHS, BREAK_STYLES, BREAK_LINES, BREAK_ORNS, BREAK_LENGTHS, THINK_SHOWS, THINK_HEADERS, THINK_MARKERS, THINK_FONTS, THINK_COLORS, THINK_LINES, THINK_DFONTS, THINK_DITALICS, CHAT_STYLES, CTX_STYLES, LOOKS, QR_ROWS, FONT_CASES, FONT_STYLES, FONT_WEIGHTS, NAME_CASES, NAME_WEIGHTS, SEAL_COLOR_KEYS, SEAL_POSITIONS, SPEECH_MARKS, THOUGHT_MARKS, THOUGHT_SOURCES, URL_FIELDS, VERSION, colorFieldsFor, PAPER_LOOKS, COLOR_GROUPS, isModern, FINISH_AREAS, OWN_LOOKS, GLASS_SEES, GLASS_BLURS, ROOMY, AV_FOCUS_Y, AV_FOCUS_X, AV_TILT_ALTS, PT_TOPS, META_PLACES, META_ARRANGES, META_SHAPES, META_SEPS, META_FILLS, META_BORDERS, META_FONTS, META_ALIGNS, META_NUM_FMTS, META_TIME_FMTS, META_TOK_FMTS } from '../settings/defaults.js';
 import { PORT_LOOKS } from '../settings/ports.js';
 import { esc } from '../util/dom.js';
 import { fontPicker } from './fontpicker.js';
@@ -301,8 +302,8 @@ const startSelects = () => `
 export const PART_PAGES = [
     ['box', 'p-box', 'Message box', 'fa-message', 'chat', 'The shell each message sits in: its look, fill, border, corners, shadow and space inside.'],
     ['avatar', 'p-avatar', 'Avatar', 'fa-circle-user', 'chat', 'The picture by each message: its kind, shape, frame, border and glow.'],
-    ['names', 'p-names', 'Names', 'fa-signature', 'chat', "Only the speaker's name on each message: its lettering (font, size, capitals, glow, underline), any name plate, and where it sits."],
-    ['text', 'p-text', 'Text and fonts', 'fa-font', 'chat', "The theme's fonts everywhere (headings, messages, menus), and how message text, dialogue and actions look. Names use the heading font unless Names picks its own."],
+    ['names', 'p-names', 'Names', 'fa-signature', 'chat', "Only the speaker's name on each message: its lettering (font, size, capitals, glow, underline), any name plate, and where it sits. Text and fonts never changes it."],
+    ['text', 'p-text', 'Text and fonts', 'fa-font', 'chat', "Everything but the names: the fonts for headings, messages and menus, and how message text, dialogue and actions look. The speaker's name is set under Names."],
     ['breaks', 'p-breaks', 'Scene breaks', 'fa-minus', 'chat', 'The rule between scenes.'],
     ['comp', 'p-comp', 'Typing box', 'fa-keyboard', 'chat', 'Where you type, and its buttons.'],
     ['pan', 'p-pan', 'Panels', 'fa-window-maximize', 'around', "SillyTavern's settings panels, lists and pop-ups."],
@@ -433,8 +434,8 @@ function messagesPage() {
           ${pSeg('pcard.phone', 'Phones', 'Flat puts the details on the name line and the buttons in a bar under the text', PCARD_PHONES)}
           <p class="lrt-note">To put the details in the band: Characters → Details → Where they sit → On the portrait card's picture. Every arrangement and shape works there, and Labelled list shows each with its name.</p>`)}
         ${sub('Lore used')}
-        <p class="lrt-note">For every theme: switching themes keeps the chips as they are.</p>
-        ${gToggle('lore.lore', 'Lore used under each reply', 'Chips naming the lorebook entries that went into the reply; a chip opens the entry in Lorekeeper. Lorekeeper 2.4.0 records them, for replies written from now on. Works with any layout, not only the card')}
+        <p class="lrt-note">On or off for each theme (on for your computer theme, off for your phone theme, say). How the chips look is shared by every theme.</p>
+        ${pToggle('pcard.loreShow', 'Lore used under each reply', 'Chips naming the lorebook entries that went into the reply; a chip opens the entry in Lorekeeper. Lorekeeper 2.4.0 records them, for replies written from now on. Works with any layout, not only the card')}
         ${when('$lore=on', `
           ${item('Chips shown', 'The rest wait behind "+N more", which opens them all. 0 shows every one', range('data-g="lore.loreMax"', 0, 30, 1))}
           ${gSeg('lore.loreAlways', 'Always-on entries', 'Entries that go into every reply', LORE_ALWAYS)}
@@ -443,9 +444,9 @@ function messagesPage() {
           ${gSeg('lore.loreGroup', 'Order', 'Grouped: each lorebook\'s name, then its entries', LORE_GROUP)}
           ${item('Lorebooks left out', 'Click a lorebook to hide its chips (struck through: hidden). Lists the lorebooks this chat\'s replies used, then the rest', '<div class="lrt-lorehide" id="lrt-lorehide" role="group" aria-label="Lorebooks left out"></div>')}`)}`, { icon: 'fa-id-badge' })}
       ${section('decor', 'Decorations', `
-        <p class="lrt-note">Ornaments for any style, in the theme's colours. Parchment's filigree is a Corner ornament below; its fleurons are under Names, and its gilded chat bars under Typing box.</p>
+        <p class="lrt-note">Ornaments for any style, in the theme's colours. Filigree is a Corner ornament below; the fleurons are under Names, and the parchment writing field under Typing box.</p>
         <div>
-          ${toggle('lrt-ornate', "Parchment's gilding", "Only on Parchment's own parts (its message box, names, typing box, rail and menus): gilded lines, filigree and fleurons drawn into the paper")}
+          ${toggle('lrt-ornate', 'Gilded trim on torn parchment', 'Only where the Torn parchment styles are used (message box, names, typing box, rail and menus): gilded lines, filigree and fleurons drawn into the paper')}
           ${sub('Corner ornaments')}
           ${pSeg('onbox.orn', 'Corners', 'A small drawing in each corner of the message box, in any style', ORN_KINDS, { grid: true })}
           ${when('onbox.orn=filigree', '<p class="lrt-note">Parchment\'s gold filigree, in the theme\'s accent. Not on a box drawn by a brought-in style, a box on the speaker\'s edge, or chats without a box.</p>')}
@@ -546,13 +547,17 @@ function messagesPage() {
             ${pRange('breaks.size', 'Ornament size', 'Relative to the message text', .6, 3, .1)}`)}
           ${pColour('breaks.color', 'Colour', 'Leave empty for the theme default')}
           ${pRange('breaks.thick', 'Line thickness', 'In pixels', 1, 6, 1)}
-          ${pRange('breaks.width', 'Width', 'Of the message', 10, 100, 5)}
+          ${pSeg('breaks.width', 'Length', 'How much of the message it spans', BREAK_LENGTHS.slice(1))}
+          ${pRange('breaks.width', 'Exact length', 'Of the message, in %', 10, 100, 5)}
           ${pRange('breaks.space', 'Space around it', 'Above and below, in lines', .2, 4, .1)}`)}
+        ${when('$hrown=yes', `
+          ${pSeg('breaks.dWidth', 'Length', 'How much of the message it spans. Own: as the drawing comes', BREAK_LENGTHS)}
+          ${pRange('breaks.dWidth', 'Exact length', 'Of the message, in %. 0: the drawing\'s own', 0, 100, 5)}`)}
+        ${pSeg('breaks.align', 'Sits', 'Left, centre or right of the message. Shows when the break is shorter than the message', BREAK_ALIGNS)}
         ${when('$hrdraw=yes', `
-          <p class="lrt-note">A brought-in drawing keeps its shape. At 0 (or empty) each of these is the drawing's own.</p>
-          ${when('$hrsize=yes', `
-            ${pRange('breaks.dWidth', 'Width', 'Of the message. 0: the drawing\'s own', 0, 100, 5)}
-            ${pRange('breaks.dSpace', 'Space around it', 'Above and below, in lines. 0: the drawing\'s own', 0, 4, .1)}`)}
+          <p class="lrt-note">A drawing keeps its shape. At 0 (or empty) each of these is the drawing's own.</p>
+          ${when('$hrsize=yes', pRange('breaks.dSpace', 'Space around it', 'Above and below, in lines. 0: the drawing\'s own', 0, 4, .1))}
+          ${when('$hrsize=no', '<p class="lrt-note">This drawing sits on its notebook page\'s ruled rows, so its length and space are the page\'s.</p>')}
           ${when('$hrcol=yes', pColour('breaks.dColor', 'Colour', 'Empty: the drawing\'s own colours'))}
           ${when('$hrcol=no', '<p class="lrt-note">This drawing is in colours of its own.</p>')}`)}
         ${sub('Context limit line')}
@@ -562,7 +567,7 @@ function messagesPage() {
           ${pRange('chat.ctxThick', 'Line thickness', '', 1, 8, 1)}`)}`, { icon: 'fa-grip-lines' })}
       ${section('composer', 'Typing box', `
         ${partFrom('comp', 'typing box')}
-        ${toggle('lrt-bars', 'Ornate chat bars', 'Parchment\'s gilded bars: a gilded Chat Top Bar and a parchment writing field with filigree corners and gold buttons, on any style')}
+        ${toggle('lrt-bars', 'Parchment writing field', 'A parchment field to type on, in a gilded frame with filigree corners and gold buttons, and a gilded Chat Top Bar. The Torn parchment style turns it on')}
         ${why('iface.composer', pSelect('iface.composer', 'Drawn from', 'The rows below, or a whole drawing from one of the styles (its buttons too)', COMPOSER_LIST))}
         ${when('$compdraw=yes', `
           <p class="lrt-note">A brought-in design keeps its own look and buttons. These change it; each starts as the design's own.</p>

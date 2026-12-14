@@ -132,6 +132,13 @@ export function compCss(p) {
         }
     };
     write(S, touched, false);
+    // 3.85: SillyTavern's chat column clips sideways, so a glow or shadow round the box was cut off at both ends.
+    // The box is set in from the sides by as much as the glow reaches (not on phones, where it runs edge to edge)
+    const glowy = c.shadow === 'glow' || c.shadow === 'strong' || (c.shadow === 'custom' && /glow|(^|,)\s*0 0 \d/.test(String(c.shadowCss || '')));
+    if (!barsOn(p) && glowy) {
+        const reach = c.shadow === 'custom' ? 12 : Math.round(num(c.shadowSize, 0, 80, 18) * (c.shadow === 'strong' ? 1.3 : 1));
+        if (reach > 0) out.push(`@media (min-width: 1001px) { html.lrt-on:not(#lrtx) #form_sheld { padding-left: ${Math.min(reach, 28)}px !important; padding-right: ${Math.min(reach, 28)}px !important; box-sizing: border-box !important; } }`);
+    }
     // the modern styles' phone layout: a full-width bar with square corners and only a top line
     if (modern && touched.some(g => g === 'border' || g === 'shape')) out.push(`@media (max-width: 1000px) { ${S} { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; } }`);
     write(PV, Object.keys(GROUPS), true);

@@ -296,3 +296,34 @@ html.lrt-on.lrt-pcenter.lrt-panel-open #character_popup {
     height: calc(100dvh - var(--lrt-c-top) - var(--lrt-c-bottom)) !important;
   }
 }
+
+/* 3.85: the brought-in styles' rails. Their own sheets only draw SillyTavern's top bar, so picking one of
+   them under Rail and menu left the rail as it was (the previous style's). Each rail takes its top bar's
+   fill and its line, on the side that faces the chat. */
+@media (min-width: 1001px) {
+  html.lrt-on.lrt-port-chrome:where(.lrt-menu-rail) #top-settings-holder { --lrt-rail-backdrop: none; }
+  :where(html.lrt-on.lrt-fin-chrome-comic.lrt-menu-rail) { --lrt-rail-fill: var(--ht-pop); --lrt-rail-line: var(--ht-stroke, 3px) solid var(--ht-ink); }
+  html.lrt-on.lrt-fin-chrome-comic:where(.lrt-menu-rail) #top-settings-holder { box-shadow: var(--ht-drop); }
+  :where(html.lrt-on.lrt-fin-chrome-cyberdeck.lrt-menu-rail) { --lrt-rail-fill: var(--deck-topbar); --lrt-rail-line: 1px solid var(--deck-line); }
+  html.lrt-on.lrt-fin-chrome-cyberdeck:where(.lrt-menu-rail) #top-settings-holder { box-shadow: 0 0 18px -6px var(--deck-primary); }
+  :where(html.lrt-on.lrt-fin-chrome-aphelion.lrt-menu-rail) { --lrt-rail-fill: var(--aph-bar-glass); --lrt-rail-line: 1px solid var(--aph-glass-edge); }
+  html.lrt-on.lrt-fin-chrome-aphelion:where(.lrt-menu-rail) #top-settings-holder { box-shadow: var(--aph-glass-bevel); }
+  :where(html.lrt-on.lrt-fin-chrome-grimoire.lrt-menu-rail) { --lrt-rail-fill: var(--grim-well-solid); --lrt-rail-line: 3px double var(--grim-gilt-dim); }
+  :where(html.lrt-on.lrt-fin-chrome-thornfield.lrt-menu-rail) { --lrt-rail-fill: var(--thorn-well-solid); --lrt-rail-line: 3px double var(--thorn-gilt-dim); }
+  :where(html.lrt-on.lrt-fin-chrome-mosaic.lrt-menu-rail) { --lrt-rail-fill: var(--mosaic-topbar); --lrt-rail-line: var(--mosaic-came-thin, 4px) solid color-mix(in srgb, var(--lrt-text) 30%, #000); }
+  html.lrt-on.lrt-fin-chrome-mosaic:where(.lrt-menu-rail) #top-settings-holder { box-shadow: var(--mosaic-shadow); }
+  :where(html.lrt-on.lrt-fin-chrome-journal.lrt-menu-rail) { --lrt-rail-fill: var(--journal-curtain); --lrt-rail-line: 1px solid var(--journal-edge); }
+  :where(html.lrt-on.lrt-fin-chrome-typewriter.lrt-menu-rail) { --lrt-rail-fill: var(--typewriter-grain) 0 0 / 240px 240px, var(--typewriter-paper); --lrt-rail-line: 1px solid var(--typewriter-line); }
+  html.lrt-on.lrt-port-chrome:where(.lrt-menu-rail) #top-settings-holder { background: var(--lrt-rail-fill) !important; }
+  html.lrt-on.lrt-port-chrome.lrt-rail-left:where(.lrt-menu-rail) #top-settings-holder { border-right: var(--lrt-rail-line) !important; }
+  html.lrt-on.lrt-port-chrome.lrt-rail-right:where(.lrt-menu-rail) #top-settings-holder { border-left: var(--lrt-rail-line) !important; }
+  html.lrt-on.lrt-port-chrome.lrt-rail-top:where(.lrt-menu-rail) #top-settings-holder { border-bottom: var(--lrt-rail-line) !important; }
+  html.lrt-on.lrt-port-chrome.lrt-rail-bottom:where(.lrt-menu-rail) #top-settings-holder { border-top: var(--lrt-rail-line) !important; }
+  /* the frosted layer behind the rail on its own compositing layer: Chrome could drop it for a frame while
+     something else repainted (pointing at a message's buttons), and the page showed through the rail */
+  html.lrt-modern:where(.lrt-menu-rail) #top-settings-holder::after { will-change: transform; transform: translateZ(0); }
+}
+/* 3.85: dark icons on Inked panel's yellow rail */
+@media (min-width: 1001px) {
+  html.lrt-on.lrt-fin-chrome-comic:where(.lrt-menu-rail) #top-settings-holder .drawer-icon:not(.openIcon) { color: var(--ht-ink); }
+}

@@ -65,7 +65,7 @@ html.lrt-fin-messages-ink body[data-generating] #chat .mes.last_mes[is_user="fal
     box-shadow: inset 0 0 0 1px var(--lrt-ink-rule);
     border-radius: 999px;
   }
-  html.lrt-fin-panels-ink:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
+  html.lrt-fin-chrome-ink:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
     background: var(--lrt-surface-2);
     box-shadow: inset 2px 0 0 var(--lrt-accent);
   }
@@ -84,6 +84,8 @@ html.lrt-fin-composer-ink #send_form {
 }
 html.lrt-fin-composer-ink #send_textarea { background: transparent; }
 html.lrt-fin-composer-ink #send_but { color: var(--lrt-accent); box-shadow: none; }
+/* 3.85: a glyph in the accent, so no accent fill under it (Modern's filled send button made it a blank circle) */
+html.lrt-fin-composer-ink:not(#lrtx) #send_but { background: none; box-shadow: none; }
 html.lrt-fin-composer-ink #extensionTopBar { background: var(--lrt-surface); border-bottom: 1px solid var(--lrt-ink-rule); backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* ---------- Panels: plain sheets with ruled headings ---------- */

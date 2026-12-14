@@ -23,8 +23,9 @@ const NAMES = {
         thornfield: 'Gilt and damask panels', mosaic: 'Leaded-glass panels', journal: 'Notebook panels', typewriter: 'Typed paper panels',
     },
     icons: {
-        comic: 'Bold inked icons', cyberdeck: 'Neon terminal icons', aphelion: 'Thin satin icons', grimoire: 'Engraved gilt icons',
-        thornfield: 'Ornate gilt icons', mosaic: 'Leaded-glass icons', journal: 'Hand-drawn icons', typewriter: 'Typed icons',
+        // 3.85: what each set is drawn from (each is a fixed list of about 130 of SillyTavern's icons)
+        comic: 'Heavy outlines (Lucide, thick stroke)', cyberdeck: 'Square glyphs (Carbon)', aphelion: 'Medium outlines (Tabler)', grimoire: 'Fine outlines, with moon, candle and quill (Lucide)',
+        thornfield: 'Fine outlines, with rose, mask and candle (Lucide)', mosaic: 'Two-tone glyphs (Phosphor Duotone)', journal: 'Wobbly hand-drawn outlines', typewriter: 'Fine outlines, inked and worn (Lucide)',
     },
     // 3.17 (step 6): the message itself, its text, the message box and the thinking block
     layout: {

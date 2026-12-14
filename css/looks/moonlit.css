@@ -29,7 +29,7 @@ html.lrt-fin-messages-moonlit #chat .mes_text em { color: var(--lrt-em); }
     box-shadow: 0 0 0 1px var(--lrt-line-strong), 0 0 18px color-mix(in srgb, var(--lrt-accent) 25%, transparent);
     border-radius: 999px;
   }
-  html.lrt-fin-panels-moonlit:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
+  html.lrt-fin-chrome-moonlit:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
     background: var(--lrt-surface-2);
     box-shadow: inset 0 0 0 1px var(--lrt-line-strong);
   }

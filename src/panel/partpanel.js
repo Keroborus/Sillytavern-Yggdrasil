@@ -294,8 +294,8 @@ export function bindParts() {
             if (['portrait', 'letter'].includes(v) && isFamily('avatar', pieceOf(p, 'avatar'))) { A.setFrame(p, ''); toastr.info('Frame from a style taken off: it only draws its own picture.'); }
             p.chat.avatar = v === 'picture' && p.chat.avatar === 'own' && isFamily('avatar', pieceOf(p, 'avatar')) ? 'own' : v;
         } else {
-            const keys = path.split('.'), last = keys.pop();
-            keys.reduce((o, k) => (o[k] ??= {}), p)[last] = v;
+            const keys = path.split('.'), last = keys.pop(), o = keys.reduce((o, k) => (o[k] ??= {}), p);
+            o[last] = typeof o[last] === 'number' && v !== '' && Number.isFinite(Number(v)) ? Number(v) : v;   // 3.85: a row of lengths keeps a number
         }
         partChanged(path);
     });

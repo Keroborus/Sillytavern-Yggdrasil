@@ -633,6 +633,8 @@ html.lrt-cz-open body { overflow: hidden; }
 .lrt-pp-now b { font-size: 1.15em; line-height: 1.3; }
 .lrt-pp-now em { font-style: normal; font-size: .85em; line-height: 1.5; color: var(--u-muted); }
 .lrt-pp-now .lrt-gal-acts { margin-top: 6px; }
+.lrt-pp-now .lrt-pp-help { margin: 2px 0 0; font-size: .82em; line-height: 1.5; color: var(--u-muted); }
+.lrt-pp-now .lrt-pp-help b { font-size: 1em; font-weight: 600; color: var(--u-text, inherit); }
 #lrt-body.lrt-cz-partpg .lrt-cz-stage { grid-area: stage; order: 0; height: auto; margin: 16px 24px 24px 16px; position: relative; }
 #lrt-body.lrt-cz-partpg .lrt-cz-col { grid-area: col; display: flex; flex-direction: column; min-width: 0; min-height: 0; max-width: none; border-right: 0; margin: 12px 0 0 24px; }
 #lrt-body.lrt-cz-partpg .lrt-cz-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 4px 24px 0; }

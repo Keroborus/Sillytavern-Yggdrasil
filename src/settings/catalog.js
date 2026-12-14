@@ -112,7 +112,17 @@ const BOX_NAMES = {
     moonlit: ['Speaker stripe', "Soft night glass with a thick line in the speaker's colour down the avatar side"],
     tavern: ['Charcoal bubble', 'Solid charcoal bubbles with rounded corners'],
 };
-const NAMED = { avatar: AVATAR_NAMES, names: NAME_NAMES, box: BOX_NAMES };
+// 3.85: the typing box's Torn parchment is the parchment writing field in its gilded frame
+const COMP_NAMES = { asgard: ['Torn parchment', 'A parchment field to type on, in a gilded frame with filigree corners'] };
+// 3.85: the panels as each look's sheet really draws them (Parchment's panels aren't parchment: they are the
+// plain panel with engraved headings; Library's are big rounded corners)
+const PAN_NAMES = {
+    asgard: ['Engraved headings', 'The plain panel, with spaced capital headings in the heading font'],
+    tome: ['Rounded sheet', 'A thin line, big rounded corners and book-face headings'],
+};
+const NAMED = { avatar: AVATAR_NAMES, names: NAME_NAMES, box: BOX_NAMES, comp: COMP_NAMES, pan: PAN_NAMES };
+// looks whose sheet draws no panels of their own: their panels are Plain's, so they share its card
+const PAN_PLAIN = ['moonlit', 'tavern'];
 /** [name, description] for a built-in style of a part */
 export function builtInName(part, id) {
     return NAMED[part]?.[id] || MADE_OF[id] || [lookName(id), ''];
@@ -132,7 +142,7 @@ export function builtIns() {
             // 3.83: the typing box, panels and rail of each of Yggdrasil's looks are drawn by that look's own sheet
             // (registry.js partsOf follows comp.from, pan.from and finish.chrome), so their rows match but they
             // look different: each keeps its card. The brought-in looks' page and rail are theirs too.
-            if (from && (OWN_LOOKS.includes(from) ? NO_FOLD.has(part) : part === 'bar')) key += '|' + from;
+            if (from && (OWN_LOOKS.includes(from) ? NO_FOLD.has(part) && !(part === 'pan' && PAN_PLAIN.includes(from)) : part === 'bar')) key += '|' + from;
             if (seen.has(key)) { seen.get(key).sameAs.push(id); return; }
             const e = { id, name, from, desc, sameAs: [], look: from ? lookName(from) : '' };
             seen.set(key, e); out.push(e);

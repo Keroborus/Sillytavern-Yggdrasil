@@ -49,9 +49,13 @@ html.lrt-on .lrt-wsp:not(.pinnedOpen) {
     overflow-x: hidden !important;
     overflow-y: auto !important;
     border-radius: var(--lrt-radius-xl, 16px) !important;
-    border: 1px solid var(--lrt-line-strong, var(--SmartThemeBorderColor)) !important;
-    box-shadow: 0 24px 60px rgb(0 0 0 / .5) !important;
     z-index: 3003 !important;
+  }
+  /* 3.85: the frame's line and shadow give way to the panel style's (Panels): they were forced, so every
+     panel style looked the same in the Wide and Workspace looks */
+  :where(html.lrt-on #top-settings-holder .drawer-content.lrt-wsp.openDrawer:not(.pinnedOpen)) {
+    border: 1px solid var(--lrt-line-strong, var(--SmartThemeBorderColor));
+    box-shadow: 0 24px 60px rgb(0 0 0 / .5);
   }
   /* the AI Response panel scrolls inside its own box: the title bar sits above it */
   html.lrt-on #top-settings-holder #left-nav-panel.lrt-wsp.openDrawer:not(.pinnedOpen):not(#lrt-none):not(#lrt-none2) {

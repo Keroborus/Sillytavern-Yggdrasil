@@ -185,7 +185,7 @@ const REST_NOTE = {
 };
 const picked = (p, part) => p.picks?.[part] || ROW_PARTS[part].fromOf(p);
 const originOf = (s, part, id) => {
-    if (!id?.startsWith?.('my:')) { const e = builtIns()[part]?.find(x => x.id === id || x.sameAs.includes(id)); return e?.from ? 'from ' + lookName(e.from) : 'built in'; }
+    if (!id?.startsWith?.('my:')) return builtIns()[part]?.find(x => x.id === id || x.sameAs.includes(id))?.desc || '';   // 3.85: what it is, not where it came from
     const st = s[ROW_PARTS[part].key]?.[id.slice(3)];
     if (!st) return 'yours';
     return st.owner ? `this theme's own${st.base ? ', from ' + styleLabel(s, part, st.base) : ''}` : 'yours';
@@ -207,7 +207,7 @@ function selectChoices(part) {
     for (const o of sel.options) {
         if (o.disabled || !o.value && part !== 'colours' && part !== 'text') continue;
         if (!o.value) continue;
-        const e = { id: o.value, name: o.textContent.replace(/ \(changed\)$/, ''), note: o.parentElement?.tagName === 'OPTGROUP' ? o.parentElement.label : '' };
+        const e = { id: o.value, name: o.textContent.replace(/ \(changed\)$/, ''), note: o.parentElement?.tagName === 'OPTGROUP' && !['Ready-made', 'Yours'].includes(o.parentElement.label) ? o.parentElement.label : '' };
         (mineKeys[o.value] ? mine : built).push(e);
     }
     return { sel, cur: sel.value, mine, built };
@@ -286,11 +286,11 @@ function inUse(s, p, part) {
         const id = picked(p, part);
         return { id, name: styleLabel(s, part, id), origin: originOf(s, part, id), thumb: thumb(part, id), n: ROW_PARTS[part].changed(p).length, rest: restOf(p, part) };
     }
-    if (part === 'breaks') { const id = breakOf(p); return { id, name: breakName(id), origin: id ? 'built in' : 'set on the rows', thumb: choiceThumb(part, id), n: 0, rest: '' }; }
+    if (part === 'breaks') { const id = breakOf(p); return { id, name: breakName(id), origin: id ? BREAKS.find(([k]) => k === id)?.[2] || '' : 'set on the rows', thumb: choiceThumb(part, id), n: 0, rest: '' }; }
     const c = selectChoices(part), e = [...c.mine, ...c.built].find(x => x.id === c.cur);
     const own = { text: "This theme's own fonts", colours: "This theme's own colours" }[part];
     if (part === 'icons') { const e2 = [...c.mine, ...c.built].find(x => x.id === c.cur); return { id: c.cur, name: e2?.name || '—', origin: 'for every theme, saved as you pick (not part of a theme)', thumb: choiceThumb(part, c.cur), n: 0, rest: '' }; }
-    return { id: c.cur, name: e?.name || own || '—', origin: c.mine.some(x => x.id === c.cur) ? 'yours' : e?.note || (e ? 'built in' : 'changed from its set'), thumb: choiceThumb(part, c.cur), n: 0, rest: '' };
+    return { id: c.cur, name: e?.name || own || '—', origin: c.mine.some(x => x.id === c.cur) ? 'yours' : e?.note || (e ? '' : 'changed from its set'), thumb: choiceThumb(part, c.cur), n: 0, rest: '' };
 }
 function renderHome(s, p) {
     const box = $id('lrt-home');
@@ -299,13 +299,13 @@ function renderHome(s, p) {
         const u = inUse(s, p, part);
         return `<button type="button" class="lrt-hc${u.rest ? ' is-resting' : ''}" data-goto="${pg}"${u.rest ? ` title="${esc(REST_NOTE[u.rest])}"` : ''}>
           <span class="lrt-hc-thumb">${u.thumb}</span>
-          <span class="lrt-hc-meta"><small>${esc(name)}</small><b>${esc(u.name)}</b><em>${u.rest ? `<i class="fa-solid fa-moon"></i> resting: ${u.rest === 'pcard' ? 'the portrait card is on' : 'a brought-in design is on'}` : esc(u.origin) + (u.n ? ` · ${u.n} changed` : '')}</em></span></button>`;
+          <span class="lrt-hc-meta"><small>${esc(name)}</small><b>${esc(u.name)}</b><em>${u.rest ? `<i class="fa-solid fa-moon"></i> resting: ${u.rest === 'pcard' ? 'the portrait card is on' : 'a brought-in design is on'}` : esc(u.origin) + (u.n ? `${u.origin ? ' · ' : ''}${u.n} changed` : '')}</em></span></button>`;
     }).join('');
     const html = `<div class="lrt-home-head"><h2>${esc(p.name)} is using</h2><span>Click a part to pick another style for it, or make your own.</span></div>
       <div class="lrt-hcs">${cards}
         <button type="button" class="lrt-hc lrt-hc-save" data-goto="themes"><span class="lrt-hc-meta"><b>Save these picks as a theme</b><em>Saves one pick per part, with the colours and fonts, as a theme you can switch to, share or export.</em></span></button>
       </div>
-      <p class="lrt-note">"from Glass" means a built-in style taken from that look. "yours" means a style you saved. Each part's detailed rows are on its page, under Edit rows.</p>`;
+      <p class="lrt-note">"yours" means a style you saved. Each part's detailed rows are on its page, under Edit rows.</p>`;
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
 }
 function card(part, e, cur, s) {
@@ -324,17 +324,23 @@ function renderGallery(el, s, p) {
     const part = el.dataset.part, id = effectiveId(), u = inUse(s, p, part);
     let mine, built, cur = u.id;
     if (ROWS.has(part)) {
-        mine = yours(s, part, true).filter(y => !y.owner || y.owner === id).map(y => ({ id: y.id, name: y.name, note: y.owner ? "this theme's own" : 'yours' }));
-        built = builtIns()[part].map(e => ({ id: e.id, name: e.name, note: e.desc || 'built in', tip: e.from ? `From ${[e.from, ...e.sameAs].map(lookName).join(', ')}` : '' }));
+        // 3.85: a style saved twice with the same name and the same rows shows once
+        const lib = s[ROW_PARTS[part].key] || {}, seen = new Set();
+        mine = yours(s, part, true).filter(y => !y.owner || y.owner === id).filter(y => {
+            if (y.id === cur) return true;
+            const sig = y.name + '|' + JSON.stringify(lib[y.id.slice(3)]?.preset || {});
+            if (seen.has(sig)) return false;
+            seen.add(sig); return true;
+        }).map(y => ({ id: y.id, name: y.name, note: y.owner ? "this theme's own" : 'yours' }));
+        built = builtIns()[part].map(e => ({ id: e.id, name: e.name, note: e.desc || '' }));
         if (!cur.startsWith('my:') && !built.some(e => e.id === cur)) cur = builtIns()[part].find(b => b.sameAs.includes(cur))?.id || cur;
     } else ({ mine, built } = selectChoices(part));
     if (el.closest('.lrt-tab-panel') && !el.closest('.lrt-tab-panel').hidden) renderTop(el, s, p, u);
     const html = `
       ${u.rest ? `<div class="lrt-gal-rest"><i class="fa-solid fa-moon"></i><span>${esc(REST_NOTE[u.rest])}</span>${u.rest === 'pcard' ? '<button type="button" class="menu_button lrt-cz-tool" data-pcardoff="1">Turn the portrait card off</button>' : '<button type="button" class="menu_button lrt-cz-tool" data-goto="p-box|box">Go to Design</button>'}</div>` : ''}
       ${mine.length ? `<div class="lrt-gal-row"><h4 class="lrt-gal-h">Current</h4><span>${mine.length} style${mine.length === 1 ? '' : 's'}</span></div><div class="lrt-scs">${mine.map(e => card(part, e, cur, s)).join('')}</div>` : ''}
-      <div class="lrt-gal-row"><h4 class="lrt-gal-h">Built in</h4><span>${{ box: 'one from each look that draws a box', text: 'font sets', colours: 'palettes', breaks: 'every look\'s scene break', bg: 'scenes', icons: 'icon sets' }[part] || 'one from each look'}</span></div>
-      <div class="lrt-scs">${built.map(e => card(part, e, cur, s)).join('')}</div>
-      <p class="lrt-note">${ROWS.has(part) ? 'Point at a style to try it in the preview and your chat; click to use it. ' : 'Click to use it. '}Edit rows opens this part's detailed settings beside the preview.</p>`;
+      <div class="lrt-gal-row"><h4 class="lrt-gal-h">Styles</h4><span>${built.length} ${{ text: 'font sets', colours: 'palettes', breaks: 'scene breaks', bg: 'scenes', icons: 'icon sets' }[part] || 'to pick from'}</span></div>
+      <div class="lrt-scs">${built.map(e => card(part, e, cur, s)).join('')}</div>`;
     if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
 }
 // the part page's title row (above the preview) and its In use block (beside it), as the mockup
@@ -347,11 +353,12 @@ function renderTop(el, s, p, u) {
         ${canNew ? `<button type="button" class="menu_button lrt-cz-tool lrt-pp-new" data-newstyle="${part}" title="${ROWS.has(part) ? 'A new style of your own, starting from the one in use, and open its rows' : 'Save the one in use as your own, to use on any theme'}"><i class="fa-solid fa-plus"></i>New style</button>` : ''}`);
     const changed = u.n ? `${u.n} row${u.n === 1 ? '' : 's'} changed from ${esc(styleLabel(s, part, ROW_PARTS[part].fromOf(p)))}. ` : '';
     put($id('lrt-pp-now'), `<small>In use</small><b>${esc(u.name)}</b>
-        <em>${esc(u.origin)}. ${changed}${ROWS.has(part) && !u.n && !String(u.id).startsWith('my:') ? 'Change any row and it becomes your own style.' : ''}</em>
+        <em>${u.origin ? esc(u.origin) + '. ' : ''}${changed}${ROWS.has(part) && !u.n && !String(u.id).startsWith('my:') ? 'Change any row and it becomes your own style.' : ''}</em>
         <span class="lrt-gal-acts">
           <button type="button" class="menu_button lrt-cz-tool${editing ? ' is-on' : ''}" data-rows="1" aria-expanded="${!!editing}"><i class="fa-solid fa-sliders"></i>${editing ? 'Done' : 'Edit rows'}</button>
           ${ROWS.has(part) ? `<button type="button" class="menu_button lrt-cz-tool" data-keep="${part}" title="Keep the ${esc(PART_NAME[part].toLowerCase())} as it is now as a style of your own, to use on any theme"><i class="fa-solid fa-copy"></i>Duplicate</button>` : ''}
-        </span>`);
+        </span>
+        <p class="lrt-pp-help">${ROWS.has(part) || TRY_SET[part] ? 'Point at a style below to try it; click it to use it.' : 'Click a style below to use it.'} <b>Edit rows</b> lets you change this part setting by setting (its font, colours, size and so on).</p>`);
     renderEdTools(el.closest('.lrt-tab-panel'));
     put($id('lrt-ed-bar'), `<button type="button" class="menu_button lrt-cz-tool lrt-ed-done" data-rows="1" title="Back to the styles for the ${esc(PART_NAME[part].toLowerCase())}"><i class="fa-solid fa-arrow-left"></i>Back to styles</button>
         <span><small>Editing</small><b title="${esc(u.name)}">${esc(u.name)}</b></span><span class="lrt-pp-sp"></span>
@@ -533,7 +540,7 @@ function restoreTry() {
 // 3.84.7: pointing at a font set, palette, scene break, scene or icon set tries it too (as the row parts do)
 const setIn = (o, path, v) => { const ks = path.split('.'); let t = o; for (const k of ks.slice(0, -1)) t = t[k] ??= {}; t[ks.at(-1)] = v; };
 const TRY_SET = {
-    text: (p, id) => { const f = store().fontSets?.[id] || BUILTIN_FONT_SETS[id]; if (!f) return; p.urls ??= {}; for (const k of FONT_SET_KEYS) p.urls[k] = f[k] || ''; p.fontSet = id; },
+    text: (p, id) => { const f = store().fontSets?.[id] || BUILTIN_FONT_SETS[id]; if (!f) return; p.urls ??= {}; if (p.names && !p.names.font && p.urls.headingFont) p.names.font = p.urls.headingFont; for (const k of FONT_SET_KEYS) p.urls[k] = f[k] || ''; p.fontSet = id; },
     colours: (p, id) => {
         const pal = store().palettes?.[id] || BUILTIN_PALETTES[id]; if (!pal) return;
         const kept = Object.fromEntries(['paper', 'head', 'chatText', 'userText', 'userQuote', 'userEm'].filter(k => p.colors?.[k] && !pal.colors?.[k]).map(k => [k, p.colors[k]]));

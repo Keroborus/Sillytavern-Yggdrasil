@@ -48,8 +48,11 @@ export function migrateLore(s) {
     if (!Array.isArray(lore.loreHide)) lore.loreHide = [];
     s.ui.lore = lore;
 }
-export function migratePcard(p) {
+export function migratePcard(p, loreOn = false) {
     p.pcard = { ...PCARD_DEFAULTS, ...(p.pcard || {}) };
+    // 3.85.1: whether the Lore used chips show is the theme's again (how they look stays shared, ui().lore).
+    // Each theme starts from the shared switch as it was.
+    if (typeof p.pcard.loreShow !== 'boolean') p.pcard.loreShow = !!loreOn;
     if (!Array.isArray(p.pcard.loreHide)) p.pcard.loreHide = [];
     return p;
 }

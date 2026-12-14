@@ -42,7 +42,7 @@ html.lrt-still body[data-generating] #chat .mes .lrt-shape { animation: none !im
     box-shadow: 0 0 16px var(--ns-glow);
   }
 }
-html.lrt-fin-panels-stream #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+html.lrt-fin-chrome-stream #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
 
 /* ---------- Panels ---------- */
 html.lrt-fin-panels-stream.lrt-panels .drawer-content { border: 1px solid var(--ns-line); box-shadow: 0 0 24px -8px var(--ns-glow), var(--lrt-shadow); }

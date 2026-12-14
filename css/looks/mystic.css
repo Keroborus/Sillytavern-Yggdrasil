@@ -72,6 +72,8 @@ html.lrt-fin-composer-mystic #send_textarea { background: transparent; }
 html.lrt-fin-composer-mystic #send_but,
 html.lrt-fin-composer-mystic #mes_continue,
 html.lrt-fin-composer-mystic #mes_stop { color: var(--lrt-accent); }
+/* 3.85: a glyph in the accent, so no accent fill under it (Modern's filled send button made it a blank circle) */
+html.lrt-fin-composer-mystic:not(#lrtx) #send_but { background: none; box-shadow: none; }
 html.lrt-fin-composer-mystic.lrt-fx #send_but { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lrt-accent) 55%, transparent)); }
 html.lrt-fin-composer-mystic #extensionTopBar { border-color: var(--my-line); }
 
@@ -85,10 +87,10 @@ html.lrt-fin-composer-mystic #extensionTopBar { border-color: var(--my-line); }
     border-radius: 999px;
     box-shadow: 0 0 0 1px var(--my-line-strong), 0 0 0 5px color-mix(in srgb, var(--lrt-accent) 8%, transparent), 0 0 18px color-mix(in srgb, var(--lrt-accent) 25%, transparent);
   }
-  html.lrt-fin-panels-mystic:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle { border-radius: 999px; }
-  html.lrt-fin-panels-mystic:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { background: transparent; box-shadow: inset 0 0 0 1px var(--lrt-accent), 0 0 14px color-mix(in srgb, var(--lrt-accent) 30%, transparent); }
+  html.lrt-fin-chrome-mystic:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle { border-radius: 999px; }
+  html.lrt-fin-chrome-mystic:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) { background: transparent; box-shadow: inset 0 0 0 1px var(--lrt-accent), 0 0 14px color-mix(in srgb, var(--lrt-accent) 30%, transparent); }
 }
-html.lrt-fin-panels-mystic #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+html.lrt-fin-chrome-mystic #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
 @media (max-width: 1000px) {
   html.lrt-fin-chrome-mystic #top-bar { border-bottom: 1px solid var(--my-line); }
 }

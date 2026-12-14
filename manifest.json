@@ -6,7 +6,7 @@
     "optional": [],
     "js": "dist/bundle/ygg.js",
     "author": "Personal",
-    "version": "3.84.9",
+    "version": "3.85.1",
     "license": "MIT",
     "homepage": "",
     "auto_update": false

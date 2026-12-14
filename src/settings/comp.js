@@ -88,8 +88,8 @@ export const compArea = p => {
 };
 /** What a style's own sheet draws, as values (p: the theme, for Parchment's ornate details) */
 export const lookComp = (look, p) => ({ ...COMP_DEFAULTS, ...(isModern(p?.look ?? look) ? MODERN : {}), ...(OWN[look] || OWN.none), ...(look === 'asgard' && p?.ornate ? OWN.asgardOrnate : {}), from: '' });
-/** Parchment's ornate chat bars (Messages → Decorations) draw the box's fill, border, corners and shadow */
-export const barsOn = p => !!(p?.ornate && p?.bars);
+/** The parchment writing field (Typing box) draws the box's fill, border, corners and shadow. 3.85: on its own, not with the ornate details */
+export const barsOn = p => p?.bars === true;
 export function presetOf(id, p) {
     if (id && id.startsWith('my:')) { const m = myCompStyles()[id.slice(3)]; if (m?.preset) return { design: m.preset.design || 'values', comp: { ...COMP_DEFAULTS, ...m.preset.comp, from: '' } }; }
     if (PORT_LOOKS.includes(id)) return { design: 'look', comp: lookComp('none', p) };
@@ -123,6 +123,8 @@ export function startFrom(p, id, keep) {
         writePath(p, path, v);
     }
     p.comp.from = id;
+    // 3.85: the Torn parchment card is the parchment writing field in its gilded frame; any other card takes it off
+    if (!keep && !String(id).startsWith('my:')) p.bars = id === 'asgard';
     return out;
 }
 
@@ -149,7 +151,7 @@ export function reasons(p) {
     // 3.76: these work over a brought-in design only
     for (const k of ['dFont', 'dRadius', 'dFill', 'dEdge']) r['comp.' + k] = '';
     if (art) return r;
-    const bars = barsOn(p) ? 'Ornate chat bars are on (Messages → Decorations): they draw this' : '';
+    const bars = barsOn(p) ? 'The parchment writing field is on (top of this page): it draws this' : '';
     if (bars) {
         for (const k of ['fill', 'fillHex', 'fillAlpha', 'blur', 'blurSize', 'border', 'line', 'thick', 'color', 'hex', 'alpha', 'sides', 'css', 'rounding', 'radius', 'round', 'shadow', 'shadowColor', 'shadowHex', 'shadowAlpha', 'shadowSize', 'shadowCss', 'focus']) r['comp.' + k] = bars;
         return r;

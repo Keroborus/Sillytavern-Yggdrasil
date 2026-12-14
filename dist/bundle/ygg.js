@@ -1,6 +1,6 @@
 // Yggdrasil: built from index.js and src/ by one bundler pass (one file to load instead of ~60). Edit the sources, not this file.
 
-// src/features/speedcheck.js
+// ../ygg/src/features/speedcheck.js
 var FLAG = "lrt-speedcheck";
 var LOG = "lrt-speedcheck-log";
 var STALL = 120;
@@ -825,7 +825,7 @@ try {
   console.warn("[Yggdrasil] speed check could not start", e);
 }
 
-// src/settings/device.js
+// ../ygg/src/settings/device.js
 var MENU_KEY = "lrt-menu";
 var MENU_MODES = ["top", "rail", "button"];
 var OLD_MODES = { auto: "rail" };
@@ -852,7 +852,7 @@ function setMenuMode(v) {
 var railOn = () => document.documentElement.classList.contains("lrt-menu-rail") && !isPhone();
 var BTN_POSITIONS = ["tr", "tl", "tc", "br", "bl", "bc", "mr", "ml"];
 
-// src/settings/ports.js
+// ../ygg/src/settings/ports.js
 var PORT_FINISHES = [["comic", "Comic", "A comic book: every message an inked panel lifted off newsprint, names in tilted caption boxes, speech lettered bold, a starburst behind a hovered portrait."], ["cyberdeck", "Cyberdeck", "Cyberpunk: cut-corner bubbles, a signal rail marking who speaks, neon edges that strike on hover and short glitch bursts."], ["aphelion", "Aphelion", "Deep space: satin message plates, holographic foil names that shift as they scroll, a thin lit ring round each portrait."], ["grimoire", "Grimoire", "A spellbook: a page of dark vellum with a gold vine in the margins, seal portraits whose scale turns on hover, a gold versal to open the story."], ["thornfield", "Thornfield", "Gothic romance: a dark papered column hung with gilt, cameo portraits where a briar and a rose climb the frame on hover, a rose for the scene break."], ["mosaic", "Mosaic", "Stained glass: messages in ribboned panes of coloured glass, the background seen through a leaded window, portraits in small rose windows."], ["journal", "Journal", "A handwritten notebook: every line on a ruled sheet, photos taped in the margin, your entries pasted on as notes."], ["typewriter", "Typewriter", "A typed manuscript: uneven ribbon ink, 66 characters to a line, clipped greyscale prints in the margin, a carbon copy for the thinking."]];
 var PORT_LOOKS = PORT_FINISHES.map(([id]) => id);
 var PORT_LITE = ["cyberdeck", "aphelion", "grimoire", "thornfield", "mosaic"];
@@ -925,7 +925,7 @@ var PORT_SCENES = [["halftone", "Halftone dots", "comic"], ["feed", "Neon lattic
 var PORT_PIECES = { "panels": [["comic", true], ["cyberdeck", true], ["aphelion", true], ["grimoire", true], ["thornfield", true], ["mosaic", true], ["journal", true], ["typewriter", true]], "icons": [["comic", true], ["cyberdeck", true], ["aphelion", true], ["grimoire", true], ["thornfield", true], ["mosaic", true], ["journal", true], ["typewriter", true]], "layout": [["comic", false], ["cyberdeck", true], ["aphelion", false], ["grimoire", true], ["thornfield", true], ["mosaic", false], ["journal", true], ["typewriter", false]], "text": [["comic", false], ["cyberdeck", false], ["aphelion", false], ["grimoire", false], ["thornfield", false], ["mosaic", false], ["journal", false], ["typewriter", false]], "thinking": [["comic", true], ["cyberdeck", true], ["aphelion", true], ["grimoire", true], ["thornfield", true], ["mosaic", true], ["journal", false], ["typewriter", false]], "composer": [["comic", true], ["cyberdeck", true], ["aphelion", true], ["grimoire", true], ["thornfield", true], ["mosaic", true], ["journal", true], ["typewriter", true]], "avatar": [["comic", true], ["cyberdeck", true], ["aphelion", true], ["grimoire", true], ["thornfield", true], ["mosaic", true], ["journal", true], ["typewriter", true]], "avhover": [["comic", true], ["cyberdeck", true], ["aphelion", true], ["grimoire", true], ["thornfield", true], ["mosaic", true], ["journal", true], ["typewriter", false]], "names": [["comic", false], ["cyberdeck", false], ["aphelion", false], ["grimoire", false], ["thornfield", false], ["mosaic", false], ["journal", false], ["typewriter", false]], "hr": [["comic", false], ["cyberdeck", false], ["aphelion", false], ["grimoire", false], ["thornfield", false], ["mosaic", false], ["journal", true], ["typewriter", true]], "mshover": [["cyberdeck", true], ["aphelion", false], ["mosaic", false]], "avtreat": [["typewriter", false]] };
 var PORT_PIECES_LITE = { "panels": ["cyberdeck", "aphelion"], "layout": ["cyberdeck"], "thinking": ["cyberdeck", "aphelion", "grimoire"], "composer": ["cyberdeck", "aphelion", "grimoire", "thornfield", "mosaic"], "avhover": ["cyberdeck", "aphelion", "grimoire", "thornfield", "mosaic"], "names": ["cyberdeck", "aphelion", "grimoire"], "mshover": ["cyberdeck"], "avatar": ["grimoire", "thornfield"] };
 
-// src/util/color.js
+// ../ygg/src/util/color.js
 function clamp01(n) {
   return Math.max(0, Math.min(255, Math.round(n)));
 }
@@ -983,7 +983,7 @@ function saturation(hex3) {
   return (max - min) / (1 - Math.abs(2 * l - 1));
 }
 
-// src/util/sanitize.js
+// ../ygg/src/util/sanitize.js
 var okColor = (v) => /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%/-]+\))$/i.test(String(v).trim()) ? String(v).trim() : null;
 var okFont = (v) => /^[\w\s,"'.-]+$/.test(String(v).trim()) ? String(v).trim() : "";
 function okUrl(v) {
@@ -1008,7 +1008,7 @@ var num = (v, lo, hi, d) => {
   return Math.max(lo, Math.min(hi, Number.isFinite(n) ? n : d));
 };
 
-// src/settings/pieces.js
+// ../ygg/src/settings/pieces.js
 var FINISHES = [
   ["asgard", "Parchment", "Aged paper with torn edges and gilded rules, on a dark field."],
   ["moonlit", "Moonlit", "Soft night glass: gentle blur, quiet surfaces, rounded corners."],
@@ -1651,6 +1651,38 @@ for (const [id, group, name2] of [
   ["library", "Extras", "Extras: Asgard Library"]
 ]) Object.assign(BUILTIN_PALETTES[id], { group, name: name2 });
 for (const [id, v] of Object.entries(PORT_PALETTES)) BUILTIN_PALETTES[id] ??= P(v.label, v.colors, v.family);
+var PAL_GROUPS = {
+  Gilded: "Gold leaf",
+  Moonlit: "Soft night",
+  Tavern: "Charcoal",
+  Holographic: "Cool tech",
+  Glass: "Frosted",
+  Ink: "Ink and paper",
+  "Control Panel": "Console",
+  "Amber Terminal": "Screen glow",
+  Mystic: "Deep jewel",
+  "Fantasy Quest": "Storybook",
+  Library: "Bookish",
+  "Gilded Gothic": "Gothic",
+  "Neon Stream": "Neon",
+  "Art Deco": "Deco",
+  Comic: "Bright print",
+  Cyberdeck: "Neon terminal",
+  Aphelion: "Deep space",
+  Grimoire: "Pigments",
+  Thornfield: "Wine and gilt",
+  Mosaic: "Gemstones",
+  Journal: "Notebook ink",
+  Typewriter: "Typed page"
+};
+var PAL_NAMES = { moonlit: "Grey and gold", thornfield: "Wine and gilt", typewriter: "Typed page", amber: "Amber", library: "Old Library" };
+for (const [id, v] of Object.entries(BUILTIN_PALETTES)) {
+  const g = PAL_GROUPS[v.group];
+  if (!g && !PAL_NAMES[id]) continue;
+  const tail = PAL_NAMES[id] || String(v.name).replace(/^[^:]*:\s*/, "");
+  v.group = g || v.group;
+  v.name = tail === v.group ? tail : `${v.group}: ${tail}`;
+}
 var FONT_CSS = {
   book: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap",
   noto: "https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&display=swap",
@@ -1707,13 +1739,30 @@ var BUILTIN_FONT_SETS = {
   artdeco: F("Deco: Limelight and Josefin Sans", FONT_CSS.artdeco, '"Limelight", Georgia, serif', '"Josefin Sans", system-ui, sans-serif', '"Josefin Sans", system-ui, sans-serif'),
   tome: F("Library: Cormorant Garamond and Inter", FONT_CSS.tome, '"Cormorant Garamond", Garamond, Georgia, serif', '"Inter", system-ui, sans-serif', '"Inter", system-ui, sans-serif')
 };
-for (const [id, [name2, css3, head, chat, ui2]] of Object.entries(PORT_FONT_SETS)) BUILTIN_FONT_SETS[id] ??= { ...F(name2, css3, head, chat, ui2), group: "CharredButter" };
+for (const [id, [name2, css3, head, chat, ui2]] of Object.entries(PORT_FONT_SETS)) BUILTIN_FONT_SETS[id] ??= F(name2, css3, head, chat, ui2);
+var FONT_NAMES = {
+  arcane: "Engraved",
+  quest: "Fantasy",
+  cathedral: "Gothic capitals",
+  stream: "Techno",
+  arcade: "Pixel",
+  tome: "Elegant serif",
+  comic: "Comic lettering",
+  cyberdeck: "Techno mono",
+  aphelion: "Wide sci-fi",
+  grimoire: "Spellbook",
+  thornfield: "Swash capitals",
+  mosaic: "Medieval",
+  reverie: "Gentle serif",
+  catppuccin: "Friendly rounded"
+};
+for (const [id, word] of Object.entries(FONT_NAMES)) if (BUILTIN_FONT_SETS[id]) BUILTIN_FONT_SETS[id].name = String(BUILTIN_FONT_SETS[id].name).replace(/^[^:]*:/, word + ":");
 var FONT_SET_KEYS = ["fontCss", "headingFont", "chatFont", "uiFont"];
 var LOOK_FONT_SET = { asgard: "book", moonlit: "noto", tavern: "inter", halcyon: "readout", glass: "soft", ink: "editorial", tva: "bureau", amber: "terminal", mystic: "arcane", quest: "quest", cathedral: "cathedral", stream: "stream", arcade: "arcade", artdeco: "artdeco", tome: "tome", ...Object.fromEntries(PORT_LOOKS.map((id) => [id, id])) };
 
-// src/settings/defaults.js
+// ../ygg/src/settings/defaults.js
 var MODULE = "yggdrasil";
-var VERSION = "3.84.9";
+var VERSION = "3.85.1";
 var FONTS = {
   asgard: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap",
   moonlit: "https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&display=swap",
@@ -1851,8 +1900,9 @@ var FONT_WEIGHTS = [["", "Theme default"], ["300", "Light"], ["400", "Regular"],
 var FONT_CASES = [["", "Theme default"], ["none", "As written"], ["uppercase", "UPPERCASE"], ["small-caps", "Small caps"], ["capitalize", "Capitalised"]];
 var FONT_STYLES = [["", "Theme default"], ["normal", "Upright"], ["italic", "Italic"]];
 var NAME_CASES = [["none", "As written"], ["uppercase", "UPPERCASE"], ["small-caps", "Small caps"], ["capitalize", "Capitalised"]];
-var BREAK_DEFAULTS = { style: "look", line: "solid", fade: false, orn: "none", glyph: "✦", color: "", width: 60, space: 1.4, thick: 1, size: 1, dWidth: 0, dSpace: 0, dColor: "" };
+var BREAK_DEFAULTS = { style: "look", line: "solid", fade: false, orn: "none", glyph: "✦", color: "", width: 60, space: 1.4, thick: 1, size: 1, dWidth: 0, dSpace: 0, dColor: "", align: "center" };
 var BREAK_LINES = [["none", "None"], ["solid", "Solid"], ["double", "Double"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["steps", "Deco steps"], ["ticks", "HUD ticks"], ["taper", "Tapered"]];
+var BREAK_LENGTHS = [["0", "Own"], ["100", "Full"], ["75", "¾"], ["50", "Half"], ["25", "¼"]];
 var BREAK_ORNS = [["none", "None"], ["one", "One in the middle"], ["three", "Three in a row"], ["dots", "With dots either side"]];
 var BREAK_STYLES = [
   ["look", "Theme default"],
@@ -1903,7 +1953,7 @@ var IF_POPUPS = [["follow", "Like the panels"], ["look", "Theme default"]];
 var IF_LISTS = [["look", "Theme default"], ["cards", "Cards"], ["lines", "Rows with a line between"], ["compact", "Compact: small pictures, no descriptions"]];
 var IF_SELECT = [["look", "Theme default"], ["accent", "Accent"], ["ink", "Inverted ink"], ["highlighter", "Highlighter yellow"]];
 var IF_FOCUS = [["look", "Theme default"], ["ring", "Accent ring"], ["glow", "Soft glow"], ["dashed", "Dashed outline"]];
-var ICON_SETS = [["fa", "The theme's own (Font Awesome, or a style's icons)"], ["lucide", "Lucide: clean outlines"], ["tabler", "Tabler: rounder outlines"], ["phosphor", "Phosphor: light and even"], ["phosphor-bold", "Phosphor Bold"], ["phosphor-duotone", "Phosphor Duotone: two tones"], ["phosphor-fill", "Phosphor Fill: solid shapes"]];
+var ICON_SETS = [["fa", "Font Awesome (or a brought-in style's own icons)"], ["lucide", "Lucide: clean outlines"], ["tabler", "Tabler: rounder outlines"], ["phosphor", "Phosphor: light and even"], ["phosphor-bold", "Phosphor Bold: heavier outlines"], ["phosphor-duotone", "Phosphor Duotone: two tones"], ["phosphor-fill", "Phosphor Fill: solid shapes"]];
 var ICON_AREAS = [["top", "Top bar and menu"], ["mes", "Message buttons"], ["comp", "Message box"], ["pan", "Panels, dialogs and notices"]];
 var ICON_DEFAULTS = { set: "fa", size: 1, top: true, mes: true, comp: true, pan: true, swaps: [], rail: {}, railFollow: true };
 var CORNER_DEFAULT = { mode: "look", tl: 12, tr: 12, br: 12, bl: 12, link: true, cut: false };
@@ -2521,11 +2571,11 @@ var DRAW_LEVELS = [["full", "Full: everything the theme draws"], ["balanced", "B
 var THINK_DFONTS = [["own", "The design's own"], ["message", "Message font"], ["mono", "Typewriter"]];
 var THINK_DITALICS = [["own", "The design's own"], ["on", "Italic"], ["off", "Upright"]];
 
-// src/st.js
+// ../ygg/src/st.js
 var ctx = () => SillyTavern.getContext();
 var save = () => ctx().saveSettingsDebounced();
 
-// src/settings/onbox.js
+// ../ygg/src/settings/onbox.js
 var ONBOX_DEFAULTS = {
   tab: "own",
   tabShape: "pill",
@@ -2558,7 +2608,7 @@ var TAB_FILLS = [["box", "As the box"], ["surface", "Surface"], ["tint", "Tint"]
 var TAB_BORDERS = [["none", "None"], ["line", "Line"], ["accent", "Accent"], ["custom", "Your own"]];
 var TAB_INKS = [["own", "Name's own"], ["text", "Text"], ["accent", "Accent"], ["dark", "Dark"], ["custom", "Your own"]];
 var TAB_SIDES = [["start", "Left"], ["center", "Centre"], ["end", "Right"], ["speaker", "Speaker's side"]];
-var ORN_KINDS = [["none", "None"], ["filigree", "Filigree (Parchment)"], ["deco", "Art Deco steps"], ["gothic", "Gothic tips"], ["hud", "HUD brackets"], ["vine", "Curl"], ["dot", "Diamond and dots"]];
+var ORN_KINDS = [["none", "None"], ["filigree", "Gilded filigree"], ["deco", "Art Deco steps"], ["gothic", "Gothic tips"], ["hud", "HUD brackets"], ["vine", "Curl"], ["dot", "Diamond and dots"]];
 var BOX_SHAPES = [["none", "Style's own"], ["banner", "Banner"], ["chamfer", "Cut corners"], ["notch", "HUD notch"], ["ticket", "Ticket"], ["pixel", "Pixel steps"], ["deco", "Deco notches"]];
 var SHAPE_LINES = [["none", "None"], ["single", "Single"], ["double", "Double"]];
 var ORN_COLORS = [["accent", "Accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["custom", "Your own"]];
@@ -2567,7 +2617,7 @@ function migrateOnbox(p) {
   return p;
 }
 
-// src/settings/registry.js
+// ../ygg/src/settings/registry.js
 var FAM = { comic: "Comic", cyberdeck: "Cyberdeck", aphelion: "Aphelion", grimoire: "Grimoire", thornfield: "Thornfield", mosaic: "Mosaic", journal: "Journal", typewriter: "Typewriter" };
 var NAMES = {
   // 3.18: a style's panels and settings screens, and its icon set
@@ -2582,14 +2632,15 @@ var NAMES = {
     typewriter: "Typed paper panels"
   },
   icons: {
-    comic: "Bold inked icons",
-    cyberdeck: "Neon terminal icons",
-    aphelion: "Thin satin icons",
-    grimoire: "Engraved gilt icons",
-    thornfield: "Ornate gilt icons",
-    mosaic: "Leaded-glass icons",
-    journal: "Hand-drawn icons",
-    typewriter: "Typed icons"
+    // 3.85: what each set is drawn from (each is a fixed list of about 130 of SillyTavern's icons)
+    comic: "Heavy outlines (Lucide, thick stroke)",
+    cyberdeck: "Square glyphs (Carbon)",
+    aphelion: "Medium outlines (Tabler)",
+    grimoire: "Fine outlines, with moon, candle and quill (Lucide)",
+    thornfield: "Fine outlines, with rose, mask and candle (Lucide)",
+    mosaic: "Two-tone glyphs (Phosphor Duotone)",
+    journal: "Wobbly hand-drawn outlines",
+    typewriter: "Fine outlines, inked and worn (Lucide)"
   },
   // 3.17 (step 6): the message itself, its text, the message box and the thinking block
   layout: {
@@ -2873,7 +2924,7 @@ var PIECE_CLASSES = Object.keys(PIECES).flatMap((pc) => [
   ...famList(pc).map(([id]) => `lrt-pc-${pc}-${id}`)
 ]);
 
-// src/settings/box.js
+// ../ygg/src/settings/box.js
 var BOX_DEFAULTS = {
   from: "",
   // the border round the box
@@ -3120,7 +3171,7 @@ function reasons(p, ctx4) {
   };
 }
 
-// src/settings/names.js
+// ../ygg/src/settings/names.js
 var lookFont = (id) => BUILTIN_FONT_SETS[LOOK_FONT_SET[id]]?.headingFont || "";
 var NAMES_VALUES = {
   font: "",
@@ -3260,7 +3311,7 @@ function reasons2(p, pieceOf2) {
   return r;
 }
 
-// src/settings/comp.js
+// ../ygg/src/settings/comp.js
 var COMP_DEFAULTS = {
   from: "",
   fill: "own",
@@ -3348,7 +3399,7 @@ var compArea = (p) => {
   return OWN_LOOKS.includes(p.look) ? p.look : "none";
 };
 var lookComp = (look, p) => ({ ...COMP_DEFAULTS, ...isModern(p?.look ?? look) ? MODERN : {}, ...OWN4[look] || OWN4.none, ...look === "asgard" && p?.ornate ? OWN4.asgardOrnate : {}, from: "" });
-var barsOn = (p) => !!(p?.ornate && p?.bars);
+var barsOn = (p) => p?.bars === true;
 function presetOf3(id, p) {
   if (id && id.startsWith("my:")) {
     const m = myCompStyles()[id.slice(3)];
@@ -3386,6 +3437,7 @@ function startFrom3(p, id, keep) {
     writePath3(p, path, v);
   }
   p.comp.from = id;
+  if (!keep && !String(id).startsWith("my:")) p.bars = id === "asgard";
   return out;
 }
 function migrateComp(p) {
@@ -3411,7 +3463,7 @@ function reasons3(p) {
   for (const k of KEYS2) r["comp." + k] = art;
   for (const k of ["dFont", "dRadius", "dFill", "dEdge"]) r["comp." + k] = "";
   if (art) return r;
-  const bars = barsOn(p) ? "Ornate chat bars are on (Messages → Decorations): they draw this" : "";
+  const bars = barsOn(p) ? "The parchment writing field is on (top of this page): it draws this" : "";
   if (bars) {
     for (const k of ["fill", "fillHex", "fillAlpha", "blur", "blurSize", "border", "line", "thick", "color", "hex", "alpha", "sides", "css", "rounding", "radius", "round", "shadow", "shadowColor", "shadowHex", "shadowAlpha", "shadowSize", "shadowCss", "focus"]) r["comp." + k] = bars;
     return r;
@@ -3432,7 +3484,7 @@ function reasons3(p) {
   return r;
 }
 
-// src/settings/pan.js
+// ../ygg/src/settings/pan.js
 var PAN_DEFAULTS = {
   from: "",
   fill: "own",
@@ -3575,7 +3627,7 @@ function reasons4(p) {
   return r;
 }
 
-// src/settings/bar.js
+// ../ygg/src/settings/bar.js
 var BAR_DEFAULTS = {
   from: "",
   fill: "own",
@@ -3703,7 +3755,7 @@ function reasons5(p) {
   return r;
 }
 
-// src/settings/picks.js
+// ../ygg/src/settings/picks.js
 var uidOf = () => "s" + Math.random().toString(36).slice(2, 8);
 var ROW_PARTS = {
   box: {
@@ -3898,7 +3950,7 @@ function adoptStyles(s, p, styles, newId) {
   }
 }
 
-// src/settings/avatar.js
+// ../ygg/src/settings/avatar.js
 var AV_DEFAULTS = {
   from: "",
   // the border round the picture
@@ -4172,7 +4224,7 @@ function lineChoices(p, pieceOf2) {
   return AV_LINES.map(([id, l]) => [id, l, cut && !["solid", "custom"].includes(id) || v.kind === "portrait" && id === "gradient"]);
 }
 
-// src/util/dom.js
+// ../ygg/src/util/dom.js
 function svgUrl(svg2) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg2)}")`;
 }
@@ -4190,7 +4242,7 @@ function removeEl(id) {
 }
 var esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-// src/ornaments.js
+// ../ygg/src/ornaments.js
 var CROWN = [
   "M10.500 24C10.500 18 12.500 15 16 15s5.500 3 5.500 9z",
   // helm dome
@@ -4317,7 +4369,7 @@ function fleuronSvg(c) {
   );
 }
 
-// src/theme/text.js
+// ../ygg/src/theme/text.js
 var MES = "html.lrt-on #chat .mes .mes_text";
 var cssString = (t) => '"' + [...t].map((ch) => {
   const c = ch.codePointAt(0);
@@ -4349,7 +4401,16 @@ var BREAK_SHAPES = { line: { line: "solid" }, double: { line: "double" }, fade: 
 function breakCss(p, drawing = "") {
   const b = p.breaks || {};
   if (b.style === "values") return dividerCss(b, `${MES} hr`, "var(--lrt-break-look)");
-  return drawing ? overDrawingCss(b, drawing) : "";
+  return placeCss(b, drawing) + "\n" + (drawing ? overDrawingCss(b, drawing) : "");
+}
+var BREAK_ALIGNS = [["left", "Left"], ["center", "Centre"], ["right", "Right"]];
+var sides = (a) => a === "left" ? ["0", "auto"] : a === "right" ? ["auto", "0"] : ["auto", "auto"];
+function placeCss(b, id) {
+  const page4 = id === "journal" ? ":not(.lrt-pc-text-journal)" : "";
+  const HR = `html.lrt-on${page4}:not(#lrtx):not(#lrty):not(#lrtz) :is(.mes_text, .mes_reasoning) hr`;
+  const [l, r] = sides(b.align);
+  const w = Number(b.dWidth) || 0;
+  return `${HR} { margin-left: ${l} !important; margin-right: ${r} !important; text-align: ${b.align === "left" || b.align === "right" ? b.align : "center"} !important;${w ? ` width: ${num(w, 10, 100, 100)}% !important; max-width: 100% !important;` : ""} }`;
 }
 var DRAWING_COLOUR = {
   comic: (c) => `--ht-ink: ${c} !important;`,
@@ -4364,11 +4425,8 @@ var drawingTakesSize = (id) => !DRAWING_FIXED_SIZE.includes(id);
 function overDrawingCss(b, id) {
   const HR = "html.lrt-on:not(#lrtx):not(#lrty):not(#lrtz) :is(.mes_text, .mes_reasoning) hr";
   const d = [];
-  const w = Number(b.dWidth) || 0, sp = Number(b.dSpace) || 0, c = okColor(b.dColor);
-  if (drawingTakesSize(id)) {
-    if (w) d.push(`width: ${num(w, 10, 100, 100)}% !important; margin-left: auto !important; margin-right: auto !important;`);
-    if (sp) d.push(`margin-top: ${num(sp, 0.2, 4, 1)}em !important; margin-bottom: ${num(sp, 0.2, 4, 1)}em !important;`);
-  }
+  const sp = Number(b.dSpace) || 0, c = okColor(b.dColor);
+  if (drawingTakesSize(id) && sp) d.push(`margin-top: ${num(sp, 0.2, 4, 1)}em !important; margin-bottom: ${num(sp, 0.2, 4, 1)}em !important;`);
   if (c && DRAWING_COLOUR[id]) d.push(DRAWING_COLOUR[id](c));
   return d.length ? `${HR} { ${d.join(" ")} }` : "";
 }
@@ -4381,7 +4439,7 @@ function dividerCss(b, hr, fallback) {
   const lineH = line === "double" ? t * 2 + 3 : line === "steps" ? t * 3 + 6 : line === "ticks" ? t + 6 : line === "taper" ? t + 2 : t;
   const tall = orn2 !== "none" ? `max(${lineH}px, ${sz * 1.2}em)` : `${lineH}px`;
   const out = [
-    `${hr} { display: block !important; position: relative !important; overflow: visible !important; box-sizing: border-box !important; width: ${w}% !important; height: ${line === "none" && orn2 === "none" ? "0" : tall} !important; margin: ${line === "none" && orn2 === "none" ? sp * 1.5 : sp}em auto !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; color: ${c} !important; background: none !important; }`,
+    `${hr} { display: block !important; position: relative !important; overflow: visible !important; box-sizing: border-box !important; width: ${w}% !important; height: ${line === "none" && orn2 === "none" ? "0" : tall} !important; margin: ${line === "none" && orn2 === "none" ? sp * 1.5 : sp}em ${sides(b.align)[1]} ${line === "none" && orn2 === "none" ? sp * 1.5 : sp}em ${sides(b.align)[0]} !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; color: ${c} !important; background: none !important; }`,
     `${hr}::before, ${hr}::after { content: none !important; }`
   ];
   if (line !== "none") {
@@ -4430,7 +4488,7 @@ function speechCss(p) {
   return out.join("\n");
 }
 
-// src/settings/ctl.js
+// ../ygg/src/settings/ctl.js
 var OWN13 = ["own", "Style's own"];
 var CTL_DEFAULTS = {
   fill: "own",
@@ -4507,7 +4565,7 @@ function migrateCtl(p) {
   return p;
 }
 
-// src/settings/swc.js
+// ../ygg/src/settings/swc.js
 var OWN14 = ["own", "Style's own"];
 var PAD_DEFAULT = { mode: "own", t: 0, r: 0, b: 0, l: 0, link: true };
 var SWC_DEFAULTS = {
@@ -4569,7 +4627,7 @@ function migrateSwc(p) {
   return p;
 }
 
-// src/settings/pcard.js
+// ../ygg/src/settings/pcard.js
 var PCARD_DEFAULTS = {
   on: false,
   width: 230,
@@ -4624,13 +4682,14 @@ function migrateLore(s) {
   if (!Array.isArray(lore.loreHide)) lore.loreHide = [];
   s.ui.lore = lore;
 }
-function migratePcard(p) {
+function migratePcard(p, loreOn = false) {
   p.pcard = { ...PCARD_DEFAULTS, ...p.pcard || {} };
+  if (typeof p.pcard.loreShow !== "boolean") p.pcard.loreShow = !!loreOn;
   if (!Array.isArray(p.pcard.loreHide)) p.pcard.loreHide = [];
   return p;
 }
 
-// src/settings/store.js
+// ../ygg/src/settings/store.js
 var isFamilyAvatar = (d) => isFamily("avatar", d);
 function migrate353(p, layout2) {
   if (!p || p.v353frame) return p;
@@ -4930,7 +4989,7 @@ function migrate(s) {
     migrateCtl(p);
     migrateSwc(p);
     migrateOnbox(p);
-    migratePcard(p);
+    migratePcard(p, s.ui?.lore?.lore);
     if (!p.box) p.box = migrateBox(p);
     p.box = { ...BOX_DEFAULTS, ...p.box };
     if (!p.box.from) p.box.from = p.look || "asgard";
@@ -5048,7 +5107,7 @@ function layout() {
   return s.layout;
 }
 
-// src/settings/rename.js
+// ../ygg/src/settings/rename.js
 import { extension_settings, extensionNames } from "../../../../../extensions.js";
 import { saveSettingsDebounced } from "../../../../../../script.js";
 var OLD3 = "asgardRail";
@@ -5085,7 +5144,7 @@ function oldStillOn() {
   }
 }
 
-// src/features/basetheme.js
+// ../ygg/src/features/basetheme.js
 var NAME = "Yggdrasil";
 var URL_ = new URL("../../theme/Yggdrasil.json", import.meta.url).href;
 var baseThemeInstalled = () => !!document.querySelector(`#themes option[value="${NAME}"]`);
@@ -5131,7 +5190,7 @@ async function offerBaseTheme() {
   }
 }
 
-// src/util/fresh.js
+// ../ygg/src/util/fresh.js
 var EXT_ROOT = new URL("../../", import.meta.url).href;
 var assetUrl = (path) => `${EXT_ROOT}${path}?v=${encodeURIComponent(VERSION)}`;
 var TRIED = "lrt-refresh-tried";
@@ -5172,7 +5231,7 @@ async function checkFresh() {
   if (ok) location.reload();
 }
 
-// src/theme/icons.js
+// ../ygg/src/theme/icons.js
 var ICON_SET_CHOICES = [["fa", "Font Awesome"], ["lucide", "Lucide"], ["tabler", "Tabler"], ["phosphor", "Phosphor"], ["phosphor-bold", "Phosphor Bold"], ["phosphor-duotone", "Phosphor Duotone"], ["phosphor-fill", "Phosphor Fill"]];
 var SETS = ICON_SET_CHOICES.map(([id]) => id).filter((id) => id !== "fa");
 var WRAP = /^(ph|ph-(fill|bold|duotone|light|thin|regular)|ti|ti-filled|lucide|fa|fa-(solid|regular|brands|light|thin|duotone|sharp)|fas|far|fab|fa-fw)$/;
@@ -5372,7 +5431,7 @@ async function libraryNames(set2) {
   return [...(await loadSet(set2) || /* @__PURE__ */ new Map()).keys()].sort();
 }
 
-// src/theme/iconswaps.js
+// ../ygg/src/theme/iconswaps.js
 var S2 = "html:not(#lrtw1):not(#lrtw2):not(#lrtw3):not(#lrtw4):not(#lrtw5):not(#lrtw6)";
 function swapsCss(list2) {
   const out = [];
@@ -5391,7 +5450,7 @@ function swapsCss(list2) {
   return out.join("\n");
 }
 
-// src/features/shortcuts.js
+// ../ygg/src/features/shortcuts.js
 var visible = (el2) => el2 && getComputedStyle(el2).display !== "none";
 var text = (el2) => (el2?.textContent || "").replace(/\s+/g, " ").trim();
 var YGG_LABEL = "Customize Yggdrasil";
@@ -5563,7 +5622,7 @@ function renderShortcuts(list2) {
   });
 }
 
-// src/features/railicons.js
+// ../ygg/src/features/railicons.js
 var S3 = "html:not(#lrtr1):not(#lrtr2):not(#lrtr3):not(#lrtr4):not(#lrtr5):not(#lrtr6)";
 var NOT_ICON = /^fa-(solid|regular|brands|fw|xs|sm|lg|xl|2xl|\dx)$/;
 var slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
@@ -5736,7 +5795,7 @@ function railIconsCss(m) {
   return out.join("\n");
 }
 
-// src/settings/paper.js
+// ../ygg/src/settings/paper.js
 var hex2 = (v) => {
   const c = okColor(v);
   return c && /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : null;
@@ -5752,7 +5811,7 @@ function keepProse(p) {
   if (PROSE_EM_LOOKS.includes(p?.look) && !hex2(p.colors?.chatText) && hex2(p.colors?.em)) p.colors.chatText = hex2(p.colors.em);
 }
 
-// src/fonts/catalog.js
+// ../ygg/src/fonts/catalog.js
 var FONT_CATALOG = [
   // ── System / Web-Safe ──
   { name: "Georgia", family: "Georgia", category: "system", source: "system", weights: [400, 700], fallback: "serif" },
@@ -5959,7 +6018,7 @@ function loadFont(font) {
   document.head.appendChild(link);
 }
 
-// src/panel/fontpicker.js
+// ../ygg/src/panel/fontpicker.js
 var OWN6 = "The look's own";
 function fontPicker(attr2, placeholder = 'or type a font-family, e.g. "Cinzel", serif') {
   return `<div class="lrt-fp">
@@ -6110,7 +6169,7 @@ function bindFontPickers(root2) {
   });
 }
 
-// src/panel/iconpicker.js
+// ../ygg/src/panel/iconpicker.js
 var PAGE = 400;
 var label = (id) => (ICON_SET_CHOICES.find(([v]) => v === id) || ["", id])[1];
 function iconBrowse(setSel = "") {
@@ -6319,7 +6378,7 @@ function bindIconPickers(root2) {
   });
 }
 
-// src/features/splash.js
+// ../ygg/src/features/splash.js
 var ELDER = Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ");
 var FUTHORC = Array.from("ᚠᚢᚦᚩᚱᚳᚷᚹᚻᚾᛁᛄᛇᛈᛉᛋᛏᛒᛖᛗᛚᛝᛟᛞᚪᚫᚣᛡᛠᛢᛣᚸᛤ");
 var SPLASH_RUNES = [["24", "24: Elder Futhark"], ["33", "33: Anglo-Saxon futhorc"], ["48", "48: Elder Futhark, twice round"]];
@@ -6589,7 +6648,7 @@ async function playSplash() {
   requestAnimationFrame(frame3);
 }
 
-// src/panel/template.js
+// ../ygg/src/panel/template.js
 var opts = (list2) => list2.map(([v, l, h]) => `<option value="${v}"${h === "hidden" ? " hidden" : ""}>${esc2(l)}</option>`).join("");
 var text2 = (title, desc) => `<div class="lrt-item-text"><b>${title}</b>${desc ? `<small>${desc}</small>` : ""}</div>`;
 var item = (title, desc, control, { id = "", cls = "" } = {}) => `
@@ -6810,8 +6869,8 @@ var startSelects = () => `
 var PART_PAGES = [
   ["box", "p-box", "Message box", "fa-message", "chat", "The shell each message sits in: its look, fill, border, corners, shadow and space inside."],
   ["avatar", "p-avatar", "Avatar", "fa-circle-user", "chat", "The picture by each message: its kind, shape, frame, border and glow."],
-  ["names", "p-names", "Names", "fa-signature", "chat", "Only the speaker's name on each message: its lettering (font, size, capitals, glow, underline), any name plate, and where it sits."],
-  ["text", "p-text", "Text and fonts", "fa-font", "chat", "The theme's fonts everywhere (headings, messages, menus), and how message text, dialogue and actions look. Names use the heading font unless Names picks its own."],
+  ["names", "p-names", "Names", "fa-signature", "chat", "Only the speaker's name on each message: its lettering (font, size, capitals, glow, underline), any name plate, and where it sits. Text and fonts never changes it."],
+  ["text", "p-text", "Text and fonts", "fa-font", "chat", "Everything but the names: the fonts for headings, messages and menus, and how message text, dialogue and actions look. The speaker's name is set under Names."],
   ["breaks", "p-breaks", "Scene breaks", "fa-minus", "chat", "The rule between scenes."],
   ["comp", "p-comp", "Typing box", "fa-keyboard", "chat", "Where you type, and its buttons."],
   ["pan", "p-pan", "Panels", "fa-window-maximize", "around", "SillyTavern's settings panels, lists and pop-ups."],
@@ -6939,8 +6998,8 @@ function messagesPage() {
           ${pSeg("pcard.phone", "Phones", "Flat puts the details on the name line and the buttons in a bar under the text", PCARD_PHONES)}
           <p class="lrt-note">To put the details in the band: Characters → Details → Where they sit → On the portrait card's picture. Every arrangement and shape works there, and Labelled list shows each with its name.</p>`)}
         ${sub("Lore used")}
-        <p class="lrt-note">For every theme: switching themes keeps the chips as they are.</p>
-        ${gToggle("lore.lore", "Lore used under each reply", "Chips naming the lorebook entries that went into the reply; a chip opens the entry in Lorekeeper. Lorekeeper 2.4.0 records them, for replies written from now on. Works with any layout, not only the card")}
+        <p class="lrt-note">On or off for each theme (on for your computer theme, off for your phone theme, say). How the chips look is shared by every theme.</p>
+        ${pToggle("pcard.loreShow", "Lore used under each reply", "Chips naming the lorebook entries that went into the reply; a chip opens the entry in Lorekeeper. Lorekeeper 2.4.0 records them, for replies written from now on. Works with any layout, not only the card")}
         ${when("$lore=on", `
           ${item("Chips shown", 'The rest wait behind "+N more", which opens them all. 0 shows every one', range('data-g="lore.loreMax"', 0, 30, 1))}
           ${gSeg("lore.loreAlways", "Always-on entries", "Entries that go into every reply", LORE_ALWAYS)}
@@ -6949,9 +7008,9 @@ function messagesPage() {
           ${gSeg("lore.loreGroup", "Order", "Grouped: each lorebook's name, then its entries", LORE_GROUP)}
           ${item("Lorebooks left out", "Click a lorebook to hide its chips (struck through: hidden). Lists the lorebooks this chat's replies used, then the rest", '<div class="lrt-lorehide" id="lrt-lorehide" role="group" aria-label="Lorebooks left out"></div>')}`)}`, { icon: "fa-id-badge" })}
       ${section("decor", "Decorations", `
-        <p class="lrt-note">Ornaments for any style, in the theme's colours. Parchment's filigree is a Corner ornament below; its fleurons are under Names, and its gilded chat bars under Typing box.</p>
+        <p class="lrt-note">Ornaments for any style, in the theme's colours. Filigree is a Corner ornament below; the fleurons are under Names, and the parchment writing field under Typing box.</p>
         <div>
-          ${toggle("lrt-ornate", "Parchment's gilding", "Only on Parchment's own parts (its message box, names, typing box, rail and menus): gilded lines, filigree and fleurons drawn into the paper")}
+          ${toggle("lrt-ornate", "Gilded trim on torn parchment", "Only where the Torn parchment styles are used (message box, names, typing box, rail and menus): gilded lines, filigree and fleurons drawn into the paper")}
           ${sub("Corner ornaments")}
           ${pSeg("onbox.orn", "Corners", "A small drawing in each corner of the message box, in any style", ORN_KINDS, { grid: true })}
           ${when("onbox.orn=filigree", `<p class="lrt-note">Parchment's gold filigree, in the theme's accent. Not on a box drawn by a brought-in style, a box on the speaker's edge, or chats without a box.</p>`)}
@@ -7052,13 +7111,17 @@ function messagesPage() {
             ${pRange("breaks.size", "Ornament size", "Relative to the message text", 0.6, 3, 0.1)}`)}
           ${pColour("breaks.color", "Colour", "Leave empty for the theme default")}
           ${pRange("breaks.thick", "Line thickness", "In pixels", 1, 6, 1)}
-          ${pRange("breaks.width", "Width", "Of the message", 10, 100, 5)}
+          ${pSeg("breaks.width", "Length", "How much of the message it spans", BREAK_LENGTHS.slice(1))}
+          ${pRange("breaks.width", "Exact length", "Of the message, in %", 10, 100, 5)}
           ${pRange("breaks.space", "Space around it", "Above and below, in lines", 0.2, 4, 0.1)}`)}
+        ${when("$hrown=yes", `
+          ${pSeg("breaks.dWidth", "Length", "How much of the message it spans. Own: as the drawing comes", BREAK_LENGTHS)}
+          ${pRange("breaks.dWidth", "Exact length", "Of the message, in %. 0: the drawing's own", 0, 100, 5)}`)}
+        ${pSeg("breaks.align", "Sits", "Left, centre or right of the message. Shows when the break is shorter than the message", BREAK_ALIGNS)}
         ${when("$hrdraw=yes", `
-          <p class="lrt-note">A brought-in drawing keeps its shape. At 0 (or empty) each of these is the drawing's own.</p>
-          ${when("$hrsize=yes", `
-            ${pRange("breaks.dWidth", "Width", "Of the message. 0: the drawing's own", 0, 100, 5)}
-            ${pRange("breaks.dSpace", "Space around it", "Above and below, in lines. 0: the drawing's own", 0, 4, 0.1)}`)}
+          <p class="lrt-note">A drawing keeps its shape. At 0 (or empty) each of these is the drawing's own.</p>
+          ${when("$hrsize=yes", pRange("breaks.dSpace", "Space around it", "Above and below, in lines. 0: the drawing's own", 0, 4, 0.1))}
+          ${when("$hrsize=no", `<p class="lrt-note">This drawing sits on its notebook page's ruled rows, so its length and space are the page's.</p>`)}
           ${when("$hrcol=yes", pColour("breaks.dColor", "Colour", "Empty: the drawing's own colours"))}
           ${when("$hrcol=no", '<p class="lrt-note">This drawing is in colours of its own.</p>')}`)}
         ${sub("Context limit line")}
@@ -7068,7 +7131,7 @@ function messagesPage() {
           ${pRange("chat.ctxThick", "Line thickness", "", 1, 8, 1)}`)}`, { icon: "fa-grip-lines" })}
       ${section("composer", "Typing box", `
         ${partFrom("comp", "typing box")}
-        ${toggle("lrt-bars", "Ornate chat bars", "Parchment's gilded bars: a gilded Chat Top Bar and a parchment writing field with filigree corners and gold buttons, on any style")}
+        ${toggle("lrt-bars", "Parchment writing field", "A parchment field to type on, in a gilded frame with filigree corners and gold buttons, and a gilded Chat Top Bar. The Torn parchment style turns it on")}
         ${why("iface.composer", pSelect("iface.composer", "Drawn from", "The rows below, or a whole drawing from one of the styles (its buttons too)", COMPOSER_LIST))}
         ${when("$compdraw=yes", `
           <p class="lrt-note">A brought-in design keeps its own look and buttons. These change it; each starts as the design's own.</p>
@@ -7843,7 +7906,7 @@ function windowHtml() {
 </div>`;
 }
 
-// src/theme/vars.js
+// ../ygg/src/theme/vars.js
 var RADII = {
   asgard: [0, 0, 0, 0],
   moonlit: [6, 10, 14, 18],
@@ -8155,7 +8218,7 @@ function buildLayoutCss() {
   return out.join("\n");
 }
 
-// src/features/conflicts.js
+// ../ygg/src/features/conflicts.js
 var sheetLoaded = (part) => [...document.querySelectorAll('link[rel="stylesheet"], style')].some((n) => !n.disabled && (n.getAttribute("href") || n.dataset?.source || "").includes(part));
 var CONFLICTS = [
   [() => document.body.classList.contains("yodayo-tavern"), "Yodayo Tavern Theme"],
@@ -8193,7 +8256,7 @@ function checkConflicts(toast = false) {
   }
 }
 
-// src/features/recipe.js
+// ../ygg/src/features/recipe.js
 var RECIPE_KIND = "yggdrasilRecipe";
 var PERSONAL_URLS = ["bg", "crest", "sealChar", "sealUser", "paper"];
 function makeRecipe(p, store2) {
@@ -8233,7 +8296,7 @@ function readRecipe(data, store2, base) {
   return p;
 }
 
-// src/features/pins.js
+// ../ygg/src/features/pins.js
 var NATIVE = {
   "right-nav-panel": "rm_button_panel_pin",
   "left-nav-panel": "lm_button_panel_pin",
@@ -8314,7 +8377,7 @@ function updatePins(sheet2 = null, rect = null, side = "left") {
   b.style.left = (side === "right" ? rect.left - 36 : rect.right + 6) + "px";
 }
 
-// src/features/sheets.js
+// ../ygg/src/features/sheets.js
 var MIN_W = 300;
 var grip = null;
 var dragging = null;
@@ -8430,7 +8493,7 @@ function sheetWidthCss() {
   return Object.entries(w).filter(([id, px6]) => /^[\w-]+$/.test(id) && Number(px6) >= MIN_W).map(([id, px6]) => `:root:root #${id} { --lrt-sheet-w: ${Math.round(Number(px6))}px; }`).join("\n");
 }
 
-// src/features/speakers.js
+// ../ygg/src/features/speakers.js
 var hues = /* @__PURE__ */ new Map();
 var queued = 0;
 var measured = [];
@@ -8563,7 +8626,7 @@ function watchSpeakers() {
   schedulePaint();
 }
 
-// src/features/art.js
+// ../ygg/src/features/art.js
 var LAYER_STYLES = /* @__PURE__ */ new Set(["top", "echo", "whisper", "watermark"]);
 function letterFor(mes) {
   const own = store().letters?.[speakerKey(mes)];
@@ -8628,7 +8691,7 @@ function watchArt() {
   scheduleArt();
 }
 
-// src/features/wsp.js
+// ../ygg/src/features/wsp.js
 var WSP_PANELS = {
   ext: { id: "rm_extensions_block", title: "Extensions", tools: [["extensions_details", "Manage extensions", "fa-cubes"], ["third_party_extension_button", "Install extension", "fa-plus", true]] },
   user: { id: "user-settings-block", title: "User Settings" },
@@ -8891,7 +8954,7 @@ function watchWsp() {
   updateWsp();
 }
 
-// src/features/sections.js
+// ../ygg/src/features/sections.js
 var $id = (id) => document.getElementById(id);
 var text3 = (el2) => (el2?.textContent || "").replace(/\s+/g, " ").trim();
 var headingOf = (el2) => text3(el2?.querySelector(":scope > h4, :scope > .standoutHeader, :scope > div > h4, h4, .inline-drawer-header b, .inline-drawer-header"));
@@ -9204,7 +9267,7 @@ function watchSections() {
   schedule4();
 }
 
-// src/features/saved.js
+// ../ygg/src/features/saved.js
 var FILE = "yggdrasil-saved-themes.json";
 var URL_PATH = "/user/files/" + FILE;
 var SKIP = /* @__PURE__ */ new Set(["builtin"]);
@@ -9326,7 +9389,7 @@ function restoreInto(p, t) {
   migrateCtl(p);
   migrateSwc(p);
   migrateOnbox(p);
-  migratePcard(p);
+  migratePcard(p, store().ui?.lore?.lore);
   if (p.meta) {
     if (!t.meta?.v) delete p.meta.v;
     migrateMeta(p);
@@ -9470,7 +9533,7 @@ function watchTabs() {
   ch.postMessage({ type: "hello", at: me });
 }
 
-// src/settings/catalog.js
+// ../ygg/src/settings/catalog.js
 var lookName2 = (id) => FINISHES.find(([k]) => k === id)?.[1] || id;
 var PRESET = {
   box: (id) => presetOf(id),
@@ -9564,7 +9627,13 @@ var BOX_NAMES = {
   moonlit: ["Speaker stripe", "Soft night glass with a thick line in the speaker's colour down the avatar side"],
   tavern: ["Charcoal bubble", "Solid charcoal bubbles with rounded corners"]
 };
-var NAMED = { avatar: AVATAR_NAMES, names: NAME_NAMES, box: BOX_NAMES };
+var COMP_NAMES = { asgard: ["Torn parchment", "A parchment field to type on, in a gilded frame with filigree corners"] };
+var PAN_NAMES = {
+  asgard: ["Engraved headings", "The plain panel, with spaced capital headings in the heading font"],
+  tome: ["Rounded sheet", "A thin line, big rounded corners and book-face headings"]
+};
+var NAMED = { avatar: AVATAR_NAMES, names: NAME_NAMES, box: BOX_NAMES, comp: COMP_NAMES, pan: PAN_NAMES };
+var PAN_PLAIN = ["moonlit", "tavern"];
 function builtInName(part, id) {
   return NAMED[part]?.[id] || MADE_OF[id] || [lookName2(id), ""];
 }
@@ -9582,7 +9651,7 @@ function builtIns() {
       } catch {
         return;
       }
-      if (from && (OWN_LOOKS.includes(from) ? NO_FOLD.has(part) : part === "bar")) key2 += "|" + from;
+      if (from && (OWN_LOOKS.includes(from) ? NO_FOLD.has(part) && !(part === "pan" && PAN_PLAIN.includes(from)) : part === "bar")) key2 += "|" + from;
       if (seen.has(key2)) {
         seen.get(key2).sameAs.push(id);
         return;
@@ -9612,7 +9681,7 @@ function styleLabel(s, part, id) {
   return builtIns()[part]?.find((e) => e.id === id || e.sameAs.includes(id))?.name || lookName2(id);
 }
 
-// src/panel/partpanel.js
+// ../ygg/src/panel/partpanel.js
 var $id2 = (id) => document.getElementById(id);
 var getPath = (obj, path) => path.split(".").reduce((o, k) => o == null ? void 0 : o[k], obj);
 var aroundOf = (p) => pieceOf(p, "around");
@@ -9974,8 +10043,8 @@ function bindParts() {
       }
       p.chat.avatar = v === "picture" && p.chat.avatar === "own" && isFamily("avatar", pieceOf(p, "avatar")) ? "own" : v;
     } else {
-      const keys = path.split("."), last2 = keys.pop();
-      keys.reduce((o, k) => o[k] ??= {}, p)[last2] = v;
+      const keys = path.split("."), last2 = keys.pop(), o = keys.reduce((o2, k) => o2[k] ??= {}, p);
+      o[last2] = typeof o[last2] === "number" && v !== "" && Number.isFinite(Number(v)) ? Number(v) : v;
     }
     partChanged(path);
   });
@@ -10017,7 +10086,7 @@ function styleChosen(p, look, keep = true) {
   }
 }
 
-// src/panel/panel.js
+// ../ygg/src/panel/panel.js
 var panelReady = false;
 var built2 = false;
 var afterSync = null;
@@ -10834,6 +10903,8 @@ var VIRTUAL = {
   // 3.76: a brought-in scene-break drawing, and which rows fit over it
   $hrdraw: (p) => PORT_LOOKS.includes(pieceOf(p, "hr")) ? "yes" : "no",
   $hrsize: (p) => PORT_LOOKS.includes(pieceOf(p, "hr")) && drawingTakesSize(pieceOf(p, "hr")) ? "yes" : "no",
+  $hrown: (p) => p.breaks?.style !== "values" && drawingTakesSize(pieceOf(p, "hr")) ? "yes" : "no",
+  // 3.85: a length for any break not drawn from the rows
   $hrcol: (p) => drawingTakesColour(pieceOf(p, "hr")) ? "yes" : "no",
   $compdraw: (p) => isFamily("composer", pieceOf(p, "composer")) && p.iface?.composer !== "values" ? "yes" : "no",
   $thkdraw: (p) => isFamily("thinking", pieceOf(p, "thinking")) && p.chat?.thinking !== "values" ? "yes" : "no",
@@ -10848,7 +10919,8 @@ var VIRTUAL = {
   $lay: (p) => isFamily("layout", pieceOf(p, "layout")) ? "fam" : "ygg",
   // 3.17
   $stripe: (p) => p.chat?.stripe === "on" || p.chat?.stripe === true ? "on" : "off",
-  $lore: () => ui().lore?.lore ? "on" : "off",
+  $lore: (p) => p.pcard?.loreShow ? "on" : "off",
+  // 3.85.1: per theme
   $wsp: () => anyWspSet() ? "on" : "off",
   $band: () => ui().band?.on ? "on" : "off",
   // 3.78: the world band   // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
@@ -10950,7 +11022,7 @@ function fillPieceSelect(sel2, lib, current3, edited, ownLabel) {
   sel2.empty();
   const built5 = /* @__PURE__ */ new Map();
   for (const [id, v] of Object.entries(lib)) if (v.builtin) {
-    const k = v.group || "Built in";
+    const k = v.group || "Ready-made";
     if (!built5.has(k)) built5.set(k, []);
     built5.get(k).push([id, v]);
   }
@@ -11094,6 +11166,7 @@ function bindDrawer() {
     const set2 = fontSets()[this.value];
     if (!set2) return;
     const p = active();
+    if (p.names && !p.names.font && p.urls?.headingFont) p.names.font = p.urls.headingFont;
     for (const k of FONT_SET_KEYS) p.urls[k] = set2[k] || "";
     p.fontSet = this.value;
     commit();
@@ -11992,7 +12065,7 @@ function bindWindow() {
   syncCharPieces();
 }
 
-// src/panel/breaks.js
+// ../ygg/src/panel/breaks.js
 var V = (o) => ({ style: "values", line: "solid", fade: false, orn: "none", glyph: "✦", color: "", width: 60, space: 1.4, thick: 1, size: 1, ...o });
 var fromLook = (id) => V(DEFAULT_PROFILES[id]?.breaks || {});
 var BREAKS = [
@@ -12064,7 +12137,7 @@ function ensureBreakThumbCss() {
   };
   for (const id of PORTS) fetch(assetUrl(`css/pieces/hr/${id}.css`)).then((r) => r.ok ? r.text() : "").then((t) => add2(rules(
     t.replace(/\/\*[\s\S]*?\*\//g, ""),
-    (s) => s.includes(`lrt-pc-hr-${id}`) && !s.includes("mes_reasoning hr"),
+    (s) => s.includes(`lrt-pc-hr-${id}`) && !s.includes("mes_reasoning hr") && !s.includes("lrt-pc-text-"),
     (s) => s === `html.lrt-pc-hr-${id}` ? SCOPE(id) : s.replace(new RegExp(`html\\.lrt-pc-hr-${id}(?::not\\(#lrtx\\))*\\s*(?::is\\(\\.mes_text, \\.mes_reasoning\\)\\s*)?hr`, "g"), `${SCOPE(id)} hr`)
   ))).catch(() => {
   });
@@ -12077,9 +12150,8 @@ function ensureBreakThumbCss() {
 }
 var breakThumb = (id) => `<span class="lrt-brk-th" data-b="${id}">${id === "look" ? `<i class="lrt-brk-own">this theme's</i>` : "<hr>"}</span>`;
 
-// src/panel/stylespanel.js
+// ../ygg/src/panel/stylespanel.js
 var $id3 = (id) => document.getElementById(id);
-var lookName3 = (id) => FINISHES.find(([k]) => k === id)?.[1] || id;
 var PART_NAME = Object.fromEntries(PART_PAGES.map(([k, , n]) => [k, n]));
 var PAGE_OF = Object.fromEntries(PART_PAGES.map(([k, id]) => [k, id]));
 var ROWS = new Set(Object.keys(ROW_PARTS));
@@ -12263,10 +12335,7 @@ var REST_NOTE = {
 };
 var picked = (p, part) => p.picks?.[part] || ROW_PARTS[part].fromOf(p);
 var originOf = (s, part, id) => {
-  if (!id?.startsWith?.("my:")) {
-    const e = builtIns()[part]?.find((x) => x.id === id || x.sameAs.includes(id));
-    return e?.from ? "from " + lookName3(e.from) : "built in";
-  }
+  if (!id?.startsWith?.("my:")) return builtIns()[part]?.find((x) => x.id === id || x.sameAs.includes(id))?.desc || "";
   const st = s[ROW_PARTS[part].key]?.[id.slice(3)];
   if (!st) return "yours";
   return st.owner ? `this theme's own${st.base ? ", from " + styleLabel(s, part, st.base) : ""}` : "yours";
@@ -12287,7 +12356,7 @@ function selectChoices(part) {
   for (const o of sel2.options) {
     if (o.disabled || !o.value && part !== "colours" && part !== "text") continue;
     if (!o.value) continue;
-    const e = { id: o.value, name: o.textContent.replace(/ \(changed\)$/, ""), note: o.parentElement?.tagName === "OPTGROUP" ? o.parentElement.label : "" };
+    const e = { id: o.value, name: o.textContent.replace(/ \(changed\)$/, ""), note: o.parentElement?.tagName === "OPTGROUP" && !["Ready-made", "Yours"].includes(o.parentElement.label) ? o.parentElement.label : "" };
     (mineKeys[o.value] ? mine : built5).push(e);
   }
   return { sel: sel2, cur: sel2.value, mine, built: built5 };
@@ -12377,7 +12446,7 @@ function inUse(s, p, part) {
   }
   if (part === "breaks") {
     const id = breakOf(p);
-    return { id, name: breakName(id), origin: id ? "built in" : "set on the rows", thumb: choiceThumb(part, id), n: 0, rest: "" };
+    return { id, name: breakName(id), origin: id ? BREAKS.find(([k]) => k === id)?.[2] || "" : "set on the rows", thumb: choiceThumb(part, id), n: 0, rest: "" };
   }
   const c = selectChoices(part), e = [...c.mine, ...c.built].find((x) => x.id === c.cur);
   const own = { text: "This theme's own fonts", colours: "This theme's own colours" }[part];
@@ -12385,7 +12454,7 @@ function inUse(s, p, part) {
     const e2 = [...c.mine, ...c.built].find((x) => x.id === c.cur);
     return { id: c.cur, name: e2?.name || "—", origin: "for every theme, saved as you pick (not part of a theme)", thumb: choiceThumb(part, c.cur), n: 0, rest: "" };
   }
-  return { id: c.cur, name: e?.name || own || "—", origin: c.mine.some((x) => x.id === c.cur) ? "yours" : e?.note || (e ? "built in" : "changed from its set"), thumb: choiceThumb(part, c.cur), n: 0, rest: "" };
+  return { id: c.cur, name: e?.name || own || "—", origin: c.mine.some((x) => x.id === c.cur) ? "yours" : e?.note || (e ? "" : "changed from its set"), thumb: choiceThumb(part, c.cur), n: 0, rest: "" };
 }
 function renderHome(s, p) {
   const box = $id3("lrt-home");
@@ -12394,13 +12463,13 @@ function renderHome(s, p) {
     const u = inUse(s, p, part);
     return `<button type="button" class="lrt-hc${u.rest ? " is-resting" : ""}" data-goto="${pg}"${u.rest ? ` title="${esc2(REST_NOTE[u.rest])}"` : ""}>
           <span class="lrt-hc-thumb">${u.thumb}</span>
-          <span class="lrt-hc-meta"><small>${esc2(name2)}</small><b>${esc2(u.name)}</b><em>${u.rest ? `<i class="fa-solid fa-moon"></i> resting: ${u.rest === "pcard" ? "the portrait card is on" : "a brought-in design is on"}` : esc2(u.origin) + (u.n ? ` · ${u.n} changed` : "")}</em></span></button>`;
+          <span class="lrt-hc-meta"><small>${esc2(name2)}</small><b>${esc2(u.name)}</b><em>${u.rest ? `<i class="fa-solid fa-moon"></i> resting: ${u.rest === "pcard" ? "the portrait card is on" : "a brought-in design is on"}` : esc2(u.origin) + (u.n ? `${u.origin ? " · " : ""}${u.n} changed` : "")}</em></span></button>`;
   }).join("");
   const html = `<div class="lrt-home-head"><h2>${esc2(p.name)} is using</h2><span>Click a part to pick another style for it, or make your own.</span></div>
       <div class="lrt-hcs">${cards}
         <button type="button" class="lrt-hc lrt-hc-save" data-goto="themes"><span class="lrt-hc-meta"><b>Save these picks as a theme</b><em>Saves one pick per part, with the colours and fonts, as a theme you can switch to, share or export.</em></span></button>
       </div>
-      <p class="lrt-note">"from Glass" means a built-in style taken from that look. "yours" means a style you saved. Each part's detailed rows are on its page, under Edit rows.</p>`;
+      <p class="lrt-note">"yours" means a style you saved. Each part's detailed rows are on its page, under Edit rows.</p>`;
   if (box.dataset.html !== html) {
     box.innerHTML = html;
     box.dataset.html = html;
@@ -12422,17 +12491,23 @@ function renderGallery(el2, s, p) {
   const part = el2.dataset.part, id = effectiveId(), u = inUse(s, p, part);
   let mine, built5, cur2 = u.id;
   if (ROWS.has(part)) {
-    mine = yours(s, part, true).filter((y) => !y.owner || y.owner === id).map((y) => ({ id: y.id, name: y.name, note: y.owner ? "this theme's own" : "yours" }));
-    built5 = builtIns()[part].map((e) => ({ id: e.id, name: e.name, note: e.desc || "built in", tip: e.from ? `From ${[e.from, ...e.sameAs].map(lookName3).join(", ")}` : "" }));
+    const lib = s[ROW_PARTS[part].key] || {}, seen = /* @__PURE__ */ new Set();
+    mine = yours(s, part, true).filter((y) => !y.owner || y.owner === id).filter((y) => {
+      if (y.id === cur2) return true;
+      const sig4 = y.name + "|" + JSON.stringify(lib[y.id.slice(3)]?.preset || {});
+      if (seen.has(sig4)) return false;
+      seen.add(sig4);
+      return true;
+    }).map((y) => ({ id: y.id, name: y.name, note: y.owner ? "this theme's own" : "yours" }));
+    built5 = builtIns()[part].map((e) => ({ id: e.id, name: e.name, note: e.desc || "" }));
     if (!cur2.startsWith("my:") && !built5.some((e) => e.id === cur2)) cur2 = builtIns()[part].find((b) => b.sameAs.includes(cur2))?.id || cur2;
   } else ({ mine, built: built5 } = selectChoices(part));
   if (el2.closest(".lrt-tab-panel") && !el2.closest(".lrt-tab-panel").hidden) renderTop(el2, s, p, u);
   const html = `
       ${u.rest ? `<div class="lrt-gal-rest"><i class="fa-solid fa-moon"></i><span>${esc2(REST_NOTE[u.rest])}</span>${u.rest === "pcard" ? '<button type="button" class="menu_button lrt-cz-tool" data-pcardoff="1">Turn the portrait card off</button>' : '<button type="button" class="menu_button lrt-cz-tool" data-goto="p-box|box">Go to Design</button>'}</div>` : ""}
       ${mine.length ? `<div class="lrt-gal-row"><h4 class="lrt-gal-h">Current</h4><span>${mine.length} style${mine.length === 1 ? "" : "s"}</span></div><div class="lrt-scs">${mine.map((e) => card(part, e, cur2, s)).join("")}</div>` : ""}
-      <div class="lrt-gal-row"><h4 class="lrt-gal-h">Built in</h4><span>${{ box: "one from each look that draws a box", text: "font sets", colours: "palettes", breaks: "every look's scene break", bg: "scenes", icons: "icon sets" }[part] || "one from each look"}</span></div>
-      <div class="lrt-scs">${built5.map((e) => card(part, e, cur2, s)).join("")}</div>
-      <p class="lrt-note">${ROWS.has(part) ? "Point at a style to try it in the preview and your chat; click to use it. " : "Click to use it. "}Edit rows opens this part's detailed settings beside the preview.</p>`;
+      <div class="lrt-gal-row"><h4 class="lrt-gal-h">Styles</h4><span>${built5.length} ${{ text: "font sets", colours: "palettes", breaks: "scene breaks", bg: "scenes", icons: "icon sets" }[part] || "to pick from"}</span></div>
+      <div class="lrt-scs">${built5.map((e) => card(part, e, cur2, s)).join("")}</div>`;
   if (el2.dataset.html !== html) {
     el2.innerHTML = html;
     el2.dataset.html = html;
@@ -12452,11 +12527,12 @@ function renderTop(el2, s, p, u) {
         ${canNew ? `<button type="button" class="menu_button lrt-cz-tool lrt-pp-new" data-newstyle="${part}" title="${ROWS.has(part) ? "A new style of your own, starting from the one in use, and open its rows" : "Save the one in use as your own, to use on any theme"}"><i class="fa-solid fa-plus"></i>New style</button>` : ""}`);
   const changed2 = u.n ? `${u.n} row${u.n === 1 ? "" : "s"} changed from ${esc2(styleLabel(s, part, ROW_PARTS[part].fromOf(p)))}. ` : "";
   put($id3("lrt-pp-now"), `<small>In use</small><b>${esc2(u.name)}</b>
-        <em>${esc2(u.origin)}. ${changed2}${ROWS.has(part) && !u.n && !String(u.id).startsWith("my:") ? "Change any row and it becomes your own style." : ""}</em>
+        <em>${u.origin ? esc2(u.origin) + ". " : ""}${changed2}${ROWS.has(part) && !u.n && !String(u.id).startsWith("my:") ? "Change any row and it becomes your own style." : ""}</em>
         <span class="lrt-gal-acts">
           <button type="button" class="menu_button lrt-cz-tool${editing2 ? " is-on" : ""}" data-rows="1" aria-expanded="${!!editing2}"><i class="fa-solid fa-sliders"></i>${editing2 ? "Done" : "Edit rows"}</button>
           ${ROWS.has(part) ? `<button type="button" class="menu_button lrt-cz-tool" data-keep="${part}" title="Keep the ${esc2(PART_NAME[part].toLowerCase())} as it is now as a style of your own, to use on any theme"><i class="fa-solid fa-copy"></i>Duplicate</button>` : ""}
-        </span>`);
+        </span>
+        <p class="lrt-pp-help">${ROWS.has(part) || TRY_SET[part] ? "Point at a style below to try it; click it to use it." : "Click a style below to use it."} <b>Edit rows</b> lets you change this part setting by setting (its font, colours, size and so on).</p>`);
   renderEdTools(el2.closest(".lrt-tab-panel"));
   put($id3("lrt-ed-bar"), `<button type="button" class="menu_button lrt-cz-tool lrt-ed-done" data-rows="1" title="Back to the styles for the ${esc2(PART_NAME[part].toLowerCase())}"><i class="fa-solid fa-arrow-left"></i>Back to styles</button>
         <span><small>Editing</small><b title="${esc2(u.name)}">${esc2(u.name)}</b></span><span class="lrt-pp-sp"></span>
@@ -12672,6 +12748,7 @@ var TRY_SET = {
     const f = store().fontSets?.[id] || BUILTIN_FONT_SETS[id];
     if (!f) return;
     p.urls ??= {};
+    if (p.names && !p.names.font && p.urls.headingFont) p.names.font = p.urls.headingFont;
     for (const k of FONT_SET_KEYS) p.urls[k] = f[k] || "";
     p.fontSet = id;
   },
@@ -12812,7 +12889,7 @@ function bindChoices() {
   });
 }
 
-// src/features/worldband.js
+// ../ygg/src/features/worldband.js
 var $id4 = (id) => document.getElementById(id);
 var cfg2 = () => ui()?.band || {};
 var enabled2 = () => document.documentElement.classList.contains("lrt-on") && !!store()?.enabled && !!cfg2().on;
@@ -13248,7 +13325,7 @@ function watchBand() {
   updateBand();
 }
 
-// src/features/meta.js
+// ../ygg/src/features/meta.js
 import { timestampToMoment } from "../../../../../utils.js";
 var PLACES = ["avatar", "name", "under", "footer", "fade"];
 var LABEL = { num: "Message", time: "Sent", gen: "Reply took", tok: "Tokens" };
@@ -13436,7 +13513,7 @@ function initMeta() {
   }).observe(chat, { childList: true });
 }
 
-// src/features/lorecard.js
+// ../ygg/src/features/lorecard.js
 var books = /* @__PURE__ */ new Map();
 async function bookData(name2) {
   const c = books.get(name2);
@@ -13581,7 +13658,7 @@ async function openLoreCard(btn3, x) {
   place4();
 }
 
-// src/features/pcard.js
+// ../ygg/src/features/pcard.js
 var esc5 = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 var cssUrl3 = (u) => `url("${String(u).replace(/["\\\n\r]/g, encodeURIComponent)}")`;
 var fullSize2 = (src) => {
@@ -14120,7 +14197,7 @@ function initPcard() {
   }).observe(chat, { childList: true });
 }
 
-// src/panel/stpreview.js
+// ../ygg/src/panel/stpreview.js
 var V_W = 1180;
 var V_H = 760;
 var ROOT_SKIP = ["lrt-cz-open"];
@@ -14705,7 +14782,7 @@ function setFocus(pg, sec) {
   ringsSoon();
 }
 
-// src/panel/customize.js
+// ../ygg/src/panel/customize.js
 var $id5 = (id) => document.getElementById(id);
 var getPath3 = (obj, path) => path.split(".").reduce((o, k) => o == null ? void 0 : o[k], obj);
 function setPath2(obj, path, v) {
@@ -15248,7 +15325,7 @@ function bindCustomizeButton() {
   });
 }
 
-// src/features/rail.js
+// ../ygg/src/features/rail.js
 var LAYOUT_CLASSES = ["lrt-rail-left", "lrt-rail-right", "lrt-rail-top", "lrt-rail-bottom", "lrt-rail-h", "lrt-rail-always", "lrt-rail-hover", "lrt-rail-toggle", "lrt-rail-flip", "lrt-chat-left", "lrt-chat-right"];
 var railFlip = false;
 function isRailFlipped() {
@@ -15332,7 +15409,7 @@ function addWandEntry() {
   menu2.appendChild(row);
 }
 
-// src/features/portrait.js
+// ../ygg/src/features/portrait.js
 function updatePortrait() {
   const s = store(), l = layout(), c = ctx();
   const ch = !c.groupId ? c.characters?.[c.characterId] : null;
@@ -15389,7 +15466,7 @@ function positionPortrait() {
   box.querySelector(".lrt-portrait-frame").style.height = Math.round(ph) + "px";
 }
 
-// src/features/charpieces.js
+// ../ygg/src/features/charpieces.js
 var CHAR_PIECES = ["avatar", "avhover", "avtreat", "around", "names", "mshover"];
 var STYLE_ID = "lrt-charpieces";
 var cache2 = /* @__PURE__ */ new Map();
@@ -15502,7 +15579,7 @@ function removeCharPieces() {
   document.getElementById(STYLE_ID)?.remove();
 }
 
-// src/theme/avcss.js
+// ../ygg/src/theme/avcss.js
 var ROLE2 = {
   accent: "var(--lrt-accent, #c9a14a)",
   warm: "var(--lrt-warm, var(--lrt-accent))",
@@ -15666,7 +15743,7 @@ function avatarCss(p, pieceOf2, kind) {
   return rules.join("\n") + "\n" + previewCss(p, pieceOf2, kind, rules, S4);
 }
 
-// src/theme/boxcss.js
+// ../ygg/src/theme/boxcss.js
 var EDGE = { quest: "--q-edge", mystic: "--my-line", amber: "--amb-bezel", ink: "--lrt-ink-rule", tva: "--tva-line", cathedral: "--gg-line", stream: "--ns-line", arcade: "--px-line", artdeco: "--ad-line", tome: "--lib-line" };
 var LINES2 = ["solid", "double", "dashed", "dotted", "groove", "ridge", "inset", "outset"];
 var px2 = (n) => `${+Number(n).toFixed(2)}px`;
@@ -15774,7 +15851,7 @@ function boxCss(p, { box, fam: fam2 }) {
   return [...rules, ...pv].join("\n");
 }
 
-// src/theme/compcss.js
+// ../ygg/src/theme/compcss.js
 var ST_EDGE = "var(--SmartThemeBorderColor)";
 var MODERN_EDGE = "var(--lrt-line)";
 var EDGE2 = { halcyon: "var(--hc-edge)", ink: "var(--lrt-ink-rule)", tva: "var(--tva-line)", amber: "var(--amb-bezel)", mystic: "var(--my-line-strong)", quest: "var(--q-edge-gold)", cathedral: "var(--gg-line)", stream: "var(--ns-line)", arcade: "var(--px-line)", artdeco: "var(--ad-line)", tome: "var(--lib-line)", glass: "rgb(255 255 255 / .08)" };
@@ -15913,6 +15990,11 @@ function compCss(p) {
     }
   };
   write(S4, touched2, false);
+  const glowy = c.shadow === "glow" || c.shadow === "strong" || c.shadow === "custom" && /glow|(^|,)\s*0 0 \d/.test(String(c.shadowCss || ""));
+  if (!barsOn(p) && glowy) {
+    const reach = c.shadow === "custom" ? 12 : Math.round(num(c.shadowSize, 0, 80, 18) * (c.shadow === "strong" ? 1.3 : 1));
+    if (reach > 0) out.push(`@media (min-width: 1001px) { html.lrt-on:not(#lrtx) #form_sheld { padding-left: ${Math.min(reach, 28)}px !important; padding-right: ${Math.min(reach, 28)}px !important; box-sizing: border-box !important; } }`);
+  }
   if (modern && touched2.some((g) => g === "border" || g === "shape")) out.push(`@media (max-width: 1000px) { ${S4} { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; } }`);
   write(PV2, Object.keys(GROUPS2), true);
   return out.join("\n");
@@ -15930,7 +16012,7 @@ function overDesignCss(p, v) {
   return out.join("\n");
 }
 
-// src/theme/pancss.js
+// ../ygg/src/theme/pancss.js
 var PANELS = ":is(#top-settings-holder :is(.drawer-content, #WorldInfo), #movingDivs > div, .lrt-sheet)";
 var POPS = ":is(dialog.popup, .popup:not(dialog), #toast-container > .toast, .ui-tooltip, .list-group:not(.select2-results__options))";
 var HEADS = ":is(h3, h4, .standoutHeader, .inline-drawer-header > b, .inline-drawer-header > span:first-child, .lrt-sec-title)";
@@ -16030,7 +16112,7 @@ function panCss(p) {
   return out.join("\n");
 }
 
-// src/theme/barcss.js
+// ../ygg/src/theme/barcss.js
 var px5 = (n) => `${+Number(n).toFixed(2)}px`;
 var mix4 = (c, a) => a >= 100 ? c : `color-mix(in srgb, ${c} ${a}%, transparent)`;
 var ROLE4 = {
@@ -16101,7 +16183,7 @@ function barCss(p) {
   return out.join("\n");
 }
 
-// src/theme/shapes.js
+// ../ygg/src/theme/shapes.js
 var PIX = "polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px))";
 function buttonShape(shape2, edge = "var(--lrt-line-strong, var(--lrt-line))") {
   if (shape2 === "plaque") return ["border-radius: 0", "clip-path: polygon(0 50%, .55em 0, calc(100% - .55em) 0, 100% 50%, calc(100% - .55em) 100%, .55em 100%)", "padding-inline: .9em"];
@@ -16111,7 +16193,7 @@ function buttonShape(shape2, edge = "var(--lrt-line-strong, var(--lrt-line))") {
 }
 var BUTTON_SHAPES = ["plaque", "slant", "pixel"];
 
-// src/theme/ctlcss.js
+// ../ygg/src/theme/ctlcss.js
 var R = "html.lrt-on:not(#lrtx):not(#lrty)";
 var SCOPE2 = `${R} :is(.drawer-content, .popup, #lrt-body, dialog, #extensions_settings, #extensions_settings2)`;
 var FIELD = `${SCOPE2} :is(.text_pole, input[type=text], input[type=search], input[type=number], input[type=url], input[type=password], textarea, select)`;
@@ -16226,7 +16308,7 @@ function ctlRowsCss(p) {
   return [...ctlCss(c), ...scrCss(s), ...typCss(t)].join("\n");
 }
 
-// src/theme/swccss.js
+// ../ygg/src/theme/swccss.js
 var R2 = "html.lrt-on:not(#lrtx):not(#lrty)";
 var FAMS = ["comic", "cyberdeck", "aphelion", "grimoire", "thornfield", "mosaic", "journal", "typewriter"].map((f) => `.lrt-pc-layout-${f}`).join(", ");
 var M = `${R2} #chat .mes`;
@@ -16343,7 +16425,7 @@ function swcCss(p) {
   return out.join("\n");
 }
 
-// src/theme/avimg.js
+// ../ygg/src/theme/avimg.js
 var R3 = "html.lrt-on:not(#lrtx):not(#lrty)";
 var IMG = `${R3} #chat .mes .avatar img`;
 var FY = { top: 0, upper: 0.25, center: 0.5, lower: 0.75, bottom: 1 };
@@ -16373,7 +16455,7 @@ function avImageCss(p) {
   return out.join("\n");
 }
 
-// src/theme/onboxcss.js
+// ../ygg/src/theme/onboxcss.js
 var R4 = "html.lrt-on:not(#lrtx):not(#lrty)";
 var TAB = `${R4} #chat .mes .ch_name .name_text`;
 var ORN = {
@@ -16469,7 +16551,7 @@ function onboxCss(p) {
   return out.join("\n");
 }
 
-// src/theme/extras.js
+// ../ygg/src/theme/extras.js
 var MES_SHADOW_IDS = MES_SHADOWS.map(([k]) => k).filter((k) => k !== "look");
 var MES_BORDER_IDS = MES_BORDERS.map(([k]) => k).filter((k) => k !== "look");
 var MES_SURFACE_IDS = MES_SURFACES.map(([k]) => k).filter((k) => k !== "look");
@@ -16970,7 +17052,7 @@ function extrasCss(p) {
   return out.join("\n");
 }
 
-// src/features/menubutton.js
+// ../ygg/src/features/menubutton.js
 var btn2 = null;
 var list = null;
 var on = () => document.documentElement.classList.contains("lrt-on") && document.documentElement.classList.contains("lrt-menu-button");
@@ -17091,7 +17173,7 @@ function dock() {
   }
 }
 
-// src/features/phonebars.js
+// ../ygg/src/features/phonebars.js
 var phone2 = window.matchMedia("(max-width: 1000px)");
 var root = document.documentElement;
 var BARS = ["#extensionConnectionProfiles", "#extensionTopBar", "#tks-banner"];
@@ -17255,7 +17337,7 @@ function updatePhoneBars() {
   paint4();
 }
 
-// src/features/swcount.js
+// ../ygg/src/features/swcount.js
 var fmt = "own";
 var watcher3 = null;
 var RE = /(\d+|\?)\s*[​]?\s*(?:\/|of)\s*[​]?\s*(\d+|\?)/;
@@ -17331,7 +17413,7 @@ function initSwipeCount() {
   }).observe(chat, { childList: true });
 }
 
-// src/features/swipes.js
+// ../ygg/src/features/swipes.js
 var PARTS2 = [".swipe_left", ".swipeRightBlock"];
 var rowLayout = () => document.documentElement.classList.contains("lrt-swl-row");
 function tuck(mes) {
@@ -17363,7 +17445,7 @@ function watchSwipes() {
   }).observe(chat, { childList: true });
 }
 
-// src/features/boxdeco.js
+// ../ygg/src/features/boxdeco.js
 var orn = false;
 var tab = false;
 var later = 0;
@@ -17493,7 +17575,7 @@ function initBoxDeco() {
   });
 }
 
-// src/theme/apply.js
+// ../ygg/src/theme/apply.js
 var updateLibrary = () => window.CharacterWorkspace?.updateLibrary?.();
 var updateVersionBar = () => window.CharacterWorkspace?.updateVersionBar?.();
 var CSS_FILES = [
@@ -17842,7 +17924,7 @@ function apply() {
   updateLibrary();
   updateVersionBar();
   updateMeta(p);
-  updatePcard(p, isFamily("layout", pieceOf(p, "layout")), s.ui?.lore);
+  updatePcard(p, isFamily("layout", pieceOf(p, "layout")), { ...s.ui?.lore || {}, lore: p.pcard?.loreShow ?? s.ui?.lore?.lore });
   updateSwipeCount(p);
   placeSwipes();
   updateBoxDeco(p);
@@ -17857,7 +17939,7 @@ function apply() {
   });
 }
 
-// src/features/chardesigns.js
+// ../ygg/src/features/chardesigns.js
 import { ensureSettings } from "../../expanded/settings.js";
 var KEYS5 = ["nameColor", "dialogueColor", "boxColor", "bannerMode", "nameGradient", "dialogueGradient", "boxGradient", "nameOutlineWidth", "dialogueOutlineWidth"];
 function hasCharDesigns() {
@@ -17878,7 +17960,7 @@ async function keepCharDesigns() {
   }
 }
 
-// src/features/around.js
+// ../ygg/src/features/around.js
 var ON = ["lrt-pc-around-tape", "lrt-pc-around-pin", "lrt-pc-around-clip", "lrt-pc-around-goldring", "lrt-pc-around-hudring", "lrt-pc-around-decoframe", "lrt-pc-around-runering"];
 var wanted = () => ON.some((c) => document.documentElement.classList.contains(c));
 function add(mes) {
@@ -17929,7 +18011,7 @@ function initAround() {
   addAll();
 }
 
-// src/features/stzfix.js
+// ../ygg/src/features/stzfix.js
 var BODY_RULE = /^body:has\(\.drawer-content\.maximized\)\s*#top-settings-holder/;
 var CSS2 = "html.lrt-stz.lrt-stz #top-settings-holder:has(.drawer-content.openDrawer:not(.fillLeft):not(.fillRight)) { z-index: 4005; }";
 function swapRule() {
@@ -17982,7 +18064,7 @@ function initStzFix() {
   check();
 }
 
-// src/features/mobilepanels.js
+// ../ygg/src/features/mobilepanels.js
 var bar = null;
 var current2 = null;
 var raf = 0;
@@ -18029,7 +18111,7 @@ function watchMobilePanels() {
   schedule2();
 }
 
-// src/features/panelmode.js
+// ../ygg/src/features/panelmode.js
 var scrim = null;
 var raf2 = 0;
 var openPanel = () => document.querySelector("#top-settings-holder .drawer-content.openDrawer:not(.pinnedOpen)");
@@ -18064,7 +18146,7 @@ function watchPanelMode() {
   schedule3();
 }
 
-// src/features/breaks.js
+// ../ygg/src/features/breaks.js
 var BREAK_LINE = /^[ \t]*(?:([-*_])(?:[ \t]*\1){2,}|⁂|[*•◆◇❖✦][ \t]+[*•◆◇❖✦][ \t]+[*•◆◇❖✦])[ \t]*$/;
 var FENCE = /^[ \t]*(```|~~~)/;
 function markBreaks(mes) {
@@ -18105,7 +18187,7 @@ function watchBreaks() {
   hooked = true;
 }
 
-// src/features/thinking.js
+// ../ygg/src/features/thinking.js
 var BTN2 = "lrt-think-btn";
 function addButton(mes) {
   if (!(mes instanceof HTMLElement) || !mes.classList.contains("mes")) return;
@@ -18149,7 +18231,7 @@ function watchThinking() {
   });
 }
 
-// src/features/tidy.js
+// ../ygg/src/features/tidy.js
 var FILE2 = "settings-archive-removed-extensions.json";
 var GONE = [
   "modern_tavern_ui",
@@ -18217,7 +18299,7 @@ async function tidyRemovedExtensions() {
   return kb2;
 }
 
-// index.js
+// ../ygg/index.js
 var started2 = false;
 function init() {
   if (started2) return;

@@ -40,7 +40,7 @@ html.lrt-still body[data-generating] #chat .mes .mes_text > :last-child::after {
     box-shadow: inset -3px -3px 0 rgb(0 0 0 / .25), inset 3px 3px 0 rgb(255 255 255 / .35), 3px 3px 0 var(--px-ink);
   }
 }
-html.lrt-fin-panels-arcade #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+html.lrt-fin-chrome-arcade #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
 
 /* ---------- Panels ---------- */
 html.lrt-fin-panels-arcade.lrt-panels .drawer-content { border: 3px solid var(--px-ink); border-radius: 0; box-shadow: inset 3px 3px 0 color-mix(in srgb, var(--lrt-text) 10%, transparent), 6px 6px 0 rgb(0 0 0 / .45); }

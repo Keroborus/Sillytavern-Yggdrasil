@@ -116,6 +116,8 @@ html.lrt-fin-composer-tva #send_textarea::placeholder { font-family: var(--lrt-f
 html.lrt-fin-composer-tva #send_but,
 html.lrt-fin-composer-tva #mes_continue,
 html.lrt-fin-composer-tva #mes_stop { color: var(--lrt-accent); filter: none; }
+/* 3.85: a glyph in the accent, so no accent fill under it (Modern's filled send button made it a blank circle) */
+html.lrt-fin-composer-tva:not(#lrtx) #send_but { background: none; box-shadow: none; }
 html.lrt-fin-composer-tva.lrt-fx #send_but { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lrt-accent) 60%, transparent)); }
 html.lrt-fin-composer-tva #extensionTopBar { background: var(--lrt-bg); border: 1.5px solid var(--tva-line-soft); border-radius: var(--lrt-radius); backdrop-filter: none; -webkit-backdrop-filter: none; }
 
@@ -135,20 +137,20 @@ html.lrt-fin-composer-tva #extensionTopBar { background: var(--lrt-bg); border: 
     border-radius: var(--lrt-radius);
     text-shadow: var(--tva-glow);
   }
-  html.lrt-fin-panels-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-icon { color: var(--lrt-accent); text-shadow: var(--tva-glow); }
-  html.lrt-fin-panels-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
+  html.lrt-fin-chrome-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-icon { color: var(--lrt-accent); text-shadow: var(--tva-glow); }
+  html.lrt-fin-chrome-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) {
     background: var(--lrt-accent);
     box-shadow: var(--tva-glow-box);
   }
-  html.lrt-fin-panels-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) .drawer-icon { color: var(--lrt-accent-on); text-shadow: none; }
+  html.lrt-fin-chrome-tva:where(.lrt-menu-rail) #top-settings-holder .drawer-toggle:has(.openIcon) .drawer-icon { color: var(--lrt-accent-on); text-shadow: none; }
   /* SillyTavern's own top bar sits on the desk: dark icons, no slab */
   html.lrt-fin-chrome-tva:not(.lrt-menu-rail):not(.lrt-menu-button) #top-bar { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  html.lrt-fin-panels-tva:not(.lrt-menu-rail):not(.lrt-menu-button) #top-settings-holder .drawer-icon { color: var(--tva-desk-ink); }
-  html.lrt-fin-panels-tva:not(.lrt-menu-rail):not(.lrt-menu-button) #top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
+  html.lrt-fin-chrome-tva:not(.lrt-menu-rail):not(.lrt-menu-button) #top-settings-holder .drawer-icon { color: var(--tva-desk-ink); }
+  html.lrt-fin-chrome-tva:not(.lrt-menu-rail):not(.lrt-menu-button) #top-settings-holder .drawer-icon.openIcon { color: var(--lrt-accent); }
 }
 @media (max-width: 1000px) {
   html.lrt-fin-chrome-tva #top-bar { background: var(--lrt-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1.5px solid var(--tva-line); }
-  html.lrt-fin-panels-tva #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
+  html.lrt-fin-chrome-tva #top-settings-holder .drawer-icon { color: var(--lrt-accent); }
   html.lrt-fin-messages-tva #chat {
     background-image: linear-gradient(var(--tva-grid) 1px, transparent 1px), linear-gradient(90deg, var(--tva-grid) 1px, transparent 1px) !important;
     background-size: 24px 24px !important;

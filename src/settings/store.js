@@ -319,7 +319,7 @@ export function migrate(s) {
         migrateCtl(p);   // 3.49: fields and buttons, scrollbars, the typing line
         migrateSwc(p);   // 3.53: the swipe counter
         migrateOnbox(p);   // 3.55: the name tab and corner ornaments
-        migratePcard(p);   // 3.63: the portrait card and Lore used
+        migratePcard(p, s.ui?.lore?.lore);   // 3.63: the portrait card and Lore used (3.85.1: on or off per theme)
         // 3.40: the message box's border and depth as plain values
         if (!p.box) p.box = migrateBox(p);
         p.box = { ...BOX_DEFAULTS, ...p.box };

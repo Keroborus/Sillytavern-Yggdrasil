@@ -76,6 +76,23 @@ html.lrt-on.lrt-bars:not(.lrt-fin-chrome-asgard) {
   --vr-bar-h: linear-gradient(180deg, var(--vr-gold-lo), var(--vr-gold-hi) 35%, var(--vr-gold) 65%, var(--vr-gold-lo));
 }
 
+/* 3.85: Parchment's typing box or panels on another style. Parchment's sheet gives these on its chrome
+   (rail and page) only, so without it the buttons had no size (they took the page's 28px) and no gold. */
+html.lrt-on:is(.lrt-fin-composer-asgard, .lrt-fin-panels-asgard, .lrt-fin-messages-asgard):not(.lrt-fin-chrome-asgard) {
+  --vr-bottom-cell: 38px;
+  --vr-bottom-glyph: 16px;
+  --vr-topbar-gap: 8px;
+  --vr-fg-rgb: 255, 255, 255;
+  --vr-hover: color-mix(in srgb, var(--vr-accent) 10%, transparent);
+  --vr-gold: var(--vr-accent, var(--lrt-accent));
+  --vr-chat-font: var(--lrt-font-chat, Georgia, serif);
+  --vr-name-font: var(--lrt-font-head, Georgia, serif);
+  --vr-gild: linear-gradient(160deg, var(--vr-gold-hi) 0%, var(--vr-gold) 42%, var(--vr-gold-lo) 100%);
+  --vr-bar: 4px;
+  --vr-bar-v: linear-gradient(90deg, var(--vr-gold-lo), var(--vr-gold-hi) 35%, var(--vr-gold) 65%, var(--vr-gold-lo));
+  --vr-bar-h: linear-gradient(180deg, var(--vr-gold-lo), var(--vr-gold-hi) 35%, var(--vr-gold) 65%, var(--vr-gold-lo));
+}
+@media (max-width: 1000px) { html.lrt-on:is(.lrt-fin-composer-asgard, .lrt-fin-panels-asgard):not(.lrt-fin-chrome-asgard) { --vr-bottom-glyph: 17px; } }
 /* =====================================================================
    CHAT BARS (v1.4): gilded plaque for the Chat Top Bar extension and a
    parchment writing field on a green bottom bar. Only while "Ornate
@@ -244,7 +261,7 @@ html.lrt-on.lrt-bars #send_textarea{
   background-repeat: no-repeat, repeat, repeat, no-repeat, no-repeat;
   box-shadow: inset 0 0 24px color-mix(in srgb, var(--vr-age-deep, #5f370e) 45%, transparent);
 }
-html.lrt-on.lrt-bars #send_textarea::placeholder{ color: var(--vr-ink); opacity: .5; }
+html.lrt-on.lrt-bars:not(#lrtx):not(#lrty) #send_textarea::placeholder{ color: var(--vr-ink) !important; opacity: .6; }
 html.lrt-on.lrt-bars #send_textarea::selection{ background: color-mix(in srgb, var(--vr-rule) 40%, transparent); }
 html.lrt-on.lrt-bars #send_textarea:focus{
   outline: none;

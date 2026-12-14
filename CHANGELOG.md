@@ -2,6 +2,21 @@
 
 Newest first. The README describes the extension as it is now.
 
+## 3.85.1: Lore used on or off per theme
+
+- **Lore used under each reply** is a theme setting again: on for one theme, off for another (your computer theme and your phone theme, say). Each theme starts with the switch as it was. How the chips look (how many, always-on entries, what brought it in, clicking, order, lorebooks left out) is still shared by every theme.
+
+## 3.85.0: bug hunt: scene breaks placed, typing box, panels, rails, names
+
+- **Scene breaks sit where you put them.** The drawn breaks (Circuit trace, Pen squiggle, Typed #, Quatrefoil and the rest) set no width and a zero side margin, so on Modern they sat at the left of the message. Every break is now placed: new **Length** (Own, Full, ¾, Half, ¼, or an exact %) and **Sits** (Left, Centre, Right) rows on the Scene breaks page, for any break. Pen squiggle's ruled-page version only applies on its own notebook page.
+- **Help line moved:** the line about clicking a style and Edit rows now sits under the Edit rows button, and says what Edit rows is for.
+- **No more "built in":** the galleries' second row is just **Styles**, the cards and In use say what a style is instead of "built in" or which theme it came from.
+- **Text and fonts is everything but the names:** picking a font set no longer changes the speaker's name; a name that used the heading font keeps the font it had. Both pages say so.
+- **Typing box:** Torn parchment is the parchment writing field in its gilded frame and turns it on by itself (any other style turns it off); it no longer needs the ornate details. Its buttons were drawn at the page's 28px (the size variables lived only on Parchment's rail): fixed. Console, CRT screen, Rune glass, Jewel panel and Paper sheet draw the send arrow in the accent with no fill (Modern's accent circle under it made a blank yellow circle). A glowing box is set in from the sides so the glow isn't cut off.
+- **Panels** change the panels: the Wide and Workspace frames forced their own line and shadow, so every panel style looked alike; and the looks' rail buttons were drawn by the panels style, so picking a panel style changed the rail. Rail buttons now follow Rail and menu. Parchment's panels are called Engraved headings and Library's Rounded sheet; Night glass and Charcoal share Plain's card (they draw no panels of their own).
+- **Rail and menu:** the brought-in rails (Inked panel, Cut-corner neon, Satin plate, Dark vellum, Papered column, Leaded glass, Ruled sheet, Typed page) drew only the top bar, so on the rail nothing changed. Each now draws its rail. The frosted layer behind the rail is on its own layer, so it can't drop out and leave the rail see-through. A saved style listed twice with the same name and rows shows once.
+- **Names for what things are:** palettes are grouped by look (Gold leaf, Frosted, Neon, Gemstones…), font sets by feel (Gothic capitals, Techno, Spellbook…), icon sets by what they're drawn from (Heavy outlines (Lucide), Square glyphs (Carbon)…), Parchment's gilding is "Gilded trim on torn parchment", and the filigree corner is "Gilded filigree".
+
 ## 3.84.9: decorations split up and shown on the portrait card; wax seal room; stacked swipes; sidebar
 
 - **Ornate details and Ornate chat bars are split up and moved:** Parchment's filigree corners are a Corner ornament ("Filigree (Parchment)", Message box → Decorations → Corner ornaments); its fleurons are **Names → Fleurons**; the gilded bars are **Typing box → Ornate chat bars**, on their own. "Ornate details" stays in Decorations only as **Parchment's gilding** (Parchment's own parts, rail and menus). Themes keep what they showed.
