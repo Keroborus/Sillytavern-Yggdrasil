@@ -123,10 +123,24 @@ export function swcCss(p) {
             : c.side === 'center' ? 'left: 50% !important; right: auto !important; translate: -50% 0'
                 : 'right: var(--lrt-sw-r, 10px) !important; left: auto !important; translate: none';
         out.push(`${B} { position: absolute !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: center !important; gap: ${gap}px !important; width: auto !important; height: auto !important; top: auto !important; bottom: var(--lrt-sw-b, 6px) !important; ${at}; margin: 0 !important; transform: none !important; }`);
-        out.push(`${B} > :is(.swipe_left, .swipe_right, .swipes-counter) { position: static !important; inset: auto !important; margin: 0 !important; transform: none !important; translate: none !important; flex: none !important; }`);
+        out.push(`${B} > :is(.swipe_left, .swipe_right, .swipes-counter) { position: static !important; inset: auto !important; margin: 0 !important; transform: none !important; translate: none !important; flex: none !important; align-self: center !important; }`);   // 3.85.3: all on one centre line (the right arrow sat at the foot)
+        // 3.85.3: room round the whole row, arrows and number together
+        const rp = pads(c.rowPad);
+        if (rp) out.push(`${B} { padding: ${rp.map(n => n + 'px').join(' ')} !important; box-sizing: content-box !important; }`);
         out.push(`${B} > .swipe_left { order: 0 !important; }`);
         out.push(`${B} > .swipe_right { order: 2 !important; }`);
         out.push(`${B} > .swipes-counter { order: ${c.layout === 'around' ? 1 : c.layout === 'after' ? 3 : -1} !important; align-self: center !important; height: auto !important; min-height: 0 !important; width: auto !important; white-space: nowrap !important; }`);
+        // 3.85.4: the row no longer floats over the box's bottom corner, where a long reply or the Lore used
+        // chips ran under it. It is the last thing in the message, under the text and lore, pushed to the foot
+        // of the box (a tall picture beside it leaves it at the bottom, not after the chips). Space round the
+        // row: top from what is above, bottom from the box's bottom edge, sides from the text's edge; with none
+        // set it keeps 10px above and sits at the box's own bottom space, level with the text.
+        const F = `html.lrt-on:not(.lrt-pcd):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes:not([is_user="true"]):is(.last_mes, body.swipeAllMessages .mes)`;
+        const self = c.side === 'left' ? 'flex-start' : c.side === 'center' ? 'center' : 'flex-end';
+        out.push(`${F} > .mes_block { display: flex !important; flex-direction: column !important; padding-bottom: var(--lrt-box-pb, 6px) !important; }`);
+        out.push(`${F} > .mes_block > .swipeRightBlock { position: relative !important; inset: auto !important; translate: none !important; transform: none !important; align-self: ${self} !important; flex: none !important; margin: auto 0 calc(-1 * var(--lrt-box-pb, 6px)) !important; padding: ${rp ? rp.map(n => n + 'px').join(' ') : '10px 0 var(--lrt-box-pb, 6px)'} !important; box-sizing: content-box !important; }`);
+        // where SillyTavern shows no swipes it only hides them; out of the corner they would still take room
+        out.push(`html.lrt-on:not(.lrt-pcd):not(#lrtx):not(#lrty) body:not(.swipeAllMessages) #chat .mes:not(.last_mes) > .mes_block > .swipeRightBlock, html.lrt-on:not(.lrt-pcd):not(#lrtx):not(#lrty) #chat .mes[is_user="true"] > .mes_block > .swipeRightBlock { display: none !important; }`);
         // a hidden counter (a message with one reply) leaves no gap
         out.push(`${B} > .swipes-counter[hidden] { display: none !important; }`);
         // 3.84.9: stacked: the number on its own line, over or under the two arrows

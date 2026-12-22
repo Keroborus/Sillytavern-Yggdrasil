@@ -1762,7 +1762,7 @@ var LOOK_FONT_SET = { asgard: "book", moonlit: "noto", tavern: "inter", halcyon:
 
 // ../ygg/src/settings/defaults.js
 var MODULE = "yggdrasil";
-var VERSION = "3.85.1";
+var VERSION = "3.85.4";
 var FONTS = {
   asgard: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap",
   moonlit: "https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&display=swap",
@@ -1964,6 +1964,8 @@ var CHAT_DEFAULTS = {
   // card, bubble, flat, vn, chatapp, log
   avPlace: "look",
   // 3.33: the avatar inside the message box, outside it, or as the style has it
+  avInGap: 14,
+  // 3.85.3: inside the box: the space between the picture and the text (px)
   avFocusY: "own",
   avFocusX: "center",
   avZoom: 100,
@@ -4600,7 +4602,9 @@ var SWC_DEFAULTS = {
   size: 0,
   bold: "own",
   pad: { ...PAD_DEFAULT },
-  format: "own"
+  format: "own",
+  // 3.85.3: room round the whole row (arrows and number together), from the box's edges
+  rowPad: { ...PAD_DEFAULT }
 };
 var SWC_LAYOUTS = [OWN14, ["around", "‹ 2/5 ›"], ["after", "‹ › 2/5"], ["before", "2/5 ‹ ›"], ["numtop", "2/5 over ‹ ›"], ["numbottom", "‹ › over 2/5"]];
 var SWC_SIDES = [["left", "Left"], ["center", "Centre"], ["right", "Right"]];
@@ -4624,6 +4628,7 @@ function migrateSwc(p) {
   delete p.swc.padY;
   p.swc.pad = { ...PAD_DEFAULT, ...p.swc.pad || {} };
   p.swc.aPad = { ...PAD_DEFAULT, ...p.swc.aPad || {} };
+  p.swc.rowPad = { ...PAD_DEFAULT, ...p.swc.rowPad || {} };
   return p;
 }
 
@@ -7038,7 +7043,8 @@ function messagesPage() {
         ${pSeg("swc.layout", "Arrangement", "Style's own; the arrows and the number in one row; or the number stacked over or under the arrows", SWC_LAYOUTS, { grid: true })}
         ${when("swc.layout=around,after,before,numtop,numbottom", `
           ${pSeg("swc.side", "Side", "", SWC_SIDES)}
-          ${pRange("swc.gap", "Space between", "", 0, 24, 1)}`)}
+          ${pRange("swc.gap", "Space between", "", 0, 24, 1)}
+          ${sideBox("swc.rowPad", "Space round the row", "Room round the arrows and the number together. Top: from the text or Lore used above. Bottom: from the box's bottom edge. Sides: from the text's edge")}`)}
         ${sub("Arrows")}
         ${pSeg("swc.aGlyph", "Arrow", "", SWC_GLYPHS, { grid: true })}
         ${when("swc.aGlyph=custom", `
@@ -7213,6 +7219,7 @@ function charactersPage() {
         ${pcSelect("avhover", "Hover", "What the avatar does when you point at it. Only the avatar moves: the message and its buttons stay put")}
         ${sub("Place")}
         ${when("$box=yes", when("$avn=yes", pSelect("chat.avPlace", "Inside or outside the box", "Whether the picture sits inside the message box or beside it. Theme default: beside it for Yggdrasil's styles, inside for the brought-in ones", [["look", "Theme default"], ["inside", "Inside the box"], ["outside", "Outside, beside the box"], ["edge", "Half over the box's edge"], ["corner", "Over the box's top corner"]])))}
+        ${when("chat.avPlace=inside", pRange("chat.avInGap", "Space between picture and text", "Inside the box. The picture sits in from the box's edges by the box's own Space inside the box", 0, 80, 1))}
         ${when("$av=portrait", `
           ${pToggle("chat.portraitArt", "Use the full-size art", "The character's full picture, sharper than the avatar thumbnail and cropped from the top")}
           ${pToggle("chat.rippleHideUser", "None beside your messages")}`)}`, { icon: "fa-user" })}
@@ -13437,7 +13444,9 @@ function clearAll() {
 }
 var ROOT_CLASSES = () => [...document.documentElement.classList].filter((c) => c.startsWith("lrt-md-"));
 function updateMeta(p) {
-  const m = p?.meta;
+  let m = p?.meta;
+  const h = document.documentElement.classList;
+  if (m && h.contains("lrt-av-none") && !h.contains("lrt-pcd") && ["look", "avatar", "fade"].includes(m.place || "look")) m = { ...m, place: "name" };
   const on2 = !!m && PLACES.includes(m.place);
   const root2 = document.documentElement;
   const pick3 = (v, list2, d) => list2.includes(v) ? v : d;
@@ -15841,6 +15850,9 @@ function boxCss(p, { box, fam: fam2 }) {
   }
   if (b.fill === "none") rules.push(`${S4} { background: transparent !important; background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`);
   const pad = Number(b.pad) || 0;
+  const ig = Number(p.chat?.avInGap);
+  if (pad > 0) rules.push(`html.lrt-on { --lrt-box-pb: ${Math.round(pad * 0.75)}px; }`);
+  rules.push(`html.lrt-on.lrt-avin { ${pad > 0 ? `--lrt-in-i: ${Math.round(pad * 0.75)}px; --lrt-in-x: ${pad}px;` : ""} --lrt-in-g: ${Number.isFinite(ig) ? Math.max(0, Math.min(80, ig)) : 14}px; }`);
   if (pad > 0) {
     const pp = `${Math.round(pad * 0.75)}px ${pad}px`;
     rules.push(`${S4} { padding-left: calc(var(--lrt-band-l, 0px) + ${pad}px) !important; padding-right: calc(var(--lrt-band-r, 0px) + ${pad}px) !important; padding-top: ${Math.round(pad * 0.75)}px !important; }`);
@@ -16412,10 +16424,17 @@ function swcCss(p) {
     const B = `${M} .swipeRightBlock`;
     const at = c.side === "left" ? "left: var(--lrt-sw-r, 10px) !important; right: auto !important; translate: none" : c.side === "center" ? "left: 50% !important; right: auto !important; translate: -50% 0" : "right: var(--lrt-sw-r, 10px) !important; left: auto !important; translate: none";
     out.push(`${B} { position: absolute !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: center !important; gap: ${gap}px !important; width: auto !important; height: auto !important; top: auto !important; bottom: var(--lrt-sw-b, 6px) !important; ${at}; margin: 0 !important; transform: none !important; }`);
-    out.push(`${B} > :is(.swipe_left, .swipe_right, .swipes-counter) { position: static !important; inset: auto !important; margin: 0 !important; transform: none !important; translate: none !important; flex: none !important; }`);
+    out.push(`${B} > :is(.swipe_left, .swipe_right, .swipes-counter) { position: static !important; inset: auto !important; margin: 0 !important; transform: none !important; translate: none !important; flex: none !important; align-self: center !important; }`);
+    const rp = pads(c.rowPad);
+    if (rp) out.push(`${B} { padding: ${rp.map((n) => n + "px").join(" ")} !important; box-sizing: content-box !important; }`);
     out.push(`${B} > .swipe_left { order: 0 !important; }`);
     out.push(`${B} > .swipe_right { order: 2 !important; }`);
     out.push(`${B} > .swipes-counter { order: ${c.layout === "around" ? 1 : c.layout === "after" ? 3 : -1} !important; align-self: center !important; height: auto !important; min-height: 0 !important; width: auto !important; white-space: nowrap !important; }`);
+    const F2 = `html.lrt-on:not(.lrt-pcd):not(#lrtx):not(#lrty):not(#lrtz) #chat .mes:not([is_user="true"]):is(.last_mes, body.swipeAllMessages .mes)`;
+    const self = c.side === "left" ? "flex-start" : c.side === "center" ? "center" : "flex-end";
+    out.push(`${F2} > .mes_block { display: flex !important; flex-direction: column !important; padding-bottom: var(--lrt-box-pb, 6px) !important; }`);
+    out.push(`${F2} > .mes_block > .swipeRightBlock { position: relative !important; inset: auto !important; translate: none !important; transform: none !important; align-self: ${self} !important; flex: none !important; margin: auto 0 calc(-1 * var(--lrt-box-pb, 6px)) !important; padding: ${rp ? rp.map((n) => n + "px").join(" ") : "10px 0 var(--lrt-box-pb, 6px)"} !important; box-sizing: content-box !important; }`);
+    out.push(`html.lrt-on:not(.lrt-pcd):not(#lrtx):not(#lrty) body:not(.swipeAllMessages) #chat .mes:not(.last_mes) > .mes_block > .swipeRightBlock, html.lrt-on:not(.lrt-pcd):not(#lrtx):not(#lrty) #chat .mes[is_user="true"] > .mes_block > .swipeRightBlock { display: none !important; }`);
     out.push(`${B} > .swipes-counter[hidden] { display: none !important; }`);
     if (stack) {
       out.push(`${B} { flex-wrap: wrap !important; width: max-content !important; max-width: calc(var(--lrt-sw) * 2 + ${gap}px + 40px) !important; row-gap: ${Math.max(2, Math.round(gap / 2))}px !important; }`);
@@ -17923,8 +17942,8 @@ function apply() {
   updatePhoneBars();
   updateLibrary();
   updateVersionBar();
-  updateMeta(p);
   updatePcard(p, isFamily("layout", pieceOf(p, "layout")), { ...s.ui?.lore || {}, lore: p.pcard?.loreShow ?? s.ui?.lore?.lore });
+  updateMeta(p);
   updateSwipeCount(p);
   placeSwipes();
   updateBoxDeco(p);

@@ -6,7 +6,7 @@ import { BUILTIN_FONT_SETS, BUILTIN_PALETTES, FONT_CSS, LOOK_FONT_SET, SCENES, c
 import { PORT_FINISHES, PORT_LOOKS, PORT_THEMES } from './ports.js';
 
 export const MODULE = 'yggdrasil';
-export const VERSION = '3.85.1';
+export const VERSION = '3.85.4';
 
 export const FONTS = {
     asgard: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap',
@@ -217,6 +217,7 @@ export const CHAT_DEFAULTS = {
     // the message
     style: 'look',               // card, bubble, flat, vn, chatapp, log
     avPlace: 'look',             // 3.33: the avatar inside the message box, outside it, or as the style has it
+    avInGap: 14,                 // 3.85.3: inside the box: the space between the picture and the text (px)
     avFocusY: 'own', avFocusX: 'center', avZoom: 100,   // 3.53: which part of the picture shows, and how close
     avTilt: 0, avTiltAlt: 'none',                       // 3.53: the picture at an angle, and which way each message leans
     ptTop: 'own',                                       // 3.57: a portrait's top: its own, a round arch or a pointed Gothic arch

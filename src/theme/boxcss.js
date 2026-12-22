@@ -105,6 +105,11 @@ export function boxCss(p, { box, fam }) {
     if (b.fill === 'none') rules.push(`${S} { background: transparent !important; background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`);
     // 3.48: space inside the box (0 leaves the style's own). Parchment's wax seals keep their room at the foot.
     const pad = Number(b.pad) || 0;
+    // 3.85.3: a picture inside the box sits in from the box's edges by the box's own space (it was a fixed
+    // 12px), and the space between it and the text is a row of its own
+    const ig = Number(p.chat?.avInGap);
+    if (pad > 0) rules.push(`html.lrt-on { --lrt-box-pb: ${Math.round(pad * .75)}px; }`);   // 3.85.4: the swipe row sits at the box's bottom space
+    rules.push(`html.lrt-on.lrt-avin { ${pad > 0 ? `--lrt-in-i: ${Math.round(pad * .75)}px; --lrt-in-x: ${pad}px;` : ''} --lrt-in-g: ${Number.isFinite(ig) ? Math.max(0, Math.min(80, ig)) : 14}px; }`);
     if (pad > 0) {
         const pp = `${Math.round(pad * .75)}px ${pad}px`;
         rules.push(`${S} { padding-left: calc(var(--lrt-band-l, 0px) + ${pad}px) !important; padding-right: calc(var(--lrt-band-r, 0px) + ${pad}px) !important; padding-top: ${Math.round(pad * .75)}px !important; }`);   // 3.62.4: the bands keep Thornfield's and Grimoire's reading width

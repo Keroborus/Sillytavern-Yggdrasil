@@ -123,7 +123,12 @@ function clearAll() {
 const ROOT_CLASSES = () => [...document.documentElement.classList].filter(c => c.startsWith('lrt-md-'));
 /** Called by apply() with the theme as shown (null when Yggdrasil is off). */
 export function updateMeta(p) {
-    const m = p?.meta;
+    let m = p?.meta;
+    // 3.85.2: with no avatar the picture's column is hidden, and SillyTavern's own number, reply time and
+    // tokens sit in it ("the theme's own" place), as does a strip placed under the picture: they vanished.
+    // Without a picture (and no portrait card) they go on the name line instead.
+    const h = document.documentElement.classList;
+    if (m && h.contains('lrt-av-none') && !h.contains('lrt-pcd') && ['look', 'avatar', 'fade'].includes(m.place || 'look')) m = { ...m, place: 'name' };
     const on = !!m && PLACES.includes(m.place);
     const root = document.documentElement;
     const pick = (v, list, d) => list.includes(v) ? v : d;

@@ -14,6 +14,8 @@ export const SWC_DEFAULTS = {
     // the number
     shape: 'own', fill: 'own', fillHex: '', border: 'own', borderHex: '', ink: 'own', inkHex: '',
     font: 'own', size: 0, bold: 'own', pad: { ...PAD_DEFAULT }, format: 'own',
+    // 3.85.3: room round the whole row (arrows and number together), from the box's edges
+    rowPad: { ...PAD_DEFAULT },
 };
 export const SWC_LAYOUTS = [OWN1, ['around', '‹ 2/5 ›'], ['after', '‹ › 2/5'], ['before', '2/5 ‹ ›'], ['numtop', '2/5 over ‹ ›'], ['numbottom', '‹ › over 2/5']];   // 3.84.9: stacked
 export const SWC_SIDES = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']];
@@ -38,5 +40,6 @@ export function migrateSwc(p) {
     delete p.swc.padX; delete p.swc.padY;
     p.swc.pad = { ...PAD_DEFAULT, ...(p.swc.pad || {}) };
     p.swc.aPad = { ...PAD_DEFAULT, ...(p.swc.aPad || {}) };
+    p.swc.rowPad = { ...PAD_DEFAULT, ...(p.swc.rowPad || {}) };
     return p;
 }

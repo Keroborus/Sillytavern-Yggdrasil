@@ -478,23 +478,24 @@ html.lrt-on.lrt-avin:not(#lrtx) #chat .mes { gap: 0 !important; }
 /* the stripe behind the picture would sit under the box */
 html.lrt-on.lrt-avin:is(.lrt-cl-portrait, .lrt-av-stripe):not(#lrtx) #chat .mes::before { display: none !important; }
 html.lrt-on.lrt-avin:not(#lrtx) #chat .mes .mesAvatarWrapper { position: relative; z-index: 3; margin-top: var(--lrt-in-i) !important; }
-html.lrt-on.lrt-avin.lrt-cl-portrait:not(#lrtx) #chat .mes .mesAvatarWrapper { margin-bottom: var(--lrt-in-i) !important; }
+html.lrt-on.lrt-avin:not(#lrtx) #chat .mes .mesAvatarWrapper { margin-bottom: var(--lrt-in-i) !important; }   /* 3.85.3: every inside picture keeps its room at the foot, so a short message's box grows round it */
+html.lrt-on.lrt-avin:not(#lrtx) #chat .mes { align-items: stretch !important; }
 html.lrt-on.lrt-avin:not(#lrtx) #chat .mes .mes_block { min-height: calc(var(--lrt-avatar, 0px) + 2 * var(--lrt-in-i)); }
 /* picture on the left */
 html.lrt-on.lrt-avin:not(.lrt-cl-right):not(#lrtx) #chat .mes .mesAvatarWrapper,
 html.lrt-on.lrt-avin.lrt-cl-right:not(#lrtx) #chat .mes:not([is_user="true"]) .mesAvatarWrapper {
-  margin-left: var(--lrt-in-i) !important; margin-right: calc(-1 * (var(--lrt-in-w) + var(--lrt-in-i))) !important;
+  margin-left: var(--lrt-in-x, var(--lrt-in-i)) !important; margin-right: calc(-1 * (var(--lrt-in-w) + var(--lrt-in-x, var(--lrt-in-i)))) !important;
 }
 html.lrt-on.lrt-avin:not(.lrt-cl-right):not(#lrtx) #chat .mes .mes_block,
 html.lrt-on.lrt-avin.lrt-cl-right:not(#lrtx) #chat .mes:not([is_user="true"]) .mes_block {
-  margin-left: 0 !important; padding-left: calc(var(--lrt-in-w) + var(--lrt-in-i) + var(--lrt-in-g)) !important;
+  margin-left: 0 !important; padding-left: calc(var(--lrt-in-w) + var(--lrt-in-x, var(--lrt-in-i)) + var(--lrt-in-g)) !important;
 }
 /* yours on the right */
 html.lrt-on.lrt-avin.lrt-cl-right:not(#lrtx) #chat .mes[is_user="true"] .mesAvatarWrapper {
-  margin-right: var(--lrt-in-i) !important; margin-left: calc(-1 * (var(--lrt-in-w) + var(--lrt-in-i))) !important;
+  margin-right: var(--lrt-in-x, var(--lrt-in-i)) !important; margin-left: calc(-1 * (var(--lrt-in-w) + var(--lrt-in-x, var(--lrt-in-i)))) !important;
 }
 html.lrt-on.lrt-avin.lrt-cl-right:not(#lrtx) #chat .mes[is_user="true"] .mes_block {
-  margin-right: 0 !important; padding-right: calc(var(--lrt-in-w) + var(--lrt-in-i) + var(--lrt-in-g)) !important;
+  margin-right: 0 !important; padding-right: calc(var(--lrt-in-w) + var(--lrt-in-x, var(--lrt-in-i)) + var(--lrt-in-g)) !important;
 }
 
 html.lrt-on.lrt-avout { --lrt-out-g: 12px; }

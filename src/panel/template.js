@@ -474,7 +474,8 @@ function messagesPage() {
         ${pSeg('swc.layout', 'Arrangement', 'Style\'s own; the arrows and the number in one row; or the number stacked over or under the arrows', SWC_LAYOUTS, { grid: true })}
         ${when('swc.layout=around,after,before,numtop,numbottom', `
           ${pSeg('swc.side', 'Side', '', SWC_SIDES)}
-          ${pRange('swc.gap', 'Space between', '', 0, 24, 1)}`)}
+          ${pRange('swc.gap', 'Space between', '', 0, 24, 1)}
+          ${sideBox('swc.rowPad', 'Space round the row', 'Room round the arrows and the number together. Top: from the text or Lore used above. Bottom: from the box\'s bottom edge. Sides: from the text\'s edge')}`)}
         ${sub('Arrows')}
         ${pSeg('swc.aGlyph', 'Arrow', '', SWC_GLYPHS, { grid: true })}
         ${when('swc.aGlyph=custom', `
@@ -650,6 +651,7 @@ function charactersPage() {
         ${pcSelect('avhover', 'Hover', 'What the avatar does when you point at it. Only the avatar moves: the message and its buttons stay put')}
         ${sub('Place')}
         ${when('$box=yes', when('$avn=yes', pSelect('chat.avPlace', 'Inside or outside the box', 'Whether the picture sits inside the message box or beside it. Theme default: beside it for Yggdrasil\'s styles, inside for the brought-in ones', [['look', 'Theme default'], ['inside', 'Inside the box'], ['outside', 'Outside, beside the box'], ['edge', 'Half over the box\'s edge'], ['corner', 'Over the box\'s top corner']])))}
+        ${when('chat.avPlace=inside', pRange('chat.avInGap', 'Space between picture and text', 'Inside the box. The picture sits in from the box\'s edges by the box\'s own Space inside the box', 0, 80, 1))}
         ${when('$av=portrait', `
           ${pToggle('chat.portraitArt', 'Use the full-size art', 'The character\'s full picture, sharper than the avatar thumbnail and cropped from the top')}
           ${pToggle('chat.rippleHideUser', 'None beside your messages')}`)}`, { icon: 'fa-user' })}

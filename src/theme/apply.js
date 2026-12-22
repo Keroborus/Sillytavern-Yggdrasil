@@ -363,8 +363,8 @@ export function apply() {
     updateMenuButton(); updatePhoneBars();
     updateLibrary();    // the favourite mark may have changed (the Library is Character Workspace's since 3.38.0)
     updateVersionBar();
-    updateMeta(p);      // 3.30: the message details strip
     updatePcard(p, isFamily('layout', pieceOf(p, 'layout')), { ...(s.ui?.lore || {}), lore: p.pcard?.loreShow ?? s.ui?.lore?.lore });   // 3.85.1: on or off per theme   // 3.74: Lore used is shared by every theme   // 3.63: the portrait card and Lore used (a brought-in message design keeps its own box)
+    updateMeta(p);      // 3.30: the message details strip
     updateSwipeCount(p);   // 3.53
     placeSwipes();   // 3.54: the left arrow joins the row for ‹ 2/5 ›
     updateBoxDeco(p);   // 3.55: corner ornaments and the name tab's measurements

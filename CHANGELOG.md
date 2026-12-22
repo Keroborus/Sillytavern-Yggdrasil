@@ -2,6 +2,21 @@
 
 Newest first. The README describes the extension as it is now.
 
+## 3.85.4
+- Swipes in a row layout no longer float over the box's bottom corner, where a long reply or the Lore used chips ran under them. The row is now the last thing in the message, under the text and lore, and sits at the foot of the box.
+- **Space round the row** now measures its top from the text or lore above, its bottom from the box's bottom edge, and its sides from the text's edge. With none set, the row keeps 10px above it and sits level with the text's bottom space.
+- Messages that show no swipes keep no empty room for them.
+
+## 3.85.3
+- A picture inside the message box now sits in from the box's edges by the box's own **Space inside the box** (it was a fixed 12px), so it lines up with the text.
+- New row under Avatar place (when Inside the box): **Space between picture and text**.
+- Every inside picture keeps the same room at the foot of the box, so a short message's box (a one-word reply) grows round the picture instead of hugging it.
+- Swipes: the arrows and the number now sit on one centre line (the right arrow sat at the foot), and the new **Space round the row** gives room round all of them together.
+
+## 3.85.2: message details without a picture
+
+- **Message number, reply time and tokens came back** on themes with no avatar and no portrait card. They live in the picture's column (where "the theme's own" place and "Under the picture" put them), and that column is hidden when the avatar is off, so they vanished. Without a picture they now sit on the name line, in your details style.
+
 ## 3.85.1: Lore used on or off per theme
 
 - **Lore used under each reply** is a theme setting again: on for one theme, off for another (your computer theme and your phone theme, say). Each theme starts with the switch as it was. How the chips look (how many, always-on entries, what brought it in, clicking, order, lorebooks left out) is still shared by every theme.
