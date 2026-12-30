@@ -24,6 +24,11 @@ export const BOX_DEFAULTS = {
     shadow: 'none', shadowColor: 'accent', shadowHex: '', shadowAlpha: 40, shadowSize: 18, shadowCss: '0 10px 26px rgb(0 0 0 / .3)',
     // 3.48: space inside the box (0: the style's own)
     pad: 0,
+    // 3.86.1: space where: above and below the text (-1: three quarters of the space inside), and a picture
+    // inside the box from the box's side and from its top and bottom (-1: the same as the text; 0: flush)
+    padY: -1, avPadX: -1, avPadY: -1,
+    // 3.86.3: p.box.padSides { mode: 'own' | 'set', t, r, b, l, link }: the text's space side by side. Kept out of
+    // these defaults (an object here would be shared by every theme that copies them)
     // 3.81: the box's fill: 'own' (the look's colour and surface) or 'none' (no fill: text on the background)
     fill: 'own',
     // 3.79: over a brought-in design's own border (its line kept): colour ('' its own) and thickness (-1 its own)

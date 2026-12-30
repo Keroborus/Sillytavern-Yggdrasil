@@ -73,7 +73,11 @@ function stripHtml(mes) {
 function paint(mes) {
     if (!cfg || !mes || mes.getAttribute('is_system') === 'true') return;
     let el = mes.querySelector(':scope .lrt-md');
-    const place = placeNow();
+    let place = placeNow();
+    // 3.86: on Avatar → Panel "under the picture" is the panel's band; your messages with a small picture
+    // have no room under it, so theirs go on the name line
+    const hc = document.documentElement.classList;
+    if (hc.contains('lrt-pnl') && ['avatar', 'fade'].includes(place)) place = mes.getAttribute('is_user') === 'true' && hc.contains('lrt-pnl-us') ? 'name' : 'fade';
     const host = place === 'avatar' ? mes.querySelector('.mesAvatarWrapper')
         : place === 'fade' ? mes.querySelector('.mesAvatarWrapper .lrt-pcd-foot') || mes.querySelector('.mesAvatarWrapper')
         : place === 'name' ? mes.querySelector('.ch_name .alignItemsBaseline') || mes.querySelector('.ch_name')
@@ -129,6 +133,8 @@ export function updateMeta(p) {
     // Without a picture (and no portrait card) they go on the name line instead.
     const h = document.documentElement.classList;
     if (m && h.contains('lrt-av-none') && !h.contains('lrt-pcd') && ['look', 'avatar', 'fade'].includes(m.place || 'look')) m = { ...m, place: 'name' };
+    // 3.86: Avatar → Panel: SillyTavern's own details sit in the picture's column, which the panel fills; they go in its band
+    else if (m && h.contains('lrt-pnl') && (m.place || 'look') === 'look') m = { ...m, place: 'fade' };
     const on = !!m && PLACES.includes(m.place);
     const root = document.documentElement;
     const pick = (v, list, d) => list.includes(v) ? v : d;

@@ -235,6 +235,12 @@ export function migrate(s) {
             p.chat = { ...c0, ...finishAvatar(c0, p.look, p.ornate ?? !isModern(p.look)), v37: true };
         }
         p.chat = { ...CHAT_DEFAULTS, ...(p.chat || {}) };
+        // 3.86.3: 3.86.1's "Space above and below the text" becomes the four sides
+        if (p.box && Number(p.box.padY) >= 0) {
+            const x = Number(p.box.pad) || 0, y = Math.round(Number(p.box.padY));
+            if (p.box.padSides?.mode !== 'set') p.box.padSides = { mode: 'set', t: y, r: x, b: y, l: x, link: x === y };
+            p.box.padY = -1;
+        }
         p.iface = { ...IFACE_DEFAULTS, ...(p.iface || {}) };   // 3.15
         // 3.7.1: the tall card's rounding was the style's; keep what it showed, as its own setting
         if (!p.chat.v371) {

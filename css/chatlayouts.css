@@ -520,3 +520,134 @@ html.lrt-on.lrt-avout.lrt-pc-layout-cyberdeck:is(.lrt-cl-right, .lrt-avout-ur):n
 html.lrt-on.lrt-avout.lrt-pc-layout-cyberdeck:is(.lrt-cl-right, .lrt-avout-ur):not(#lrtx) body #chat .mes[is_user="true"] {
   clip-path: polygon(0 0, calc(100% - var(--deck-cut)) 0, 100% var(--deck-cut), 100% -100px, calc(100% + 600px) -100px, calc(100% + 600px) 100%, var(--deck-cut) 100%, 0 calc(100% - var(--deck-cut)));
 }
+
+/* ------------------------------------------------- 3.86: Avatar → Kind → Panel ----
+   The picture on top, fading at its foot into a band that holds the name, the details and the
+   message's buttons (src/features/pcard.js adds the band: .lrt-pcd-foot, and the buttons in it).
+   Unlike the portrait card it draws no box of its own: Box, Avatar place (inside or beside the
+   box), swipes and the rest work as they do for any picture.
+   html.lrt-pnl         the panel is on        html.lrt-pnl-us      your messages: a small round picture
+   html.lrt-pnl-art     the full-size art      html.lrt-pnl-btn-st  SillyTavern's own buttons, not in the band
+   --lrt-pnl-w / -h     width / picture height   --lrt-pnl-fade  how far up the picture the band fades
+   --lrt-pnl-r          corner rounding (--lrt-pnl-rtl/-rtr/-rbr/-rbl: one corner, set by boxcss.js when it sits flush in the box's corner)          --lrt-pnl-band-set  the band's colour (empty: a dark shade of the page) */
+html.lrt-on.lrt-pnl {
+  --lrt-pcd-line: color-mix(in srgb, var(--lrt-text, #ddd) 14%, transparent);
+  --lrt-pnl-band: var(--lrt-pnl-band-set, color-mix(in srgb, var(--lrt-bg, #111) 82%, #000));
+  --lrt-pnl-wn: var(--lrt-pnl-w, 210px);
+  --lrt-pnl-hn: var(--lrt-pnl-h, 320px);
+  --lrt-pnl-us-w: 56px;
+}
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-pnl { --lrt-pnl-wn: min(var(--lrt-pnl-w, 210px), 34vw); --lrt-pnl-hn: min(var(--lrt-pnl-h, 320px), 46vw); --lrt-pnl-us-w: 40px; }
+}
+/* inside the box, the text moves over by the panel's width */
+html.lrt-on.lrt-avin.lrt-pnl { --lrt-in-w: var(--lrt-pnl-wn); }
+html.lrt-on.lrt-avin.lrt-pnl.lrt-pnl-us #chat > .mes[is_user="true"] { --lrt-in-w: var(--lrt-pnl-us-w); }
+html.lrt-on.lrt-avin.lrt-pnl:not(#lrtx) #chat > .mes .mes_block { min-height: 0; }
+
+/* the picture's column: as wide as the panel, as tall as the message (so the panel can travel) */
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper {
+  width: var(--lrt-pnl-wn) !important; min-width: var(--lrt-pnl-wn) !important; max-width: none !important;
+  height: auto !important; min-height: 0 !important; align-self: stretch !important;
+  display: block !important; padding: 0 !important; border: 0 !important; background: none !important;
+  box-shadow: none !important; transform: none !important; flex: none !important;
+}
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper > :not(.avatar) { display: none !important; }
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper::before,
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper::after { display: none !important; content: none !important; }
+/* the panel itself: the picture, then the band in its colour. Avatar → Border, Inner border,
+   Second ring and Glow draw round it (src/theme/avcss.js) */
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper > .avatar {
+  position: relative !important; inset: auto !important; top: auto !important;
+  display: flex !important; flex-direction: column !important;
+  width: 100% !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
+  aspect-ratio: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important;
+  border-radius: var(--lrt-pnl-rtl, var(--lrt-pnl-r, 14px)) var(--lrt-pnl-rtr, var(--lrt-pnl-r, 14px)) var(--lrt-pnl-rbr, var(--lrt-pnl-r, 14px)) var(--lrt-pnl-rbl, var(--lrt-pnl-r, 14px)) !important; background: var(--lrt-pnl-band) !important;
+  clip-path: none !important; -webkit-mask: none !important; mask: none !important; transform: none !important; rotate: none !important;
+}
+/* travels down a long message with its band, and stops at the message's end (Avatar extras → Travels down long messages) */
+html.lrt-on.lrt-pnl:not(.lrt-av-static):not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper > .avatar {
+  position: sticky !important; top: var(--vr-sticky-top, 0px) !important; z-index: 2;
+}
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper > .avatar img {
+  display: block !important; position: relative !important; z-index: 0;
+  width: 100% !important; height: var(--lrt-pnl-hn) !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
+  aspect-ratio: auto !important; margin: 0 !important;
+  border: 0 !important; outline: 0 !important; box-shadow: none !important; clip-path: none !important; transform: none !important; rotate: none !important;
+  border-radius: var(--lrt-pnl-rtl, var(--lrt-pnl-r, 14px)) var(--lrt-pnl-rtr, var(--lrt-pnl-r, 14px)) 0 0 !important;
+}
+/* which part shows: Avatar → Crop and zoom wins (src/theme/avimg.js) */
+html.lrt-on.lrt-pnl #chat .mes .mesAvatarWrapper > .avatar img { object-fit: cover; object-position: 50% 15%; }
+/* the full-size art in place of the thumbnail (pcard.js puts it in --lrt-pcd-art) */
+html.lrt-on.lrt-pnl.lrt-pnl-art:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper > .avatar img { content: var(--lrt-pcd-art, normal); }
+
+/* the band: it starts up on the picture and fades it into its colour; the name sits where it fades */
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mesAvatarWrapper .lrt-pcd-foot {
+  display: flex !important; flex-direction: column; align-items: stretch; gap: 8px;
+  position: relative; z-index: 2; box-sizing: border-box; inset: auto;
+  margin-top: calc(-1 * var(--lrt-pnl-fade, 96px)); padding: max(10px, calc(var(--lrt-pnl-fade, 96px) * .4)) 14px 12px;
+  background: linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--lrt-pnl-band) 82%, transparent) calc(var(--lrt-pnl-fade, 96px) * .7), var(--lrt-pnl-band) var(--lrt-pnl-fade, 96px));
+  border-radius: 0 0 var(--lrt-pnl-rbr, var(--lrt-pnl-r, 14px)) var(--lrt-pnl-rbl, var(--lrt-pnl-r, 14px));
+  color: var(--lrt-text, #eee); pointer-events: none; text-align: left;
+}
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat .mesAvatarWrapper .lrt-pcd-foot > .lrt-md {
+  align-self: flex-start; width: fit-content; max-width: 100%; margin: 0 !important; padding-top: 0;
+  justify-content: flex-start; align-items: flex-start; text-align: left; pointer-events: auto;
+  color: var(--lrt-md-color, color-mix(in srgb, var(--lrt-text, #eee) 70%, transparent));
+}
+html.lrt-on.lrt-pnl #chat .mesAvatarWrapper .lrt-pcd-foot > .lrt-md .lrt-md-i { white-space: nowrap; }
+/* the buttons, a row along the band's foot */
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat .mesAvatarWrapper .lrt-pcd-foot > .lrt-pcd-acts {
+  display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px; position: relative; z-index: 4;
+  margin: 0 -4px; padding: 6px 0 0; border-top: 1px solid var(--lrt-pcd-line);
+  color: var(--lrt-muted, #aaa); font-family: var(--lrt-font-ui, inherit); font-size: 13px; pointer-events: auto; cursor: default;
+}
+html.lrt-on.lrt-pnl #chat .mesAvatarWrapper .lrt-pcd-foot > .lrt-pcd-acts .lrt-pcd-btns { flex-wrap: wrap; gap: 2px; }
+html.lrt-on.lrt-pnl:not(#lrtx) #chat .mesAvatarWrapper .lrt-pcd-foot > .lrt-pcd-acts button { min-width: 28px; height: 28px; padding: 0 5px; border-color: transparent; }
+html.lrt-on.lrt-pnl #chat .lrt-pcd-foot .lrt-pcd-pop { top: calc(100% + 6px); left: 0; right: auto; }
+@media (max-width: 1000px) {
+  html.lrt-on.lrt-pnl #chat .lrt-pcd-foot > .lrt-pcd-name { font-size: 1.1em; }
+  html.lrt-on.lrt-pnl:not(#lrtx) #chat .mesAvatarWrapper .lrt-pcd-foot > .lrt-pcd-acts button { min-width: 26px; height: 26px; padding: 0 3px; }
+  html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes > .mesAvatarWrapper .lrt-pcd-foot { padding-left: 10px; padding-right: 10px; }
+}
+
+/* the message: the name is on the panel; the buttons too, unless they stay SillyTavern's own */
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mes_block > .ch_name :is(.name_text, .timestamp, .timestamp-icon) { display: none !important; }
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mes_block > .ch_name,
+html.lrt-on.lrt-pnl:not(#lrtx):not(#lrty) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) > .mes_block > .ch_name > .flex1 { min-height: 0 !important; }
+html.lrt-on.lrt-pnl:not(.lrt-pnl-btn-st):not(#lrtx):not(#lrty) #chat > .mes:not(html.lrt-pnl-us .mes[is_user="true"]) :is(.mes_buttons, .mes_edit_buttons) { display: none !important; }
+
+/* your messages, with a small round picture (Panel → Your messages) */
+html.lrt-on.lrt-pnl.lrt-pnl-us:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes[is_user="true"] > .mesAvatarWrapper { width: var(--lrt-pnl-us-w) !important; min-width: var(--lrt-pnl-us-w) !important; align-self: flex-start !important; }
+html.lrt-on.lrt-pnl.lrt-pnl-us:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes[is_user="true"] > .mesAvatarWrapper > .avatar,
+html.lrt-on.lrt-pnl.lrt-pnl-us:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes[is_user="true"] > .mesAvatarWrapper > .avatar img {
+  width: var(--lrt-pnl-us-w) !important; height: var(--lrt-pnl-us-w) !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
+  border-radius: 50% !important; aspect-ratio: 1 !important; object-fit: cover;
+}
+html.lrt-on.lrt-pnl.lrt-pnl-us:not(#lrtx):not(#lrty):not(#lrtz) #chat > .mes[is_user="true"] > .mesAvatarWrapper > .avatar { overflow: hidden !important; position: relative !important; }
+html.lrt-on.lrt-pnl.lrt-pnl-us #chat > .mes[is_user="true"] .lrt-pcd-foot { display: none !important; }
+/* …and their details on the name line, in one short row */
+html.lrt-on.lrt-pnl.lrt-pnl-us:not(#lrtx) #chat > .mes[is_user="true"] .ch_name .lrt-md {
+  display: inline-flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: baseline; gap: 0 8px;
+  width: auto !important; margin-left: 10px; padding: 0; background: none; border: 0; font-size: .8em; white-space: nowrap;
+}
+html.lrt-on.lrt-pnl.lrt-pnl-us:not(#lrtx) #chat > .mes[is_user="true"] .ch_name .lrt-md .lrt-md-i { display: inline-flex !important; }
+html.lrt-on.lrt-pnl.lrt-pnl-us:not(#lrtx) #chat > .mes[is_user="true"] .ch_name .lrt-md .lrt-md-l { display: none !important; }
+
+/* ------------------------------------------- 3.86.4: a line between messages ----
+   Message box → Line between messages. Each message keeps the whole gap below it (none above, so the
+   space is the same whether or not the chat's margins collapse), and the line sits halfway across it.
+   It replaces the Flat look's own bottom border, which sat at the foot of the message, not mid-gap. */
+html.lrt-on.lrt-div:not(#lrtx):not(#lrty) #chat > .mes {
+  position: relative; margin-top: 0 !important; margin-bottom: calc(2 * var(--lrt-mes-gap, 10px)) !important;
+}
+html.lrt-on.lrt-div:not(#lrtx):not(#lrty) #chat > .mes.last_mes { margin-bottom: var(--lrt-mes-gap, 10px) !important; }
+html.lrt-on.lrt-div:not(#lrtx) #chat > .mes:not(.last_mes)::after {
+  content: "" !important; display: block !important; position: absolute; z-index: 0; pointer-events: none;
+  left: var(--lrt-div-x, 0%); width: var(--lrt-div-w, 100%); right: auto; top: auto;
+  bottom: calc(-1 * var(--lrt-mes-gap, 10px) - var(--lrt-div-t, 1px) / 2);
+  height: 0; margin: 0; padding: 0; background: none; box-shadow: none; opacity: 1; transform: none;
+  border: 0; border-top: var(--lrt-div-t, 1px) var(--lrt-div-s, solid) var(--lrt-div-c, rgb(255 255 255 / .2));
+}
+html.lrt-on.lrt-div.lrt-ms-flat:not(#lrtx) #chat .mes { border-bottom: 0 !important; }
+html.lrt-on.lrt-div.lrt-ms-flat:not(#lrtx) #chat .mes .mes_block { border-bottom: 0 !important; }

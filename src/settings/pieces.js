@@ -47,7 +47,7 @@ export const FINISH_AVATAR = { asgard: 'portrait', moonlit: 'picture', tavern: '
 export const FINISH_BORDER = { moonlit: 'edge' };
 export const FINISH_PATTERN = { halcyon: 'dots' };
 const MESSAGES = ['card', 'bubble', 'flat', 'vn', 'chatapp', 'log'];
-const AVATARS = ['portrait', 'picture', 'letter', 'own', 'none'];
+const AVATARS = ['portrait', 'panel', 'picture', 'letter', 'own', 'none'];   // 3.86: panel
 /** The message look a theme uses: its own choice, or its finish's. */
 export const messageLook = p => MESSAGES.includes(p?.chat?.style) ? p.chat.style : FINISH_MESSAGE[p?.look] || 'card';
 /** The avatar a theme uses (3.7: its own setting only; the style never changes it). */

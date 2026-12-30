@@ -50,7 +50,7 @@ export const EXTRA_CLASSES = [
     ...PIECE_CLASSES,
     ...IF_CLASSES, 'lrt-famlay',
     'lrt-think-quiet', 'lrt-think-box', 'lrt-think-hidden', 'lrt-think-carbon', 'lrt-think-orbit', 'lrt-think-terminal', 'lrt-thk-on', 'lrt-thk-mk-ring', 'lrt-thk-mk-brackets', 'lrt-thk-mk-none', 'lrt-thk-mono', 'lrt-thk-caps', 'lrt-thk-italic', 'lrt-thk-soft', 'lrt-thk-tint', 'lrt-thk-ln-dashed', 'lrt-thk-ln-fade', 'lrt-thk-ln-none', 'lrt-thk-lw2', 'lrt-scene', ...SCENE_IDS.map(id => 'lrt-sc-' + id),
-    'lrt-cl-portrait', 'lrt-cl-right',
+    'lrt-cl-portrait', 'lrt-cl-panel', 'lrt-cl-right',
     'lrt-ms-card', 'lrt-ms-bubble', 'lrt-ms-flat', 'lrt-ms-vn', 'lrt-cs-tide', 'lrt-cs-terminal',
     'lrt-mc-on', 'lrt-mc-cut', 'lrt-avpx', 'lrt-sw-compact', 'lrt-sw-faint', 'lrt-sw-hover', 'lrt-sw-nocount', 'lrt-mbt-always', 'lrt-mbt-faint', 'lrt-mbt-hover', 'lrt-mbt-size', 'lrt-spk-none', 'lrt-spk-rail', 'lrt-spk-tint', 'lrt-spk-quiet', 'lrt-dc-none', 'lrt-dc-opening', 'lrt-dc-every', 'lrt-ind-none', 'lrt-ind-first', 'lrt-ind-all', 'lrt-ink-ribbon', 'lrt-ink-gilt', 'lrt-ink-soft', 'lrt-nolig', 'lrt-measure', 'lrt-mi-plain', 'lrt-mi-candle', 'lrt-mi-print', 'lrt-mi-taped', 'lrt-mi-inked', 'lrt-mi-leaded', 'lrt-mi-polaroid', 'lrt-me-none', 'lrt-me-parch', 'lrt-me-torn', 'lrt-me-ragged', 'lrt-me-punched', 'lrt-avc-custom', 'lrt-avc-messages', 'lrt-if-pcor-custom', 'lrt-msh-none', 'lrt-msh-soft', 'lrt-msh-strong', 'lrt-msh-glow', 'lrt-mb-none', 'lrt-mb-thin', 'lrt-mb-accent', 'lrt-mb-edge',
     'lrt-av-stripe', 'lrt-av-stripe-round', 'lrt-avf-line', 'lrt-avf-double', 'lrt-avf-ornate', 'lrt-bgp-dots', 'lrt-bgp-grid', 'lrt-bgp-lines',
@@ -58,7 +58,7 @@ export const EXTRA_CLASSES = [
     'lrt-sh-circle', 'lrt-sh-rounded', 'lrt-sh-square', 'lrt-sh-tall', 'lrt-sh-angled', 'lrt-sh-hex', 'lrt-sh-diamond', 'lrt-sh-shield', 'lrt-sh-cut', 'lrt-swl-row', 'lrt-avover', 'lrt-sh-arch', 'lrt-sh-blob', 'lrt-sh-octagon', 'lrt-sh-pentagon', 'lrt-sh-star', 'lrt-sh-tilted', 'lrt-sh-gothic',
     'lrt-avr-line', 'lrt-avr-strong', 'lrt-avr-ring', 'lrt-avr-hair', 'lrt-avr-edge', 'lrt-avr-shadow', 'lrt-avs', 'lrt-stripe-bar', 'lrt-stripe-noedge',
     'lrt-cs-echo', 'lrt-cs-whisper', 'lrt-cs-top', 'lrt-cs-mark', 'lrt-art-hide-user', 'lrt-art-hide-mobile', 'lrt-ripple-hide-user', 'lrt-no-av-border',
-    'lrt-justify', 'lrt-hide-details', 'lrt-vn-fade', 'lrt-ctx-custom',
+    'lrt-justify', 'lrt-div', 'lrt-hide-details', 'lrt-vn-fade', 'lrt-ctx-custom',
     'lrt-square', 'lrt-chat-fade', 'lrt-no-anim', 'lrt-no-spin', 'lrt-compact-wi', 'lrt-chat-glass',
     'lrt-ph-hidescroll', 'lrt-ph-full', 'lrt-ph-inputrow', 'lrt-ph-inline', 'lrt-ph-padm', 'lrt-ph-padd', 'lrt-qr-below', 'lrt-hotswap-scroll',
     'lrt-ph-lite-shadow', 'lrt-ph-lite-scene', 'lrt-skip-off', 'lrt-ph-slim', 'lrt-ph-kbhide', 'lrt-ph-scrollhide', 'lrt-ph-dockmenu',   // 3.23: lighter drawing on phones
@@ -159,6 +159,8 @@ export function extraClasses(p) {
         on.add('lrt-cl-portrait');
         if (!stripe) on.add('lrt-pt-nostripe');
         else if (c.stripeRound) on.add('lrt-pt-round');
+    } else if (av === 'panel') {   // 3.86: the picture panel (src/features/pcard.js draws its band; css/chatlayouts.css)
+        on.add('lrt-cl-panel');
     } else if (av !== 'own') {   // 3.11: "own" leaves the avatar to the brought-in style
         on.add('lrt-av-small');
         if (stripe && av !== 'none') on.add('lrt-av-stripe');
@@ -175,7 +177,7 @@ export function extraClasses(p) {
     // 3.33: the avatar inside or outside the message box. Yggdrasil's own boxes (card, bubble, visual
     // novel) sit round the text, so Inside stretches the box round the picture; a brought-in style's box is
     // the whole message, so Outside moves the picture out beside it
-    if (c.avPlace === 'inside' && boxed && ['portrait', 'picture', 'letter'].includes(av) && !on.has('lrt-cs-ripple')) on.add('lrt-avin');
+    if (c.avPlace === 'inside' && boxed && ['portrait', 'panel', 'picture', 'letter'].includes(av) && !on.has('lrt-cs-ripple')) on.add('lrt-avin');
     if (['outside', 'edge', 'corner'].includes(c.avPlace) && famLayout && av !== 'none') on.add('lrt-avout');
     if (['edge', 'corner'].includes(c.avPlace) && av !== 'none') on.add('lrt-avover');   // 3.55: half over the box's edge
     if (av === 'portrait' && c.portraitArt) on.add('lrt-pt-art');   // 3.22.1: the full-size art (was Tall card)
@@ -209,6 +211,7 @@ export function extraClasses(p) {
     // 3.84.6: …and not while a brought-in style's frame is on: it draws with the same layers (ink outline,
     // holo ring, rose window, briar, tape, clip), which the user saw as the frames doing nothing
     if (av !== 'own' && !p.av?.border && c.avFrame !== 'ornate' && !isFamily('avatar', pieceOf(p, 'avatar'))) on.add('lrt-no-av-border');
+    if (['solid', 'dashed', 'dotted', 'double'].includes(c.divLine)) on.add('lrt-div');   // 3.86.4: a line between messages
     if (c.justify) on.add('lrt-justify');
     if (c.details) on.add('lrt-hide-details');
     // 3.11: the thinking block (Theme default: Quiet, or a brought-in style's own)
@@ -272,6 +275,16 @@ export function extrasCss(p) {
     const out_c = [];
     // 3.22.1: the portrait's width, per theme (Size in pixels still wins: avsize.css)
     const pw = Number(c.portraitW) > 0 ? num(c.portraitW, 60, 400, 175) : 0;
+    // 3.86.4: the line between messages
+    if (['solid', 'dashed', 'dotted', 'double'].includes(c.divLine)) {
+        const ROLE = { line: 'var(--lrt-line-strong, var(--SmartThemeBorderColor, rgb(255 255 255 / .2)))', accent: 'var(--lrt-accent, #c9a14a)', warm: 'var(--lrt-warm, var(--lrt-accent))', accent2: 'var(--lrt-accent2, var(--lrt-accent))', text: 'var(--lrt-text, #ddd)', muted: 'var(--lrt-muted, #999)' };
+        const base = c.divColor === 'custom' ? (okColor(c.divHex) || ROLE.line) : ROLE[c.divColor] || ROLE.line;
+        const a = num(c.divAlpha, 5, 100, 100);
+        const t = c.divLine === 'double' ? Math.max(3, num(c.divThick, 1, 12, 3)) : num(c.divThick, 1, 12, 1);
+        const len = num(c.divLen, 5, 100, 100), al = c.divAlign === 'left' ? 0 : c.divAlign === 'right' ? 100 - len : (100 - len) / 2;
+        out_c.push(`html.lrt-on.lrt-div { --lrt-div-c: ${a >= 100 ? base : `color-mix(in srgb, ${base} ${a}%, transparent)`}; --lrt-div-t: ${t}px; --lrt-div-s: ${c.divLine}; --lrt-div-w: ${len}%; --lrt-div-x: ${+al.toFixed(2)}%; }`);
+        if (c.divFade) out_c.push(`html.lrt-on.lrt-div:not(#lrtx) #chat > .mes:not(.last_mes)::after { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }`);
+    }
     if (pw) out_c.push(`@media (min-width: 1001px) { html.lrt-on.lrt-cl-portrait:not(#lrtx) { --vr-avatar-w: ${pw}px; } }`);
     const v = [
         `--lrt-echo-w: ${num(c.echoW, 10, 80, 30)}%;`,

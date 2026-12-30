@@ -65,15 +65,15 @@ const pColour = (path, title, desc) => item(title, desc, `<div class="lrt-colour
 const pcSelect = (pc, title, desc) => item(title, desc, `<select class="text_pole" data-pc="${pc}"></select>`);
 // 3.54: padding: Style's own, or four sides in pixels (panel.js binds data-sides), laid out like the corners
 const SIDE_KEYS = [['t', 'Top'], ['r', 'Right'], ['b', 'Bottom'], ['l', 'Left']];
-const sideBox = (path, title, desc) => `
-        <div class="lrt-item lrt-corners lrt-sides" data-sides="${path}">${text(title, desc)}
+const sideBox = (path, title, desc, { own = "Style's own", setL = 'Set', max = 40 } = {}) => `
+        <div class="lrt-item lrt-corners lrt-sides" data-sides="${path}" data-sd-max="${max}">${text(title, desc)}
           <div class="lrt-item-control">
             <div class="lrt-seg" role="radiogroup">
-              <button type="button" data-sd-mode="own">Style's own</button><button type="button" data-sd-mode="set">Set</button>
+              <button type="button" data-sd-mode="own">${own}</button><button type="button" data-sd-mode="set">${setL}</button>
             </div>
             <div class="lrt-cn-box" data-when="${path}.mode=set">
               <div class="lrt-cn-grid">${SIDE_KEYS.map(([k, label]) => `
-                <label class="lrt-cn" title="${label}"><span class="lrt-sd-l">${label}</span><input type="number" class="text_pole" min="0" max="40" step="1" data-sd="${k}" aria-label="${label}"><span>px</span></label>`).join('')}
+                <label class="lrt-cn" title="${label}"><span class="lrt-sd-l">${label}</span><input type="number" class="text_pole" min="0" max="${max}" step="1" data-sd="${k}" aria-label="${label}"><span>px</span></label>`).join('')}
               </div>
               <label class="lrt-cn-link"><input type="checkbox" data-sd-link> <span>All four the same</span></label>
             </div>
@@ -369,7 +369,8 @@ function messagesPage() {
         ${pcSelect('layout', 'Design', 'Plain and Yggdrasil\'s styles use the settings below; a brought-in style\'s design brings its own box, spacing, buttons and swipes. The avatar keeps your Avatar settings')}
         ${when('$lay=ygg', pSelect('chat.style', 'Look', 'Theme default is Card for Parchment, Moonlit and Glass, and Bubble for Tavern and Holographic', CHAT_STYLES))}
         ${when('$box=yes', `
-          ${pSelect('chat.mesSurface', 'Surface', 'What the box is made of, laid over its colour: any style\'s paper, glass or texture', MES_SURFACES)}
+          ${pSeg('box.fill', 'Fill', 'The box\'s colour and surface, or none: the text sits straight on the chat\'s background', [['own', 'The look\'s own'], ['none', 'None']])}
+          ${when('box.fill=own,undefined,', pSelect('chat.mesSurface', 'Surface', 'What the box is made of, laid over its colour: any style\'s paper, glass or texture', MES_SURFACES))}
           ${pSelect('chat.mesEdge', 'Paper edge', 'Tear or punch the box like a page, on any style. Takes the shadow off, since it would be cut too. Theme default: Parchment tears its top and bottom', MES_EDGES)}
           ${sub('Border')}
           ${why('chat.mesBorder', pSelect('chat.mesBorder', 'Drawn from', 'The rows below, or a whole border drawing from one of the styles', [['values', 'The rows below'], ['look', "A brought-in design's own border"], ...BOX_BORDER_ART]))}
@@ -385,7 +386,11 @@ function messagesPage() {
           ${partLine('box', 'inner', 'Inner line', 'A line inset into the box, like a frame inside a page', BOX_LINES, BOX_COLORS)}
           ${why('box.innerIn', pRange('box.innerIn', 'Inset', 'How far in from the edge', 0, 30, 1))}
           ${sub('Space')}
-          ${why('box.pad', pRange('box.pad', 'Space inside the box', 'Padding between the edge of the message box and its text. 0: the style\'s own', 0, 40, 1))}
+          ${sideBox('box.padSides', 'Space round the text', 'Between the box\'s edges and its text: one size all round (the slider below), or each side in pixels. With the picture inside the box, the side by the picture is Avatar → Space between picture and text', { own: 'All round', setL: 'Each side', max: 120 })}
+          ${when('box.padSides.mode=own,undefined,', why('box.pad', pRange('box.pad', 'Space inside the box', 'Padding between the edge of the message box and its text (three quarters of it above and below). 0: the style\'s own', 0, 40, 1)))}
+          ${when('chat.avPlace=inside', `
+            ${pRange('box.avPadX', 'Picture: space from the box\'s side', 'How far the picture sits in from the box\'s edge. 0: flush against it. -1: the same as the text\'s left side', -1, 80, 1)}
+            ${pRange('box.avPadY', 'Picture: space from the top and bottom', '0: flush against the box\'s top and bottom. -1: the same as the text. A panel flush on all three sides takes the box\'s corner rounding', -1, 80, 1)}`)}
           ${sub('Shape')}
           ${pSeg('onbox.shape', 'Box shape', 'Cut from the box, with its own outline. The box\'s border and shadow rest while a shape is on', BOX_SHAPES, { grid: true })}
           ${when('onbox.shape=banner,chamfer,notch,ticket', `
@@ -412,11 +417,22 @@ function messagesPage() {
         </div>
         ${slider('paperA', 'Opacity', 'How much of the background shows through each message', 40, 100, 5)}
         ${slider('gap', 'Space between messages', 'Gap between one message and the next', 0, 48, 2)}
+        ${pSelect('chat.divLine', 'Line between messages', 'A line across the gap, halfway between one message and the next (the space above it is the same as below)', [['none', 'None'], ['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['double', 'Double']])}
+        ${when('chat.divLine=solid,dashed,dotted,double', `
+          ${pSeg('chat.divColor', 'Colour', '', [['line', 'Line'], ['muted', 'Muted text'], ['text', 'Text'], ['accent', 'Accent'], ['warm', 'Warm accent'], ['accent2', 'Second accent'], ['custom', 'Your own']], { grid: true })}
+          ${when('chat.divColor=custom', pColour('chat.divHex', 'Your own colour', ''))}
+          ${pRange('chat.divAlpha', 'Strength', '', 5, 100, 1)}
+          ${pRange('chat.divThick', 'Thickness', 'Double needs at least 3', 1, 12, 1)}
+          ${pRange('chat.divLen', 'Length', 'How much of the chat\'s width it spans', 5, 100, 1)}
+          ${pSeg('chat.divAlign', 'Sits', 'Where a line shorter than the chat sits', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']])}
+          ${pToggle('chat.divFade', 'Fade at the ends', 'The line fades out towards both ends')}`)}
         ${pSelect('chat.userSide', 'Alternate sides', 'Put your own messages on the other side, in any look', USER_SIDES)}
         ${pSelect('chat.speakers', 'Telling speakers apart', 'A mark that sets your messages apart from the character\'s, in any style', SPEAKER_MARKS)}
         ${sub('Colours')}
+        ${when('box.fill=none', '<p class="lrt-note">Box → Fill is None, so the box colours below don\'t show.</p>')}
         ${colours('messages')}`, { icon: 'fa-message' })}
       ${section('pcard', 'Portrait card', `
+        ${when('$av=panel', '<p class="lrt-note">Avatar → Kind is Panel, which draws instead of the card while it is picked. The Lore used rows below still apply.</p>')}
         <p class="lrt-note">Each message as one card: a large picture on the left that fades into a dark band with the name and the details, the message in the middle, and its buttons and swipes beside it, under it or between messages. On phones it can go flat: a small picture, the name, a line, then the details.</p>
         ${when('$lay=fam', '<p class="lrt-note">A brought-in message design (Box → Design) draws its own box, so the card rests while one is chosen.</p>')}
         ${pToggle('pcard.on', 'Draw messages as portrait cards', 'Your Box, Avatar and Name settings rest on the card; the colours, fonts and Details still apply')}
@@ -614,15 +630,26 @@ function charactersPage() {
       ${section('avatars', 'Avatar', `
         ${partFrom('avatar', 'avatar')}
         ${sub('Picture')}
-        ${pSeg('chat.avatar', 'Kind', 'A picture in a shape, a tall portrait beside the message, the first letter, or nothing', AV_KINDS)}
+        ${pSeg('chat.avatar', 'Kind', 'A picture in a shape, a tall portrait beside the message, a panel (the picture with the name, details and buttons under it), the first letter, or nothing', AV_KINDS)}
+        ${when('$av=panel', `
+          ${sub('Panel')}
+          <p class="lrt-note">The picture on top, fading at its foot into a band with the name (Names), the details (Details → Under the picture) and the message's buttons. It has no box of its own: Messages → Box and Avatar place below decide whether it sits inside the message's box or beside it.</p>
+          ${pRange('chat.pnW', 'Width', 'The panel\'s width (narrower on phones)', 120, 400, 5)}
+          ${pRange('chat.pnH', 'Picture height', 'How tall the picture is, above the band', 120, 640, 5)}
+          ${pRange('chat.pnFade', 'Fade', 'How far up the picture the band fades in, as a share of its height. 0: a clean edge', 0, 80, 1)}
+          ${pRange('chat.pnRadius', 'Corner rounding', '', 0, 40, 1)}
+          ${pColour('chat.pnBand', 'Band colour', 'Leave empty for a dark shade of the page')}
+          ${pToggle('chat.pnArt', 'Use the full-size art', 'The character\'s full picture, sharper than the avatar thumbnail')}
+          ${pSeg('chat.pnBtns', 'Message buttons', 'In the band under the details, or SillyTavern\'s own row at the top of the message', [['panel', 'In the panel'], ['st', 'At the top of the message']])}
+          ${pSeg('chat.pnUser', 'Your messages', 'The same panel, or a small round picture so short replies stay short', [['panel', 'The same panel'], ['small', 'A small round picture']])}`)}
         ${when('$av=picture,letter', why('chat.shape', pSelect('chat.shape', 'Shape', 'Round shapes take any border; cut shapes take a solid one', AVATAR_SHAPES)))}
         ${when('$av=picture,letter', why('chat.avRadius', pRange('chat.avRadius', 'Corner rounding', 'For a rounded square or tall rectangle', 0, 40, 1)))}
         ${when('$av=picture,letter', when('chat.shape=rounded,square,tall', cornerBox('chat.avCorner', 'Corners one by one', 'Or the same as the messages', { messages: true })))}
         ${when('$av=portrait', cornerBox('chat.avCorner', 'Portrait corners', '', { messages: true }))}
         ${when('$av=portrait', pSeg('chat.ptTop', 'Portrait top', 'A round or pointed arch over the portrait, like a church window', PT_TOPS))}
-        ${pRange('chat.avPx', 'Size', 'One size for every avatar, whatever the style: a frame, mat and margins grow with it. 0 keeps the style\'s own size', 0, 400, 2)}
+        ${when('$av=picture,portrait,letter,none', pRange('chat.avPx', 'Size', 'One size for every avatar, whatever the style: a frame, mat and margins grow with it. 0 keeps the style\'s own size', 0, 400, 2))}
         ${when('$av=portrait', when('$avpx=off', pRange('chat.portraitW', 'Portrait width', 'The width of the portrait beside each message, for this theme (wide screens)', 60, 400, 5)))}
-        ${when('$av=picture,portrait', `
+        ${when('$av=picture,portrait,panel', `
           ${sub('Crop and zoom')}
           ${pSeg('chat.avFocusY', 'Which part shows', 'Up and down. Upper suits most character art, where the face sits high', AV_FOCUS_Y, { grid: true })}
           ${pSeg('chat.avFocusX', 'Side to side', '', AV_FOCUS_X)}
@@ -665,7 +692,7 @@ function charactersPage() {
             ${item('Stripe opacity', 'How solid the column is', range('id="lrt-stripeA"', 0, 1, .01, 'id="lrt-stripeA-v"'))}
             ${pToggle('chat.stripeRound', 'Round the stripe', 'Rounded corners on the stripe (and the portrait)')}
             ${when('chat.stripeRound=false', pSelect('chat.stripeEdge', 'Edge', 'The edge between the stripe and the message', STRIPE_EDGES))}`)}`)}
-        ${when('$av=portrait', pToggle('chat.sticky', 'Travels down long messages', 'The picture follows you as you scroll a long message, instead of staying at its top'))}
+        ${when('$av=portrait,panel', pToggle('chat.sticky', 'Travels down long messages', 'The picture follows you as you scroll a long message, instead of staying at its top'))}
         ${when('$av=picture,letter', pToggle('chat.stickyPic', 'Travels down long messages', 'The picture (and any details under it) follows you as you scroll a long message'))}
         ${when('$av=letter', `
           ${sub('Letters')}
@@ -679,6 +706,7 @@ function charactersPage() {
         ${pcSelect('names', 'Name and details design', 'Plain and Yggdrasil\'s styles use Fonts → Name and the settings below; a brought-in style\'s design brings its own')}
         ${pSelect('meta.place', 'Where they sit', 'Theme default leaves them as the style draws them', META_PLACES)}
         ${when('meta.place=fade', '<p class="lrt-note">In the dark band at the foot of the picture, under the name, when Messages → Portrait card is on (on a flat phone card: on the name line, after the line). Without the card they sit under the picture.</p>')}
+        ${when('$av=panel', '<p class="lrt-note">With Avatar → Panel, Under the picture, On the portrait card\'s picture and Theme default all put them in the panel\'s band, under the name.</p>')}
         ${when('meta.place=avatar,name,under,footer,fade', `
           ${sub('Which')}
           ${pToggle('meta.num', 'Message number')}

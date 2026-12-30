@@ -6,7 +6,7 @@ import { BUILTIN_FONT_SETS, BUILTIN_PALETTES, FONT_CSS, LOOK_FONT_SET, SCENES, c
 import { PORT_FINISHES, PORT_LOOKS, PORT_THEMES } from './ports.js';
 
 export const MODULE = 'yggdrasil';
-export const VERSION = '3.85.4';
+export const VERSION = '3.86.4';
 
 export const FONTS = {
     asgard: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap',
@@ -227,7 +227,7 @@ export const CHAT_DEFAULTS = {
     thinking: 'auto',            // 3.11: the thinking block: auto, quiet, box, hidden
     // the avatar
     // 3.7: the avatar no longer follows the style (finish); every part is its own setting
-    avatar: 'picture',           // portrait, picture, letter, own, none (3.22.1: Tall card merged into Portrait)
+    avatar: 'picture',           // portrait, panel, picture, letter, own, none (3.22.1: Tall card merged into Portrait)
     shape: 'circle',             // picture and letter: circle, rounded, square, tall, angled, hex, diamond, shield
     avRing: 'strong',            // the outline: none, line, strong, ring, hair, edge, shadow
     avRadius: 12,                // rounded square and tall rectangle
@@ -236,6 +236,10 @@ export const CHAT_DEFAULTS = {
     stripe: 'off', stripeRound: false, sticky: true,   // the stripe behind the avatar; portrait and tall: whether it travels
     stripeEdge: 'line',          // the stripe's edge on the message side: none, line, bar (a thick gold bar)
     avFrame: 'none',             // a frame inset into the picture: none, line, double, ornate
+    // 3.86: Panel (Avatar → Kind): the picture on top, fading at its foot into a band with the name, details and buttons
+    // 3.86.4: a line between messages, halfway across the gap: none, solid, dashed, dotted, double
+    divLine: 'none', divColor: 'line', divHex: '', divAlpha: 100, divThick: 1, divLen: 100, divAlign: 'center', divFade: false,
+    pnW: 210, pnH: 320, pnFade: 30, pnRadius: 14, pnBand: '', pnArt: true, pnBtns: 'panel', pnUser: 'panel',
     rippleW: 160, rippleMW: 90, rippleHideUser: false, portraitArt: false, portraitW: 175,   // 3.22.1: the full-size art in the portrait, and its width (per theme)
     noAvatarBorder: false,
     // the banner (a picture inside the message)

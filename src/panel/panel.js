@@ -644,7 +644,8 @@ const P_UNITS = {
     // 3.39: the avatar
     'chat.avRadius': 'px', 'chat.avPx': 'px', 'av.thick': 'px', 'av.gap': 'px', 'av.innerThick': 'px', 'av.innerIn': 'px', 'av.ring2Thick': 'px', 'av.ring2Gap': 'px',
     'av.glowSize': 'px', 'av.alpha': '%', 'av.innerAlpha': '%', 'av.ring2Alpha': '%', 'av.glowAlpha': '%',
-    'box.pad': 'px', 'box.thick': 'px', 'box.innerThick': 'px', 'box.innerIn': 'px', 'box.shadowSize': 'px', 'box.alpha': '%', 'box.innerAlpha': '%', 'box.shadowAlpha': '%',
+    'chat.divAlpha': '%', 'chat.divThick': 'px', 'chat.divLen': '%',
+    'box.pad': 'px', 'box.padY': 'px', 'box.avPadX': 'px', 'box.avPadY': 'px', 'box.thick': 'px', 'box.innerThick': 'px', 'box.innerIn': 'px', 'box.shadowSize': 'px', 'box.alpha': '%', 'box.innerAlpha': '%', 'box.shadowAlpha': '%',
     'names.glowSize': 'px', 'names.ulThick': 'px', 'names.glowAlpha': '%', 'names.ulAlpha': '%',
     // 3.42: the typing box
     'bar.fillAlpha': '%', 'bar.edgeThick': 'px', 'bar.edgeAlpha': '%', 'bar.shadowSize': 'px', 'bar.shadowAlpha': '%',
@@ -659,6 +660,7 @@ function pLabel(path, v) {
     const n = Number(v);
     if (!Number.isFinite(n)) return '';
     if (path === 'chat.userNameSize' && !n) return 'same';
+    if (['box.padY', 'box.avPadX', 'box.avPadY'].includes(path) && n < 0) return 'same';   // 3.86.1
     if (/^fonts\.\w+Spacing$/.test(path)) return n ? +n.toFixed(2) + 'em' : 'own';
     return String(+n.toFixed(2)) + (P_UNITS[path] ?? '');
 }
@@ -1204,12 +1206,18 @@ export function bindWindow() {
     // 3.54: padding boxes
     const sideObj = el => { const path = el.closest('[data-sides]').dataset.sides; let o = getPath(active(), path); if (!o) { o = {}; setPath(active(), path, o); } return o; };
     $('#lrt-body').on('click', '[data-sd-mode]', function () {
-        sideObj(this).mode = this.dataset.sdMode;
+        const o = sideObj(this);
+        // 3.86.3: the box's sides start from what Space inside the box gave them
+        if (this.dataset.sdMode === 'set' && this.closest('[data-sides]').dataset.sides === 'box.padSides' && !['t', 'r', 'b', 'l'].some(k => Number(o[k]) > 0)) {
+            const x = Number(active().box?.pad) || 0, y = Math.round(x * .75);
+            Object.assign(o, { t: y, r: x, b: y, l: x, link: x === y });
+        }
+        o.mode = this.dataset.sdMode;
         syncSides(active()); refreshConditions(); commit();
     });
     let sdT;
     $('#lrt-body').on('input', '[data-sd]', function () {
-        const o = sideObj(this), n = Math.max(0, Math.min(40, Math.round(Number(this.value) || 0)));
+        const o = sideObj(this), max = Number(this.closest('[data-sides]').dataset.sdMax) || 40, n = Math.max(0, Math.min(max, Math.round(Number(this.value) || 0)));
         const keys = o.link !== false ? ['t', 'r', 'b', 'l'] : [this.dataset.sd];
         for (const k of keys) o[k] = n;
         $(this.closest('[data-sides]')).find('[data-sd]').each(function () { if (this !== document.activeElement) this.value = o[this.dataset.sd] ?? 0; });
@@ -1264,7 +1272,7 @@ export function bindWindow() {
         partSettle(path);
         // 3.22: a style's avatar design only draws its own picture, so Portrait, Tall card
         // and Letter did nothing under it. Picking one switches the design to Yggdrasil's own.
-        if (path === 'chat.avatar' && ['portrait', 'letter'].includes(v) && isFamily('avatar', pieceOf(active(), 'avatar'))) {
+        if (path === 'chat.avatar' && ['portrait', 'panel', 'letter'].includes(v) && isFamily('avatar', pieceOf(active(), 'avatar'))) {
             active().pieces = { ...(active().pieces || {}), avatar: 'ygg' };
             toastr.info('Avatar design switched to Yggdrasil\'s own: a style\'s design only draws its own picture.');
             syncPanel();

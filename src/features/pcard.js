@@ -14,6 +14,10 @@
 //
 // It repaints a message when SillyTavern draws, swipes or changes it, and watches only each
 // message's own class (SillyTavern marks the swipeable ones there), so streaming costs nothing.
+//
+// 3.86: the same parts draw Avatar → Kind → Panel (cfg.open, html.lrt-pnl): the picture with its band
+// (name, details and the buttons, which go into the band), but no card. The message keeps its own box
+// (Box, Avatar place, swipes and the rest), so every other setting still reaches it.
 
 import { ctx } from '../st.js';
 import { assetUrl } from '../util/fresh.js';
@@ -185,14 +189,17 @@ function editHtml(mes) {
 }
 
 function actsOf(mes, m) {
-    let acts = mes.querySelector(':scope > .lrt-pcd-acts');
-    if (cfg.actions === 'st') { acts?.remove(); return; }
+    // 3.86: on the panel the buttons sit in the picture's band, under the details
+    const host = cfg.open ? footOf(mes) : mes;
+    let acts = mes.querySelector('.lrt-pcd-acts');
+    if (cfg.actions === 'st' || !host) { acts?.remove(); return; }
+    if (acts && acts.parentElement !== host) { acts.remove(); acts = null; }
     if (!acts) {
         acts = document.createElement('div');
         acts.className = 'lrt-pcd-acts';
         acts.setAttribute('role', 'toolbar');
         acts.setAttribute('aria-label', 'Message actions');
-        mes.append(acts);
+        host.append(acts);
     }
     const ed = editing(mes);
     const html = ed ? editHtml(mes) : swipeHtml(mes, m) + buttonsHtml(mes);
@@ -466,7 +473,7 @@ async function onClick(e) {
 
 // ------------------------------------------------------------------ switching --
 
-const ROOT = () => [...document.documentElement.classList].filter(c => c === 'lrt-pcd' || c.startsWith('lrt-pcd-') || c === 'lrt-lore-on');
+const ROOT = () => [...document.documentElement.classList].filter(c => c === 'lrt-pcd' || c.startsWith('lrt-pcd-') || c === 'lrt-lore-on' || c === 'lrt-pnl' || c.startsWith('lrt-pnl-'));
 function flatNow() { return !!cfg?.card && cfg.phone === 'flat' && !!phoneMq?.matches; }
 
 /** Called by apply() with the theme as shown (null when Yggdrasil is off), and whether a brought-in message design is in use. */
@@ -474,16 +481,27 @@ export function updatePcard(p, famLayout = false, shared = null) {
     // 3.74: the Lore used values come from ui().lore (every theme), the card's from the theme
     const v = p ? { ...(p.pcard || {}), ...(shared || {}) } : null;
     if (!v?.lore) closeLoreCard();   // 3.68.0 (3.74: only when the chips are off, not whenever the card is)
-    const card = !!v?.on && !famLayout;
+    // 3.86: Avatar → Kind → Panel (extras.js sets lrt-cl-panel) draws instead of the portrait card when picked
+    const open = !famLayout && !!p && document.documentElement.classList.contains('lrt-cl-panel');
+    const card = open || (!!v?.on && !famLayout);
     const lore = !!v?.lore;
+    const pc = p?.chat || {};
     const root = document.documentElement;
     const pick = (x, list, d) => list.includes(x) ? x : d;
     const next = card || lore ? {
-        card, lore,
-        actions: pick(v.actions, ['side', 'bar', 'between', 'st'], 'side'),
-        swipes: pick(v.swipes, ['numbers', 'st'], 'numbers'),
-        art: v.art !== false, latest: v.latest !== false, travel: v.travel !== false,
-        phone: pick(v.phone, ['flat', 'card'], 'flat'),
+        card, lore, open,
+        actions: open ? (pc.pnBtns === 'st' ? 'st' : 'panel') : pick(v.actions, ['side', 'bar', 'between', 'st'], 'side'),
+        swipes: open ? 'st' : pick(v.swipes, ['numbers', 'st'], 'numbers'),
+        art: open ? pc.pnArt !== false : v.art !== false, latest: !open && v.latest !== false, travel: !open && v.travel !== false,
+        phone: open ? 'card' : pick(v.phone, ['flat', 'card'], 'flat'),
+        user: open && pc.pnUser === 'small' ? 'small' : 'panel',
+        pn: open ? {
+            w: Math.max(120, Math.min(400, Number(pc.pnW) || 210)),
+            h: Math.max(120, Math.min(640, Number(pc.pnH) || 320)),
+            fade: Math.max(0, Math.min(80, Number.isFinite(Number(pc.pnFade)) ? Number(pc.pnFade) : 30)),
+            r: Math.max(0, Math.min(40, Number.isFinite(Number(pc.pnRadius)) ? Number(pc.pnRadius) : 14)),
+            band: typeof pc.pnBand === 'string' && /^#[0-9a-f]{3,8}$|^rgba?\(/i.test(pc.pnBand.trim()) ? pc.pnBand.trim() : '',
+        } : null,
         loreAlways: pick(v.loreAlways, ['fold', 'show', 'hide'], 'fold'),
         loreMax: Math.max(0, Math.min(30, Number.isFinite(Number(v.loreMax)) ? Number(v.loreMax) : 6)),
         loreWhy: pick(v.loreWhy, ['chip', 'tip', 'off'], 'chip'),
@@ -500,6 +518,10 @@ export function updatePcard(p, famLayout = false, shared = null) {
         phoneMq.addEventListener?.('change', () => { if (!cfg) return; setRoot(); paintAllMeta(); });
     }
     setRoot();
+    // 3.86: the panel's measurements
+    const pv = { '--lrt-pnl-w': next?.pn && `${next.pn.w}px`, '--lrt-pnl-h': next?.pn && `${next.pn.h}px`, '--lrt-pnl-fade': next?.pn && `${Math.round(next.pn.h * next.pn.fade / 100)}px`,
+        '--lrt-pnl-r': next?.pn && `${next.pn.r}px`, '--lrt-pnl-band-set': next?.pn?.band || null };
+    for (const [k, val] of Object.entries(pv)) { if (val) root.style.setProperty(k, val); else root.style.removeProperty(k); }
     if (next) {
         root.style.setProperty('--lrt-pcd-w-set', `${next.width}px`);
         root.style.setProperty('--lrt-pcd-fade', `${next.fade}%`);
@@ -513,13 +535,18 @@ export function updatePcard(p, famLayout = false, shared = null) {
 }
 function setRoot() {
     const root = document.documentElement, c = cfg;
+    const box = c?.card && !c.open;   // 3.86: the panel draws no card: lrt-pnl instead
     const want = c ? [
-        c.card ? 'lrt-pcd' : '',
-        c.card ? `lrt-pcd-act-${c.actions}` : '',
-        c.card ? `lrt-pcd-sw-${c.swipes}` : '',
-        c.card && c.latest ? 'lrt-pcd-latest' : '',
-        c.card && c.art ? 'lrt-pcd-art' : '',
-        c.card && c.travel ? 'lrt-pcd-travel' : '',
+        c.open ? 'lrt-pnl' : '',
+        c.open && c.actions === 'st' ? 'lrt-pnl-btn-st' : '',
+        c.open && c.art ? 'lrt-pnl-art' : '',
+        c.open && c.user === 'small' ? 'lrt-pnl-us' : '',
+        box ? 'lrt-pcd' : '',
+        box ? `lrt-pcd-act-${c.actions}` : '',
+        box ? `lrt-pcd-sw-${c.swipes}` : '',
+        box && c.latest ? 'lrt-pcd-latest' : '',
+        box && c.art ? 'lrt-pcd-art' : '',
+        box && c.travel ? 'lrt-pcd-travel' : '',
         flatNow() ? 'lrt-pcd-flat' : '',
         c.lore ? 'lrt-lore-on' : '',
     ].filter(Boolean) : [];

@@ -104,17 +104,33 @@ export function boxCss(p, { box, fam }) {
     // 3.81: no fill: the text sits on the background (Moonlit line); its surface and blur go too
     if (b.fill === 'none') rules.push(`${S} { background: transparent !important; background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`);
     // 3.48: space inside the box (0 leaves the style's own). Parchment's wax seals keep their room at the foot.
-    const pad = Number(b.pad) || 0;
+    // 3.86.3: the text's space side by side (Box → Space → Each side), or Space inside the box all round
+    const set = (v, max = 80) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.min(max, Math.round(n)) : null; };
+    const ps = b.padSides?.mode === 'set' ? b.padSides : null;
+    const pad0 = Number(b.pad) || 0;
+    const side = ps ? { t: set(ps.t) ?? 0, r: set(ps.r) ?? 0, b: set(ps.b) ?? 0, l: set(ps.l) ?? 0 } : pad0 > 0 ? { t: Math.round(pad0 * .75), r: pad0, b: Math.round(pad0 * .75), l: pad0 } : null;
+    const padY = side ? side.t : null;
     // 3.85.3: a picture inside the box sits in from the box's edges by the box's own space (it was a fixed
     // 12px), and the space between it and the text is a row of its own
+    // 3.86.1: …or by its own space from the side and from the top and bottom (0: flush against the box's edge)
+    const avX = set(b.avPadX) ?? (side ? side.l : null), avY = set(b.avPadY) ?? padY;
     const ig = Number(p.chat?.avInGap);
-    if (pad > 0) rules.push(`html.lrt-on { --lrt-box-pb: ${Math.round(pad * .75)}px; }`);   // 3.85.4: the swipe row sits at the box's bottom space
-    rules.push(`html.lrt-on.lrt-avin { ${pad > 0 ? `--lrt-in-i: ${Math.round(pad * .75)}px; --lrt-in-x: ${pad}px;` : ''} --lrt-in-g: ${Number.isFinite(ig) ? Math.max(0, Math.min(80, ig)) : 14}px; }`);
-    if (pad > 0) {
-        const pp = `${Math.round(pad * .75)}px ${pad}px`;
-        rules.push(`${S} { padding-left: calc(var(--lrt-band-l, 0px) + ${pad}px) !important; padding-right: calc(var(--lrt-band-r, 0px) + ${pad}px) !important; padding-top: ${Math.round(pad * .75)}px !important; }`);   // 3.62.4: the bands keep Thornfield's and Grimoire's reading width
+    if (side) rules.push(`html.lrt-on { --lrt-box-pb: ${side.b}px; }`);   // 3.85.4: the swipe row sits at the box's bottom space
+    rules.push(`html.lrt-on.lrt-avin { ${avY !== null ? `--lrt-in-i: ${avY}px;` : ''} ${avX !== null ? `--lrt-in-x: ${avX}px;` : ''} --lrt-in-g: ${Number.isFinite(ig) ? Math.max(0, Math.min(80, ig)) : 14}px; }`);
+    // 3.86.1: a panel flush against the box's corner takes that corner's rounding, so it doesn't poke out of it
+    const pc = p.chat || {}, cm = pc.mesCorner?.mode === 'custom' ? pc.mesCorner : null;
+    if (avX === 0 && avY === 0) {
+        const r = k => cm ? `${Math.max(0, Number(cm[k]) || 0)}px` : 'var(--lrt-pnl-r, 14px)';
+        rules.push(`html.lrt-on.lrt-avin.lrt-pnl { --lrt-pnl-rtl: ${r('tl')}; --lrt-pnl-rbl: ${r('bl')}; }`);
+        rules.push(`html.lrt-on.lrt-avin.lrt-pnl.lrt-cl-right #chat > .mes[is_user="true"] { --lrt-pnl-rtl: var(--lrt-pnl-r, 14px); --lrt-pnl-rbl: var(--lrt-pnl-r, 14px); --lrt-pnl-rtr: ${cm ? `${Math.max(0, Number(pc.cornerMirror === false ? cm.tr : cm.tl) || 0)}px` : 'var(--lrt-pnl-r, 14px)'}; --lrt-pnl-rbr: ${cm ? `${Math.max(0, Number(pc.cornerMirror === false ? cm.br : cm.bl) || 0)}px` : 'var(--lrt-pnl-r, 14px)'}; }`);
+    }
+    if (side) {
+        const pp = `${side.t}px ${side.r}px ${side.b}px ${side.l}px`;
+        rules.push(`${S} { padding-left: calc(var(--lrt-band-l, 0px) + ${side.l}px) !important; padding-right: calc(var(--lrt-band-r, 0px) + ${side.r}px) !important; padding-top: ${side.t}px !important; }`);   // 3.62.4: the bands keep Thornfield's and Grimoire's reading width
+        // yours on the right: left and right swap, so the space by the picture stays by the picture
+        if (side.l !== side.r) rules.push(`${SR} { padding-left: calc(var(--lrt-band-l, 0px) + ${side.r}px) !important; padding-right: calc(var(--lrt-band-r, 0px) + ${side.l}px) !important; }`);
         const rest = S.replace(/^html\.lrt-on/, '');
-        rules.push(`html.lrt-on:not(.lrt-fin-messages-asgard)${rest}, html.lrt-on.lrt-no-seals${rest} { padding-bottom: ${Math.round(pad * .75)}px !important; }`);
+        rules.push(`html.lrt-on:not(.lrt-fin-messages-asgard)${rest}, html.lrt-on.lrt-no-seals${rest} { padding-bottom: ${side.b}px !important; }`);
         pv.push(`${PV}, ${PVR} { padding: ${pp} !important; }`);
     }
     return [...rules, ...pv].join('\n');

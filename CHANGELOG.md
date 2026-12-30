@@ -2,6 +2,35 @@
 
 Newest first. The README describes the extension as it is now.
 
+## 3.86.4: a line between messages
+
+- **Message box → Line between messages:** None, Solid, Dashed, Dotted or Double, with colour, strength, thickness, length (and where a shorter line sits) and a fade at the ends. It sits exactly halfway across Space between messages, so it's as far from the message above as from the one below.
+- While it's on, the Flat look's own bottom border (which hugged the message above) steps aside.
+
+## 3.86.3: space round the text, side by side
+
+- **Box → Space → Space round the text:** All round (the Space inside the box slider, as before) or **Each side**: four boxes for top, right, bottom and left in pixels, laid out like the corners, with "All four the same". Switching to Each side starts from what the slider gave.
+- Yours on the right swap left and right, so the space by the picture stays by the picture. With the picture inside the box, the side by the picture is still Avatar → Space between picture and text.
+- 3.86.1's "Space above and below the text" row is folded into this: a theme that had set it gets the same space as four sides.
+
+## 3.86.2
+- **Box → Fill** has a row at last (Message box → Box, above Surface): the look's own colour and surface, or **None**, so the text sits straight on the chat's background. The setting existed since 3.81 but could only be reached through a style.
+
+## 3.86.1: space where
+
+- **Box → Space** can now differ by where it goes:
+  - **Space above and below the text**, set apart from the sides (left at "same", it is three quarters of the space inside, as before).
+  - With the picture inside the box: **Picture: space from the box's side** and **Picture: space from the top and bottom**. 0 puts the picture flush against the box's edge; "same" follows the text. So the picture can sit flush while the text keeps its room.
+- A **Panel** flush against the box's side, top and bottom takes the box's corner rounding at that side, so it fits the corner instead of poking out of it.
+
+## 3.86.0: Panel, a new avatar kind
+
+- **Avatar → Kind → Panel:** the picture on top, fading at its foot into a band that holds the speaker's name, the message details and the message's buttons. It's the portrait card's picture side without the card: the panel has no box of its own, so Messages → Box, Avatar place (inside the message's box or beside it), swipes, Names and Details all work as they do for any picture.
+- **Panel rows:** width, picture height, how far up the picture the band fades (0 for a clean edge), corner rounding, band colour (a dark shade of the page by default), the full-size art, where the buttons go (in the band, or SillyTavern's own row at the top of the message) and your own messages (the same panel, or a small round picture).
+- **The avatar's Border, Inner border, Second ring and Glow** draw round the panel. **Crop and zoom** choose which part of the picture shows. **Travels down long messages** keeps the panel beside you through a long reply.
+- **Details:** Under the picture, On the portrait card's picture and Theme default all put them in the panel's band, under the name. The other places work as before.
+- Nothing changes on a theme that doesn't pick Panel. Picking Panel on a theme with the portrait card on draws the panel instead of the card (the card's own settings are kept for when you pick another kind).
+
 ## 3.85.4
 - Swipes in a row layout no longer float over the box's bottom corner, where a long reply or the Lore used chips ran under them. The row is now the last thing in the message, under the text and lore, and sits at the foot of the box.
 - **Space round the row** now measures its top from the text or lore above, its bottom from the box's bottom edge, and its sides from the text's edge. With none set, the row keeps 10px above it and sits level with the text's bottom space.

@@ -115,12 +115,12 @@ html.lrt-on.lrt-pcd:not(.lrt-pcd-flat) #chat > .mes > .mesAvatarWrapper .lrt-pcd
 }
 /* 3.64.1: the name follows Fonts → Name (it is a .ch_name .name_text like SillyTavern's); only its
    place is the card's: a little larger than in a message's name row, and never a tab */
-html.lrt-on.lrt-pcd #chat .lrt-pcd-foot > .lrt-pcd-name {
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-foot > .lrt-pcd-name {
   display: block !important; position: static !important; margin: 0 !important; padding: 0 !important;
   width: auto !important; min-height: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
   font-size: 1.35em; line-height: 1.1; text-align: left;
 }
-html.lrt-on.lrt-pcd:not(#lrtx):not(#lrty):not(#lrtz) #chat .lrt-pcd-foot > .lrt-pcd-name > .name_text {
+html.lrt-on:is(.lrt-pcd, .lrt-pnl):not(#lrtx):not(#lrty):not(#lrtz) #chat .lrt-pcd-foot > .lrt-pcd-name > .name_text {
   display: inline !important; position: static !important; inset: auto !important; translate: none !important; transform: none !important;
   margin: 0 !important; max-width: none !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere;
 }
@@ -177,12 +177,12 @@ html.lrt-on.lrt-pcd.lrt-pcd-sw-numbers:not(.lrt-pcd-act-st):not(#lrtx):not(#lrty
 /* ------------------------------------------------------------- buttons and swipes -- */
 
 .lrt-pcd-acts { display: none; }
-html.lrt-on.lrt-pcd #chat > .mes > .lrt-pcd-acts {
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat > .mes > .lrt-pcd-acts {
   display: flex; align-items: center; gap: 6px; position: relative; z-index: 4;
   color: var(--lrt-muted, #aaa); font-family: var(--lrt-font-ui, inherit); font-size: 13px;
 }
 .lrt-pcd-swipes, .lrt-pcd-btns { display: flex; align-items: center; gap: 5px; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button {
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts button {
   all: unset; box-sizing: border-box; cursor: pointer;
   display: inline-grid; place-items: center;
   min-width: 30px; height: 30px; padding: 0 6px; border-radius: 8px;
@@ -190,18 +190,18 @@ html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button {
   border: 1px solid var(--lrt-pcd-line);
   transition: background .15s, color .15s, border-color .15s;
 }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button:hover { color: var(--lrt-text, #eee); background: color-mix(in srgb, var(--lrt-text, #eee) 8%, transparent); }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button:focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts button[disabled] { opacity: .35; cursor: default; pointer-events: none; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-sw { border-radius: 999px; font-variant-numeric: tabular-nums; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-sw.is-on { color: var(--lrt-accent); border-color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 16%, transparent); font-weight: 600; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-btn.is-primary { color: var(--lrt-accent-ink, var(--lrt-bg, #111)); background: var(--lrt-accent); border-color: var(--lrt-accent); }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts.is-editing .lrt-pcd-editbtns { margin-left: auto; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts button:hover { color: var(--lrt-text, #eee); background: color-mix(in srgb, var(--lrt-text, #eee) 8%, transparent); }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts button:focus-visible { outline: 2px solid var(--lrt-accent); outline-offset: 2px; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts button[disabled] { opacity: .35; cursor: default; pointer-events: none; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts .lrt-pcd-sw { border-radius: 999px; font-variant-numeric: tabular-nums; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts .lrt-pcd-sw.is-on { color: var(--lrt-accent); border-color: var(--lrt-accent); background: color-mix(in srgb, var(--lrt-accent) 16%, transparent); font-weight: 600; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts .lrt-pcd-btn.is-primary { color: var(--lrt-accent-ink, var(--lrt-bg, #111)); background: var(--lrt-accent); border-color: var(--lrt-accent); }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts.is-editing .lrt-pcd-editbtns { margin-left: auto; }
 html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) #chat .lrt-pcd-acts.is-editing .lrt-pcd-editbtns { margin-left: 0; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-new { border-style: dashed; font-size: 16px; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-arrow { border-color: transparent; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-count { display: inline-flex; align-items: center; white-space: nowrap; border-color: transparent; font-size: 11.5px; padding: 0 4px; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-acts .lrt-pcd-count b { color: var(--lrt-accent); font-weight: 600; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts .lrt-pcd-new { border-style: dashed; font-size: 16px; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts .lrt-pcd-arrow { border-color: transparent; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts .lrt-pcd-count { display: inline-flex; align-items: center; white-space: nowrap; border-color: transparent; font-size: 11.5px; padding: 0 4px; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-acts .lrt-pcd-count b { color: var(--lrt-accent); font-weight: 600; }
 .lrt-pcd-gap::before { content: "…"; opacity: .6; }
 
 /* a column on the right */
@@ -258,13 +258,13 @@ html.lrt-on.lrt-pcd.lrt-pcd-act-between:not(.lrt-pcd-flat) #chat > .mes > .lrt-p
   border: 1px solid var(--lrt-pcd-line, rgb(255 255 255 / .14)); box-shadow: 0 12px 30px rgb(0 0 0 / .45);
 }
 html.lrt-on.lrt-pcd.lrt-pcd-act-side:not(.lrt-pcd-flat) .lrt-pcd-pop { top: var(--lrt-pop-y, 10px); right: calc(100% + 6px); }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-pop.lrt-pcd-menu button {
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-pop.lrt-pcd-menu button {
   display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; min-height: 36px;
   padding: 6px 10px; border: 0; border-radius: 8px; text-align: left; color: var(--lrt-text, #eee); white-space: normal;
 }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-pop.lrt-pcd-menu button i { width: 18px; text-align: center; opacity: .8; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-pop.lrt-pcd-grid { display: grid; grid-template-columns: repeat(6, 34px); gap: 6px; min-width: 0; }
-html.lrt-on.lrt-pcd #chat .lrt-pcd-pop.lrt-pcd-grid button { min-width: 34px; height: 34px; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-pop.lrt-pcd-menu button i { width: 18px; text-align: center; opacity: .8; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-pop.lrt-pcd-grid { display: grid; grid-template-columns: repeat(6, 34px); gap: 6px; min-width: 0; }
+html.lrt-on:is(.lrt-pcd, .lrt-pnl) #chat .lrt-pcd-pop.lrt-pcd-grid button { min-width: 34px; height: 34px; }
 .lrt-pcd-none { margin: 6px 10px; opacity: .7; font-size: 13px; }
 
 /* ------------------------------------------------------------- flat, on phones -- */

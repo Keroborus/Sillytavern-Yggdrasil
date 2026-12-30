@@ -172,7 +172,7 @@ export function bindAvatar() {
         const p = active();
         if (path === 'chat.avatar') {
             // a brought-in style's frame only draws its own picture: a portrait or a letter takes it off
-            if (['portrait', 'letter'].includes(v) && isFamily('avatar', pieceOf(p, 'avatar'))) { setFrame(p, ''); toastr.info('Frame from a style taken off: it only draws its own picture.'); }
+            if (['portrait', 'panel', 'letter'].includes(v) && isFamily('avatar', pieceOf(p, 'avatar'))) { setFrame(p, ''); toastr.info('Frame from a style taken off: it only draws its own picture.'); }
             p.chat.avatar = v === 'picture' && p.chat.avatar === 'own' && isFamily('avatar', pieceOf(p, 'avatar')) ? 'own' : v;
         } else {
             const keys = path.split('.'), last = keys.pop();

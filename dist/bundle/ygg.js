@@ -937,7 +937,7 @@ function parseHex(h) {
 }
 function shade(hex3, t) {
   const [r, g, b] = parseHex(hex3);
-  const f = t >= 0 ? ((c) => c + (255 - c) * t) : ((c) => c * (1 + t));
+  const f = t >= 0 ? (c) => c + (255 - c) * t : (c) => c * (1 + t);
   return "#" + [r, g, b].map((c) => clamp01(f(c)).toString(16).padStart(2, "0")).join("");
 }
 function mix(a, b, t) {
@@ -1037,7 +1037,7 @@ var FINISH_AVATAR = { asgard: "portrait", moonlit: "picture", tavern: "picture",
 var FINISH_BORDER = { moonlit: "edge" };
 var FINISH_PATTERN = { halcyon: "dots" };
 var MESSAGES = ["card", "bubble", "flat", "vn", "chatapp", "log"];
-var AVATARS = ["portrait", "picture", "letter", "own", "none"];
+var AVATARS = ["portrait", "panel", "picture", "letter", "own", "none"];
 var messageLook = (p) => MESSAGES.includes(p?.chat?.style) ? p.chat.style : FINISH_MESSAGE[p?.look] || "card";
 var avatarLook = (p) => p?.chat?.avatar === "tall" ? "portrait" : AVATARS.includes(p?.chat?.avatar) ? p.chat.avatar : "picture";
 var FINISH_SHAPE = { asgard: "square", halcyon: "angled", glass: "rounded", tva: "rounded", amber: "rounded", cathedral: "gothic", stream: "hex", arcade: "square", artdeco: "octagon" };
@@ -1762,7 +1762,7 @@ var LOOK_FONT_SET = { asgard: "book", moonlit: "noto", tavern: "inter", halcyon:
 
 // ../ygg/src/settings/defaults.js
 var MODULE = "yggdrasil";
-var VERSION = "3.85.4";
+var VERSION = "3.86.4";
 var FONTS = {
   asgard: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap",
   moonlit: "https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&display=swap",
@@ -2004,7 +2004,7 @@ var CHAT_DEFAULTS = {
   // the avatar
   // 3.7: the avatar no longer follows the style (finish); every part is its own setting
   avatar: "picture",
-  // portrait, picture, letter, own, none (3.22.1: Tall card merged into Portrait)
+  // portrait, panel, picture, letter, own, none (3.22.1: Tall card merged into Portrait)
   shape: "circle",
   // picture and letter: circle, rounded, square, tall, angled, hex, diamond, shield
   avRing: "strong",
@@ -2023,6 +2023,24 @@ var CHAT_DEFAULTS = {
   // the stripe's edge on the message side: none, line, bar (a thick gold bar)
   avFrame: "none",
   // a frame inset into the picture: none, line, double, ornate
+  // 3.86: Panel (Avatar → Kind): the picture on top, fading at its foot into a band with the name, details and buttons
+  // 3.86.4: a line between messages, halfway across the gap: none, solid, dashed, dotted, double
+  divLine: "none",
+  divColor: "line",
+  divHex: "",
+  divAlpha: 100,
+  divThick: 1,
+  divLen: 100,
+  divAlign: "center",
+  divFade: false,
+  pnW: 210,
+  pnH: 320,
+  pnFade: 30,
+  pnRadius: 14,
+  pnBand: "",
+  pnArt: true,
+  pnBtns: "panel",
+  pnUser: "panel",
   rippleW: 160,
   rippleMW: 90,
   rippleHideUser: false,
@@ -2956,6 +2974,13 @@ var BOX_DEFAULTS = {
   shadowCss: "0 10px 26px rgb(0 0 0 / .3)",
   // 3.48: space inside the box (0: the style's own)
   pad: 0,
+  // 3.86.1: space where: above and below the text (-1: three quarters of the space inside), and a picture
+  // inside the box from the box's side and from its top and bottom (-1: the same as the text; 0: flush)
+  padY: -1,
+  avPadX: -1,
+  avPadY: -1,
+  // 3.86.3: p.box.padSides { mode: 'own' | 'set', t, r, b, l, link }: the text's space side by side. Kept out of
+  // these defaults (an object here would be shared by every theme that copies them)
   // 3.81: the box's fill: 'own' (the look's colour and surface) or 'none' (no fill: text on the background)
   fill: "own",
   // 3.79: over a brought-in design's own border (its line kept): colour ('' its own) and thickness (-1 its own)
@@ -3994,7 +4019,7 @@ var AV_LINES = [["solid", "Solid"], ["double", "Double"], ["dashed", "Dashed"], 
 var AV_LINES_PLAIN = AV_LINES.filter(([id]) => id !== "gradient");
 var AV_COLORS = [["accent", "Accent"], ["warm", "Warm accent"], ["accent2", "Second accent"], ["text", "Text"], ["line", "Line"], ["speaker", "Speaker"], ["custom", "Your own"]];
 var AV_GLOWS = [["none", "None"], ["soft", "Soft glow"], ["strong", "Strong glow"], ["drop", "Drop shadow"], ["hard", "Hard shadow"], ["custom", "Custom…"]];
-var AV_KINDS = [["picture", "Picture"], ["portrait", "Portrait"], ["letter", "Letter"], ["none", "None"]];
+var AV_KINDS = [["picture", "Picture"], ["portrait", "Portrait"], ["panel", "Panel"], ["letter", "Letter"], ["none", "None"]];
 var CUT_SHAPES = ["angled", "hex", "diamond", "shield", "octagon", "pentagon", "star", "tilted", "gothic"];
 var LINE_IDS = AV_LINES.map(([id]) => id);
 var CSS_LINES = ["solid", "double", "dashed", "dotted", "groove", "ridge", "inset", "outset"];
@@ -4045,7 +4070,7 @@ function frameOf(p, pieceOf2) {
 }
 var kindOf = (p) => {
   const k = p.chat?.avatar;
-  return k === "own" || k === "tall" ? k === "tall" ? "portrait" : "picture" : ["picture", "portrait", "letter", "none"].includes(k) ? k : "picture";
+  return k === "own" || k === "tall" ? k === "tall" ? "portrait" : "picture" : ["picture", "portrait", "panel", "letter", "none"].includes(k) ? k : "picture";
 };
 function valuesOf6(p, pieceOf2) {
   return { kind: kindOf(p), shape: p.chat?.shape || "circle", radius: Number(p.chat?.avRadius ?? 12), frame: frameOf(p, pieceOf2), av: { ...AV_DEFAULTS, ...p.av || {} } };
@@ -4897,6 +4922,11 @@ function migrate(s) {
       p.chat = { ...c0, ...finishAvatar(c0, p.look, p.ornate ?? !isModern(p.look)), v37: true };
     }
     p.chat = { ...CHAT_DEFAULTS, ...p.chat || {} };
+    if (p.box && Number(p.box.padY) >= 0) {
+      const x = Number(p.box.pad) || 0, y = Math.round(Number(p.box.padY));
+      if (p.box.padSides?.mode !== "set") p.box.padSides = { mode: "set", t: y, r: x, b: y, l: x, link: x === y };
+      p.box.padY = -1;
+    }
     p.iface = { ...IFACE_DEFAULTS, ...p.iface || {} };
     if (!p.chat.v371) {
       if (p.chat.avatar === "tall") p.chat.avRadius = OLD_TALL_RADIUS[p.look] ?? 12;
@@ -6680,15 +6710,15 @@ var gSelect = (path, title, desc, list2) => item(title, desc, `<select class="te
 var pColour = (path, title, desc) => item(title, desc, `<div class="lrt-colour"><input type="color" data-p-color="${path}"><input type="text" class="text_pole lrt-hex" data-p="${path}" placeholder="theme default" spellcheck="false"><div class="menu_button menu_button_icon fa-solid fa-xmark" data-p-clear="${path}" title="Use the theme default colour"></div></div>`);
 var pcSelect = (pc, title, desc) => item(title, desc, `<select class="text_pole" data-pc="${pc}"></select>`);
 var SIDE_KEYS = [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]];
-var sideBox = (path, title, desc) => `
-        <div class="lrt-item lrt-corners lrt-sides" data-sides="${path}">${text2(title, desc)}
+var sideBox = (path, title, desc, { own = "Style's own", setL = "Set", max = 40 } = {}) => `
+        <div class="lrt-item lrt-corners lrt-sides" data-sides="${path}" data-sd-max="${max}">${text2(title, desc)}
           <div class="lrt-item-control">
             <div class="lrt-seg" role="radiogroup">
-              <button type="button" data-sd-mode="own">Style's own</button><button type="button" data-sd-mode="set">Set</button>
+              <button type="button" data-sd-mode="own">${own}</button><button type="button" data-sd-mode="set">${setL}</button>
             </div>
             <div class="lrt-cn-box" data-when="${path}.mode=set">
               <div class="lrt-cn-grid">${SIDE_KEYS.map(([k, label2]) => `
-                <label class="lrt-cn" title="${label2}"><span class="lrt-sd-l">${label2}</span><input type="number" class="text_pole" min="0" max="40" step="1" data-sd="${k}" aria-label="${label2}"><span>px</span></label>`).join("")}
+                <label class="lrt-cn" title="${label2}"><span class="lrt-sd-l">${label2}</span><input type="number" class="text_pole" min="0" max="${max}" step="1" data-sd="${k}" aria-label="${label2}"><span>px</span></label>`).join("")}
               </div>
               <label class="lrt-cn-link"><input type="checkbox" data-sd-link> <span>All four the same</span></label>
             </div>
@@ -6938,7 +6968,8 @@ function messagesPage() {
         ${pcSelect("layout", "Design", "Plain and Yggdrasil's styles use the settings below; a brought-in style's design brings its own box, spacing, buttons and swipes. The avatar keeps your Avatar settings")}
         ${when("$lay=ygg", pSelect("chat.style", "Look", "Theme default is Card for Parchment, Moonlit and Glass, and Bubble for Tavern and Holographic", CHAT_STYLES))}
         ${when("$box=yes", `
-          ${pSelect("chat.mesSurface", "Surface", "What the box is made of, laid over its colour: any style's paper, glass or texture", MES_SURFACES)}
+          ${pSeg("box.fill", "Fill", "The box's colour and surface, or none: the text sits straight on the chat's background", [["own", "The look's own"], ["none", "None"]])}
+          ${when("box.fill=own,undefined,", pSelect("chat.mesSurface", "Surface", "What the box is made of, laid over its colour: any style's paper, glass or texture", MES_SURFACES))}
           ${pSelect("chat.mesEdge", "Paper edge", "Tear or punch the box like a page, on any style. Takes the shadow off, since it would be cut too. Theme default: Parchment tears its top and bottom", MES_EDGES)}
           ${sub("Border")}
           ${why("chat.mesBorder", pSelect("chat.mesBorder", "Drawn from", "The rows below, or a whole border drawing from one of the styles", [["values", "The rows below"], ["look", "A brought-in design's own border"], ...BOX_BORDER_ART]))}
@@ -6954,7 +6985,11 @@ function messagesPage() {
           ${partLine("box", "inner", "Inner line", "A line inset into the box, like a frame inside a page", BOX_LINES, BOX_COLORS)}
           ${why("box.innerIn", pRange("box.innerIn", "Inset", "How far in from the edge", 0, 30, 1))}
           ${sub("Space")}
-          ${why("box.pad", pRange("box.pad", "Space inside the box", "Padding between the edge of the message box and its text. 0: the style's own", 0, 40, 1))}
+          ${sideBox("box.padSides", "Space round the text", "Between the box's edges and its text: one size all round (the slider below), or each side in pixels. With the picture inside the box, the side by the picture is Avatar → Space between picture and text", { own: "All round", setL: "Each side", max: 120 })}
+          ${when("box.padSides.mode=own,undefined,", why("box.pad", pRange("box.pad", "Space inside the box", "Padding between the edge of the message box and its text (three quarters of it above and below). 0: the style's own", 0, 40, 1)))}
+          ${when("chat.avPlace=inside", `
+            ${pRange("box.avPadX", "Picture: space from the box's side", "How far the picture sits in from the box's edge. 0: flush against it. -1: the same as the text's left side", -1, 80, 1)}
+            ${pRange("box.avPadY", "Picture: space from the top and bottom", "0: flush against the box's top and bottom. -1: the same as the text. A panel flush on all three sides takes the box's corner rounding", -1, 80, 1)}`)}
           ${sub("Shape")}
           ${pSeg("onbox.shape", "Box shape", "Cut from the box, with its own outline. The box's border and shadow rest while a shape is on", BOX_SHAPES, { grid: true })}
           ${when("onbox.shape=banner,chamfer,notch,ticket", `
@@ -6981,11 +7016,22 @@ function messagesPage() {
         </div>
         ${slider("paperA", "Opacity", "How much of the background shows through each message", 40, 100, 5)}
         ${slider("gap", "Space between messages", "Gap between one message and the next", 0, 48, 2)}
+        ${pSelect("chat.divLine", "Line between messages", "A line across the gap, halfway between one message and the next (the space above it is the same as below)", [["none", "None"], ["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["double", "Double"]])}
+        ${when("chat.divLine=solid,dashed,dotted,double", `
+          ${pSeg("chat.divColor", "Colour", "", [["line", "Line"], ["muted", "Muted text"], ["text", "Text"], ["accent", "Accent"], ["warm", "Warm accent"], ["accent2", "Second accent"], ["custom", "Your own"]], { grid: true })}
+          ${when("chat.divColor=custom", pColour("chat.divHex", "Your own colour", ""))}
+          ${pRange("chat.divAlpha", "Strength", "", 5, 100, 1)}
+          ${pRange("chat.divThick", "Thickness", "Double needs at least 3", 1, 12, 1)}
+          ${pRange("chat.divLen", "Length", "How much of the chat's width it spans", 5, 100, 1)}
+          ${pSeg("chat.divAlign", "Sits", "Where a line shorter than the chat sits", [["left", "Left"], ["center", "Centre"], ["right", "Right"]])}
+          ${pToggle("chat.divFade", "Fade at the ends", "The line fades out towards both ends")}`)}
         ${pSelect("chat.userSide", "Alternate sides", "Put your own messages on the other side, in any look", USER_SIDES)}
         ${pSelect("chat.speakers", "Telling speakers apart", "A mark that sets your messages apart from the character's, in any style", SPEAKER_MARKS)}
         ${sub("Colours")}
+        ${when("box.fill=none", `<p class="lrt-note">Box → Fill is None, so the box colours below don't show.</p>`)}
         ${colours("messages")}`, { icon: "fa-message" })}
       ${section("pcard", "Portrait card", `
+        ${when("$av=panel", '<p class="lrt-note">Avatar → Kind is Panel, which draws instead of the card while it is picked. The Lore used rows below still apply.</p>')}
         <p class="lrt-note">Each message as one card: a large picture on the left that fades into a dark band with the name and the details, the message in the middle, and its buttons and swipes beside it, under it or between messages. On phones it can go flat: a small picture, the name, a line, then the details.</p>
         ${when("$lay=fam", '<p class="lrt-note">A brought-in message design (Box → Design) draws its own box, so the card rests while one is chosen.</p>')}
         ${pToggle("pcard.on", "Draw messages as portrait cards", "Your Box, Avatar and Name settings rest on the card; the colours, fonts and Details still apply")}
@@ -7182,15 +7228,26 @@ function charactersPage() {
       ${section("avatars", "Avatar", `
         ${partFrom("avatar", "avatar")}
         ${sub("Picture")}
-        ${pSeg("chat.avatar", "Kind", "A picture in a shape, a tall portrait beside the message, the first letter, or nothing", AV_KINDS)}
+        ${pSeg("chat.avatar", "Kind", "A picture in a shape, a tall portrait beside the message, a panel (the picture with the name, details and buttons under it), the first letter, or nothing", AV_KINDS)}
+        ${when("$av=panel", `
+          ${sub("Panel")}
+          <p class="lrt-note">The picture on top, fading at its foot into a band with the name (Names), the details (Details → Under the picture) and the message's buttons. It has no box of its own: Messages → Box and Avatar place below decide whether it sits inside the message's box or beside it.</p>
+          ${pRange("chat.pnW", "Width", "The panel's width (narrower on phones)", 120, 400, 5)}
+          ${pRange("chat.pnH", "Picture height", "How tall the picture is, above the band", 120, 640, 5)}
+          ${pRange("chat.pnFade", "Fade", "How far up the picture the band fades in, as a share of its height. 0: a clean edge", 0, 80, 1)}
+          ${pRange("chat.pnRadius", "Corner rounding", "", 0, 40, 1)}
+          ${pColour("chat.pnBand", "Band colour", "Leave empty for a dark shade of the page")}
+          ${pToggle("chat.pnArt", "Use the full-size art", "The character's full picture, sharper than the avatar thumbnail")}
+          ${pSeg("chat.pnBtns", "Message buttons", "In the band under the details, or SillyTavern's own row at the top of the message", [["panel", "In the panel"], ["st", "At the top of the message"]])}
+          ${pSeg("chat.pnUser", "Your messages", "The same panel, or a small round picture so short replies stay short", [["panel", "The same panel"], ["small", "A small round picture"]])}`)}
         ${when("$av=picture,letter", why("chat.shape", pSelect("chat.shape", "Shape", "Round shapes take any border; cut shapes take a solid one", AVATAR_SHAPES)))}
         ${when("$av=picture,letter", why("chat.avRadius", pRange("chat.avRadius", "Corner rounding", "For a rounded square or tall rectangle", 0, 40, 1)))}
         ${when("$av=picture,letter", when("chat.shape=rounded,square,tall", cornerBox("chat.avCorner", "Corners one by one", "Or the same as the messages", { messages: true })))}
         ${when("$av=portrait", cornerBox("chat.avCorner", "Portrait corners", "", { messages: true }))}
         ${when("$av=portrait", pSeg("chat.ptTop", "Portrait top", "A round or pointed arch over the portrait, like a church window", PT_TOPS))}
-        ${pRange("chat.avPx", "Size", "One size for every avatar, whatever the style: a frame, mat and margins grow with it. 0 keeps the style's own size", 0, 400, 2)}
+        ${when("$av=picture,portrait,letter,none", pRange("chat.avPx", "Size", "One size for every avatar, whatever the style: a frame, mat and margins grow with it. 0 keeps the style's own size", 0, 400, 2))}
         ${when("$av=portrait", when("$avpx=off", pRange("chat.portraitW", "Portrait width", "The width of the portrait beside each message, for this theme (wide screens)", 60, 400, 5)))}
-        ${when("$av=picture,portrait", `
+        ${when("$av=picture,portrait,panel", `
           ${sub("Crop and zoom")}
           ${pSeg("chat.avFocusY", "Which part shows", "Up and down. Upper suits most character art, where the face sits high", AV_FOCUS_Y, { grid: true })}
           ${pSeg("chat.avFocusX", "Side to side", "", AV_FOCUS_X)}
@@ -7233,7 +7290,7 @@ function charactersPage() {
             ${item("Stripe opacity", "How solid the column is", range('id="lrt-stripeA"', 0, 1, 0.01, 'id="lrt-stripeA-v"'))}
             ${pToggle("chat.stripeRound", "Round the stripe", "Rounded corners on the stripe (and the portrait)")}
             ${when("chat.stripeRound=false", pSelect("chat.stripeEdge", "Edge", "The edge between the stripe and the message", STRIPE_EDGES))}`)}`)}
-        ${when("$av=portrait", pToggle("chat.sticky", "Travels down long messages", "The picture follows you as you scroll a long message, instead of staying at its top"))}
+        ${when("$av=portrait,panel", pToggle("chat.sticky", "Travels down long messages", "The picture follows you as you scroll a long message, instead of staying at its top"))}
         ${when("$av=picture,letter", pToggle("chat.stickyPic", "Travels down long messages", "The picture (and any details under it) follows you as you scroll a long message"))}
         ${when("$av=letter", `
           ${sub("Letters")}
@@ -7247,6 +7304,7 @@ function charactersPage() {
         ${pcSelect("names", "Name and details design", "Plain and Yggdrasil's styles use Fonts → Name and the settings below; a brought-in style's design brings its own")}
         ${pSelect("meta.place", "Where they sit", "Theme default leaves them as the style draws them", META_PLACES)}
         ${when("meta.place=fade", '<p class="lrt-note">In the dark band at the foot of the picture, under the name, when Messages → Portrait card is on (on a flat phone card: on the name line, after the line). Without the card they sit under the picture.</p>')}
+        ${when("$av=panel", `<p class="lrt-note">With Avatar → Panel, Under the picture, On the portrait card's picture and Theme default all put them in the panel's band, under the name.</p>`)}
         ${when("meta.place=avatar,name,under,footer,fade", `
           ${sub("Which")}
           ${pToggle("meta.num", "Message number")}
@@ -10044,7 +10102,7 @@ function bindParts() {
     const path = this.closest("[data-seg]").dataset.seg, v = this.dataset.v;
     const p = active();
     if (path === "chat.avatar") {
-      if (["portrait", "letter"].includes(v) && isFamily("avatar", pieceOf(p, "avatar"))) {
+      if (["portrait", "panel", "letter"].includes(v) && isFamily("avatar", pieceOf(p, "avatar"))) {
         setFrame(p, "");
         toastr.info("Frame from a style taken off: it only draws its own picture.");
       }
@@ -10838,7 +10896,13 @@ var P_UNITS = {
   "av.innerAlpha": "%",
   "av.ring2Alpha": "%",
   "av.glowAlpha": "%",
+  "chat.divAlpha": "%",
+  "chat.divThick": "px",
+  "chat.divLen": "%",
   "box.pad": "px",
+  "box.padY": "px",
+  "box.avPadX": "px",
+  "box.avPadY": "px",
   "box.thick": "px",
   "box.innerThick": "px",
   "box.innerIn": "px",
@@ -10896,6 +10960,7 @@ function pLabel(path, v) {
   const n = Number(v);
   if (!Number.isFinite(n)) return "";
   if (path === "chat.userNameSize" && !n) return "same";
+  if (["box.padY", "box.avPadX", "box.avPadY"].includes(path) && n < 0) return "same";
   if (/^fonts\.\w+Spacing$/.test(path)) return n ? +n.toFixed(2) + "em" : "own";
   return String(+n.toFixed(2)) + (P_UNITS[path] ?? "");
 }
@@ -11550,14 +11615,19 @@ function bindWindow() {
     return o;
   };
   $("#lrt-body").on("click", "[data-sd-mode]", function() {
-    sideObj(this).mode = this.dataset.sdMode;
+    const o = sideObj(this);
+    if (this.dataset.sdMode === "set" && this.closest("[data-sides]").dataset.sides === "box.padSides" && !["t", "r", "b", "l"].some((k) => Number(o[k]) > 0)) {
+      const x = Number(active().box?.pad) || 0, y = Math.round(x * 0.75);
+      Object.assign(o, { t: y, r: x, b: y, l: x, link: x === y });
+    }
+    o.mode = this.dataset.sdMode;
     syncSides(active());
     refreshConditions();
     commit();
   });
   let sdT;
   $("#lrt-body").on("input", "[data-sd]", function() {
-    const o = sideObj(this), n = Math.max(0, Math.min(40, Math.round(Number(this.value) || 0)));
+    const o = sideObj(this), max = Number(this.closest("[data-sides]").dataset.sdMax) || 40, n = Math.max(0, Math.min(max, Math.round(Number(this.value) || 0)));
     const keys = o.link !== false ? ["t", "r", "b", "l"] : [this.dataset.sd];
     for (const k of keys) o[k] = n;
     $(this.closest("[data-sides]")).find("[data-sd]").each(function() {
@@ -11630,7 +11700,7 @@ function bindWindow() {
     if (/^swc\.a(Set|Left|Right)$/.test(path)) syncIconPicker(active());
     if (this.type === "range" || this.type === "number") $(`#lrt-body [data-p="${path}"]`).not(this).val(v);
     partSettle(path);
-    if (path === "chat.avatar" && ["portrait", "letter"].includes(v) && isFamily("avatar", pieceOf(active(), "avatar"))) {
+    if (path === "chat.avatar" && ["portrait", "panel", "letter"].includes(v) && isFamily("avatar", pieceOf(active(), "avatar"))) {
       active().pieces = { ...active().pieces || {}, avatar: "ygg" };
       toastr.info("Avatar design switched to Yggdrasil's own: a style's design only draws its own picture.");
       syncPanel();
@@ -12912,7 +12982,7 @@ var FOLD = ["extensionTopBarToggleConnectionProfiles", "extensionTopBarChatManag
 function latestTracker() {
   const chat = ctx2()?.chat ?? [];
   for (let i = chat.length - 1; i >= 0; i--) {
-    const t = chat[i]?.tracker;
+    const t = globalThis.Scribe?.trackerOf ? globalThis.Scribe.trackerOf(chat[i]) : chat[i]?.tracker;
     if (t && typeof t === "object" && Object.keys(t).length) return t;
   }
   return null;
@@ -13390,7 +13460,9 @@ function stripHtml(mes) {
 function paint(mes) {
   if (!cfg3 || !mes || mes.getAttribute("is_system") === "true") return;
   let el2 = mes.querySelector(":scope .lrt-md");
-  const place5 = placeNow();
+  let place5 = placeNow();
+  const hc = document.documentElement.classList;
+  if (hc.contains("lrt-pnl") && ["avatar", "fade"].includes(place5)) place5 = mes.getAttribute("is_user") === "true" && hc.contains("lrt-pnl-us") ? "name" : "fade";
   const host = place5 === "avatar" ? mes.querySelector(".mesAvatarWrapper") : place5 === "fade" ? mes.querySelector(".mesAvatarWrapper .lrt-pcd-foot") || mes.querySelector(".mesAvatarWrapper") : place5 === "name" ? mes.querySelector(".ch_name .alignItemsBaseline") || mes.querySelector(".ch_name") : place5 === "flat" ? mes.querySelector(".ch_name > .flex1") || mes.querySelector(".ch_name") : mes.querySelector(".mes_block");
   if (!host) return;
   if (!el2) {
@@ -13447,6 +13519,7 @@ function updateMeta(p) {
   let m = p?.meta;
   const h = document.documentElement.classList;
   if (m && h.contains("lrt-av-none") && !h.contains("lrt-pcd") && ["look", "avatar", "fade"].includes(m.place || "look")) m = { ...m, place: "name" };
+  else if (m && h.contains("lrt-pnl") && (m.place || "look") === "look") m = { ...m, place: "fade" };
   const on2 = !!m && PLACES.includes(m.place);
   const root2 = document.documentElement;
   const pick3 = (v, list2, d) => list2.includes(v) ? v : d;
@@ -13801,17 +13874,22 @@ function editHtml(mes) {
   return `<div class="lrt-pcd-btns lrt-pcd-editbtns" role="group" aria-label="Editing">${out.join("")}</div>`;
 }
 function actsOf(mes, m) {
-  let acts = mes.querySelector(":scope > .lrt-pcd-acts");
-  if (cfg4.actions === "st") {
+  const host = cfg4.open ? footOf(mes) : mes;
+  let acts = mes.querySelector(".lrt-pcd-acts");
+  if (cfg4.actions === "st" || !host) {
     acts?.remove();
     return;
+  }
+  if (acts && acts.parentElement !== host) {
+    acts.remove();
+    acts = null;
   }
   if (!acts) {
     acts = document.createElement("div");
     acts.className = "lrt-pcd-acts";
     acts.setAttribute("role", "toolbar");
     acts.setAttribute("aria-label", "Message actions");
-    mes.append(acts);
+    host.append(acts);
   }
   const ed = editing(mes);
   const html = ed ? editHtml(mes) : swipeHtml(mes, m) + buttonsHtml(mes);
@@ -14097,26 +14175,37 @@ async function onClick(e) {
     console.warn("[Yggdrasil] portrait card:", err);
   }
 }
-var ROOT = () => [...document.documentElement.classList].filter((c) => c === "lrt-pcd" || c.startsWith("lrt-pcd-") || c === "lrt-lore-on");
+var ROOT = () => [...document.documentElement.classList].filter((c) => c === "lrt-pcd" || c.startsWith("lrt-pcd-") || c === "lrt-lore-on" || c === "lrt-pnl" || c.startsWith("lrt-pnl-"));
 function flatNow() {
   return !!cfg4?.card && cfg4.phone === "flat" && !!phoneMq?.matches;
 }
 function updatePcard(p, famLayout = false, shared = null) {
   const v = p ? { ...p.pcard || {}, ...shared || {} } : null;
   if (!v?.lore) closeLoreCard();
-  const card2 = !!v?.on && !famLayout;
+  const open4 = !famLayout && !!p && document.documentElement.classList.contains("lrt-cl-panel");
+  const card2 = open4 || !!v?.on && !famLayout;
   const lore = !!v?.lore;
+  const pc = p?.chat || {};
   const root2 = document.documentElement;
   const pick3 = (x, list2, d) => list2.includes(x) ? x : d;
   const next = card2 || lore ? {
     card: card2,
     lore,
-    actions: pick3(v.actions, ["side", "bar", "between", "st"], "side"),
-    swipes: pick3(v.swipes, ["numbers", "st"], "numbers"),
-    art: v.art !== false,
-    latest: v.latest !== false,
-    travel: v.travel !== false,
-    phone: pick3(v.phone, ["flat", "card"], "flat"),
+    open: open4,
+    actions: open4 ? pc.pnBtns === "st" ? "st" : "panel" : pick3(v.actions, ["side", "bar", "between", "st"], "side"),
+    swipes: open4 ? "st" : pick3(v.swipes, ["numbers", "st"], "numbers"),
+    art: open4 ? pc.pnArt !== false : v.art !== false,
+    latest: !open4 && v.latest !== false,
+    travel: !open4 && v.travel !== false,
+    phone: open4 ? "card" : pick3(v.phone, ["flat", "card"], "flat"),
+    user: open4 && pc.pnUser === "small" ? "small" : "panel",
+    pn: open4 ? {
+      w: Math.max(120, Math.min(400, Number(pc.pnW) || 210)),
+      h: Math.max(120, Math.min(640, Number(pc.pnH) || 320)),
+      fade: Math.max(0, Math.min(80, Number.isFinite(Number(pc.pnFade)) ? Number(pc.pnFade) : 30)),
+      r: Math.max(0, Math.min(40, Number.isFinite(Number(pc.pnRadius)) ? Number(pc.pnRadius) : 14)),
+      band: typeof pc.pnBand === "string" && /^#[0-9a-f]{3,8}$|^rgba?\(/i.test(pc.pnBand.trim()) ? pc.pnBand.trim() : ""
+    } : null,
     loreAlways: pick3(v.loreAlways, ["fold", "show", "hide"], "fold"),
     loreMax: Math.max(0, Math.min(30, Number.isFinite(Number(v.loreMax)) ? Number(v.loreMax) : 6)),
     loreWhy: pick3(v.loreWhy, ["chip", "tip", "off"], "chip"),
@@ -14137,6 +14226,17 @@ function updatePcard(p, famLayout = false, shared = null) {
     });
   }
   setRoot();
+  const pv = {
+    "--lrt-pnl-w": next?.pn && `${next.pn.w}px`,
+    "--lrt-pnl-h": next?.pn && `${next.pn.h}px`,
+    "--lrt-pnl-fade": next?.pn && `${Math.round(next.pn.h * next.pn.fade / 100)}px`,
+    "--lrt-pnl-r": next?.pn && `${next.pn.r}px`,
+    "--lrt-pnl-band-set": next?.pn?.band || null
+  };
+  for (const [k, val] of Object.entries(pv)) {
+    if (val) root2.style.setProperty(k, val);
+    else root2.style.removeProperty(k);
+  }
   if (next) {
     root2.style.setProperty("--lrt-pcd-w-set", `${next.width}px`);
     root2.style.setProperty("--lrt-pcd-fade", `${next.fade}%`);
@@ -14157,13 +14257,18 @@ function updatePcard(p, famLayout = false, shared = null) {
 }
 function setRoot() {
   const root2 = document.documentElement, c = cfg4;
+  const box = c?.card && !c.open;
   const want = c ? [
-    c.card ? "lrt-pcd" : "",
-    c.card ? `lrt-pcd-act-${c.actions}` : "",
-    c.card ? `lrt-pcd-sw-${c.swipes}` : "",
-    c.card && c.latest ? "lrt-pcd-latest" : "",
-    c.card && c.art ? "lrt-pcd-art" : "",
-    c.card && c.travel ? "lrt-pcd-travel" : "",
+    c.open ? "lrt-pnl" : "",
+    c.open && c.actions === "st" ? "lrt-pnl-btn-st" : "",
+    c.open && c.art ? "lrt-pnl-art" : "",
+    c.open && c.user === "small" ? "lrt-pnl-us" : "",
+    box ? "lrt-pcd" : "",
+    box ? `lrt-pcd-act-${c.actions}` : "",
+    box ? `lrt-pcd-sw-${c.swipes}` : "",
+    box && c.latest ? "lrt-pcd-latest" : "",
+    box && c.art ? "lrt-pcd-art" : "",
+    box && c.travel ? "lrt-pcd-travel" : "",
     flatNow() ? "lrt-pcd-flat" : "",
     c.lore ? "lrt-lore-on" : ""
   ].filter(Boolean) : [];
@@ -15849,15 +15954,30 @@ function boxCss(p, { box, fam: fam2 }) {
     if (d.length) rules.push(`html.lrt-on.lrt-famlay:not(#lrtx):not(#lrty):not(#lrtz) #chat .mes { ${d.join(" ")} }`);
   }
   if (b.fill === "none") rules.push(`${S4} { background: transparent !important; background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`);
-  const pad = Number(b.pad) || 0;
+  const set2 = (v2, max = 80) => {
+    const n = Number(v2);
+    return Number.isFinite(n) && n >= 0 ? Math.min(max, Math.round(n)) : null;
+  };
+  const ps = b.padSides?.mode === "set" ? b.padSides : null;
+  const pad0 = Number(b.pad) || 0;
+  const side = ps ? { t: set2(ps.t) ?? 0, r: set2(ps.r) ?? 0, b: set2(ps.b) ?? 0, l: set2(ps.l) ?? 0 } : pad0 > 0 ? { t: Math.round(pad0 * 0.75), r: pad0, b: Math.round(pad0 * 0.75), l: pad0 } : null;
+  const padY = side ? side.t : null;
+  const avX = set2(b.avPadX) ?? (side ? side.l : null), avY = set2(b.avPadY) ?? padY;
   const ig = Number(p.chat?.avInGap);
-  if (pad > 0) rules.push(`html.lrt-on { --lrt-box-pb: ${Math.round(pad * 0.75)}px; }`);
-  rules.push(`html.lrt-on.lrt-avin { ${pad > 0 ? `--lrt-in-i: ${Math.round(pad * 0.75)}px; --lrt-in-x: ${pad}px;` : ""} --lrt-in-g: ${Number.isFinite(ig) ? Math.max(0, Math.min(80, ig)) : 14}px; }`);
-  if (pad > 0) {
-    const pp = `${Math.round(pad * 0.75)}px ${pad}px`;
-    rules.push(`${S4} { padding-left: calc(var(--lrt-band-l, 0px) + ${pad}px) !important; padding-right: calc(var(--lrt-band-r, 0px) + ${pad}px) !important; padding-top: ${Math.round(pad * 0.75)}px !important; }`);
+  if (side) rules.push(`html.lrt-on { --lrt-box-pb: ${side.b}px; }`);
+  rules.push(`html.lrt-on.lrt-avin { ${avY !== null ? `--lrt-in-i: ${avY}px;` : ""} ${avX !== null ? `--lrt-in-x: ${avX}px;` : ""} --lrt-in-g: ${Number.isFinite(ig) ? Math.max(0, Math.min(80, ig)) : 14}px; }`);
+  const pc = p.chat || {}, cm = pc.mesCorner?.mode === "custom" ? pc.mesCorner : null;
+  if (avX === 0 && avY === 0) {
+    const r = (k) => cm ? `${Math.max(0, Number(cm[k]) || 0)}px` : "var(--lrt-pnl-r, 14px)";
+    rules.push(`html.lrt-on.lrt-avin.lrt-pnl { --lrt-pnl-rtl: ${r("tl")}; --lrt-pnl-rbl: ${r("bl")}; }`);
+    rules.push(`html.lrt-on.lrt-avin.lrt-pnl.lrt-cl-right #chat > .mes[is_user="true"] { --lrt-pnl-rtl: var(--lrt-pnl-r, 14px); --lrt-pnl-rbl: var(--lrt-pnl-r, 14px); --lrt-pnl-rtr: ${cm ? `${Math.max(0, Number(pc.cornerMirror === false ? cm.tr : cm.tl) || 0)}px` : "var(--lrt-pnl-r, 14px)"}; --lrt-pnl-rbr: ${cm ? `${Math.max(0, Number(pc.cornerMirror === false ? cm.br : cm.bl) || 0)}px` : "var(--lrt-pnl-r, 14px)"}; }`);
+  }
+  if (side) {
+    const pp = `${side.t}px ${side.r}px ${side.b}px ${side.l}px`;
+    rules.push(`${S4} { padding-left: calc(var(--lrt-band-l, 0px) + ${side.l}px) !important; padding-right: calc(var(--lrt-band-r, 0px) + ${side.r}px) !important; padding-top: ${side.t}px !important; }`);
+    if (side.l !== side.r) rules.push(`${SR} { padding-left: calc(var(--lrt-band-l, 0px) + ${side.r}px) !important; padding-right: calc(var(--lrt-band-r, 0px) + ${side.l}px) !important; }`);
     const rest = S4.replace(/^html\.lrt-on/, "");
-    rules.push(`html.lrt-on:not(.lrt-fin-messages-asgard)${rest}, html.lrt-on.lrt-no-seals${rest} { padding-bottom: ${Math.round(pad * 0.75)}px !important; }`);
+    rules.push(`html.lrt-on:not(.lrt-fin-messages-asgard)${rest}, html.lrt-on.lrt-no-seals${rest} { padding-bottom: ${side.b}px !important; }`);
     pv.push(`${PV2}, ${PVR} { padding: ${pp} !important; }`);
   }
   return [...rules, ...pv].join("\n");
@@ -16637,6 +16757,7 @@ var EXTRA_CLASSES = [
   "lrt-scene",
   ...SCENE_IDS.map((id) => "lrt-sc-" + id),
   "lrt-cl-portrait",
+  "lrt-cl-panel",
   "lrt-cl-right",
   "lrt-ms-card",
   "lrt-ms-bubble",
@@ -16749,6 +16870,7 @@ var EXTRA_CLASSES = [
   "lrt-ripple-hide-user",
   "lrt-no-av-border",
   "lrt-justify",
+  "lrt-div",
   "lrt-hide-details",
   "lrt-vn-fade",
   "lrt-ctx-custom",
@@ -16859,6 +16981,8 @@ function extraClasses(p) {
     on2.add("lrt-cl-portrait");
     if (!stripe) on2.add("lrt-pt-nostripe");
     else if (c.stripeRound) on2.add("lrt-pt-round");
+  } else if (av === "panel") {
+    on2.add("lrt-cl-panel");
   } else if (av !== "own") {
     on2.add("lrt-av-small");
     if (stripe && av !== "none") on2.add("lrt-av-stripe");
@@ -16870,7 +16994,7 @@ function extraClasses(p) {
   }
   if (c.avFrame === "ornate" && !["none", "letter", "own"].includes(av)) on2.add("lrt-avf-ornate");
   for (const k of avatarClasses(p, pieceOf, av)) on2.add(k);
-  if (c.avPlace === "inside" && boxed && ["portrait", "picture", "letter"].includes(av) && !on2.has("lrt-cs-ripple")) on2.add("lrt-avin");
+  if (c.avPlace === "inside" && boxed && ["portrait", "panel", "picture", "letter"].includes(av) && !on2.has("lrt-cs-ripple")) on2.add("lrt-avin");
   if (["outside", "edge", "corner"].includes(c.avPlace) && famLayout && av !== "none") on2.add("lrt-avout");
   if (["edge", "corner"].includes(c.avPlace) && av !== "none") on2.add("lrt-avover");
   if (av === "portrait" && c.portraitArt) on2.add("lrt-pt-art");
@@ -16894,6 +17018,7 @@ function extraClasses(p) {
   if (art && c.artHideMobile) on2.add("lrt-art-hide-mobile");
   if (av === "portrait" && c.rippleHideUser) on2.add("lrt-ripple-hide-user");
   if (av !== "own" && !p.av?.border && c.avFrame !== "ornate" && !isFamily("avatar", pieceOf(p, "avatar"))) on2.add("lrt-no-av-border");
+  if (["solid", "dashed", "dotted", "double"].includes(c.divLine)) on2.add("lrt-div");
   if (c.justify) on2.add("lrt-justify");
   if (c.details) on2.add("lrt-hide-details");
   if (c.thinking === "values") {
@@ -16947,6 +17072,15 @@ function extrasCss(p) {
   const c = p.chat || {}, g = p.glass || {}, ph = p.phone || {};
   const out_c = [];
   const pw = Number(c.portraitW) > 0 ? num(c.portraitW, 60, 400, 175) : 0;
+  if (["solid", "dashed", "dotted", "double"].includes(c.divLine)) {
+    const ROLE5 = { line: "var(--lrt-line-strong, var(--SmartThemeBorderColor, rgb(255 255 255 / .2)))", accent: "var(--lrt-accent, #c9a14a)", warm: "var(--lrt-warm, var(--lrt-accent))", accent2: "var(--lrt-accent2, var(--lrt-accent))", text: "var(--lrt-text, #ddd)", muted: "var(--lrt-muted, #999)" };
+    const base = c.divColor === "custom" ? okColor(c.divHex) || ROLE5.line : ROLE5[c.divColor] || ROLE5.line;
+    const a = num(c.divAlpha, 5, 100, 100);
+    const t = c.divLine === "double" ? Math.max(3, num(c.divThick, 1, 12, 3)) : num(c.divThick, 1, 12, 1);
+    const len = num(c.divLen, 5, 100, 100), al = c.divAlign === "left" ? 0 : c.divAlign === "right" ? 100 - len : (100 - len) / 2;
+    out_c.push(`html.lrt-on.lrt-div { --lrt-div-c: ${a >= 100 ? base : `color-mix(in srgb, ${base} ${a}%, transparent)`}; --lrt-div-t: ${t}px; --lrt-div-s: ${c.divLine}; --lrt-div-w: ${len}%; --lrt-div-x: ${+al.toFixed(2)}%; }`);
+    if (c.divFade) out_c.push(`html.lrt-on.lrt-div:not(#lrtx) #chat > .mes:not(.last_mes)::after { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }`);
+  }
   if (pw) out_c.push(`@media (min-width: 1001px) { html.lrt-on.lrt-cl-portrait:not(#lrtx) { --vr-avatar-w: ${pw}px; } }`);
   const v = [
     `--lrt-echo-w: ${num(c.echoW, 10, 80, 30)}%;`,

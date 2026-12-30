@@ -31,7 +31,7 @@ export const AV_LINES = [['solid', 'Solid'], ['double', 'Double'], ['dashed', 'D
 export const AV_LINES_PLAIN = AV_LINES.filter(([id]) => id !== 'gradient');
 export const AV_COLORS = [['accent', 'Accent'], ['warm', 'Warm accent'], ['accent2', 'Second accent'], ['text', 'Text'], ['line', 'Line'], ['speaker', 'Speaker'], ['custom', 'Your own']];
 export const AV_GLOWS = [['none', 'None'], ['soft', 'Soft glow'], ['strong', 'Strong glow'], ['drop', 'Drop shadow'], ['hard', 'Hard shadow'], ['custom', 'Custom…']];
-export const AV_KINDS = [['picture', 'Picture'], ['portrait', 'Portrait'], ['letter', 'Letter'], ['none', 'None']];
+export const AV_KINDS = [['picture', 'Picture'], ['portrait', 'Portrait'], ['panel', 'Panel'], ['letter', 'Letter'], ['none', 'None']];   // 3.86: Panel
 export const CUT_SHAPES = ['angled', 'hex', 'diamond', 'shield', 'octagon', 'pentagon', 'star', 'tilted', 'gothic'];   // 3.53: octagon, pentagon, star, tilted
 const LINE_IDS = AV_LINES.map(([id]) => id);
 const CSS_LINES = ['solid', 'double', 'dashed', 'dotted', 'groove', 'ridge', 'inset', 'outset'];
@@ -97,7 +97,7 @@ export function frameOf(p, pieceOf) {
     if (isFamily('avatar', d)) return d;
     return p.chat?.avFrame === 'ornate' ? 'ornate' : '';
 }
-const kindOf = p => { const k = p.chat?.avatar; return k === 'own' || k === 'tall' ? (k === 'tall' ? 'portrait' : 'picture') : (['picture', 'portrait', 'letter', 'none'].includes(k) ? k : 'picture'); };
+const kindOf = p => { const k = p.chat?.avatar; return k === 'own' || k === 'tall' ? (k === 'tall' ? 'portrait' : 'picture') : (['picture', 'portrait', 'panel', 'letter', 'none'].includes(k) ? k : 'picture'); };
 /** The theme's values in the shape a preset has */
 export function valuesOf(p, pieceOf) {
     return { kind: kindOf(p), shape: p.chat?.shape || 'circle', radius: Number(p.chat?.avRadius ?? 12), frame: frameOf(p, pieceOf), av: { ...AV_DEFAULTS, ...(p.av || {}) } };

@@ -30,7 +30,7 @@ const FOLD = ['extensionTopBarToggleConnectionProfiles', 'extensionTopBarChatMan
 function latestTracker() {
     const chat = ctx()?.chat ?? [];
     for (let i = chat.length - 1; i >= 0; i--) {   // 3.78.2: the newest anywhere, not only the last 12
-        const t = chat[i]?.tracker;
+        const t = globalThis.Scribe?.trackerOf ? globalThis.Scribe.trackerOf(chat[i]) : chat[i]?.tracker;   // 2026-12-24: Scribe
         if (t && typeof t === 'object' && Object.keys(t).length) return t;
     }
     return null;
