@@ -2,8 +2,7 @@
 
 A full UI and theme overhaul for SillyTavern (called Asgard Rail until 2.19): ten base
 themes with interchangeable palettes and font sets, an icon rail or one-button menu, centred
-and sectioned menus, fonts, layout options, a styled character library and full-screen
-editors. (The message-actions organiser is its own extension since 3.8: Message Actions.)
+and sectioned menus, fonts, layout options and a wide look for SillyTavern's own panels.
 
 Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
@@ -106,16 +105,12 @@ and jump to their tab.
   lines), Parchment's ornaments (filigree, ornate chat bars, the
   rail crest), panels, chat width and position, smaller things. The
   background and ornaments are saved with the theme; the rest is the same for every theme.
-- **Library** (3.27, Library page): Yggdrasil's landing page when no chat is open, cards with
-  search, sorts, tag folders, favourites, recently chatted, duplicates and picking several; details
-  as a side column (picture on top, which chat to open) or wide (3.35), and an optional filter sidebar.
-  Character Management and the edit screen can be restyled to match (3.28).
+- **Library page:** the character drawer as cards (3.27), Character Management and the edit screen
+  restyled to match (3.28), and the favourite mark. The Library itself is Dossier's.
 - **One picker per part** (3.31, 3.32): the messages, names, avatar, text, scene breaks, thinking, typing box, panels, and page, rail and menus each have one list where they're set: Theme default, Plain, or any style's version (Yggdrasil's ten, the eight brought-in ones, and Yggdrasil's own options), in one list by name.
 - **Message details** (3.30, Characters → Details): number, time, reply time and tokens, placed and styled.
 - **The Customize window** (3.34): the Extensions drawer keeps the theme, Style, Palette, Font set and phone theme; **Customize everything…** opens a window with a page per area (Messages, Characters, Fonts, General UI, Background, Colours, Icons, Speed and motion, Phone, Library, Advanced), each page's sections as tabs, a live preview whose parts open their settings, and a gold dot and reset arrow on every setting changed from the theme's start. Built the first time it opens.
 - **Corners** (3.33): Theme default or four sizes in pixels, for messages, avatars and panels. **Avatar inside or outside** the message box (3.33, Characters → Avatar).
-- **Card versions** (3.29, Library page): save a card as named versions and switch between them
-  from the library or the edit screen; each chat remembers its version.
 - **Mobile** (3.25): everything for phones and tablets (1000px wide or less): a theme of their own,
   colours (a palette for phones, 3.26), drawing speed, motion and glow, and layout (full-screen panels with a Back bar, the message box,
   quick replies).
@@ -136,16 +131,27 @@ The first moment, before any extension has loaded, comes from `data/_css/user.cs
 seal still and dim using `assets/seal.svg` as a mask (colours written at the top of that block).
 Yggdrasil then swaps in the live seal (`src/features/splash.js`).
 
-## Tracker styles
-The Tracker tab moved to its own extension, **Tracker Styles** (`SillyTavern-TrackerStyles`), in 2.9.
-It works with any theme, follows this one's colours when it's on, and can import a profile's old
-tracker settings.
+## Moved to other extensions
+| What | Where it is now |
+|---|---|
+| Library, card versions | **Dossier** |
+| World band (mood, off-screen events) | **Archivist** |
+| Tracker display styles | **Scribe** |
+| Message actions organiser | **Message Actions** |
+
+## What loads when (3.87)
+SillyTavern loads `dist/bundle/ygg.js` at start: the theme and everything you see. The settings
+(`panel.js`) load the first time you open Extensions or Customize, and the speed check (`speed.js`)
+only while it's on. Icon sets, styles and scenes load as they're used.
 
 ## How it's organised
 ```
 index.js                 start-up and SillyTavern event wiring
-dist/bundle/ygg.js       index.js and src/ bundled into one file: what SillyTavern loads (3.34;
-                         rebuild with `node build/bundle.mjs <this folder>`, needs esbuild)
+dist/bundle/             the built files: what the browser loads (3.34). Rebuild all three with
+                         `node build/bundle.mjs <this folder>` (needs esbuild) after changing index.js or src/
+  ygg.js                 index.js and everything it needs, read at every start
+  panel.js               the settings (src/panel/entry.js), read on first use; shares ygg.js's modules
+  speed.js               the speed check
 src/settings/defaults.js themes, colour fields, seals, layout
 src/settings/pieces.js   finishes, palettes (and filling in their missing colours), font sets
 src/settings/store.js    stored settings, migrations, which profile shows
@@ -153,6 +159,7 @@ src/theme/vars.js        profile → CSS variables (shared --lrt-* tokens, parch
 src/theme/apply.js       stylesheets and <html> classes
 src/features/            rail (side, hiding, theme menu), one-button menu, centred panels,
                          sections, phone Back bar, portrait, conflicts
+src/features/panelload.js  loads panel.js; the rest of the code opens the settings through this
 src/panel/               the Extensions drawer and the Customize window (template.js, panel.js,
                          customize.js: pages, tabs, preview, changed marks and resets)
 src/features/splash.js   the loading screen (3.67): live seal, progress from start-up requests

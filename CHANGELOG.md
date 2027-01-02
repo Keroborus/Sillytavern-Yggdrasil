@@ -2,6 +2,18 @@
 
 Newest first. The README describes the extension as it is now.
 
+## 3.87.0: lighter to load
+
+- **The settings load when you open them.** Everything in Extensions → Yggdrasil and the Customize window is now a file of its own (`dist/bundle/panel.js`), read the first time you open Extensions or Customize. The file read at every start went from 985 KB to about 570 KB. Nothing looks or works differently.
+- **The speed check** loads only while it's on (`dist/bundle/speed.js`).
+- **The world band is gone from Yggdrasil:** it moved to the Archivist extension.
+- Removed files nothing used any more: the old Library and card versions (Dossier has them since 3.38), and a few leftovers.
+- For developers: outside `src/panel/`, use `src/features/panelload.js` instead of importing the settings. `build/bundle.mjs` now writes three files.
+
+## 3.86.5: Lorekeeper's smaller lists
+
+- The lore chips read the packed lists that Lorekeeper 2.9.1 saves with each reply. Older lists still show.
+
 ## 3.86.4: a line between messages
 
 - **Message box → Line between messages:** None, Solid, Dashed, Dotted or Double, with colour, strength, thickness, length (and where a shorter line sits) and a fade at the ends. It sits exactly halfway across Space between messages, so it's as far from the message above as from the one below.

@@ -7,7 +7,6 @@
 //
 // The frame is laid out at a computer's size and scaled down to fit, so the computer layout shows.
 
-import { sampleBandHtml } from '../features/worldband.js';
 import { previewParts } from '../features/pcard.js';
 
 const V_W = 1180, V_H = 760;                     // the frame's width before scaling (a computer's layout starts at 1001px)
@@ -24,9 +23,7 @@ const SCENES = {
     box: { show: '#chat > .mes[mesid="1"], #chat > .mes[mesid="2"]' },   // 3.84.5: the last message has the swipes
     breaks: { show: '#chat > .mes[mesid="2"]' },
     comp: { show: '#form_sheld', above: 110, max: 1.2 },
-    // 3.84.7: Interface → World band and Scrollbars: the band (with made-up news) over the first message,
-    // and the chat in a short box so its scrollbar shows
-    band: { show: '#lrt-band, #chat > .mes[mesid="0"]', max: 1.3 },
+    // 3.84.7: Interface → Scrollbars: the chat in a short box so its scrollbar shows
     scroll: { show: '#chat', max: 1.1, self: true },   // the box itself, not the messages scrolled out of it
 };
 // 3.84.1: the chat is scrolled for a part once (when its page opens), not on every change, so it doesn't jump
@@ -201,7 +198,6 @@ const OWN_CSS = `
   html.lrt-pvst-scene-msgs #chat > .mes[mesid="2"]:not(#a):not(#b), html.lrt-pvst-scene-box #chat > .mes[mesid="0"]:not(#a):not(#b), html.lrt-pvst-scene-breaks #chat > .mes:not([mesid="2"]):not(#a):not(#b),
   html.lrt-pvst-scene-comp #chat > .mes:not([mesid="1"]):not(#a):not(#b), html.lrt-pvst-scene:not(.lrt-pvst-scene-comp) #form_sheld:not(#a):not(#b) { display: none !important; }
   html.lrt-pvst-scene-comp #form_sheld { position: relative !important; bottom: auto !important; }
-  html.lrt-pvst-scene-band #chat > .mes:not([mesid="0"]):not(#a):not(#b) { display: none !important; }
   html.lrt-pvst-scene-scroll:not(#a) #chat:not(#b) { height: 360px !important; max-height: 360px !important; overflow-y: scroll !important; }`;
 
 // ------------------------------------------------------ keeping in step ---
@@ -233,7 +229,7 @@ function syncHead() {
 }
 function syncRoot() {
     const h = document.documentElement, fh = doc.documentElement;
-    const cls = [...h.classList].filter(c => !ROOT_SKIP.includes(c)).concat('lrt-pvst-frame', ...(SCENES[zoom] ? ['lrt-pvst-scene', 'lrt-pvst-scene-' + zoom] : []), ...(zoom === 'band' ? ['lrt-band-on'] : [])).join(' ');
+    const cls = [...h.classList].filter(c => !ROOT_SKIP.includes(c)).concat('lrt-pvst-frame', ...(SCENES[zoom] ? ['lrt-pvst-scene', 'lrt-pvst-scene-' + zoom] : [])).join(' ');
     if (fh.className !== cls) fh.className = cls;
     const st = h.getAttribute('style') || '';
     if ((fh.getAttribute('style') || '') !== st) fh.setAttribute('style', st);
@@ -271,13 +267,6 @@ export function syncNow() {
     if (!ready) return;
     syncHead(); syncRoot();
     if (!built) { buildBody(); cardFor = ringFor = null; }
-    // the sample band, only while its scene shows
-    const bandEl = doc.getElementById('lrt-band');
-    if (zoom === 'band' && !bandEl) {
-        const b = doc.createElement('div'); b.id = 'lrt-band'; b.innerHTML = sampleBandHtml();
-        doc.getElementById('chat')?.before(b);
-        doc.documentElement.classList.add('lrt-band-on');
-    } else if (zoom !== 'band' && bandEl) bandEl.remove();
     syncCard();
     syncPanel();
     if (SCENES[zoom]) fit();
@@ -488,8 +477,8 @@ export function mountPreview(host, go) {
 export function setFocus(pg, sec) {
     if ((pg || '') !== focusPage || (sec || '') !== focusSec) cardFor = ringFor = null;
     focusPage = pg || ''; focusSec = sec || '';
-    const fz = { 'general|worldband': 'band', 'general|scrollbars': 'scroll' }[focusPage + '|' + focusSec];
-    if (fz) setZoom(fz); else if (zoom === 'band' || zoom === 'scroll') setZoom('all');
+    const fz = { 'general|scrollbars': 'scroll' }[focusPage + '|' + focusSec];
+    if (fz) setZoom(fz); else if (zoom === 'scroll') setZoom('all');
     if (!ready) return;
     syncCard();
     syncPanel();

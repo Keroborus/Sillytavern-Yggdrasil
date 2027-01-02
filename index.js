@@ -6,14 +6,14 @@
 //   features/  the rail, resizable and pinned panels, swipes, speaker colours,
 //              the portrait, theme conflicts, saved themes (message actions are now their own
 //              extension, SillyTavern-MessageActions)
-//   panel/     the settings panel and its pop-out window
+//   panel/     the settings panel and its pop-out window (a file of its own, loaded on first use)
 //   ornaments  generated artwork (crown, seals, filigree)
 // and css/: core.css (layout for every look), looks/*.css, panels.css
 // (SillyTavern's menus), integrations.css (other extensions), rail.css (rail
 // side and panel placement, loaded last), panel.css (this extension's own UI).
 
 // 3.37: first, so its wrappers are in place before anything else starts (does nothing unless switched on)
-import './src/features/speedcheck.js';
+import './src/features/speedgate.js';
 import { effectiveId, forgetShowing, store } from './src/settings/store.js';
 import { adoptOldSettings, oldStillOn } from './src/settings/rename.js';
 import { offerBaseTheme } from './src/features/basetheme.js';
@@ -38,12 +38,9 @@ import { watchMobilePanels } from './src/features/mobilepanels.js';
 import { watchPanelMode } from './src/features/panelmode.js';
 import { watchSections, updateSections } from './src/features/sections.js';
 import { watchWsp } from './src/features/wsp.js';
-import { watchBand } from './src/features/worldband.js';
 import { watchBreaks } from './src/features/breaks.js';
 import { watchThinking } from './src/features/thinking.js';
-import { panelHtml } from './src/panel/template.js';
-import { bindDrawer, syncPanel, setPanelReady, snapPhoneShared } from './src/panel/panel.js';
-import { bindCustomizeButton, customizeOpen } from './src/panel/customize.js';
+import { panelShell, watchPanel, syncPanel, snapPhoneShared, customizeOpen } from './src/features/panelload.js';
 import { restoreFromFile, saveAllOnce, watchTabs } from './src/features/saved.js';
 import { tidyRemovedExtensions } from './src/features/tidy.js';
 import { checkFresh } from './src/util/fresh.js';
@@ -62,11 +59,8 @@ function init() {
     }
     store();
     startSplash();   // 3.67: first, while SillyTavern's loading screen is still up
-    $('#extensions_settings2').append(panelHtml());
-    setPanelReady();
-    bindDrawer();   // 3.34: the Customize window is built the first time it opens
-    bindCustomizeButton();
-    syncPanel();
+    $('#extensions_settings2').append(panelShell());   // 3.87: the settings themselves load when first opened
+    watchPanel();
     addWandEntry();
     onGlyphDrawn(apply);
     apply();
@@ -97,7 +91,6 @@ function init() {
     watchPanelMode();
     watchSections();
     watchWsp();   // 3.77: panel looks
-    watchBand();  // 3.78: the world band
     watchBreaks();
     watchThinking();
     // 3.23.1: is the browser running an older release's cached scripts?

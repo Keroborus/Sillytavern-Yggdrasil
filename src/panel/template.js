@@ -1016,20 +1016,6 @@ function generalPage() {
         ${gSelect('wsp.per.chars', 'Characters', '', WSP_PER)}
         ${gSelect('wsp.per.bg', 'Backgrounds', '', WSP_PER)}
         <p class="lrt-note">Same as all follows Panel look above.</p>`, { icon: 'fa-table-columns' })}
-      ${section('worldband', 'World band', `
-        <p class="lrt-note lrt-note-warn"><i class="fa-solid fa-circle-info"></i> Needs the <b>Living World</b> extension and a <b>Tracker</b> running in the chat: the band shows what they've written, so without them it stays hidden. The preview shows it with made-up news.</p>
-        <p class="lrt-note">One line at the top of the chat: Tracker's time, place and weather, Living World's world mood and what's happening off-screen. Click it for the world sheet. Parts with nothing to show stay hidden.</p>
-        ${gToggle('band.on', 'World band', '')}
-        ${when('$band=on', `
-          ${gSeg('band.layout', 'With the Top Info Bar', 'One bar puts the band inside it and folds its file, profile, new, rename, delete and close buttons into ⋯. Two rows keeps it as it is, with the band underneath. Band only hides it: the button at the band\'s start brings it back. Without the Top Info Bar the band is its own row; on phones it is always a row you can swipe', [['one', 'One bar'], ['two', 'Two rows'], ['band', 'Band only']])}
-          ${gSeg('band.width', 'Width', 'On its own row: across the whole screen with the words centred over the chat, or as wide as the chat', [['full', 'Full'], ['chat', 'Chat']])}
-          ${sub('Show')}
-          ${gToggle('band.time', 'Time', 'From Tracker')}
-          ${gToggle('band.place', 'Place', 'From Tracker')}
-          ${gToggle('band.weather', 'Weather', 'From Tracker')}
-          ${gToggle('band.mood', 'World mood', "Living World's meter furthest from the middle; the sheet shows them all")}
-          ${gToggle('band.events', 'Off-screen events', "Living World's newest event, and how many more")}
-          ${gSeg('band.ticker', "Living World's own ticker", 'While the band shows the events', [['hide', 'Hide it'], ['keep', 'Keep it']])}`)}`, { icon: 'fa-earth-europe' })}
       ${section('controls', 'Controls', `
         ${pSelect('iface.popups', 'Dialogs, notices and menus', 'Popups, toasts and drop-down lists. They follow the panel choices', IF_POPUPS)}
         ${pSelect('iface.lists', 'Lists', 'Characters, group members and lorebook entries', IF_LISTS)}
@@ -1265,15 +1251,9 @@ const NAV_HIDDEN = ['overview', 'messages', 'characters', 'fonts', 'background',
 const PREVIEW_PAGES = [...PART_PAGES.map(([, id]) => id), 'messages', 'characters', 'fonts', 'general', 'background', 'colours', 'icons', 'speed'];
 // ---------------------------------------------------------------- drawer ---
 // 3.34: the Extensions drawer keeps only the theme and the big choices; the rest is in the window
-export function panelHtml() {
-    return `
-<div class="inline-drawer" id="lrt-panel">
-  <div class="inline-drawer-toggle inline-drawer-header">
-    <b>Yggdrasil</b>
-    <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
-  </div>
-  <div class="inline-drawer-content">
-  <div id="lrt-drawer" class="lrt-ui">
+// 3.87: the section around it is features/panelload.js panelShell
+export function drawerHtml() {
+    return `<div id="lrt-drawer" class="lrt-ui">
     <label class="lrt-item lrt-toggle" for="lrt-enabled"><div class="lrt-item-text"><b>Theme on</b></div><input type="checkbox" id="lrt-enabled"></label>
     <div id="lrt-conflict" class="lrt-warn" hidden></div>
     <div class="lrt-preset">
@@ -1311,9 +1291,7 @@ export function panelHtml() {
     <button type="button" class="lrt-open-cz" id="lrt-open-cz"><i class="fa-solid fa-sliders"></i>Customize everything…</button>
     <p class="lrt-note">Every other setting is in the Customize window: messages, characters, fonts, the page, background, phone and more.</p>
     <p class="lrt-version">Yggdrasil <b>${VERSION}</b> · <span class="lrt-credit">a UI and theme overhaul for SillyTavern</span></p>
-  </div>
-  </div>
-</div>`;
+  </div>`;
 }
 
 // ---------------------------------------------------------------- window ---

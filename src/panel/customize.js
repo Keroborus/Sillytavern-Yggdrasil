@@ -178,7 +178,7 @@ function moveRows(body) {
         }
     }
 }
-// 3.84.8: settings shared by every theme (the icon set, panel looks, world band, lore chips, phone…) save
+// 3.84.8: settings shared by every theme (the icon set, panel looks, lore chips, phone…) save
 // themselves as you change them and aren't part of a theme, so Save stays greyed for them; the user couldn't
 // tell. Each such row says so, and changing one says "Saved for every theme" by Save.
 function markShared(body) {

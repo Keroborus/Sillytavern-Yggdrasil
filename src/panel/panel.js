@@ -3,7 +3,7 @@
 import { railButtons, MARK, emblemNow, followOf } from '../features/railicons.js';
 import { shortcutTargets, iconHtml } from '../features/shortcuts.js';
 import { faNames, setNames, setIcon, iconName, faContent, setLoaded, ICON_SET_CHOICES, faStyle, followSet } from '../theme/icons.js';
-import { speedCheckOn, setSpeedCheck, showReport, runBisect } from '../features/speedcheck.js';
+import { loadSpeed, speedCheckOn } from '../features/speedgate.js';
 import { helperColor } from '../theme/vars.js';
 import { isPhone, menuMode, setMenuMode } from '../settings/device.js';
 import { checkConflicts } from '../features/conflicts.js';
@@ -32,6 +32,7 @@ import { baseThemeActive, baseThemeInstalled, useBaseTheme } from '../features/b
 import { apply } from '../theme/apply.js';
 import { parseHex, readable } from '../util/color.js';
 import { esc } from '../util/dom.js';
+import { loreList } from '../util/lore.js';
 import { keepPaper, keepProse } from '../settings/paper.js';
 import { forgetAll, forgetTheme, forgetUnsaved, isUnsaved, writeFile, revertTheme, saveTheme, savedOf } from '../features/saved.js';
 import { okColor, okFont, okUrl } from '../util/sanitize.js';
@@ -371,7 +372,7 @@ function syncLoreHide() {   // 3.74: ui().lore.loreHide, for every theme
     if (!box) return;
     const hidden = new Set(ui().lore?.loreHide || []);
     const used = [];
-    for (const m of ctx().chat || []) for (const x of m?.extra?.lore_used || []) if (x?.world && !used.includes(x.world)) used.push(x.world);
+    for (const m of ctx().chat || []) for (const x of loreList(m?.extra) || []) if (x?.world && !used.includes(x.world)) used.push(x.world);
     let all = [];
     try { all = ctx().getWorldInfoNames?.() || []; } catch { /* older SillyTavern */ }
     const names = [...new Set([...used, ...hidden, ...[...all].sort((a, b) => a.localeCompare(b))])];
@@ -687,8 +688,7 @@ const VIRTUAL = {
     $lay: p => (isFamily('layout', pieceOf(p, 'layout')) ? 'fam' : 'ygg'),   // 3.17
     $stripe: p => p.chat?.stripe === 'on' || p.chat?.stripe === true ? 'on' : 'off',
     $lore: p => (p.pcard?.loreShow ? 'on' : 'off'),   // 3.85.1: per theme
-    $wsp: () => (anyWspSet() ? 'on' : 'off'),
-    $band: () => (ui().band?.on ? 'on' : 'off'),   // 3.78: the world band   // 3.77: any panel in the Wide or Workspace look   // 3.74: Lore used, the same for every theme
+    $wsp: () => (anyWspSet() ? 'on' : 'off'),   // 3.77: any panel in the Wide or Workspace look
     $icons: () => (['lucide', 'tabler', 'phosphor', 'phosphor-bold', 'phosphor-duotone', 'phosphor-fill'].includes(ui().icons?.set) ? 'on' : 'off'),   // 3.15: global, not the theme's
     $pics: p => (avatarLook(p) === 'portrait' && !!p.chat?.portraitArt) || ['top', 'echo', 'whisper', 'watermark'].includes(p.chat?.art) ? 'yes' : 'no',
 };
@@ -1091,7 +1091,7 @@ export function bindWindow() {
         if (this.type === 'text' && e.type === 'input') { clearTimeout(this._t); this._t = setTimeout(commit, 350); return; }
         commit();
         if (/Motion\.level$|^motion\.level$/.test(this.dataset.g)) syncMotion();
-        if (this.dataset.g === 'icons.set' || this.dataset.g === 'lore.lore' || this.dataset.g.startsWith('wsp.') || this.dataset.g.startsWith('band.')) refreshConditions();
+        if (this.dataset.g === 'icons.set' || this.dataset.g === 'lore.lore' || this.dataset.g.startsWith('wsp.')) refreshConditions();
     });
     // 3.74: rows of choices shared by every theme
     $('#lrt-body').on('click', '[data-gseg] button[data-v]', function () {
@@ -1099,7 +1099,7 @@ export function bindWindow() {
         setPath(ui(), box.dataset.gseg, this.dataset.v);
         commit();
         for (const b of box.querySelectorAll('button[data-v]')) { const on = b === this; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', String(on)); }
-        if (box.dataset.gseg.startsWith('wsp.') || box.dataset.gseg.startsWith('band.')) refreshConditions();
+        if (box.dataset.gseg.startsWith('wsp.')) refreshConditions();
     });
     // 3.67: the loading screen
     $('#lrt-body').on('click', '#lrt-splash-try', () => playSplash());
@@ -1437,10 +1437,10 @@ export function bindWindow() {
         $('#lrt-speed-show, #lrt-speed-find').prop('hidden', !on);
     };
     speedState();
-    $('#lrt-speed-toggle').on('click', () => setSpeedCheck(!speedCheckOn()));
-    $('#lrt-speed-show').on('click', () => showReport());
+    $('#lrt-speed-toggle').on('click', () => loadSpeed().then(s => s.setSpeedCheck(!speedCheckOn())));
+    $('#lrt-speed-show').on('click', () => loadSpeed().then(s => s.showReport()));
     // closes the Customize window first, so it isn't part of what is measured
-    $('#lrt-speed-find').on('click', () => { document.getElementById('lrt-cz-close')?.click(); runBisect(); });
+    $('#lrt-speed-find').on('click', () => { document.getElementById('lrt-cz-close')?.click(); loadSpeed().then(s => s.runBisect()); });
     $('#lrt-backup').on('click', () => {
         const blob = new Blob([JSON.stringify({ yggdrasilBackup: 1, saved: new Date().toISOString(), settings: { ...store(), saved: store().saved } }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');

@@ -3,7 +3,7 @@
 import { railOn } from '../settings/device.js';
 import { updatePortrait } from './portrait.js';
 import { layout, store } from '../settings/store.js';
-import { toggleCustomize } from '../panel/customize.js';
+import { toggleCustomize } from './panelload.js';
 
 // ------------------------------------------------- rail: side and hiding ---
 export const LAYOUT_CLASSES = ['lrt-rail-left', 'lrt-rail-right', 'lrt-rail-top', 'lrt-rail-bottom', 'lrt-rail-h', 'lrt-rail-always', 'lrt-rail-hover', 'lrt-rail-toggle', 'lrt-rail-flip', 'lrt-chat-left', 'lrt-chat-right'];

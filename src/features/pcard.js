@@ -25,6 +25,7 @@ import { PHONE_MAX } from '../settings/device.js';
 import { paintMeta, paintAll as paintAllMeta } from './meta.js';
 import { PCARD_SHAPE_K } from '../settings/pcard.js';
 import { openLoreCard, closeLoreCard } from './lorecard.js';
+import { loreList } from '../util/lore.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const cssUrl = u => `url("${String(u).replace(/["\\\n\r]/g, encodeURIComponent)}")`;
@@ -225,7 +226,7 @@ const whyText = x => x.constant ? 'always on' : x.why?.by ? `“${x.why.key}” 
 function loreOf(mes, m) {
     const block = mes.querySelector(':scope > .mes_block');
     let row = block?.querySelector(':scope > .lrt-lore');
-    const raw = cfg.lore && m && !m.is_user && Array.isArray(m.extra?.lore_used) ? m.extra.lore_used : null;
+    const raw = cfg.lore && m && !m.is_user ? loreList(m.extra) : null;
     const list = raw ? raw.filter(x => !cfg.loreHide.has(x.world)) : null;
     const always = list ? list.filter(x => x.constant) : [];
     const picked = list ? list.filter(x => !x.constant) : [];
@@ -460,7 +461,7 @@ async function onClick(e) {
             // 3.68.0: a card about the entry first (Lorekeeper is one click from it)
             if (cfg.loreClick === 'card') {
                 const m = ctx().chat?.[Number(mes.getAttribute('mesid'))];
-                const x = (m?.extra?.lore_used || []).find(i => i.world === book && Number(i.uid) === uid) || { world: book, uid, title: btn.firstChild?.textContent || '' };
+                const x = (loreList(m?.extra) || []).find(i => i.world === book && Number(i.uid) === uid) || { world: book, uid, title: btn.firstChild?.textContent || '' };
                 await openLoreCard(btn, x);
                 return;
             }
